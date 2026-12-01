@@ -64,20 +64,63 @@ for i, sh in enumerate(shots):
 gl = '+'.join(f'between(t,{c:.3f},{c + 0.12:.3f})' for c in cuts[1:]) or '0'
 fc = ';'.join(parts) + ';' + ''.join(f'[s{i}]' for i in range(len(shots))) + f"concat=n={len(shots)}:v=1:a=0,rgbashift=rh=-14:bh=14:enable='{gl}',eq=saturation=1.08:contrast=1.04,unsharp=5:5:0.7:5:5:0[v]"
 subprocess.run(['ffmpeg','-loglevel','error','-y',*ins,'-filter_complex',fc,'-map','[v]','-c:v','libx264','-preset','veryfast','-crf','12',f'{D}/_main.mp4'], check=True)
+# --- 2a) формат-гайд (01.12): чек-лист сверху, цифры пунктов, итоговая карточка
+from PIL import Image, ImageDraw
+def _font(sz): return ImageFont.truetype(FONT, sz)
+def _rr(d, box, r, fill, outline=None, w=0): d.rounded_rectangle(box, r, fill=fill, outline=outline, width=w)
+def _check(d, x, y, s, col): d.line([(x, y + s * 0.5), (x + s * 0.38, y + s * 0.88), (x + s, y + s * 0.1)], fill=col, width=max(4, int(s * 0.18)), joint='curve')
+HUDS = []  # [(t0, t1, png)]
+H = S.get('hud')
+if H:
+    os.makedirs(f'{D}/_hud', exist_ok=True)
+    items, starts = H['items'], H['starts']; n = len(items); end_all = H.get('done_at', S.get('summary', {}).get('at', L))
+    f = _font(38); pw = [int(f.getlength(x)) + 56 for x in items]; gap = 16; tw = sum(pw) + gap * (n - 1) + 40 * 0
+    def hud_png(state):  # state: индекс активного пункта (-1 — ни одного), всё < state — выполнено; state==n — всё выполнено
+        im = Image.new('RGBA', (1080, 200), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = (1080 - tw) // 2
+        for i, (it, w_) in enumerate(zip(items, pw)):
+            done = i < state; act = i == state
+            if done: _rr(d, (x, 60, x + w_ + 44, 140), 22, (46, 204, 113, 245)); _check(d, x + 16, 82, 34, (12, 40, 20)); tx = x + 60; col = (12, 40, 20)
+            elif act: _rr(d, (x, 60, x + w_, 140), 22, (40, 12, 58, 235), (255, 61, 165), 6); tx = x + 28; col = (255, 255, 255)
+            else: _rr(d, (x, 60, x + w_, 140), 22, (24, 14, 44, 200), (110, 80, 170), 3); tx = x + 28; col = (200, 190, 225)
+            d.text((tx, 100), it, font=f, fill=col, anchor='lm'); x += w_ + gap + (44 if done else 0)
+        o = f'{D}/_hud/hud_{state}.png'; im.save(o); return o
+    show = H.get('show_at', starts[0])
+    seg = [(show, starts[0], hud_png(-1))] + [(starts[i], starts[i + 1] if i + 1 < n else end_all, hud_png(i)) for i in range(n)] + [(end_all, L, hud_png(n))]
+    HUDS += [x for x in seg if x[1] > x[0]]
+    for i, t0 in enumerate(starts):  # цифра пункта
+        im = Image.new('RGBA', (220, 220), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.ellipse((10, 10, 210, 210), fill=(255, 61, 165, 255), outline=(255, 255, 255, 255), width=8)
+        d.text((110, 116), str(i + 1), font=_font(130), fill=(255, 255, 255), anchor='mm'); o = f'{D}/_hud/num_{i + 1}.png'; im.save(o)
+        S.setdefault('emoji', []).append([t0, o, 540, 330, 190, 1.3])
+SM = S.get('summary')
+if SM:
+    os.makedirs(f'{D}/_hud', exist_ok=True)
+    lines_ = SM['lines']; f = _font(SM.get('size', 62)); hh = 100 * len(lines_) + 60
+    im = Image.new('RGBA', (1000, hh), (0, 0, 0, 0)); d = ImageDraw.Draw(im); _rr(d, (0, 0, 999, hh - 1), 40, (24, 10, 40, 235), (255, 61, 165), 8)
+    for k, ln in enumerate(lines_):
+        y = 80 + 100 * k; parts = ln.split('|')
+        x = (1000 - sum(f.getlength(p_) for p_ in parts)) / 2
+        for j, p_ in enumerate(parts):
+            d.text((x, y), p_, font=f, fill=(255, 178, 30) if j % 2 else (255, 255, 255), anchor='lm'); x += f.getlength(p_)
+    o = f'{D}/_hud/summary.png'; im.save(o)
+    S.setdefault('emoji', []).append([SM['at'], o, 540, SM.get('y', 560), 1000, L - SM['at'] + 0.1])
 # --- 2b) смайлики по смыслу (правило 26.11): [[секунда, имя, x, y, размер, длительность]] из shorts/emoji/<имя>.png, «выпрыгивают»
 EM = S.get('emoji', [])
-if EM:
-    ein = ['-i', f'{D}/_main.mp4']; ef = []; last = '0:v'
+if EM or HUDS:
+    ein = ['-i', f'{D}/_main.mp4']; ef = []; last = '0:v'; k0 = 1
+    for j, (a_, b_, png) in enumerate(HUDS):
+        ein += ['-loop', '1', '-t', str(b_), '-i', png]
+        ef.append(f"[{last}][{k0}:v]overlay=0:{S.get('hud_y', 40)}:enable='between(t,{a_},{b_})'[h{j}]"); last = f'h{j}'; k0 += 1
     for j, e in enumerate(EM):
         t0, name = e[0], e[1]; x = e[2] if len(e) > 2 else 540; y = e[3] if len(e) > 3 else 330
         sz = e[4] if len(e) > 4 else 230; dd = e[5] if len(e) > 5 else 1.6
-        ein += ['-loop', '1', '-t', str(dd), '-i', f'{ROOT}/shorts/{S.get('emoji_dir', 'emoji_apple')}/{name}.png']
+        ein += ['-loop', '1', '-t', str(dd), '-i', name if name.startswith('/') else os.path.join(ROOT, 'shorts', S.get('emoji_dir', 'emoji_apple'), name + '.png')]
         sc = f"max(2,{sz}*if(lt(t,0.12),t/0.12*1.2,if(lt(t,0.24),1.2-(t-0.12)/0.12*0.2,if(gt(t,{dd - 0.15}),max(0.01,({dd}-t)/0.15),1))))"
-        ef.append(f"[{j + 1}:v]format=rgba,scale=w='2*trunc({sc}/2)':h=-1:eval=frame,setpts=PTS-STARTPTS+{t0}/TB[e{j}]")
+        ef.append(f"[{j + k0}:v]format=rgba,scale=w='2*trunc({sc}/2)':h=-1:eval=frame,setpts=PTS-STARTPTS+{t0}/TB[e{j}]")
         ef.append(f"[{last}][e{j}]overlay=x='{x}-w/2':y='{y}-h/2':eval=frame:enable='between(t,{t0},{t0 + dd})'[o{j}]"); last = f'o{j}'
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *ein, '-filter_complex', ';'.join(ef), '-map', f'[{last}]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', f'{D}/_main_e.mp4'], check=True)
     os.replace(f'{D}/_main_e.mp4', f'{D}/_main.mp4')
-    S.setdefault('sfx', []); S['sfx'] = S['sfx'] + [[e[0], 'pop'] for e in EM]
+    S.setdefault('sfx', []); S['sfx'] = S['sfx'] + [[e[0], 'pop'] for e in EM if not e[1].endswith('summary.png')]
 # --- 3) звук основной части: реплики на местах + звуки (whoosh на резких зумах, hit на ударах)
 ain = []; af = []; n = 0
 for (t0, mp3, _, _) in lines:
@@ -95,20 +138,48 @@ af.append(''.join(f'[l{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0:d
 subprocess.run(['ffmpeg','-loglevel','error','-y',*ain,'-filter_complex',';'.join(af),'-map','[am]','-ac','2','-ar','44100',f'{D}/_main.wav'], check=True)
 # --- 4) субтитры по одному слову
 NAMES = set(S.get('names', [])); SHOW = S.get('show', {}); words = []
-for (t0, _, ws, d) in lines:
+for (t0, _, ws, d) in ([] if S.get('subs') == 'chunks' else lines):
     for j, w in enumerate(ws):
         end = t0 + (ws[j + 1]['t'] if j + 1 < len(ws) else d + 0.15)
         if w['w'].isdigit() and words and words[-1]['txt'] == 'GTA': words[-1]['txt'] += ' ' + w['w']; words[-1]['b'] = end; continue
         txt = SHOW.get(w['w'], w['w'] if (w['w'] in NAMES or w['w'].isascii()) else w['w'].upper())
         words.append({'txt': txt, 'a': t0 + w['t'], 'b': end})
 def ts(x): return f'{int(x // 3600)}:{int(x % 3600 // 60):02d}:{max(x, 0) % 60:05.2f}'
+if S.get('subs') == 'chunks':  # по 2–3 слова, ключевые слова цветом (формат 01.12)
+    import re as _re
+    HL = {w.lower() for w in S.get('hl', [])}; ORD = {w.lower() for w in S.get('ord', [])}
+    raw = []
+    texts = [S['voice_text']] if S.get('voice_text') else [tx for _, tx in S.get('lines_text', [])] or [None] * len(lines)
+    for (t0, _, ws, d), tx in zip(lines, texts):
+        toks = list(_re.finditer(r"[\w\-]+", tx)) if tx else []
+        for j, w in enumerate(ws):
+            pa = tx[toks[j].end():toks[j].end() + 2].strip() if tx and j < len(toks) else ''
+            raw.append({'w': SHOW.get(w['w'], w['w']), 'a': t0 + w['t'], 'e': t0 + w['e'], 'p': bool(pa) and pa[0] in '.,!?—:…;'})
+    chunks, cur = [], []
+    for i, r in enumerate(raw):
+        cur.append(r); nxt = raw[i + 1] if i + 1 < len(raw) else None
+        glue = nxt is not None and ((nxt['w'].isdigit() and r['w'] == 'GTA') or (len(r['w']) <= 2 and not r['p'] and not r['w'].isdigit()))  # предлог не висит в конце
+        if not glue and (len(cur) >= 3 or r['p'] or nxt is None or nxt['a'] - r['e'] > 0.35 or (nxt is not None and len(' '.join(x['w'] for x in cur)) + 1 + len(nxt['w']) + (1 + len(raw[i + 2]['w']) if len(nxt['w']) <= 2 and i + 2 < len(raw) else 0) > S.get('chunk_chars', 15))):
+            chunks.append(cur); cur = []
+    words = []
+    for i, c in enumerate(chunks):
+        a = c[0]['a']; b = chunks[i + 1][0]['a'] if i + 1 < len(chunks) else c[-1]['e'] + 0.4
+        b = min(b, c[-1]['e'] + 0.45)
+        parts = []
+        for r in c:
+            t_ = r['w'] if (r['w'] in NAMES or r['w'].isascii()) else r['w'].upper(); key = r['w'].lower()
+            col = '&H00A53DFF' if key in HL else ('&H001EB2FF' if key in ORD else None)
+            parts.append((t_, col))
+        plain = ' '.join(t_ for t_, _ in parts)
+        styled = ' '.join(f'{{\\c{c_}}}{t_}{{\\c&H00FFFFFF&}}' if c_ else t_ for t_, c_ in parts)
+        words.append({'txt': plain, 'styled': styled, 'a': a, 'b': b})
 ev = []
 for w in words:
     a, b = w['a'], w['b']
     if a < TA < b: b = TA
-    sh = BD if a >= TA else 0; fs = 160
+    sh = BD if a >= TA else 0; fs = S.get('sub_size', 160)
     while ImageFont.truetype(FONT, fs).getlength(w['txt']) > 1000: fs -= 4
-    ev.append(f"Dialogue: 0,{ts(a + sh)},{ts(b + sh)},S,,0,0,0,,{{\\pos(540,1400)\\fs{fs}}}{w['txt']}")
+    ev.append(f"Dialogue: 0,{ts(a + sh)},{ts(b + sh)},S,,0,0,0,,{{\\pos(540,{S.get('sub_y', 1400)})\\fs{fs}}}{w.get('styled', w['txt'])}")
 open(f'{D}/_subs.ass', 'w').write("""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
