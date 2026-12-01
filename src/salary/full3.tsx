@@ -568,7 +568,7 @@ const Birthday = (f: number) => {
 // ---------- 22. Мамины ботинки, стоптанные до дыр ----------
 const BootsShot = (f: number) => {
   const s0 = WF(140) - 3, h = WF(146) - s0;
-  const keys: K[] = [[0, 0, -300, 0.8, 1], [h - 6, 250, 500, 1.6, 0], [h + 40, 250, 560, 2.3, -1]];
+  const keys: K[] = [[0, 0, -300, 0.8, 1], [h - 6, -250, 620, 1.6, 0], [h + 40, -250, 680, 2.3, -1]];
   return (
     <AbsoluteFill>
       <DarkBg />
@@ -576,7 +576,7 @@ const BootsShot = (f: number) => {
         {(g) => (
           <g>
             <Hall f={g} door={0} mom="none" />
-            <g transform="translate(250,560)"><Boots holes={L(g, h - 4, h + 6)} s={0.75} /></g>
+            <ellipse cx={-250} cy={790} rx={300} ry={30} fill="#000" opacity={0.5} /><g transform="translate(-250,740)"><Boots holes={L(g, h - 4, h + 6)} s={0.75} /></g>
           </g>
         )}
       </World>
