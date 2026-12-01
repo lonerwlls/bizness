@@ -7,17 +7,17 @@ import { AcidRain, Airship, Balloon, CloudFly, Magellan, Microbe, NightHills, PH
 import { ATS } from "./timeline";
 
 const BIG: React.CSSProperties = { position: "absolute", left: 960, transform: "translateX(-50%)", fontFamily: "IceMont", fontWeight: 900, color: "white", textShadow: "0 8px 0 rgba(0,0,0,0.45), 0 0 30px rgba(0,0,0,0.4)", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" };
-const Big: React.FC<{ show: boolean; top?: number; size?: number; color?: string; children: React.ReactNode }> = ({ show, top = 70, size = 120, color = "white", children }) => (show ? <div style={{ ...BIG, top, fontSize: size, color }}>{children}</div> : null);
+export const Big: React.FC<{ show: boolean; top?: number; size?: number; color?: string; children: React.ReactNode }> = ({ show, top = 70, size = 120, color = "white", children }) => (show ? <div style={{ ...BIG, top, fontSize: size, color }}>{children}</div> : null);
 
 // ---------- общие сцены ----------
 let _glow: THREE.Texture | null = null;
-const GLOW = () => {
+export const GLOW = () => {
   if (_glow) return _glow;
   const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d")!;
   const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,240,1)"); gr.addColorStop(0.15, "rgba(255,245,210,0.9)"); gr.addColorStop(0.5, "rgba(255,230,170,0.25)"); gr.addColorStop(1, "rgba(255,220,150,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128); _glow = new THREE.CanvasTexture(c); return _glow;
 };
-const SpaceVenus: React.FC<{ f: number; d: number; ang?: number; radar?: number; cloudSpin?: number; surfSpin?: number; pins?: boolean; light?: THREE.Vector3; children?: React.ReactNode }> = ({ f, d, ang = 0, radar = 0, cloudSpin, surfSpin, pins, light, children }) => {
+export const SpaceVenus: React.FC<{ f: number; d: number; ang?: number; radar?: number; cloudSpin?: number; surfSpin?: number; pins?: boolean; light?: THREE.Vector3; children?: React.ReactNode }> = ({ f, d, ang = 0, radar = 0, cloudSpin, surfSpin, pins, light, children }) => {
   const L = light ?? V(Math.sin(ang - 0.9) * 8, 2, Math.cos(ang - 0.9) * 8);
   const cs = cloudSpin ?? f * 0.003, ss = surfSpin ?? f * 0.003;
   return (
@@ -39,13 +39,13 @@ const SpaceVenus: React.FC<{ f: number; d: number; ang?: number; radar?: number;
     </>
   );
 };
-const phoneScene = (f: number, a: number, draw: (ctx: CanvasRenderingContext2D, W: number, H: number) => void, extra?: React.ReactNode, dark = 0) => (
+export const phoneScene = (f: number, a: number, draw: (ctx: CanvasRenderingContext2D, W: number, H: number) => void, extra?: React.ReactNode, dark = 0) => (
   <CloudFly f={f} y={15} dark={dark} seed={41} speed={0.6}>
     <Hands up={ip(f, [a, a + 22], [0, 1])} f={f} phone={draw} />
     {extra}
   </CloudFly>
 );
-const notifPhone = (f: number, t1: number, title: string, body: (f: number) => string, icon = "!", t2?: number, title2?: string, body2?: string) => (ctx: CanvasRenderingContext2D, W: number) => {
+export const notifPhone = (f: number, t1: number, title: string, body: (f: number) => string, icon = "!", t2?: number, title2?: string, body2?: string) => (ctx: CanvasRenderingContext2D, W: number) => {
   scr.text(ctx, "Kein Netz", 30, 50, 22, "#fff", 700, "left");
   scr.text(ctx, "??:??", W / 2, 400, 96, "#fff", 800);
   scr.notif(ctx, W, 80, title, body(f), ip(f, [t1, t1 + 10], [0, 1]), icon);
@@ -131,7 +131,7 @@ export const VX2: React.FC<{ fade?: boolean }> = ({ fade }) => {
 };
 
 // ======================= ЧАСТЬ 3 =======================
-const Gauge: React.FC<{ f: number; pos: THREE.Vector3; label: string; v: number; min: number; max: number; unit: string; mark?: number; markLabel?: string }> = ({ f, pos, label, v, min, max, unit, mark, markLabel }) => (
+export const Gauge: React.FC<{ f: number; pos: THREE.Vector3; label: string; v: number; min: number; max: number; unit: string; mark?: number; markLabel?: string }> = ({ f, pos, label, v, min, max, unit, mark, markLabel }) => (
   <group position={pos} rotation={[0, Math.sin(f / 40) * 0.25, Math.sin(f / 55) * 0.05]}>
     <mesh position={[0, 0, -0.06]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[1.12, 1.12, 0.1, 64]} /><meshStandardMaterial color="#9aa2ab" metalness={0.8} roughness={0.25} /></mesh>
     <group rotation={[Math.PI / 2, 0, 0]}><mesh position={[0, 0.0, 0]} /></group>
@@ -222,7 +222,7 @@ export const VX4: React.FC<{ fade?: boolean }> = ({ fade }) => {
 };
 
 // ======================= ЧАСТЬ 5 =======================
-const QMark: React.FC<{ pos: THREE.Vector3; f: number; s?: number }> = ({ pos, f, s = 1 }) => (
+export const QMark: React.FC<{ pos: THREE.Vector3; f: number; s?: number }> = ({ pos, f, s = 1 }) => (
   <group position={pos} rotation={[0, Math.sin(f / 30) * 0.6, 0]} scale={s}>
     <mesh position={[0, 0.7, 0]} rotation={[0, 0, -0.4]}><torusGeometry args={[0.6, 0.18, 16, 48, Math.PI * 1.4]} /><meshStandardMaterial color="#ffd166" emissive="#c08a10" emissiveIntensity={0.4} /></mesh>
     <mesh position={[0.05, -0.25, 0]}><cylinderGeometry args={[0.18, 0.18, 0.5, 24]} /><meshStandardMaterial color="#ffd166" emissive="#c08a10" emissiveIntensity={0.4} /></mesh>
