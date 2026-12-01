@@ -120,6 +120,29 @@ export const Clouds: React.FC<{ layers: CloudLayer[]; f: number; top?: string; b
   </>
 );
 
+// Облачный «коридор» вокруг высоты y: снизу тёмные слои, сверху светлые, по бокам клочья
+export const CloudRoom: React.FC<{ f: number; y: number; seed?: number; dark?: number }> = ({ f, y, seed = 0, dark = 0 }) => {
+  const below = useMemo(() => Array.from({ length: 26 }, (_, i) => ({ x: (hash(i + seed, 11) - 0.5) * 90, y: y - 3 - i * 0.55, z: -hash(i + seed, 12) * 140 + 20, s: 24 + hash(i + seed, 13) * 30, r: hash(i + seed, 14) * 6 })), [seed, y]);
+  const above = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ x: (hash(i + seed, 21) - 0.5) * 90, y: y + 4 + i * 0.6, z: -hash(i + seed, 22) * 140 + 20, s: 24 + hash(i + seed, 23) * 30, r: hash(i + seed, 24) * 6 })), [seed, y]);
+  const wisps = useMemo(() => Array.from({ length: 30 }, (_, i) => ({ x: (hash(i + seed, 31) < 0.5 ? -1 : 1) * (7 + hash(i + seed, 36) * 18), y: y + (hash(i + seed, 32) - 0.5) * 6, z: -hash(i + seed, 33) * 140 + 10, s: 6 + hash(i + seed, 34) * 10, r: hash(i + seed, 35) * 6 })), [seed, y]);
+  const lo = new THREE.Color().lerpColors(new THREE.Color("#b8742e"), new THREE.Color("#6a2a0c"), dark);
+  const hi = new THREE.Color().lerpColors(new THREE.Color("#fff8e6"), new THREE.Color("#e8a060"), dark);
+  const mid = new THREE.Color().lerpColors(new THREE.Color("#f6dcaa"), new THREE.Color("#c06a30"), dark);
+  const plane = (L: { x: number; y: number; z: number; s: number; r: number }, i: number, col: THREE.Color, horiz: boolean, op: number) => (
+    <mesh key={i} position={[L.x, L.y, L.z]} rotation={horiz ? [-Math.PI / 2, 0, L.r + f * 0.001 * (i % 2 ? 1 : -1)] : [0, (hash(i, 9) - 0.5) * 0.6, 0]}>
+      <planeGeometry args={[L.s * 2, L.s]} />
+      <meshBasicMaterial map={tex("cloud.png")} transparent depthWrite={false} opacity={op} color={col} side={THREE.DoubleSide} />
+    </mesh>
+  );
+  return (
+    <>
+      {below.map((L, i) => plane(L, i, lo.clone().lerp(mid, i / below.length * 0.3), true, 0.95))}
+      {above.map((L, i) => plane(L, 100 + i, hi, true, 0.9))}
+      {wisps.map((L, i) => plane(L, 200 + i, mid, false, 0.7))}
+    </>
+  );
+};
+
 // ---------- руки в перчатках скафандра ----------
 const SUIT = "#eef0f2", GLOVE = "#d9dde2";
 const Glove: React.FC<{ side: 1 | -1; grip?: number }> = ({ side, grip = 0 }) => (
@@ -139,13 +162,13 @@ const Glove: React.FC<{ side: 1 | -1; grip?: number }> = ({ side, grip = 0 }) =>
 );
 export const Hands: React.FC<{ up: number; f: number; phone?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void; reach?: number }> = ({ up, f, phone, reach = 0 }) => {
   const bob = Math.sin(f / 20) * 0.01;
-  const y = interpolate(up, [0, 1], [-1.4, -0.42]);
+  const y = interpolate(up, [0, 1], [-1.4, -0.3]);
   return (
     <>
-      <OnCam offset={V(-0.42 + reach * 0.1, y + bob, -1.0 - reach * 0.4)} rot={[0.35 + reach * 0.4, 0.25, 0.25]}><Glove side={1} grip={phone ? 0.2 : 0.05} /></OnCam>
-      <OnCam offset={V(0.34, y - 0.05 + bob * 1.3, -0.95)} rot={[0.4, -0.25, -0.2]}>
+      <OnCam offset={V(-0.5 + reach * 0.1, y - 0.12 + bob, -1.05 - reach * 0.4)} rot={[0.5 + reach * 0.4, 0.3, 0.35]}><Glove side={1} grip={phone ? 0.2 : 0.05} /></OnCam>
+      <OnCam offset={V(0.26, y - 0.08 + bob * 1.3, -1.15)} rot={[0.25, -0.2, -0.12]}>
         <Glove side={-1} grip={phone ? 0.75 : 0.1} />
-        {phone && <group position={[-0.02, 0.17, 0.08]} rotation={[-0.15, 0, 0.05]}><Phone3D draw={phone} f={f} /></group>}
+        {phone && <group position={[-0.03, 0.26, 0.07]} rotation={[-0.1, 0.1, 0.06]} scale={0.62}><Phone3D draw={phone} f={f} /></group>}
       </OnCam>
     </>
   );
@@ -215,6 +238,6 @@ export const Helmet: React.FC<{ pos: THREE.Vector3; rot: number }> = ({ pos, rot
     <mesh><sphereGeometry args={[1, 48, 32]} /><meshStandardMaterial color={SUIT} roughness={0.55} /></mesh>
     <mesh position={[0, 0.05, 0.42]} scale={[0.8, 0.62, 0.62]}><sphereGeometry args={[1, 48, 32]} /><meshStandardMaterial color="#c88a2c" metalness={0.95} roughness={0.08} /></mesh>
     <mesh position={[0, -0.92, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.72, 0.12, 16, 48]} /><meshStandardMaterial color="#9aa2ab" metalness={0.7} roughness={0.3} /></mesh>
-    {[-1, 1].map((s) => <mesh key={s} position={[s * 0.92, 0.15, 0.1]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.14, 0.14, 0.12, 24]} /><meshStandardMaterial color="#d7263d" emissive="#d7263d" emissiveIntensity={0.4} /></mesh>)}
+    {[-1, 1].map((s) => <mesh key={s} position={[s * 0.92, 0.15, 0.1]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.1, 0.1, 0.1, 24]} /><meshStandardMaterial color="#8a929b" metalness={0.6} roughness={0.3} /></mesh>)}
   </group>
 );
