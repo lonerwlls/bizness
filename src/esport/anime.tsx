@@ -2,7 +2,7 @@
 // тёмный контур, белая светящаяся обводка (rim). Вид спереди, по пояс. Координаты: центр лица = (0,0).
 import React from "react";
 
-export type Expr = "neutral" | "sad" | "hurt" | "angry" | "stern" | "laugh" | "shocked" | "focus" | "sneak" | "smirk" | "joy" | "cry" | "smile" | "determined";
+export type Expr = "neutral" | "sad" | "hurt" | "angry" | "stern" | "laugh" | "shocked" | "focus" | "sneak" | "smirk" | "joy" | "cry" | "smile" | "determined" | "sleep" | "tired";
 export type Hair = "spiky" | "short" | "long" | "messy";
 export type Pose = "down" | "desk" | "cord" | "crossed" | "point" | "belly" | "phone" | "trophy" | "fist" | "run" | "give" | "rifle" | "salute" | "reach" | "paper" | "crumple";
 
@@ -83,6 +83,8 @@ const Eye: React.FC<{ look: Look; expr: Expr; gaze: [number, number]; open: numb
   const ir = look.adult ? 16 : 21;
   let o = open;
   if (expr === "laugh") o = Math.min(o, 0.14);
+  if (expr === "sleep") o = 0;
+  if (expr === "tired") o *= 0.55;
   if (expr === "focus" || expr === "sneak" || expr === "determined") o *= 0.72;
   if (expr === "smirk" || expr === "smile") o *= 0.85;
   if (expr === "cry") o *= 0.6;
@@ -117,7 +119,7 @@ const Eye: React.FC<{ look: Look; expr: Expr; gaze: [number, number]; open: numb
 const Brow: React.FC<{ expr: Expr; flip?: boolean; look: Look }> = ({ expr, flip, look }) => {
   // внутренний край = x>0 для левого глаза (смотрим на лицо): угол
   const m: Record<Expr, [number, number]> = {
-    neutral: [-46, -46], sad: [-40, -60], hurt: [-38, -62], angry: [-56, -32], stern: [-52, -38], laugh: [-56, -52],
+    neutral: [-46, -46], sleep: [-44, -44], tired: [-40, -56], sad: [-40, -60], hurt: [-38, -62], angry: [-56, -32], stern: [-52, -38], laugh: [-56, -52],
     shocked: [-60, -64], focus: [-48, -40], sneak: [-48, -44], smirk: [-50, -42], joy: [-60, -58], cry: [-40, -62], smile: [-50, -50], determined: [-54, -34],
   };
   const [outer, inner] = m[expr];
@@ -161,6 +163,8 @@ const Mouth: React.FC<{ expr: Expr; amt: number }> = ({ expr, amt }) => {
           <line x1={-28} y1={96 + 5 * amt} x2={28} y2={96 + 5 * amt} stroke={INK} strokeWidth={2} />
         </g>
       );
+    case "tired":
+      return <ellipse cx={0} cy={100} rx={14} ry={9} fill="#5a1a26" stroke={INK} strokeWidth={4} />;
     case "sad":
     case "hurt":
       return <path d="M -20,102 Q 0,90 20,102" fill="none" {...st} />;
