@@ -14,9 +14,11 @@ FONT = f'{ROOT}/shorts/fonts/MontserratBlackSC.ttf'
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
 BD = dur(BANNER)
 assert L + BD <= 40.05, f'длина {L + BD:.1f} > 40 с'
-TOP = S.get('top_h', 768); BOT = 1920 - TOP
-cx, cy, cw, ch = S.get('cam', [1398, 676, 378, 269])
-gh = 1080; gw = int(round(gh * 1080 / BOT / 2) * 2); gx = int(min(max(S.get('cx', 0.43) * 1920 - gw / 2, 0), 1920 - gw))
+OW = S.get('out_w', 1440); OH = OW * 16 // 9  # 1440×2560: YouTube сжимает такие ролики бережнее, чем 1080p
+TOP = int(round(OH * S.get('top_frac', 0.35) / 2) * 2); BOT = OH - TOP
+TOPS = TOP * 1080 // OW  # граница в координатах субтитров (1080×1920)
+cx, cy, cw, ch = S.get('cam', [1398, 680, 378, 236]); cw -= cw % 2; ch -= ch % 2
+gh = 1080; gw = int(round(gh * OW / BOT / 2) * 2); gx = int(min(max(S.get('cx', 0.43) * 1920 - gw / 2, 0), 1920 - gw))
 gx0, gy0 = S.get('game_xy', [gx, 0])
 
 # --- 1) субтитры: whisper по словам
@@ -75,7 +77,7 @@ for i, c in enumerate(chunks):
     plain = ' '.join(re.sub(r'[.,!?…:;]+$', '', x['w']).upper() for x in c)
     fs = S.get('sub_size', 92)
     while ImageFont.truetype(FONT, fs).getlength(plain) > 1000: fs -= 4
-    ev.append(f"Dialogue: 0,{ts(a + sh)},{ts(b + sh)},S,,0,0,0,,{{\\pos(540,{TOP + 20})\\fs{fs}}}{' '.join(parts)}")
+    ev.append(f"Dialogue: 0,{ts(a + sh)},{ts(b + sh)},S,,0,0,0,,{{\\pos(540,{TOPS + 16})\\fs{fs}}}{' '.join(parts)}")
 open(f'{D}/_subs.ass', 'w').write(f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -90,18 +92,23 @@ Style: S,Montserrat Black SC,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """ + '\n'.join(ev) + '\n')
 
-# --- 2) основной кадр (вебка сверху, игра снизу) с исходным звуком
-main = f'{D}/_main.mp4'
+# --- 2) основной кадр (вебка сверху, игра снизу) с исходным звуком; промежуточный файл без потерь
+cam_in = ['-ss', str(A), '-t', str(L), '-i', src]; cam_f = f"[0:v]crop={cw}:{ch}:{cx}:{cy},scale={OW}:{TOP}:flags=lanczos,unsharp=5:5:0.8[cam]"
+if S.get('esrgan', True):  # вебка маленькая — увеличиваем нейросетью (Real-ESRGAN), а не простым растягиванием
+    up = f'{D}/_cam_up.mkv'
+    if not os.path.exists(up) or S.get('redo_cam'):
+        subprocess.run(['python3', f'{ROOT}/scripts/streamcut/upscale.py', src, str(A), str(L), str(cx), str(cy), str(cw), str(ch), up], check=True)
+    cam_in = ['-i', up]; cam_f = f"[1:v]scale={OW}:{TOP}:flags=lanczos,setsar=1[cam]"
 blur = ''.join(f";[g]split[g1][g2];[g2]crop={w}:{h}:{x}:{y},boxblur=20:3[gb];[g1][gb]overlay={x}:{y}[g]" for x, y, w, h in S.get('blur_game', []))
-fc = (f"[0:v]split[c0][g0];[c0]crop={cw}:{ch}:{cx}:{cy},scale=1080:{TOP}:flags=lanczos,unsharp=5:5:0.8[cam];"
-      f"[g0]crop={gw}:{gh}:{gx0}:{gy0}[g]{blur};[g]scale=1080:{BOT}:flags=lanczos,unsharp=5:5:0.4[game];"
-      f"[cam][game]vstack,fps=30,format=yuv420p[v]")
-subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(A), '-t', str(L), '-i', src, '-filter_complex', fc, '-map', '[v]', '-map', '0:a',
-                '-c:v', 'libx264', '-crf', '12', '-preset', 'fast', '-c:a', 'pcm_s16le', main.replace('.mp4', '.mkv')], check=True)
-main = main.replace('.mp4', '.mkv')
+fc = (f"{cam_f};[0:v]fps=30,crop={gw}:{gh}:{gx0}:{gy0}[g]{blur};[g]scale={OW}:{BOT}:flags=lanczos,unsharp=5:5:0.35,setsar=1[game];"
+      f"[cam][game]vstack,format=yuv444p[v]")
+main = f'{D}/_main.mkv'
+subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(A), '-t', str(L), '-i', src] + (cam_in if S.get('esrgan', True) else []) +
+               ['-filter_complex', fc.replace('[0:v]crop', '[0:v]crop') if S.get('esrgan', True) else fc.replace('[0:v]crop', '[0:v]split[c0][g0];[c0]crop', 1).replace('[0:v]fps=30,crop', '[g0]fps=30,crop'),
+                '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-qp', '0', '-preset', 'ultrafast', '-c:a', 'pcm_s16le', main], check=True)
 
 # --- 3) пауза + баннер, субтитры, громкость
-out = S['out']; BW = S.get('banner_w', 1060)
+out = S['out']; BW = S.get('banner_w', OW * 1060 // 1080)
 fc = (f"[0:v]trim=0:{TA:.3f},setpts=PTS-STARTPTS[a];[0:v]trim={TA:.3f},setpts=PTS-STARTPTS[b];"
       f"[0:v]trim={max(TA - 0.05, 0):.3f}:{TA:.3f},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={BD:.3f},trim=0:{BD:.3f},eq=brightness=-0.12[fr];"
       f"[1:v]fps=30,scale={BW}:-2:flags=lanczos,format=rgba,setpts=PTS-STARTPTS[bn];[fr][bn]overlay=(W-w)/2:(H-h)/2:shortest=1[ad];"
@@ -111,5 +118,5 @@ fc = (f"[0:v]trim=0:{TA:.3f},setpts=PTS-STARTPTS[a];[0:v]trim={TA:.3f},setpts=PT
       f"[xa]aresample=48000,aformat=channel_layouts=stereo[xa2];[xb]aresample=48000,aformat=channel_layouts=stereo[xb2];"
       f"[xa2][ba][xb2]concat=n=3:v=0:a=1,loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', main, '-i', BANNER, '-filter_complex', fc, '-map', '[v]', '-map', '[aout]',
-                '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], check=True)
+                '-c:v', 'libx264', '-crf', str(S.get('crf', 15)), '-preset', 'slow', '-tune', 'film', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], check=True)
 print('OK', out, f'len {dur(out):.1f}s')

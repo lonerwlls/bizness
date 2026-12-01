@@ -69,6 +69,12 @@ if __name__ == '__main__':
         with tempfile.NamedTemporaryFile(suffix='.mp4', delete=False) as f: f.write(data); tf = f.name
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', f'{a - t0:.3f}', '-i', tf, '-t', str(d), '-c:v', 'libx264', '-crf', '12', '-preset', 'fast', '-c:a', 'aac', '-b:a', '192k', o], check=True); os.remove(tf)
         print('ok', o)
+    elif cmd == 'copy':  # copy <url> <нач> <длит> <out.mp4> — без перекодирования (лучшее качество); печатает, с какой секунды эфира начинается файл
+        a, d, o = float(sys.argv[3]), float(sys.argv[4]), sys.argv[5]; q = sys.argv[6] if len(sys.argv) > 6 else '1080p60/best'
+        segs = playlist(url, q); data, t0 = grab_bytes(segs, a, a + d)
+        with tempfile.NamedTemporaryFile(suffix='.mp4', delete=False) as f: f.write(data); tf = f.name
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tf, '-c', 'copy', '-movflags', '+faststart', o], check=True); os.remove(tf)
+        print('ok', o, 'start', t0)
     elif cmd == 'audio':  # audio <url> <out.wav> [нач] [кон] → wav 16 кГц моно (для поиска громких мест и расшифровки)
         o = sys.argv[3]; segs = playlist(url, 'Audio_Only'); dur = segs[-1][0] + segs[-1][1]
         a0 = float(sys.argv[4]) if len(sys.argv) > 4 else 0; b0 = float(sys.argv[5]) if len(sys.argv) > 5 else dur
