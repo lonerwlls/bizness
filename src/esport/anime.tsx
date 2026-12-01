@@ -3,7 +3,7 @@
 import React from "react";
 
 export type Expr = "neutral" | "sad" | "hurt" | "angry" | "stern" | "laugh" | "shocked" | "focus" | "sneak" | "smirk" | "joy" | "cry" | "smile" | "determined" | "sleep" | "tired";
-export type Hair = "spiky" | "short" | "long" | "messy";
+export type Hair = "spiky" | "short" | "long" | "messy" | "emo";
 export type Pose = "down" | "desk" | "cord" | "crossed" | "point" | "belly" | "phone" | "trophy" | "fist" | "run" | "give" | "rifle" | "salute" | "reach" | "paper" | "crumple";
 
 export type Look = {
@@ -11,7 +11,7 @@ export type Look = {
   hair: string; hairSh: string; hairStyle: Hair;
   top: string; topSh: string; hood?: boolean;
   iris: string; adult?: boolean; stubble?: boolean;
-  pants?: string; pantsSh?: string; shoe?: string; beard?: boolean; uniform?: boolean; glasses?: boolean; mustache?: boolean;
+  pants?: string; pantsSh?: string; shoe?: string; beard?: boolean; uniform?: boolean; glasses?: boolean; mustache?: boolean; bags?: boolean;
 };
 
 export const INK = "#1b1222";
@@ -43,6 +43,8 @@ const HairBack: React.FC<{ look: Look }> = ({ look }) => {
         <path d="M 60,-120 C 130,-40 140,120 130,240 L 112,236 C 120,120 110,-20 60,-120 Z" fill={look.hairSh} opacity={0.7} />
       </g>
     );
+  if (look.hairStyle === "emo")
+    return <path d="M -150,40 C -175,-120 -120,-215 0,-218 C 120,-215 175,-120 150,40 L 140,110 L 118,70 L 100,120 L 80,60 L -80,60 L -100,120 L -118,70 L -140,110 Z" fill={look.hairSh} stroke={INK} strokeWidth={sw} strokeLinejoin="round" />;
   if (look.hairStyle === "spiky" || look.hairStyle === "messy")
     return <polygon points={pts(SPIKY, 1.07, 100)} fill={look.hairSh} stroke={INK} strokeWidth={sw} strokeLinejoin="round" />;
   return null;
@@ -51,6 +53,17 @@ const HairBack: React.FC<{ look: Look }> = ({ look }) => {
 const HairFront: React.FC<{ look: Look; bangsOnly?: boolean }> = ({ look, bangsOnly }) => {
   const st = { stroke: INK, strokeWidth: sw, strokeLinejoin: "round" as const };
   if (bangsOnly) return <polygon points={pts(BANGS)} fill={look.hair} {...st} />;
+  if (look.hairStyle === "emo") {
+    // густая чёлка до бровей и прядями на глаза
+    const tips = [[-130, 40], [-114, -30], [-100, 0], [-78, -36], [-56, -6], [-32, -40], [-10, -2], [12, -38], [34, -4], [58, -36], [80, -2], [102, -32], [122, 10], [134, -30]];
+    const d = "M -142,-40 C -150,-170 -80,-210 0,-210 C 80,-210 150,-170 142,-40 " + tips.slice().reverse().map(([x, y]) => `L ${x},${y}`).join(" ") + " Z";
+    return (
+      <g>
+        <path d={d} fill={look.hair} {...st} />
+        {[-100, -60, -20, 20, 60, 100].map((x) => <path key={x} d={`M ${x},-170 C ${x - 6},-120 ${x + 4},-80 ${x - 2},-40`} stroke={look.hairSh} strokeWidth={4} fill="none" strokeLinecap="round" />)}
+      </g>
+    );
+  }
   if (look.hairStyle === "spiky" || look.hairStyle === "messy")
     return (
       <g>
@@ -326,6 +339,14 @@ export const AnimeChar: React.FC<P> = (p) => {
           <g clipPath={`url(#face-${p.id})`}>
             <path d={`M ${40 + side * 30},-170 C ${120},-60 ${110},60 ${30 + side * 20},170 L 140,170 L 140,-170 Z`} fill={look.skinSh} opacity={0.9} />
             <path d="M -120,-90 L 120,-90 L 120,-40 C 40,-60 -40,-60 -120,-40 Z" fill={look.skinSh} opacity={0.75} />
+            {look.bags ? (
+              <g opacity={0.55}>
+                <path d="M -84,50 Q -48,66 -14,50" stroke="#6a5a8a" strokeWidth={7} fill="none" strokeLinecap="round" />
+                <path d="M 14,50 Q 48,66 84,50" stroke="#6a5a8a" strokeWidth={7} fill="none" strokeLinecap="round" />
+                <ellipse cx={-48} cy={52} rx={36} ry={9} fill="#8a7aaa" opacity={0.45} />
+                <ellipse cx={48} cy={52} rx={36} ry={9} fill="#8a7aaa" opacity={0.45} />
+              </g>
+            ) : null}
             {look.stubble ? <path d="M -100,60 C -70,150 70,150 100,60 L 100,170 L -100,170 Z" fill="#5b4a46" opacity={0.25} /> : null}
           </g>
           {/* лицо */}
