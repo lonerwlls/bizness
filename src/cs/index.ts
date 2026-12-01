@@ -2,5 +2,8 @@
 import React from "react";
 import { Composition, registerRoot } from "remotion";
 import { Settings1, SETTINGS1_FRAMES } from "./Settings1";
-const Root: React.FC = () => React.createElement(Composition, { id: "Cs-settings1", component: Settings1, durationInFrames: SETTINGS1_FRAMES, fps: 30, width: 1080, height: 1920 });
+import { Peek1, PEEK1_FRAMES } from "./Peek1";
+const Root: React.FC = () => React.createElement(React.Fragment, null,
+  React.createElement(Composition, { id: "Cs-settings1", component: Settings1, durationInFrames: SETTINGS1_FRAMES, fps: 30, width: 1080, height: 1920 }),
+  React.createElement(Composition, { id: "Cs-peek1", component: Peek1, durationInFrames: PEEK1_FRAMES, fps: 30, width: 1080, height: 1920 }));
 registerRoot(Root);

@@ -6,7 +6,7 @@ import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, spring, sta
 import E from "./settings1.timeline.json";
 
 const FPS = 30;
-const F = "CsMont";
+export const F = "CsMont";
 const hnd = delayRender("fonts", { timeoutInMilliseconds: 120000 });
 Promise.all([
   new FontFace(F, `url(${staticFile("towers/fonts/Montserrat-latin.woff2")}) format("woff2")`, { weight: "100 900" }).load(),
@@ -14,15 +14,15 @@ Promise.all([
 ]).then((fs) => { fs.forEach((f) => document.fonts.add(f)); continueRender(hnd); }).catch(() => continueRender(hnd));
 
 export const SETTINGS1_FRAMES = Math.ceil(E.total * FPS);
-const OR = "#ffa31a", GR = "#45e07f", RD = "#ff4d4d", CARD = "rgba(13,17,32,0.94)";
-const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const pop = (f: number, t: number) => spring({ frame: f - Math.round(t * FPS), fps: FPS, config: { damping: 13, stiffness: 180 } });
-const sh = { textShadow: "0 4px 14px rgba(0,0,0,.9)" };
+export const OR = "#ffa31a", GR = "#45e07f", RD = "#ff4d4d", CARD = "rgba(13,17,32,0.94)";
+export const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+export const pop = (f: number, t: number) => spring({ frame: f - Math.round(t * FPS), fps: FPS, config: { damping: 13, stiffness: 180 } });
+export const sh = { textShadow: "0 4px 14px rgba(0,0,0,.9)" };
 
-const Icon: React.FC<{ c: string; d: string }> = ({ c, d }) => (
+export const Icon: React.FC<{ c: string; d: string }> = ({ c, d }) => (
   <svg width={58} height={58} viewBox="0 0 58 58"><circle cx={29} cy={29} r={27} fill="#fff" stroke={c} strokeWidth={4} /><path d={d} fill="none" stroke="#151a2e" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
-const Rubric: React.FC<{ f: number; t: number; a: string; b: string; c?: string; icon: string }> = ({ f, t, a, b, c = OR, icon }) => {
+export const Rubric: React.FC<{ f: number; t: number; a: string; b: string; c?: string; icon: string }> = ({ f, t, a, b, c = OR, icon }) => {
   const k = pop(f, t);
   return (
     <div style={{ position: "absolute", top: 470, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: 16, opacity: k, transform: `translateY(${(1 - k) * -30}px)`, fontFamily: F, fontWeight: 900, fontSize: 50, color: "#fff", ...sh }}>
@@ -30,13 +30,13 @@ const Rubric: React.FC<{ f: number; t: number; a: string; b: string; c?: string;
     </div>
   );
 };
-const Card: React.FC<{ f: number; t: number; c?: string; top?: number; children: React.ReactNode }> = ({ f, t, c = GR, top = 560, children }) => {
+export const Card: React.FC<{ f: number; t: number; c?: string; top?: number; children: React.ReactNode }> = ({ f, t, c = GR, top = 560, children }) => {
   const k = pop(f, t);
   return (
     <div style={{ position: "absolute", top, left: 40, right: 40, background: CARD, border: `3px solid ${c}`, borderRadius: 20, padding: "30px 32px", opacity: k, transform: `scale(${0.85 + 0.15 * k})`, fontFamily: F, color: "#fff", boxShadow: `0 0 40px ${c}33, 0 20px 50px rgba(0,0,0,.6)` }}>{children}</div>
   );
 };
-const Bar: React.FC<{ f: number; t: number; label: string; val: string; p: number; c: string; sub?: string }> = ({ f, t, label, val, p, c, sub }) => {
+export const Bar: React.FC<{ f: number; t: number; label: string; val: string; p: number; c: string; sub?: string }> = ({ f, t, label, val, p, c, sub }) => {
   const k = pop(f, t);
   return (
     <div style={{ opacity: k, margin: "14px 0" }}>
@@ -47,7 +47,7 @@ const Bar: React.FC<{ f: number; t: number; label: string; val: string; p: numbe
   );
 };
 // 3D-клавиши на наклонной плашке (как WASD в образце)
-const Keys: React.FC<{ f: number; t: number; keys: { k: string; x: number; y: number; on?: number }[]; w?: number; h?: number }> = ({ f, t, keys, w = 620, h = 330 }) => {
+export const Keys: React.FC<{ f: number; t: number; keys: { k: string; x: number; y: number; on?: number }[]; w?: number; h?: number }> = ({ f, t, keys, w = 620, h = 330 }) => {
   const k = pop(f, t);
   return (
     <div style={{ position: "absolute", top: 820, left: (1080 - w) / 2, width: w, height: h, perspective: 900, opacity: k }}>
@@ -62,7 +62,7 @@ const Keys: React.FC<{ f: number; t: number; keys: { k: string; x: number; y: nu
     </div>
   );
 };
-const Tag: React.FC<{ f: number; t: number; text: string; top?: number; c?: string }> = ({ f, t, text, top = 1200, c = OR }) => {
+export const Tag: React.FC<{ f: number; t: number; text: string; top?: number; c?: string }> = ({ f, t, text, top = 1200, c = OR }) => {
   const k = pop(f, t);
   return (
     <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: k }}>
@@ -70,7 +70,7 @@ const Tag: React.FC<{ f: number; t: number; text: string; top?: number; c?: stri
     </div>
   );
 };
-const Bubble: React.FC<{ f: number; t: number; text: string; top: number }> = ({ f, t, text, top }) => {
+export const Bubble: React.FC<{ f: number; t: number; text: string; top: number }> = ({ f, t, text, top }) => {
   const k = pop(f, t);
   return (
     <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `scale(${0.5 + 0.5 * k}) rotate(-2deg)`, opacity: k }}>
@@ -78,7 +78,7 @@ const Bubble: React.FC<{ f: number; t: number; text: string; top: number }> = ({
     </div>
   );
 };
-const Monitor: React.FC<{ wide: boolean; label: string; hi: number }> = ({ wide, label, hi }) => (
+export const Monitor: React.FC<{ wide: boolean; label: string; hi: number }> = ({ wide, label, hi }) => (
   <div style={{ textAlign: "center", width: 280 }}>
     <svg width={280} height={190} viewBox="0 0 280 190">
       <rect x={6} y={6} width={268} height={150} rx={12} fill="#0b0f1e" stroke={wide && hi ? GR : "#4a5380"} strokeWidth={5} />
