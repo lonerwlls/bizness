@@ -7,14 +7,14 @@ import { Edit, Shot, WF, FPS, LEAD, W, H, clamp } from "./kit";
 import { HERO_D, DarkBg, Film, Hud, Fonts, ACC, clock } from "./dark";
 
 export const V3_END = WF(31) - 4;
-const INK = "#07060a";
-const MONT = "Montserrat, Arial";
-const MONO = "Menlo, monospace";
+export const INK = "#07060a";
+export const MONT = "Montserrat, Arial";
+export const MONO = "Menlo, monospace";
 
 // ---------- камера в «мире» ----------
-type K = [number, number, number, number, number?];
-const EZ = Easing.bezier(0.6, 0, 0.15, 1);
-const camAt = (f: number, keys: K[]) => {
+export type K = [number, number, number, number, number?];
+export const EZ = Easing.bezier(0.6, 0, 0.15, 1);
+export const camAt = (f: number, keys: K[]) => {
   if (f <= keys[0][0]) return { x: keys[0][1], y: keys[0][2], z: keys[0][3], r: keys[0][4] ?? 0 };
   for (let i = 0; i < keys.length - 1; i++) {
     const a = keys[i], b = keys[i + 1];
@@ -27,7 +27,7 @@ const camAt = (f: number, keys: K[]) => {
   return { x: l[1], y: l[2], z: l[3], r: l[4] ?? 0 };
 };
 type C = ReturnType<typeof camAt>;
-const World: React.FC<{ f: number; keys: K[]; shake?: number[]; children: (f: number) => React.ReactNode }> = ({ f, keys, shake = [], children }) => {
+export const World: React.FC<{ f: number; keys: K[]; shake?: number[]; children: (f: number) => React.ReactNode }> = ({ f, keys, shake = [], children }) => {
   const pos = (g: number): C => {
     const c = camAt(g, keys);
     c.x += Math.sin(g / 23) * 6 / c.z; c.y += Math.cos(g / 29) * 5 / c.z; c.z *= 1 + 0.0012 * g; c.r += Math.sin(g / 37) * 0.6;
@@ -48,15 +48,15 @@ const World: React.FC<{ f: number; keys: K[]; shake?: number[]; children: (f: nu
     </AbsoluteFill>
   );
 };
-const Glow: React.FC<{ x: number; y: number; r: number; c: string; o?: number }> = ({ x, y, r, c, o = 0.4 }) => <circle cx={x} cy={y} r={r} fill={c} opacity={o} style={{ filter: `blur(${r / 2.2}px)` }} />;
-const Beam: React.FC<{ x: number; y: number; w: number; h: number; c?: string; o?: number }> = ({ x, y, w, h, c = "#ffe2a8", o = 0.12 }) => (
+export const Glow: React.FC<{ x: number; y: number; r: number; c: string; o?: number }> = ({ x, y, r, c, o = 0.4 }) => <circle cx={x} cy={y} r={r} fill={c} opacity={o} style={{ filter: `blur(${r / 2.2}px)` }} />;
+export const Beam: React.FC<{ x: number; y: number; w: number; h: number; c?: string; o?: number }> = ({ x, y, w, h, c = "#ffe2a8", o = 0.12 }) => (
   <g><polygon points={`${x - 50},${y} ${x + 50},${y} ${x + w / 2},${y + h} ${x - w / 2},${y + h}`} fill={c} opacity={o} style={{ filter: "blur(14px)" }} />
     <ellipse cx={x} cy={y + h} rx={w / 2} ry={w / 9} fill={c} opacity={o * 1.2} style={{ filter: "blur(8px)" }} /></g>
 );
-const Sparkle: React.FC<{ x: number; y: number; s: number; c: string; o?: number }> = ({ x, y, s, c, o = 1 }) => (
+export const Sparkle: React.FC<{ x: number; y: number; s: number; c: string; o?: number }> = ({ x, y, s, c, o = 1 }) => (
   <polygon points="0,-22 6,-6 22,0 6,6 0,22 -6,6 -22,0 -6,-6" transform={`translate(${x},${y}) scale(${s})`} fill={c} opacity={o} />
 );
-const Sneaker: React.FC<{ s?: number; c?: string }> = ({ s = 1, c = ACC.teal }) => (
+export const Sneaker: React.FC<{ s?: number; c?: string }> = ({ s = 1, c = ACC.teal }) => (
   <g transform={`scale(${s})`}>
     <path d="M -230,0 C -230,-70 -150,-110 -60,-100 C 0,-150 80,-150 130,-120 C 190,-90 240,-60 250,-10 L 250,20 L -230,20 Z" fill="#e8e6f0" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
     <path d="M -230,20 L 250,20 L 250,-5 L -230,-5 Z" fill={c} stroke={INK} strokeWidth={5} />
@@ -64,7 +64,7 @@ const Sneaker: React.FC<{ s?: number; c?: string }> = ({ s = 1, c = ACC.teal }) 
     {[0, 1, 2, 3].map((i) => <line key={i} x1={-20 + i * 30} y1={-120 + i * 6} x2={10 + i * 30} y2={-100 + i * 6} stroke={INK} strokeWidth={5} />)}
   </g>
 );
-const Bag: React.FC<{ s?: number }> = ({ s = 1 }) => (
+export const Bag: React.FC<{ s?: number }> = ({ s = 1 }) => (
   <g transform={`scale(${s})`}>
     <rect x={-210} y={-170} width={420} height={330} rx={26} fill="#c8902a" stroke={INK} strokeWidth={7} />
     <rect x={-210} y={-170} width={420} height={60} rx={26} fill="#e0a838" stroke={INK} strokeWidth={5} />
@@ -72,8 +72,13 @@ const Bag: React.FC<{ s?: number }> = ({ s = 1 }) => (
   </g>
 );
 
+/** сумка-короб на спине (вид спереди): короб за спиной + лямки поверх куртки. s — масштаб героя */
+export const BackBag: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
+  <g transform={`translate(${x},${y + 470 * s}) scale(${s * 1.25})`}><Bag /></g>
+);
+export const Straps = <path d="M -150,175 C -175,300 -165,520 -150,760 M 150,175 C 175,300 165,520 150,760" stroke="#5a4012" strokeWidth={34} fill="none" strokeLinecap="round" />;
 // ---------- A. Лицо во весь экран → отъезд, «16» за спиной ----------
-const ShotFace = (f: number) => {
+export const ShotFace = (f: number) => {
   const open = f > 6;
   const s = interpolate(f, [0, WF(1) - 1, WF(1) + 12, WF(2) + 4], [3.5, 3.3, 1.45, 1.35], { ...clamp, easing: EZ });
   const y = interpolate(f, [0, WF(1) - 1, WF(1) + 12, WF(2) + 4], [860, 860, 720, 710], { ...clamp, easing: EZ });
@@ -94,7 +99,7 @@ const ShotFace = (f: number) => {
 };
 
 // ---------- B. Ночная комната: герой → фото кроссовок на стене ----------
-const Room: React.FC<{ f: number; glow: number }> = ({ f, glow }) => (
+export const Room: React.FC<{ f: number; glow: number }> = ({ f, glow }) => (
   <g>
     <rect x={-1600} y={-1700} width={3800} height={2300} fill="#12111a" />
     {Array.from({ length: 26 }).map((_, i) => <rect key={i} x={-1600 + i * 150} y={-1700} width={5} height={2300} fill="#fff" opacity={0.025} />)}
@@ -152,7 +157,7 @@ const Room: React.FC<{ f: number; glow: number }> = ({ f, glow }) => (
     <Glow x={-300} y={100} r={500} c={ACC.teal} o={0.08} />
   </g>
 );
-const ShotRoom = (f: number) => {
+export const ShotRoom = (f: number) => {
   const s0 = WF(2) - 3, k7 = WF(7) - s0, k11 = WF(11) - s0;
   const keys: K[] = [[0, 250, 0, 1.3, -2], [k7 - 4, 220, -40, 1.45, 0], [k11 - 10, 860, -560, 1.25, 2], [k11 + 2, 900, -600, 1.75, 0], [k11 + 30, 900, -600, 1.9, -1]];
   const glow = interpolate(f, [k11 - 4, k11 + 4], [0, 1], clamp);
@@ -166,17 +171,15 @@ const ShotRoom = (f: number) => {
 };
 
 // ---------- C. «Ты курьер»: по пояс, сумка за спиной, «КУРЬЕР» на фоне ----------
-const ShotCourier = (f: number) => {
+export const ShotCourier = (f: number) => {
   const s = interpolate(f, [0, 60], [1.15, 1.3], clamp);
   return (
     <AbsoluteFill>
       <DarkBg acc="gold" y={35} k={0.2} />
       <svg width={W} height={H} style={{ position: "absolute" }}>
         <text x={540} y={1150} textAnchor="middle" fontFamily={MONT} fontWeight={900} fontSize={300} fill={ACC.gold} opacity={0.06}>КУРЬЕР</text>
-        <g transform={`translate(540,${760 + 130 * s}) scale(${s * 1.1})`}><Bag /></g>
-        <AnimeChar id="cr" look={HERO_D} x={540} y={740} s={s} t={f + 9} expr="determined" gaze={[0, 0]} rim={ACC.gold} rimW={3}>
-          <path d="M -170,180 L -150,800 M 170,180 L 150,800" stroke="#5a4012" strokeWidth={30} />
-        </AnimeChar>
+        <BackBag x={540} y={740} s={s} />
+        <AnimeChar id="cr" look={HERO_D} x={540} y={740} s={s} t={f + 9} expr="determined" gaze={[0, 0]} rim={ACC.gold} rimW={3}>{Straps}</AnimeChar>
         <Glow x={540} y={1500} r={500} c={ACC.gold} o={0.08} />
       </svg>
       <Hud chapter="ГЛАВА 01 · РАБОТА · ЛЕТО" time="ЗАКАЗЫ: 0" acc="gold" />
@@ -185,7 +188,7 @@ const ShotCourier = (f: number) => {
 };
 
 // ---------- D. «Подъём в семь»: телефон-будильник в руке, свайп ----------
-const ShotAlarm = (f: number) => {
+export const ShotAlarm = (f: number) => {
   const s0 = WF(14) - 3, off = WF(17) - s0 - 10;
   const ring = f < off ? 1 : 0;
   const sw = interpolate(f, [off - 6, off], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
@@ -223,8 +226,8 @@ const ShotAlarm = (f: number) => {
 };
 
 // ---------- E. Улица на рассвете: идёт с сумкой + интерфейс «заказы» ----------
-const STREET_V = 6;
-const Street: React.FC<{ f: number }> = ({ f }) => {
+export const STREET_V = 6;
+export const Street: React.FC<{ f: number }> = ({ f }) => {
   const hx = f * STREET_V;
   return (
     <g>
@@ -248,13 +251,13 @@ const Street: React.FC<{ f: number }> = ({ f }) => {
       })}
       <g transform={`translate(${hx},${-Math.abs(Math.sin(f / 4)) * 10})`}>
         <ellipse cx={0} cy={-190} rx={170} ry={22} fill="#000" opacity={0.5} />
-        <g transform="translate(-110,-950) rotate(-4)"><Bag s={0.6} /></g>
-        <AnimeChar id="st" look={HERO_D} x={0} y={-905} s={0.42} t={f} expr="tired" legs={{ ph: f, mode: "walk" }} side={0.5} gaze={[0.6, 0.3]} headDown={0.5} rim="#ffe2a8" rimW={3} />
+        <BackBag x={0} y={-905} s={0.42} />
+        <AnimeChar id="st" look={HERO_D} x={0} y={-905} s={0.42} t={f} expr="tired" legs={{ ph: f, mode: "walk" }} side={0.5} gaze={[0.6, 0.3]} headDown={0.5} rim="#ffe2a8" rimW={3}>{Straps}</AnimeChar>
       </g>
     </g>
   );
 };
-const OrdersUI: React.FC<{ f: number; n: number; on: number }> = ({ f, n, on }) => {
+export const OrdersUI: React.FC<{ f: number; n: number; on: number }> = ({ f, n, on }) => {
   if (on <= 0) return null;
   const x = 1080 - 640 * Easing.out(Easing.cubic)(Math.min(1, on));
   const pulse = n >= 30 ? Math.max(0, 1 - (f % 1000) / 1000) : 0;
@@ -285,7 +288,7 @@ const OrdersUI: React.FC<{ f: number; n: number; on: number }> = ({ f, n, on }) 
     </svg>
   );
 };
-const ShotStreet = (f: number) => {
+export const ShotStreet = (f: number) => {
   const s0 = WF(17) - 3, t0 = WF(20) - s0 - 4, t30 = WF(23) - s0;
   const hx = (g: number) => g * STREET_V;
   const keys: K[] = [[0, hx(0) - 500, -900, 0.55, -2], [30, hx(30) - 60, -860, 0.62, 0], [t0, hx(t0) - 160, -880, 0.7, 1], [t30 + 30, hx(t30 + 30) - 260, -880, 0.78, -1]];
@@ -301,8 +304,8 @@ const ShotStreet = (f: number) => {
 };
 
 // ---------- F. Подъезд: 3 → 9, «опять девятый» ----------
-const FL = 1000;
-const Flight: React.FC<{ n: number; f: number; tone: string; lift?: boolean }> = ({ n, f, tone, lift }) => (
+export const FL = 1000;
+export const Flight: React.FC<{ n: number; f: number; tone: string; lift?: boolean }> = ({ n, f, tone, lift }) => (
   <g transform={`translate(0,${-n * FL})`}>
     <rect x={-1400} y={-FL} width={2800} height={FL} fill={tone} />
     <rect x={-1400} y={-20} width={2800} height={40} fill="#050508" />
@@ -323,18 +326,18 @@ const Flight: React.FC<{ n: number; f: number; tone: string; lift?: boolean }> =
     <Beam x={-130} y={-910} w={900} h={890} o={0.09} />
   </g>
 );
-const Stairwell: React.FC<{ f: number; tone: string; hero: { x: number; y: number; walk: boolean; tired: number }; sweat: boolean }> = ({ f, tone, hero, sweat }) => (
+export const Stairwell: React.FC<{ f: number; tone: string; hero: { x: number; y: number; walk: boolean; tired: number }; sweat: boolean }> = ({ f, tone, hero, sweat }) => (
   <g>
     {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <Flight key={n} n={n} f={f} tone={n % 2 ? tone : "#101016"} lift={n === 3} />)}
-    <g transform={`translate(${hero.x - 120},${hero.y + 330}) rotate(-6)`}><Bag s={0.48} /></g>
-    <AnimeChar id="sw" look={HERO_D} x={hero.x} y={hero.y} s={0.34} t={f} legs={{ ph: f, mode: hero.walk ? "walk" : "stand" }} expr={hero.tired > 1 ? "tired" : hero.tired > 0 ? "sad" : "determined"} headDown={hero.tired * 0.6} side={hero.walk ? 0.6 : 0} gaze={hero.walk ? [0.7, -0.3] : [0, 0.6]} rim="#ffe2a8" rimW={3} />
+    <BackBag x={hero.x} y={hero.y} s={0.34} />
+    <AnimeChar id="sw" look={HERO_D} x={hero.x} y={hero.y} s={0.34} t={f} legs={{ ph: f, mode: hero.walk ? "walk" : "stand" }} expr={hero.tired > 1 ? "tired" : hero.tired > 0 ? "sad" : "determined"} headDown={hero.tired * 0.6} side={hero.walk ? 0.6 : 0} gaze={hero.walk ? [0.7, -0.3] : [0, 0.6]} rim="#ffe2a8" rimW={3}>{Straps}</AnimeChar>
     {sweat ? [0, 1, 2].map((i) => {
       const k = ((f * 2 + i * 13) % 30) / 30;
       return <path key={i} d="M 0,0 C 8,12 8,24 0,28 C -8,24 -8,12 0,0 Z" fill="#9fdcff" transform={`translate(${hero.x - 60 + i * 60},${hero.y - 60 + k * 80}) scale(1.3)`} opacity={1 - k} />;
     }) : null}
   </g>
 );
-const ShotStairs = (f: number) => {
+export const ShotStairs = (f: number) => {
   const s0 = WF(24) - 3, l0 = WF(26) - s0, n9 = WF(28) - s0;
   const climb = interpolate(f, [l0 + 6, n9 + 2], [3, 9], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const on = f > l0 + 6 && f < n9 + 2;
@@ -348,7 +351,7 @@ const ShotStairs = (f: number) => {
     </AbsoluteFill>
   );
 };
-const ShotAgain = (f: number) => {
+export const ShotAgain = (f: number) => {
   const keys: K[] = [[0, -360, -9 * FL - 420, 0.95, 2], [10, -330, -9 * FL - 420, 1.1, 0], [70, -250, -9 * FL - 380, 1.35, -1]];
   return (
     <AbsoluteFill>
@@ -360,7 +363,7 @@ const ShotAgain = (f: number) => {
   );
 };
 
-const SHOTS: Shot[] = [
+export const SHOTS3: Shot[] = [
   { at: 0, render: (f) => ShotFace(f) },
   { at: WF(2) - 3, tr: "right", render: (f) => ShotRoom(f) },
   { at: WF(12) - 3, tr: "zoom", render: (f) => ShotCourier(f) },
@@ -375,7 +378,7 @@ export const SalaryV3: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <Fonts />
-      <Edit f={f} shots={SHOTS} end={V3_END} />
+      <Edit f={f} shots={SHOTS3} end={V3_END} />
       <Film f={f} />
       <AbsoluteFill style={{ background: "#000", opacity: interpolate(f, [V3_END - 8, V3_END], [0, 1], clamp) }} />
       <Sequence from={Math.round(LEAD * FPS)}><Audio src={staticFile("salary/voice_ru.mp3")} /></Sequence>

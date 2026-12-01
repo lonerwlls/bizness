@@ -4,6 +4,8 @@
 # bash scripts/insert_ad.sh <in.mp4> <out.mp4> [ads/banner.mp4]
 set -e; cd "$(dirname "$0")/.."
 IN=$1; OUT=$2; AD=${3:-ads/banner.mp4}
+# 4-й аргумент: nokey — баннер без зелёного фона (кладётся как есть, со скруглением нет)
+KEY="chromakey=0x00ff00:0.28:0.08,"; [ "$4" = "nokey" ] && KEY=""
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$IN")
 A=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$AD")
 W=$(ffprobe -v error -select_streams v -show_entries stream=width -of csv=p=0 "$IN")
@@ -14,7 +16,7 @@ ffmpeg -v error -y -i "$IN" -i "$AD" -filter_complex "
 [0:v]split=3[v0][v1][v2];
 [v0]trim=0:$M,setpts=PTS-STARTPTS[pa];
 [v1]trim=start=$M:duration=0.04,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=$A,trim=0:$A,eq=brightness=-0.18:saturation=0.7,boxblur=6[fr];
-[1:v]fps=30,chromakey=0x00ff00:0.28:0.08,scale=$AW:-2,format=yuva420p[ad];
+[1:v]fps=30,${KEY}scale=$AW:-2,format=yuva420p[ad];
 [fr][ad]overlay=(W-w)/2:(H-h)/2:shortest=1,format=yuv420p,setpts=PTS-STARTPTS[pb];
 [v2]trim=start=$M,setpts=PTS-STARTPTS[pc];
 [pa][pb][pc]concat=n=3:v=1:a=0[v];
