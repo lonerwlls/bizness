@@ -10,7 +10,7 @@ export const ip = (f: number, a: number[], b: number[]) => interpolate(f, a, b, 
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 // ---------- текстуры ----------
-const TEX_FILES = ["venus_tex.jpg", "cloud.png", "ground.jpg", "earth.jpg"];
+const TEX_FILES = ["venus_tex.jpg", "cloud.png", "ground.jpg", "earth.jpg", "venus_radar.jpg"];
 const TEX: Record<string, THREE.Texture> = {};
 const texReady = Promise.all(TEX_FILES.map((file) => new Promise<void>((res) => {
   new THREE.TextureLoader().load(staticFile(`venus10/tex/${file}`), (t) => {
@@ -121,7 +121,8 @@ export const Clouds: React.FC<{ layers: CloudLayer[]; f: number; top?: string; b
 );
 
 // Облачный «коридор» вокруг высоты y: снизу тёмные слои, сверху светлые, по бокам клочья
-export const CloudRoom: React.FC<{ f: number; y: number; seed?: number; dark?: number }> = ({ f, y, seed = 0, dark = 0 }) => {
+export const CloudRoom: React.FC<{ f: number; y: number; seed?: number; dark?: number; camZ?: number }> = ({ f, y, seed = 0, dark = 0, camZ = 0 }) => {
+  const wz = (z: number) => camZ + 20 - ((((camZ + 20 - z) % 160) + 160) % 160);
   const below = useMemo(() => Array.from({ length: 26 }, (_, i) => ({ x: (hash(i + seed, 11) - 0.5) * 90, y: y - 3 - i * 0.55, z: -hash(i + seed, 12) * 140 + 20, s: 24 + hash(i + seed, 13) * 30, r: hash(i + seed, 14) * 6 })), [seed, y]);
   const above = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ x: (hash(i + seed, 21) - 0.5) * 90, y: y + 4 + i * 0.6, z: -hash(i + seed, 22) * 140 + 20, s: 24 + hash(i + seed, 23) * 30, r: hash(i + seed, 24) * 6 })), [seed, y]);
   const wisps = useMemo(() => Array.from({ length: 30 }, (_, i) => ({ x: (hash(i + seed, 31) < 0.5 ? -1 : 1) * (7 + hash(i + seed, 36) * 18), y: y + (hash(i + seed, 32) - 0.5) * 6, z: -hash(i + seed, 33) * 140 + 10, s: 6 + hash(i + seed, 34) * 10, r: hash(i + seed, 35) * 6 })), [seed, y]);
@@ -129,7 +130,7 @@ export const CloudRoom: React.FC<{ f: number; y: number; seed?: number; dark?: n
   const hi = new THREE.Color().lerpColors(new THREE.Color("#fff8e6"), new THREE.Color("#e8a060"), dark);
   const mid = new THREE.Color().lerpColors(new THREE.Color("#f6dcaa"), new THREE.Color("#c06a30"), dark);
   const plane = (L: { x: number; y: number; z: number; s: number; r: number }, i: number, col: THREE.Color, horiz: boolean, op: number) => (
-    <mesh key={i} position={[L.x, L.y, L.z]} rotation={horiz ? [-Math.PI / 2, 0, L.r + f * 0.001 * (i % 2 ? 1 : -1)] : [0, (hash(i, 9) - 0.5) * 0.6, 0]}>
+    <mesh key={i} position={[L.x, L.y, wz(L.z)]} rotation={horiz ? [-Math.PI / 2, 0, L.r + f * 0.001 * (i % 2 ? 1 : -1)] : [0, (hash(i, 9) - 0.5) * 0.6, 0]}>
       <planeGeometry args={[L.s * 2, L.s]} />
       <meshBasicMaterial map={tex("cloud.png")} transparent depthWrite={false} opacity={op} color={col} side={THREE.DoubleSide} />
     </mesh>
