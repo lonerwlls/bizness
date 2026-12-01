@@ -1,0 +1,17 @@
+{
+ "src": "/home/user/stream_watch/t2x2/cand/r_lusya.mp4",
+ "a": 16.03,
+ "b": 49.93,
+ "ad_at": 20.3,
+ "cx": 0.45,
+ "out": "/home/user/bizness/shorts/streamcuts/t2x2_lusya/t2x2_lusya.mp4",
+ "model": "medium",
+ "no_subs_until": 1.55,
+ "hl": [
+  "помоги!"
+ ],
+ "fix": {
+  "мама": "меня",
+  "пиздает.": "пиздец."
+ }
+}

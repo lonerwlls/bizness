@@ -1,0 +1,27 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: S,Montserrat Black SC,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,7,3,5,20,20,20,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.76,S,,0,0,0,,{\pos(540,688)\fs92}НО МНЕ КАЖЕТСЯ
+Dialogue: 0,0:00:00.76,0:00:01.18,S,,0,0,0,,{\pos(540,688)\fs92}ВЫ МЕНЯ
+Dialogue: 0,0:00:01.18,0:00:04.43,S,,0,0,0,,{\pos(540,688)\fs88}НАЁБЫВАЕТЕ Б***Ь
+Dialogue: 0,0:00:06.44,0:00:07.32,S,,0,0,0,,{\pos(540,688)\fs92}НЕЛЬЗЯ ОН НЕ
+Dialogue: 0,0:00:07.32,0:00:09.06,S,,0,0,0,,{\pos(540,688)\fs92}ЛОМАЕТ ВИДИШЬ
+Dialogue: 0,0:00:09.06,0:00:12.03,S,,0,0,0,,{\pos(540,688)\fs92}ВЫСТРЕЛЮ
+Dialogue: 0,0:00:25.72,0:00:26.70,S,,0,0,0,,{\pos(540,688)\fs92}НУ И ДОЛГО
+Dialogue: 0,0:00:26.70,0:00:28.46,S,,0,0,0,,{\pos(540,688)\fs92}МНЕ {\c&H00A53DFF&}СТРЕЛЯТЬ{\c&H00FFFFFF&}
+Dialogue: 0,0:00:28.46,0:00:31.42,S,,0,0,0,,{\pos(540,688)\fs92}РЕБЯТ ВИДИТЕ
+Dialogue: 0,0:00:31.42,0:00:31.88,S,,0,0,0,,{\pos(540,688)\fs92}{\c&H00A53DFF&}НИЧЕГО{\c&H00FFFFFF&} НЕ
+Dialogue: 0,0:00:31.88,0:00:32.61,S,,0,0,0,,{\pos(540,688)\fs92}ПРОИСХОДИТ
+Dialogue: 0,0:00:36.10,0:00:37.30,S,,0,0,0,,{\pos(540,688)\fs92}А Х***Ю НЕСЁТЕ
+Dialogue: 0,0:00:37.30,0:00:38.14,S,,0,0,0,,{\pos(540,688)\fs92}ВЗОРВИ АГА
+Dialogue: 0,0:00:38.14,0:00:39.54,S,,0,0,0,,{\pos(540,688)\fs92}КОНЕЧНО Б***Ь НУ
+Dialogue: 0,0:00:39.54,0:00:40.00,S,,0,0,0,,{\pos(540,688)\fs92}И ВСЕ

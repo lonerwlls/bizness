@@ -1,0 +1,20 @@
+{
+ "src": "/home/user/stream_watch/t2x2/cand/r_servers.mp4",
+ "a": 15.82,
+ "b": 49.72,
+ "ad_at": 12.5,
+ "cx": 0.45,
+ "out": "/home/user/bizness/shorts/streamcuts/t2x2_servers/t2x2_servers.mp4",
+ "model": "medium",
+ "hl": [
+  "стрелять",
+  "ничего"
+ ],
+ "fix": {
+  "выстрелил": "выстрелю",
+  "сядьте": "несёте:",
+  "а": "А",
+  "наебываете": "наёбываете",
+  "#25": ""
+ }
+}

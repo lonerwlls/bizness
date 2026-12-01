@@ -33,6 +33,7 @@ if not os.path.exists(words_json) or S.get('retranscribe'):
     ws = [{'w': w.word.strip(), 't': round(w.start, 2), 'e': round(w.end, 2)} for s in segs for w in (s.words or []) if re.search(r'\w', w.word)]
     json.dump(ws, open(words_json, 'w'), ensure_ascii=False, indent=0)
 ws = json.load(open(words_json))
+if os.environ.get('ONLY_WORDS'): print(' '.join(f"{x['w']}@{x['t']}" for x in ws)); sys.exit(0)
 if S.get('text'):  # проверенный вручную текст речи → выравниваем по таймингам whisper (неузнанные слова — между соседями)
     import difflib
     def nrm(x): return re.sub(r'[^\w]', '', x.lower()).replace('ё', 'е').replace('блядь', 'блять')
@@ -57,7 +58,7 @@ def censor(w):  # мат в субтитрах — первая буква и з
     return w.replace(core, core[0] + '*' * (len(core) - 2) + core[-1] if len(core) > 2 else core[0] + '*')
 chunks, cur = [], []
 for i, w in enumerate(ws):
-    w = dict(w); w['w'] = censor(FIX.get(w['w'], w['w']))
+    w = dict(w); w['w'] = censor(FIX.get(f'#{i}', FIX.get(w['w'], w['w'])))  # '#N' — правка N-го слова
     if not w['w']: continue
     cur.append(w); nxt = ws[i + 1] if i + 1 < len(ws) else None
     txt = ' '.join(x['w'] for x in cur)
@@ -119,4 +120,5 @@ fc = (f"[0:v]trim=0:{TA:.3f},setpts=PTS-STARTPTS[a];[0:v]trim={TA:.3f},setpts=PT
       f"[xa2][ba][xb2]concat=n=3:v=0:a=1,loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', main, '-i', BANNER, '-filter_complex', fc, '-map', '[v]', '-map', '[aout]',
                 '-c:v', 'libx264', '-crf', str(S.get('crf', 15)), '-preset', 'slow', '-tune', 'film', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], check=True)
+os.remove(main)  # промежуточный файл без потерь весит ~0.5 ГБ
 print('OK', out, f'len {dur(out):.1f}s')

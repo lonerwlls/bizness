@@ -1,0 +1,22 @@
+{
+ "src": "/home/user/stream_watch/t2x2/cand/r_sleep.mp4",
+ "a": 15.03,
+ "b": 48.93,
+ "ad_at": 20.6,
+ "cx": 0.45,
+ "out": "/home/user/bizness/shorts/streamcuts/t2x2_sleep/t2x2_sleep.mp4",
+ "model": "medium",
+ "hl": [
+  "три",
+  "дня"
+ ],
+ "fix": {
+  "нужно": "нажму",
+  "обстану": "гляну",
+  "13": "13:21.",
+  "21": "",
+  "пол": "полдня,",
+  "ну": "Ну",
+  "а": "А,"
+ }
+}
