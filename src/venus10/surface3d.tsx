@@ -132,17 +132,37 @@ export const Volcano: React.FC<{ pos: THREE.Vector3; h?: number; r?: number; eru
     </group>
   );
 };
-export const Dragonfly: React.FC<{ pos: THREE.Vector3; f: number; s?: number; rot?: number }> = ({ pos, f, s = 1, rot = 0 }) => (
-  <group position={pos} scale={s} rotation={[0, rot, 0]}>
-    <mesh rotation={[0, 0, Math.PI / 2]}><capsuleGeometry args={[0.12, 2.4, 10, 20]} /><meshStandardMaterial color="#1f6f5a" metalness={0.5} roughness={0.3} /></mesh>
-    <mesh position={[1.35, 0, 0]}><sphereGeometry args={[0.25, 24, 16]} /><meshStandardMaterial color="#1f6f5a" metalness={0.5} roughness={0.3} /></mesh>
-    {[-1, 1].map((sd) => <mesh key={sd} position={[1.45, 0.08, sd * 0.15]}><sphereGeometry args={[0.13, 16, 12]} /><meshStandardMaterial color="#c0302a" roughness={0.2} /></mesh>)}
-    {[0.75, 0.35].map((x, i) => [-1, 1].map((sd) => (
-      <mesh key={`${i}${sd}`} position={[x, 0.08, sd * 1.25]} rotation={[sd * (0.25 * Math.sin(f * 0.9 + i)), 0, 0]}>
-        <boxGeometry args={[0.38, 0.01, 2.4]} /><meshStandardMaterial color="#cfefff" transparent opacity={0.45} metalness={0.3} roughness={0.1} side={THREE.DoubleSide} />
-      </mesh>)))}
-  </group>
-);
+export const Dragonfly: React.FC<{ pos: THREE.Vector3; f: number; s?: number; rot?: number }> = ({ pos, f, s = 1, rot = 0 }) => {
+  const body = "#1f8a6a", dark = "#0e3f33";
+  const flap = Math.sin(f * 1.3);
+  return (
+    <group position={pos} scale={s} rotation={[0, rot, 0]}>
+      {/* голова и глаза */}
+      <mesh position={[1.05, 0.05, 0]}><sphereGeometry args={[0.2, 24, 16]} /><meshStandardMaterial color={body} metalness={0.4} roughness={0.35} /></mesh>
+      {[-1, 1].map((sd) => <mesh key={sd} position={[1.13, 0.12, sd * 0.17]}><sphereGeometry args={[0.17, 24, 16]} /><meshStandardMaterial color="#b0202a" roughness={0.15} metalness={0.2} /></mesh>)}
+      {/* грудь */}
+      <mesh position={[0.62, 0, 0]} scale={[1.4, 1, 1]}><sphereGeometry args={[0.24, 24, 16]} /><meshStandardMaterial color={body} metalness={0.4} roughness={0.35} /></mesh>
+      {/* брюшко из сегментов */}
+      {Array.from({ length: 9 }, (_, i) => {
+        const x = 0.3 - i * 0.26, r = 0.13 - i * 0.008;
+        return <mesh key={i} position={[x, -0.01 * i * i * 0.3 + Math.sin(f / 6 + i * 0.5) * 0.01 * i, 0]} scale={[1.6, 1, 1]}><sphereGeometry args={[r, 16, 12]} /><meshStandardMaterial color={i % 2 ? dark : body} metalness={0.4} roughness={0.35} /></mesh>;
+      })}
+      {/* лапки */}
+      {[0.75, 0.6, 0.45].map((x, i) => [-1, 1].map((sd) => (
+        <mesh key={`l${i}${sd}`} position={[x, -0.22, sd * 0.14]} rotation={[sd * 0.5, 0, 0.3 - i * 0.3]}><cylinderGeometry args={[0.015, 0.012, 0.36, 6]} /><meshStandardMaterial color={dark} /></mesh>)))}
+      {/* четыре крыла */}
+      {[0.72, 0.5].map((x, i) => [-1, 1].map((sd) => (
+        <group key={`w${i}${sd}`} position={[x, 0.16, sd * 0.1]} rotation={[sd * (0.15 + 0.55 * (i ? -flap : flap)), sd * (i ? 0.25 : -0.1), 0]}>
+          <mesh position={[0, 0, sd * 1.05]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.24, 1.05, 1]}>
+            <circleGeometry args={[1, 32]} />
+            <meshStandardMaterial color="#d8f4ff" emissive="#6fb8d8" emissiveIntensity={0.25} transparent opacity={0.5} metalness={0.3} roughness={0.1} side={THREE.DoubleSide} depthWrite={false} />
+          </mesh>
+          <mesh position={[0, 0.002, sd * 1.05]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.008, 0.008, 0.01, 4]} /><meshBasicMaterial color={dark} /></mesh>
+          <mesh position={[0.06, 0.003, sd * 1.05]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.01, 0.006, 2.0, 4]} /><meshBasicMaterial color={dark} transparent opacity={0.6} /></mesh>
+        </group>)))}
+    </group>
+  );
+};
 // Изогнутая стрелка вокруг планеты (направление вращения)
 export const SpinArrow: React.FC<{ pos: THREE.Vector3; r: number; dir: 1 | -1; color: string; f: number }> = ({ pos, r, dir, color, f }) => (
   <group position={pos} rotation={[0.3, f * 0.02 * dir, 0]}>

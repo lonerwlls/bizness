@@ -355,15 +355,15 @@ export const VX12: React.FC<{ fade?: boolean }> = ({ fade = true }) => {
         <>
           <color attach="background" args={["#02030a"]} /><Stars /><ambientLight intensity={0.5} /><directionalLight position={[-4, 3, 6]} intensity={2.6} />
           <Planet map="venus_tex.jpg" pos={V(0, 0, -ip(f, [t.sub, t.sub + 200], [0, 6]))} r={1} spin={f * 0.003} atmo="#ffd89a" />
-          <Dragonfly pos={V(interpolate(k, [0, 1], [-9, 1.5], cl), 0.6 + Math.sin(f / 10) * 0.1, 2)} f={f} s={0.9} rot={0.15} />
-          <Cam pos={V(0, 0.6, 6)} look={V(0, 0.2, 0)} fov={45} />
+          <Dragonfly pos={V(interpolate(k, [0, 1], [-8, 0.9], cl), 0.55 + Math.sin(f / 10) * 0.12, interpolate(k, [0, 1], [-2, 0.6], cl))} f={f} s={0.85} rot={-0.45} />
+          <Cam pos={V(0, 2.2, 6)} look={V(0.3, 0.2, 0)} fov={45} />
         </>
       ); } },
   ];
   return <PartShell i={11} shots={shots} fade={fade} o2={[76, 75]} sfx={[{ at: at("Akku"), src: "sfx/ding.wav" }, { at: at("Zu"), src: "sfx/ding.wav" }, { at: at("abonniere"), src: "sfx/vine-boom.wav", vol: 0.2 }]}
     overlay={(f) => <>
       <Big show={f >= at("Stunden") - 6 && f < t.ground} size={110}>☁ ≈ EIN PAAR STUNDEN</Big>
-      <Big show={f >= at("Sekunden") - 6 && f < t.board} size={120} color="#ffd166">BODEN: WENIGE SEKUNDEN</Big>
+      <Big show={f >= at("Sekunden") - 6 && f < t.board} size={92} top={150} color="#ffd166">BODEN: WENIGE SEKUNDEN</Big>
       <Big show={f >= at("abonniere") - 4} size={120} top={860} color="#ffd166">ABONNIEREN</Big>
     </>} />;
 };
