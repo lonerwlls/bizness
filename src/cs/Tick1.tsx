@@ -8,21 +8,21 @@ const FPS = 30;
 export const TICK1_FRAMES = Math.ceil(E.total * FPS);
 const BL = "#7fb6ff";
 
-const Title: React.FC<{ f: number; t: number; top?: number; size?: number; children: React.ReactNode }> = ({ f, t, top = 420, size = 64, children }) => (
+export const Title: React.FC<{ f: number; t: number; top?: number; size?: number; children: React.ReactNode }> = ({ f, t, top = 420, size = 64, children }) => (
   <div style={{ position: "absolute", top, left: 30, right: 30, textAlign: "center", fontFamily: F, fontWeight: 900, fontSize: size, lineHeight: 1.1, color: "#fff", transform: `scale(${0.7 + 0.3 * pop(f, t)})`, opacity: Math.min(1, pop(f, t) * 1.5), ...sh }}>{children}</div>
 );
 // силуэт врага (голова + тело), прицел, разлёт пуль
-const Enemy: React.FC<{ x: number; y: number; s?: number; o?: number; c?: string }> = ({ x, y, s = 1, o = 1, c = "#1b2034" }) => (
+export const Enemy: React.FC<{ x: number; y: number; s?: number; o?: number; c?: string }> = ({ x, y, s = 1, o = 1, c = "#1b2034" }) => (
   <g transform={`translate(${x},${y}) scale(${s})`} opacity={o}>
     <circle cx={0} cy={-150} r={30} fill={c} stroke="#5a648f" strokeWidth={3} />
     <rect x={-42} y={-115} width={84} height={120} rx={26} fill={c} stroke="#5a648f" strokeWidth={3} />
     <rect x={-36} y={5} width={28} height={80} rx={10} fill={c} /><rect x={8} y={5} width={28} height={80} rx={10} fill={c} />
   </g>
 );
-const Cross: React.FC<{ x: number; y: number; c?: string }> = ({ x, y, c = GR }) => (
+export const Cross: React.FC<{ x: number; y: number; c?: string }> = ({ x, y, c = GR }) => (
   <g stroke={c} strokeWidth={5} strokeLinecap="round"><line x1={x - 34} y1={y} x2={x - 12} y2={y} /><line x1={x + 12} y1={y} x2={x + 34} y2={y} /><line x1={x} y1={y - 34} x2={x} y2={y - 12} /><line x1={x} y1={y + 12} x2={x} y2={y + 34} /></g>
 );
-const Scene: React.FC<{ children: React.ReactNode; h?: number }> = ({ children, h = 380 }) => (
+export const Scene: React.FC<{ children: React.ReactNode; h?: number }> = ({ children, h = 380 }) => (
   <svg width={936} height={h} viewBox={`0 0 936 ${h}`} style={{ display: "block" }}><rect width={936} height={h} rx={14} fill="#0a0e1c" />{children}</svg>
 );
 // линия тиков: метки обновлений сервера, клик между ними

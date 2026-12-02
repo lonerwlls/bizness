@@ -4,8 +4,10 @@ import { Composition, registerRoot } from "remotion";
 import { Settings1, SETTINGS1_FRAMES } from "./Settings1";
 import { Peek1, PEEK1_FRAMES } from "./Peek1";
 import { Tick1, TICK1_FRAMES } from "./Tick1";
+import { Ak1, AK1_FRAMES } from "./Ak1";
 const Root: React.FC = () => React.createElement(React.Fragment, null,
   React.createElement(Composition, { id: "Cs-settings1", component: Settings1, durationInFrames: SETTINGS1_FRAMES, fps: 30, width: 1080, height: 1920 }),
   React.createElement(Composition, { id: "Cs-peek1", component: Peek1, durationInFrames: PEEK1_FRAMES, fps: 30, width: 1080, height: 1920 }),
-  React.createElement(Composition, { id: "Cs-tick1", component: Tick1, durationInFrames: TICK1_FRAMES, fps: 30, width: 1080, height: 1920 }));
+  React.createElement(Composition, { id: "Cs-tick1", component: Tick1, durationInFrames: TICK1_FRAMES, fps: 30, width: 1080, height: 1920 }),
+  React.createElement(Composition, { id: "Cs-ak1", component: Ak1, durationInFrames: AK1_FRAMES, fps: 30, width: 1080, height: 1920 }));
 registerRoot(Root);

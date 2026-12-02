@@ -1,0 +1,6 @@
+{"id": "ak1", "gapAt": 7.9, "gap": 2.2, "adVoice": 25.75,
+ "beats": {"helmet0": "даже", "notawp": ["и", 1], "ak": 8.2, "dmg": "урон", "helmet": ["шлем", 2], "hp": 16.2, "m4": "сравни", "m4b": 21.1,
+           "second": "нужен", "first": "поэтому", "round": 29.4, "but": ["но", 1], "dist": 35.6, "dist2": "ваншот", "far": "для", "kalash": ["так", 2], "q": 48.5, "tag": "пиши"},
+ "sfx": {"pop": ["helmet0", "notawp", "ak", "dmg", "helmet", "m4", "m4b", "first", "dist", "far", "q", "tag"], "hit": ["but", "round"], "ding": ["hp", "kalash"], "buzz": ["second", "dist2"]},
+ "bg": [["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw4/hq/m_2340.mp4", 0.0, 7.9], ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw4/hq/m_3120.mp4", 18.0, 2.2], ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw5/hq/m_18590.mp4", 0.0, 11.9],
+        ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw4/hq/m_4130.mp4", 0.0, 12.0], ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw4/hq/m_2340.mp4", 10.0, 20.0]]}
