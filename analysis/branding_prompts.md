@@ -7,3 +7,15 @@ Highly detailed black and white charcoal and ink illustration, etching style, dr
 
 ## Аватарка, 1:1
 Minimalist bold icon on a pure black background: a black circle with a thick bright yellow ring, in the center a bold yellow stopwatch whose glass is cracked and whose hand is almost at the end. Flat graphic style, high contrast, only black and yellow (#FFD60A), simple shapes readable at very small size, centered, no text.
+
+## Описание канала (DE)
+Wie lange würdest DU überleben?
+
+Auf der Venus. In der Eiszeit. Neben einem Schwarzen Loch. In einer Welt voller Rieseninsekten.
+
+Auf Überlebenstimer schicken wir dich an die tödlichsten Orte des Universums und der Geschichte – und die Uhr läuft. Du erlebst alles aus deinen eigenen Augen, nur mit deinem Handy in der Hand. Der Akku sinkt, die Gefahren steigen. Am Ende zeigt die Tafel: wie lange hast DU durchgehalten?
+
+🔬 Echte Wissenschaft, echte Fakten – erklärt als spannendes Abenteuer.
+🎬 Neue Folgen regelmäßig.
+
+Abonniere und finde heraus, wo du am längsten überlebst. ⏱
