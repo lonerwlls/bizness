@@ -102,7 +102,7 @@ const Morning = (f: number) => {
     );
   }
   const g0 = f - (rk + 10);
-  const keys: K[] = [[0, 0, -200, 0.9, -1], [out - rk - 6, 0, -300, 0.85, 0], [mama - rk - 14, 60, -620, 1.6, 1], [mama - rk + 40, 60, -620, 1.75, 0]];
+  const keys: K[] = [[0, 0, -100, 0.9, -1], [out - rk - 6, -100, -200, 0.85, 0], [mama - rk - 14, 60, -620, 1.6, 1], [mama - rk + 40, 60, -620, 1.75, 0]];
   const walkX = L(f, out - 4, mama, 0, -650, Easing.linear);
   return (
     <AbsoluteFill>
@@ -112,8 +112,8 @@ const Morning = (f: number) => {
           <g>
             <Building f={g} wave={f > mama - 2 ? 1 : 0} momIn={f > mama - 30} />
             <g transform={`translate(${walkX},0)`}>
-              <Backpack x={0} y={-750} s={0.34} />
-              <AnimeChar id="mo" look={STUDENT} x={0} y={-750} s={0.34} t={g} legs={{ ph: g, mode: f > out - 4 ? "walk" : "stand" }} expr="tired" side={-0.6} gaze={[-0.8, 0]} rim="#c8d0f0" rimW={3}>{Straps}</AnimeChar>
+              <Backpack x={0} y={-400} s={0.34} />
+              <AnimeChar id="mo" look={STUDENT} x={0} y={-400} s={0.34} t={g} legs={{ ph: g, mode: f > out - 4 ? "walk" : "stand" }} expr="tired" side={-0.6} gaze={[-0.8, 0]} rim="#c8d0f0" rimW={3}>{Straps}</AnimeChar>
             </g>
           </g>
         )}
@@ -227,7 +227,8 @@ const Mall: React.FC<{ f: number; heroX?: number; heroOn?: "bench" | "hide" | "w
         </g>
       ) : null}
       {/* мама */}
-      {p.momOn === "walk" ? <AnimeChar id="mm" look={{ ...MOM, top: "#6a4a38", topSh: "#4a3226" }} x={p.momX ?? 0} y={-760} s={0.4} t={p.f} legs={{ ph: p.f, mode: "walk" }} pose="phone" expr="tired" side={-0.6} gaze={[-0.6, 0.3]} rim="#ffd0a0" rimW={3} /> : null}
+            {p.momOn === "walk" ? <AnimeChar id="mm" look={{ ...MOM, top: "#6a4a38", topSh: "#4a3226" }} x={p.momX ?? 0} y={-760} s={0.4} t={p.f} legs={{ ph: p.f, mode: "walk" }} pose="phone" expr="tired" side={-0.6} gaze={[-0.6, 0.3]} rim="#ffd0a0" rimW={3} /> : null}
+      {p.momOn === "walk" ? <g transform={`translate(${(p.momX ?? 0) + 70},${-760 + 640 * 0.4})`}><path d="M -40,-40 C -40,-90 40,-90 40,-40" stroke="#2a1e16" strokeWidth={8} fill="none" /><rect x={-60} y={-40} width={120} height={90} rx={14} fill="#3a2418" stroke={INK} strokeWidth={5} /></g> : null}
       {p.momOn === "bench" ? <AnimeChar id="mb" look={{ ...MOM, top: "#6a4a38", topSh: "#4a3226" }} x={780} y={-145} s={0.5} t={p.f} legs={{ ph: 0, mode: "sit" }} pose="desk" expr="tired" gaze={[-0.3, 0.6]} side={-0.3} headDown={0.6} rim="#ffd0a0" rimW={3} /> : null}
       <Beam x={0} y={-1950} w={1800} h={2300} c="#e8e0ff" o={0.05} />
     </g>
@@ -437,8 +438,8 @@ const Wait = (f: number) => {
 const Exit = (f: number) => {
   const s0 = WF(152) - 3, up = WF(155) - s0, go = WF(159) - s0, you = WF(168) - s0;
   const mx = interpolate(f, [go - 4, go + 120], [780, 2400], clamp);
-  const hx = interpolate(f, [you - 30, you + 60], [-1260, 800], clamp);
-  const keys: K[] = [[0, 0, -900, 0.55, 0], [go + 10, 900, -800, 0.75, 1], [you + 30, 1400, -800, 0.75, 0]];
+  const hx = interpolate(f, [you - 30, you + 60], [-300, 900], clamp);
+  const keys: K[] = [[0, 0, -900, 0.55, 0], [go + 10, 900, -800, 0.75, 1], [you - 30, 600, -800, 0.55, 0], [you + 40, 900, -800, 0.6, 0]];
   return (
     <AbsoluteFill>
       <DarkBg />
