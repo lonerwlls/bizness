@@ -275,7 +275,7 @@ export const VX11: React.FC<{ fade?: boolean }> = ({ fade }) => {
     { from: t.alive, render: (f) => (
       <Surface glow={0.6}>
         <Lander pos={V(0, 0.02, 0)} glow={ip(f, [t.alive, t.die], [0, 0.5])} />
-        {f >= at("Farbfotos") - 6 && <group position={[0, 4.3, 0]} scale={ip(f, [at("Farbfotos") - 6, at("Farbfotos") + 10], [0.01, 1])}><TextPanel pos={V(0, 0, 0)} rot={[0, 0.9, 0]} w={5} h={1.6} draw={photoStrip} /></group>}
+        {f >= at("Farbfotos") - 6 && <group position={[Math.sin(ip(f, [t.alive, t.die], [1.2, 2.4])) * 2.9, 3.1, -Math.cos(ip(f, [t.alive, t.die], [1.2, 2.4])) * 2.9]} scale={ip(f, [at("Farbfotos") - 6, at("Farbfotos") + 10], [0.01, 0.6])}><TextPanel pos={V(0, 0, 0)} rot={[0, Math.PI / 2 - ip(f, [t.alive, t.die], [1.2, 2.4]), 0]} w={5} h={1.6} draw={photoStrip} /></group>}
         <OrbitCam f={f} a0={1.2} a1={2.4} t0={t.alive} t1={t.die} r={7} h={2.6} look={V(0, 2, 0)} />
       </Surface>
     ) },
