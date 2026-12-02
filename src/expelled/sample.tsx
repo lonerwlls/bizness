@@ -11,10 +11,10 @@ import { VOICE } from "./voice_ru";
 const FPS = 30, LEAD = 0.25;
 export const WF = (i: number) => Math.round((VOICE.words[i].t + LEAD) * FPS);
 export const SAMPLE_END = WF(36) + 30;
-const L = (f: number, a: number, b: number, v0 = 0, v1 = 1, e = EZ) => interpolate(f, [a, b], [v0, v1], { ...clamp, easing: e });
-const punch = (f: number, at: number, amt = 0.06) => (f >= at ? interpolate(f - at, [0, 3, 16], [0, amt, amt * 0.4], clamp) : 0);
-const Svg: React.FC<{ children: React.ReactNode }> = ({ children }) => <svg width={W} height={H} style={{ position: "absolute" }}>{children}</svg>;
-const Drift: React.FC<{ f: number; z0?: number; z1?: number; r0?: number; r1?: number; oy?: number; children: React.ReactNode }> = ({ f, z0 = 1, z1 = 1.12, r0 = -1.5, r1 = 1, oy = 48, children }) => {
+export const L = (f: number, a: number, b: number, v0 = 0, v1 = 1, e = EZ) => interpolate(f, [a, b], [v0, v1], { ...clamp, easing: e });
+export const punch = (f: number, at: number, amt = 0.06) => (f >= at ? interpolate(f - at, [0, 3, 16], [0, amt, amt * 0.4], clamp) : 0);
+export const Svg: React.FC<{ children: React.ReactNode }> = ({ children }) => <svg width={W} height={H} style={{ position: "absolute" }}>{children}</svg>;
+export const Drift: React.FC<{ f: number; z0?: number; z1?: number; r0?: number; r1?: number; oy?: number; children: React.ReactNode }> = ({ f, z0 = 1, z1 = 1.12, r0 = -1.5, r1 = 1, oy = 48, children }) => {
   const u = Math.min(1, f / 120);
   return <AbsoluteFill style={{ transform: `rotate(${r0 + (r1 - r0) * u}deg) scale(${z0 + (z1 - z0) * u})`, transformOrigin: `50% ${oy}%` }}>{children}</AbsoluteFill>;
 };
@@ -40,7 +40,7 @@ const ShotFace = (f: number) => {
 };
 
 // ---------- кухня (общая для B и F) ----------
-const Chair: React.FC<{ x: number; y: number; back?: boolean }> = ({ x, y, back = true }) => (
+export const Chair: React.FC<{ x: number; y: number; back?: boolean }> = ({ x, y, back = true }) => (
   <g transform={`translate(${x},${y})`}>
     {back ? <rect x={-150} y={-380} width={300} height={40} rx={10} fill="#4a3428" stroke={INK} strokeWidth={6} /> : null}
     {back ? <><rect x={-140} y={-360} width={24} height={360} fill="#3a2820" /><rect x={116} y={-360} width={24} height={360} fill="#3a2820" /></> : null}
@@ -48,7 +48,7 @@ const Chair: React.FC<{ x: number; y: number; back?: boolean }> = ({ x, y, back 
     <rect x={-150} y={20} width={24} height={260} fill="#3a2820" /><rect x={126} y={20} width={24} height={260} fill="#3a2820" />
   </g>
 );
-const Kitchen: React.FC<{ f: number; momX: number; momPose: "stir" | "carry" | "down"; plate: number; heroSit: boolean; heroExpr?: string; momTalk?: boolean; heroTalk?: boolean; phoneGlow?: number }> = (p) => (
+export const Kitchen: React.FC<{ f: number; momX: number; momPose: "stir" | "carry" | "down"; plate: number; heroSit: boolean; heroExpr?: string; momTalk?: boolean; heroTalk?: boolean; phoneGlow?: number; momSit?: boolean; momPhone?: number }> = (p) => (
   <g>
     <rect x={-1600} y={-1700} width={3400} height={2400} fill="#141018" />
     {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={-1600 + i * 560} y={-1700} width={6} height={2400} fill="#fff" opacity={0.02} />)}
@@ -92,8 +92,22 @@ const Kitchen: React.FC<{ f: number; momX: number; momPose: "stir" | "carry" | "
     {p.phoneGlow ? <g opacity={p.phoneGlow}><rect x={-500} y={250} width={90} height={150} rx={14} fill="#0e0d14" stroke="#2a2836" strokeWidth={4} /><rect x={-492} y={260} width={74} height={120} rx={8} fill={ACC.red} opacity={0.5} /><Glow x={-455} y={320} r={120} c={ACC.red} o={0.25} /></g> : null}
     {/* тарелка на столе */}
     {p.plate >= 1 ? <g transform="translate(-180,174)"><ellipse cx={0} cy={0} rx={130} ry={28} fill="#e8e6ee" stroke={INK} strokeWidth={5} /><ellipse cx={0} cy={-6} rx={80} ry={14} fill="#c8a060" /></g> : null}
+    {/* телефон мамы на столе: уведомление */}
+    {p.momPhone !== undefined ? (
+      <g transform="translate(180,150)">
+        <rect x={-70} y={-24} width={140} height={34} rx={8} fill="#0e0d14" stroke="#2a2836" strokeWidth={4} />
+        <rect x={-62} y={-20} width={124} height={26} rx={5} fill={p.momPhone > 0 ? "#f0eef8" : "#14121a"} />
+        {p.momPhone > 0 ? <Glow x={0} y={-10} r={160} c="#f0eef8" o={0.2 * p.momPhone} /> : null}
+      </g>
+    ) : null}
+    {p.momSit ? (
+      <g>
+        <Chair x={300} y={280} />
+        <AnimeChar id="kms" look={MOM} x={300} y={-165} s={0.5} t={p.f + 7} legs={{ ph: 0, mode: "sit" }} pose="desk" expr="smile" gaze={[-0.6, 0.2]} side={-0.4} talk={p.momTalk} rim="#ffe2a8" rimW={3} />
+      </g>
+    ) : null}
     {/* мама */}
-    <g transform={`translate(${p.momX},0)`}>
+    <g transform={`translate(${p.momX},0)`} opacity={p.momSit ? 0 : 1}>
       <AnimeChar id="km" look={MOM} x={0} y={-330} s={0.5} t={p.f + 7} legs={{ ph: p.f, mode: p.momPose === "carry" && p.plate > 0 && p.plate < 1 ? "walk" : "stand" }} pose={p.momPose} expr="smile" gaze={[-0.6, p.plate > 0.5 && p.plate < 1 ? 0.8 : 0.2]} side={-0.4} talk={p.momTalk} rim="#ffe2a8" rimW={3}>
         {null}
       </AnimeChar>
