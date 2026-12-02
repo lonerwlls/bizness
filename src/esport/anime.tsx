@@ -4,7 +4,7 @@ import React from "react";
 
 export type Expr = "neutral" | "sad" | "hurt" | "angry" | "stern" | "laugh" | "shocked" | "focus" | "sneak" | "smirk" | "joy" | "cry" | "smile" | "determined" | "sleep" | "tired";
 export type Hair = "spiky" | "short" | "long" | "messy" | "emo";
-export type Pose = "down" | "desk" | "cord" | "crossed" | "point" | "belly" | "phone" | "trophy" | "fist" | "run" | "give" | "rifle" | "salute" | "reach" | "paper" | "crumple";
+export type Pose = "down" | "desk" | "cord" | "crossed" | "point" | "belly" | "phone" | "trophy" | "fist" | "run" | "give" | "rifle" | "salute" | "reach" | "paper" | "crumple" | "carry" | "stir";
 
 export type Look = {
   skin: string; skinSh: string;
@@ -21,7 +21,7 @@ type P = {
   expr?: Expr; pose?: Pose; gaze?: [number, number]; tilt?: number; headDown?: number;
   blink?: boolean; rim?: string; rimW?: number; mirror?: boolean; id: string;
   hoodUp?: boolean; phones?: boolean; eyeGlow?: string; cordLift?: number; mouthAmt?: number; side?: number; tears?: number; phase?: number;
-  legs?: { ph: number; mode: "walk" | "run" | "stand" }; cap?: boolean; rifle?: boolean; talk?: boolean; children?: React.ReactNode;
+  legs?: { ph: number; mode: "walk" | "run" | "stand" | "sit" }; cap?: boolean; rifle?: boolean; talk?: boolean; children?: React.ReactNode;
 };
 
 const sw = 5;
@@ -248,6 +248,8 @@ export const AnimeChar: React.FC<P> = (p) => {
   if (pose === "reach") armR = [shoulderR, [380, 300], [500, 260]];
   if (pose === "paper") { armL = [shoulderL, [-250, 520], [-110, 470]]; armR = [shoulderR, [250, 520], [110, 470]]; }
   if (pose === "crumple") { armL = [shoulderL, [-262, 560], [-268, 760]]; armR = [shoulderR, [280, 460], [120, 380]]; }
+  if (pose === "carry") { armL = [shoulderL, [-230, 520], [-80, 560]]; armR = [shoulderR, [230, 520], [80, 560]]; }
+  if (pose === "stir") { armL = [shoulderL, [-262, 560], [-268, 760]]; armR = [shoulderR, [300, 520], [200 + 30 * Math.sin(t / 3), 640 + 14 * Math.cos(t / 3)]]; }
   if (pose === "point") armR = [shoulderR, [330, 470], [430 + 10 * Math.sin(t / 4), 380]];
   if (pose === "cord") armR = [shoulderR, [270, 520 - cord * 60], [150, 420 - cord * 120]];
   const handR = armR[armR.length - 1];
@@ -259,7 +261,8 @@ export const AnimeChar: React.FC<P> = (p) => {
     const pants = look.pants ?? look.topSh, pSh = look.pantsSh ?? INK;
     return [-1, 1].map((sd) => {
       const up = Math.max(0, Math.sin(ph / 3.2 + (sd > 0 ? Math.PI : 0))) * A;
-      const hip = [sd * 100, 840], knee = [sd * (112 + up * 0.25), 1250 - up * 0.9], foot = [sd * 108, 1660 - up * 1.3];
+      const sit = mode === "sit";
+      const hip = [sd * 100, 840], knee = sit ? [sd * 135, 1000] : [sd * (112 + up * 0.25), 1250 - up * 0.9], foot = sit ? [sd * 130, 1360] : [sd * 108, 1660 - up * 1.3];
       const d = `M ${hip.join(",")} L ${knee.join(",")} L ${foot.join(",")}`;
       return (
         <g key={sd}>
@@ -267,6 +270,7 @@ export const AnimeChar: React.FC<P> = (p) => {
           <path d={d} fill="none" stroke={pants} strokeWidth={106} strokeLinecap="round" strokeLinejoin="round" />
           <path d={d} fill="none" stroke={pSh} strokeWidth={26} opacity={0.35} strokeLinecap="round" transform={`translate(${sd * 24},0)`} />
           <ellipse cx={foot[0] + sd * 6} cy={foot[1] + 60} rx={74} ry={44 - up * 0.08} fill={look.shoe ?? "#2a2018"} stroke={INK} strokeWidth={sw} />
+          {sit ? <ellipse cx={knee[0]} cy={knee[1] - 10} rx={64} ry={58} fill={pants} stroke={INK} strokeWidth={sw} /> : null}
         </g>
       );
     });
@@ -290,7 +294,7 @@ export const AnimeChar: React.FC<P> = (p) => {
         </clipPath>
       </defs>
       <g filter={`url(#${fid})`}>
-        {legEl}
+        {p.legs?.mode !== "sit" ? legEl : null}
         {/* тело */}
         <g transform={`translate(0,180) scale(1,${1 + breath}) translate(0,-180)`}>
           {p.hoodUp ? null : <path d="M -120,190 C -150,120 150,120 120,190 L 90,230 L -90,230 Z" fill={look.topSh} stroke={INK} strokeWidth={sw} />}
@@ -327,6 +331,7 @@ export const AnimeChar: React.FC<P> = (p) => {
           <Arm pts={armL} look={look} />
           {pose !== "cord" ? <Arm pts={armR} look={look} /> : null}
         </g>
+        {p.legs?.mode === "sit" ? legEl : null}
         {/* шея */}
         <path d="M -40,100 L -42,200 C -20,215 20,215 42,200 L 40,100 Z" fill={look.skin} stroke={INK} strokeWidth={sw} />
         <path d="M -40,120 C -10,165 20,165 40,130 L 40,100 L -40,100 Z" fill={look.skinSh} />
