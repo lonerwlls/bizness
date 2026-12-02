@@ -71,7 +71,7 @@ export const Hallway: React.FC<{ f: number; door: number; lock: number }> = ({ f
 );
 
 // ---------- A. «Тебе семь» — лицо ребёнка, отъезд, «7» ----------
-const Face = (f: number) => {
+export const Face = (f: number) => {
   const k = WF(1);
   const s = interpolate(f, [0, k - 2, k + 16, WF(2)], [3.3, 3.15, 1.4, 1.32], { ...clamp, easing: EZ });
   const y = interpolate(f, [0, k - 2, k + 16], [860, 860, 760], { ...clamp, easing: EZ });
