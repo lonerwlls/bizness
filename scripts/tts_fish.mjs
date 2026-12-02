@@ -2,6 +2,7 @@
 // node scripts/tts_fish.mjs sample <out.mp3> <voice> "текст"
 // node scripts/tts_fish.mjs full <public_dir> <ts_out> <script.txt> <voice>   → <public_dir>/voice.mp3 + <ts_out> (VOICE)
 // <voice> — ID модели голоса или ссылка вида https://fish.audio/m/<id>/
+// Короткий вызов: node scripts/tts_fish.mjs <text.txt> <out.mp3> [reference_id] → scripts/tts_fish_simple.mjs
 // Переменные: FISH_MODEL (по умолчанию s1), FISH_SPEED (1.0), FISH_LANG (en по умолчанию / ru — для распознавания таймингов).
 import fs from "fs";
 import path from "path";
@@ -38,7 +39,10 @@ const chunks = (text, max = 1200) => {
 };
 
 const [mode, ...a] = process.argv.slice(2);
-if (mode === "sample") {
+if (mode !== "sample" && mode !== "full") {
+  // старый короткий вызов из основной ветки: node scripts/tts_fish.mjs <text.txt> <out.mp3> [reference_id]
+  await import("./tts_fish_simple.mjs");
+} else if (mode === "sample") {
   const [out, voice, text] = a;
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, await tts(voice, text));
