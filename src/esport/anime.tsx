@@ -4,7 +4,7 @@ import React from "react";
 
 export type Expr = "neutral" | "sad" | "hurt" | "angry" | "stern" | "laugh" | "shocked" | "focus" | "sneak" | "smirk" | "joy" | "cry" | "smile" | "determined" | "sleep" | "tired";
 export type Hair = "spiky" | "short" | "long" | "messy" | "emo";
-export type Pose = "down" | "desk" | "cord" | "crossed" | "point" | "belly" | "phone" | "trophy" | "fist" | "run" | "give" | "rifle" | "salute" | "reach" | "paper" | "crumple" | "carry" | "stir";
+export type Pose = "down" | "desk" | "cord" | "crossed" | "point" | "belly" | "phone" | "trophy" | "fist" | "run" | "give" | "rifle" | "salute" | "reach" | "paper" | "crumple" | "carry" | "stir" | "lips" | "wag";
 
 export type Look = {
   skin: string; skinSh: string;
@@ -250,6 +250,8 @@ export const AnimeChar: React.FC<P> = (p) => {
   if (pose === "crumple") { armL = [shoulderL, [-262, 560], [-268, 760]]; armR = [shoulderR, [280, 460], [120, 380]]; }
   if (pose === "carry") { armL = [shoulderL, [-230, 520], [-80, 560]]; armR = [shoulderR, [230, 520], [80, 560]]; }
   if (pose === "stir") { armL = [shoulderL, [-262, 560], [-268, 760]]; armR = [shoulderR, [300, 520], [200 + 30 * Math.sin(t / 3), 640 + 14 * Math.cos(t / 3)]]; }
+  if (pose === "lips") armR = [shoulderR, [240, 300], [70, 120]];
+  if (pose === "wag") armR = [shoulderR, [330, 260], [300 + 25 * Math.sin(t / 2.5), 40]];
   if (pose === "point") armR = [shoulderR, [330, 470], [430 + 10 * Math.sin(t / 4), 380]];
   if (pose === "cord") armR = [shoulderR, [270, 520 - cord * 60], [150, 420 - cord * 120]];
   const handR = armR[armR.length - 1];
@@ -329,7 +331,7 @@ export const AnimeChar: React.FC<P> = (p) => {
           ) : null}
           {p.children}
           <Arm pts={armL} look={look} />
-          {pose !== "cord" ? <Arm pts={armR} look={look} /> : null}
+          {pose !== "cord" && pose !== "lips" ? <Arm pts={armR} look={look} /> : null}
         </g>
         {p.legs?.mode === "sit" ? legEl : null}
         {/* шея */}
@@ -405,6 +407,15 @@ export const AnimeChar: React.FC<P> = (p) => {
             </g>
           ) : null}
         </g>
+        {pose === "lips" ? (
+          <g>
+            <Arm pts={armR} look={look} />
+            <g transform={`translate(${handR[0] - 30},${handR[1] - 4}) rotate(-35)`}>
+              <rect x={-12} y={-60} width={24} height={70} rx={6} fill="#c8a84a" stroke={INK} strokeWidth={4} />
+              <path d="M -10,-60 L -10,-84 L 10,-72 L 10,-60 Z" fill="#d83a5a" stroke={INK} strokeWidth={4} />
+            </g>
+          </g>
+        ) : null}
         {pose === "cord" ? (
           <g>
             <Arm pts={armR} look={look} />
