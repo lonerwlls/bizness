@@ -31,12 +31,11 @@ export const PropDefs: React.FC = () => (
     <linearGradient id="plank" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stopColor="#5a4028" /><stop offset="0.5" stopColor="#6e5032" /><stop offset="1" stopColor="#4a3420" />
     </linearGradient>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor="#f6c27a" /><stop offset="0.6" stopColor="#f0a060" /><stop offset="1" stopColor="#d88a58" />
-    </linearGradient>
+    {(["sunset", "summer", "dusk", "grey"] as const).map((m) => <linearGradient key={m} id={`sky_${m}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={SKY[m][0]} /><stop offset="1" stopColor={SKY[m][1]} /></linearGradient>)}
     <linearGradient id="jerry" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stopColor="#c8302a" /><stop offset="0.4" stopColor="#e04a3a" /><stop offset="1" stopColor="#6a1210" />
     </linearGradient>
+    <clipPath id="carBodyC"><path d="M 18,-118 L 0,-170 L 4,-300 L 60,-338 L 470,-362 L 604,-522 L 1000,-532 L 1150,-384 L 1440,-364 L 1482,-334 L 1480,-182 L 1462,-118 Z" /></clipPath>
     <filter id="gs4"><feGaussianBlur stdDeviation="4" /></filter>
     <filter id="gs10"><feGaussianBlur stdDeviation="10" /></filter>
     <filter id="gs24"><feGaussianBlur stdDeviation="24" /></filter>
@@ -49,14 +48,16 @@ export const PropDefs: React.FC = () => (
 
 // ---------- «Москвич»: x — передний бампер, y — пол ----------
 const BODY = "M 18,-118 L 0,-170 L 4,-300 L 60,-338 L 470,-362 L 604,-522 L 1000,-532 L 1150,-384 L 1440,-364 L 1482,-334 L 1480,-182 L 1462,-118 Z";
-export const Car: React.FC<{ x: number; dust?: number; lights?: number }> = ({ x, dust = 0, lights = 0 }) => (
-  <g transform={`translate(${x} ${FLOOR})`}>
+export const Car: React.FC<{ x: number; dust?: number; lights?: number; glass?: number; hood?: number; dy?: number; rust?: number; gleam?: number; inside?: React.ReactNode }> = ({ x, dust = 0, lights = 0, glass = 1, hood = 0, dy = 0, rust = 0, gleam = -1, inside }) => (
+  <g transform={`translate(${x} ${FLOOR + dy})`}>
+    {inside}
     <ellipse cx={740} cy={6} rx={820} ry={40} fill="#000" opacity={0.6} filter="url(#gs10)" />
     {/* кузов */}
     <path d={BODY} fill="url(#carPaint)" stroke="#1a0606" strokeWidth={5} />
     {/* окна */}
-    <path d="M 492,-372 L 612,-506 L 784,-512 L 784,-376 Z" fill="url(#carGlass)" stroke="#2a2a2a" strokeWidth={5} />
-    <path d="M 806,-376 L 806,-512 L 990,-514 L 1112,-380 Z" fill="url(#carGlass)" stroke="#2a2a2a" strokeWidth={5} />
+    <path d="M 492,-372 L 612,-506 L 784,-512 L 784,-376 Z" fill="url(#carGlass)" opacity={glass} stroke="#2a2a2a" strokeWidth={5} />
+    <path d="M 806,-376 L 806,-512 L 990,-514 L 1112,-380 Z" fill="url(#carGlass)" opacity={glass} stroke="#2a2a2a" strokeWidth={5} />
+    {glass < 1 && <><path d="M 492,-372 L 612,-506 L 784,-512 L 784,-376 Z" fill="#8a9aaa" opacity={0.18} /><path d="M 492,-372 L 612,-506 L 784,-512 L 784,-376 Z" fill="none" stroke="#2a2a2a" strokeWidth={5} /></>}
     <path d="M 540,-390 L 630,-490 L 660,-490 L 570,-390 Z" fill="#fff" opacity={0.18} />
     <path d="M 840,-390 L 860,-500 L 890,-500 L 870,-390 Z" fill="#fff" opacity={0.12} />
     {/* двери, ручки, молдинг */}
@@ -87,6 +88,37 @@ export const Car: React.FC<{ x: number; dust?: number; lights?: number }> = ({ x
     ))}
     {/* пыль на краске */}
     {dust > 0 && <path d={BODY} fill="#c8c0a8" opacity={dust * 0.25} />}
+    {/* ржавчина */}
+    {rust > 0 && <g opacity={rust}>
+      {[[120, -150, 70, 40], [380, -140, 50, 30], [700, -160, 90, 36], [1040, -150, 60, 30], [1300, -170, 80, 44], [1420, -320, 40, 30], [260, -320, 60, 20], [900, -360, 70, 16]].map(([cx, cy, rx, ry], i) => (
+        <g key={i}><ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#6a3a1a" filter="url(#gs4)" /><ellipse cx={cx + 6} cy={cy + 4} rx={rx * 0.6} ry={ry * 0.6} fill="#8a4a1a" opacity={0.8} /></g>
+      ))}
+      <path d={BODY} fill="#5a4a3a" opacity={0.25} />
+    </g>}
+    {/* блеск по кузову (чистая, свежая краска) */}
+    {gleam >= 0 && gleam <= 1 && <g clipPath="url(#carBodyC)"><rect x={-200 + gleam * 1900} y={-560} width={120} height={600} fill="#fff" opacity={0.55} transform={`skewX(-20)`} filter="url(#gs10)" /></g>}
+    {/* открытый капот: поворот вокруг петли у лобового стекла */}
+    {hood > 0 && <g transform={`rotate(${hood * 52} 470 -362)`}>
+      <path d="M 60,-338 L 470,-362 L 470,-344 L 62,-322 Z" fill="url(#carPaint)" stroke="#1a0606" strokeWidth={5} />
+    </g>}
+  </g>
+);
+/** моторный отсек (виден, когда капот открыт) */
+export const Engine: React.FC<{ x: number; smoke?: number }> = ({ x, smoke = 0 }) => (
+  <g transform={`translate(${x} ${FLOOR})`}>
+    <path d="M 40,-336 L 470,-360 L 470,-300 L 40,-290 Z" fill="#141210" />
+    <rect x={150} y={-390} width={170} height={70} rx={10} fill="#4a4e54" stroke="#14161a" strokeWidth={4} />
+    <ellipse cx={235} cy={-394} rx={70} ry={20} fill="url(#chrome)" stroke="#14161a" strokeWidth={3} />
+    <rect x={360} y={-384} width={70} height={50} fill="#3a3e44" stroke="#14161a" strokeWidth={3} />
+    <path d="M 100,-350 q 40,-40 90,-20" stroke="#1a1a1a" strokeWidth={10} fill="none" />
+    {smoke > 0 && [0, 1, 2].map((k) => <circle key={k} cx={235 + (k - 1) * 50} cy={-430 - smoke * 160 - k * 30} r={40 + smoke * 90} fill="#8a8a8a" opacity={(1 - smoke) * 0.55} filter="url(#gs10)" />)}
+  </g>
+);
+/** дым из выхлопной трубы: t 0..1 */
+export const Exhaust: React.FC<{ x: number; t: number; dark?: boolean }> = ({ x, t, dark }) => (
+  <g transform={`translate(${x + 1480} ${FLOOR - 130})`}>
+    <rect x={-20} y={-8} width={40} height={16} rx={6} fill="#2a2a2a" />
+    {t > 0 && t < 1 && [0, 1, 2].map((k) => <circle key={k} cx={40 + t * 260 + k * 40} cy={-t * 80 - k * 20} r={30 + t * 120 + k * 10} fill={dark ? "#2a2826" : "#9a9890"} opacity={(1 - t) * (dark ? 0.7 : 0.4)} filter="url(#gs10)" />)}
   </g>
 );
 
@@ -139,10 +171,13 @@ const Plank: React.FC<{ x: number; y: number; w: number; h: number; dark?: numbe
 );
 
 /** вид снаружи сквозь ворота: вечерний двор */
-export const Outside: React.FC<{ f: number }> = ({ f }) => (
+export type Mood = "sunset" | "summer" | "dusk" | "grey";
+const SKY: Record<Mood, [string, string]> = { sunset: ["#f6c27a", "#d88a58"], summer: ["#9ac8e8", "#e8f0d0"], dusk: ["#3a3a6a", "#c86a4a"], grey: ["#8a9098", "#b8bcc0"] };
+export const Outside: React.FC<{ f: number; mood?: Mood }> = ({ f, mood = "sunset" }) => (
   <g>
-    <rect x={GATE.x0} y={GATE.y0} width={GATE.x1 - GATE.x0} height={FLOOR - GATE.y0} fill="url(#sky)" />
-    <circle cx={760} cy={GATE.y0 + 200} r={60} fill="#fff4d0" opacity={0.9} filter="url(#gs4)" />
+    <rect x={GATE.x0} y={GATE.y0} width={GATE.x1 - GATE.x0} height={FLOOR - GATE.y0} fill={`url(#sky_${mood})`} />
+    {mood === "sunset" && <circle cx={760} cy={GATE.y0 + 200} r={60} fill="#fff4d0" opacity={0.9} filter="url(#gs4)" />}
+    {mood === "dusk" && <circle cx={640} cy={GATE.y0 + 480} r={70} fill="#ff9a60" opacity={0.9} filter="url(#gs4)" />}
     {/* дальний лес и забор */}
     <path d={`M ${GATE.x0},${FLOOR - 300} q 80,-60 160,-20 q 100,-70 200,-10 q 120,-60 240,0 q 80,-40 200,0 L ${GATE.x1},${FLOOR} L ${GATE.x0},${FLOOR} Z`} fill="#5a6a4a" opacity={0.9} />
     {Array.from({ length: 16 }).map((_, i) => <rect key={i} x={GATE.x0 + i * 52} y={FLOOR - 260} width={34} height={160} fill="#7a6040" />)}
@@ -156,7 +191,7 @@ export const Outside: React.FC<{ f: number }> = ({ f }) => (
       const x = GATE.x0 + i * 20, sw = Math.sin(f / 22 + i) * 4;
       return <path key={i} d={`M ${x},${FLOOR} q ${sw},-30 ${sw * 2 + 4},-${50 + (i * 7) % 30}`} stroke="#6a8a3a" strokeWidth={5} fill="none" />;
     })}
-    <rect x={GATE.x0} y={GATE.y0} width={GATE.x1 - GATE.x0} height={FLOOR - GATE.y0} fill="#ffb060" opacity={0.15} />
+    <rect x={GATE.x0} y={GATE.y0} width={GATE.x1 - GATE.x0} height={FLOOR - GATE.y0} fill={mood === "grey" ? "#606a78" : mood === "dusk" ? "#3a2a5a" : "#ffb060"} opacity={mood === "summer" ? 0.05 : 0.18} />
   </g>
 );
 
@@ -241,3 +276,62 @@ export const GateLeaf: React.FC<{ side: "L" | "R"; open: number; rattle?: number
     </g>
   );
 };
+
+export const CAL = { x: 1250, y: 820 };
+/** отрывной календарь на стене: год + листок, который переворачивается (flip 0..1) */
+export const Calendar: React.FC<{ year: number; flip?: number }> = ({ year, flip = 0 }) => (
+  <g transform={`translate(${CAL.x} ${CAL.y})`}>
+    <rect x={-80} y={-110} width={160} height={210} fill="#e8e0cc" stroke="#2a2620" strokeWidth={4} />
+    <rect x={-80} y={-110} width={160} height={46} fill="#a82a22" />
+    <text x={0} y={-76} textAnchor="middle" fontFamily="Montserrat, Arial" fontWeight={900} fontSize={28} fill="#fff">ГОД</text>
+    <text x={0} y={40} textAnchor="middle" fontFamily="Montserrat, Arial" fontWeight={900} fontSize={58} fill="#2a2620">{year}</text>
+    {flip > 0 && <g transform={`translate(0 -64) scale(1 ${1 - flip}) translate(0 64)`}><rect x={-80} y={-64} width={160} height={164} fill="#f4ecd8" stroke="#2a2620" strokeWidth={3} /><text x={0} y={40} textAnchor="middle" fontFamily="Montserrat, Arial" fontWeight={900} fontSize={58} fill="#2a2620">{year - 1}</text></g>}
+    <circle cx={0} cy={-122} r={8} fill="#2a2620" />
+  </g>
+);
+/** табурет; сиденье на высоте ~0.45 м */
+export const Stool: React.FC<{ x: number; small?: boolean }> = ({ x, small }) => {
+  const h = small ? 120 : 165, w = small ? 120 : 160;
+  return (
+    <g transform={`translate(${x} ${FLOOR})`}>
+      <ellipse cx={0} cy={4} rx={w * 0.7} ry={14} fill="#000" opacity={0.5} filter="url(#gs4)" />
+      <rect x={-w / 2} y={-h} width={w} height={22} rx={4} fill="url(#plank)" stroke="#1a1008" strokeWidth={4} />
+      <rect x={-w / 2 + 10} y={-h + 22} width={14} height={h - 22} fill="#3a2614" />
+      <rect x={w / 2 - 24} y={-h + 22} width={14} height={h - 22} fill="#3a2614" />
+      <rect x={-w / 2 + 10} y={-h * 0.4} width={w - 20} height={10} fill="#3a2614" />
+    </g>
+  );
+};
+export const STOOL_H = 165;
+/** деревянный ящик (на нём стоит мальчик) */
+export const Crate: React.FC<{ x: number }> = ({ x }) => (
+  <g transform={`translate(${x} ${FLOOR})`}>
+    <rect x={-90} y={-150} width={180} height={150} fill="url(#plank)" stroke="#1a1008" strokeWidth={4} />
+    <path d="M -90,-75 L 90,-75 M -90,-150 L 90,0" stroke="#3a2614" strokeWidth={8} />
+  </g>
+);
+export const CRATE_H = 150;
+/** кепка деда (лежит на табурете) */
+export const CapProp: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M -60,0 C -66,-30 -40,-56 0,-58 C 44,-56 68,-30 62,0 Z" fill="#4a4640" stroke="#16140f" strokeWidth={3} />
+    <path d="M 30,-4 C 60,-10 90,-6 100,2 C 80,8 50,8 30,4 Z" fill="#3a3630" stroke="#16140f" strokeWidth={3} />
+    <circle cx={0} cy={-56} r={5} fill="#3a3630" />
+  </g>
+);
+/** кнопочный телефон (в руке деда, единицы персонажа) */
+export const OldPhone: React.FC = () => (
+  <g transform="rotate(-20) translate(-40 -150)">
+    <rect x={-50} y={-110} width={100} height={220} rx={18} fill="#2a2c30" stroke="#0a0a0a" strokeWidth={5} />
+    <rect x={-36} y={-90} width={72} height={60} fill="#9ac0a0" />
+    {[0, 1, 2].map((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={-34 + c * 24} y={-10 + r * 26} width={18} height={16} rx={3} fill="#6a6e74" />))}
+  </g>
+);
+/** ящик с новыми поршнями */
+export const PistonBox: React.FC<{ x: number }> = ({ x }) => (
+  <g transform={`translate(${x} ${FLOOR})`}>
+    <path d="M -110,0 L -110,-100 L 110,-100 L 110,0 Z" fill="#b89a6a" stroke="#3a2a14" strokeWidth={4} />
+    {[-60, 0, 60].map((dx) => <g key={dx}><rect x={dx - 24} y={-150} width={48} height={60} rx={6} fill="url(#chrome)" stroke="#2a2a2a" strokeWidth={3} /><ellipse cx={dx} cy={-150} rx={24} ry={7} fill="#e8eaec" /></g>)}
+    <path d="M -110,-100 L -80,-130 L 130,-130 L 110,-100" fill="#c8aa7a" stroke="#3a2a14" strokeWidth={4} />
+  </g>
+);
