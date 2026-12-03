@@ -9,10 +9,10 @@ const FPS = 30;
 export const AK1_FRAMES = Math.ceil(E.total * FPS);
 const BL = "#7fb6ff";
 
-const Helmet: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+export const Helmet: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
   <path transform={`translate(${x},${y}) scale(${s})`} d="M-38 4 C-38 -40 38 -40 38 4 L44 8 L-44 8 Z" fill="#5d6b4a" stroke="#c9d39a" strokeWidth={4} />
 );
-const Rifle: React.FC<{ c?: string; label: string }> = ({ c = OR, label }) => (
+export const Rifle: React.FC<{ c?: string; label: string }> = ({ c = OR, label }) => (
   <Scene h={300}>
     <g transform="translate(120,150)" fill={c}>
       <rect x={0} y={-22} width={420} height={44} rx={10} /><rect x={420} y={-12} width={260} height={24} rx={6} />
@@ -21,13 +21,13 @@ const Rifle: React.FC<{ c?: string; label: string }> = ({ c = OR, label }) => (
     <text x={468} y={270} textAnchor="middle" fontFamily={F} fontWeight={900} fontSize={52} fill="#fff">{label}</text>
   </Scene>
 );
-const Big: React.FC<{ f: number; t: number; n: string; c: string; sub: string }> = ({ f, t, n, c, sub }) => (
+export const Big: React.FC<{ f: number; t: number; n: string; c: string; sub: string }> = ({ f, t, n, c, sub }) => (
   <div style={{ textAlign: "center" }}>
     <div style={{ fontSize: 180, fontWeight: 900, color: c, lineHeight: 1, transform: `scale(${0.6 + 0.4 * pop(f, t)})` }}>{n}</div>
     <div style={{ fontSize: 36, fontWeight: 800 }}>{sub}</div>
   </div>
 );
-const Stamp: React.FC<{ f: number; t: number; text: string; c: string }> = ({ f, t, text, c }) => (
+export const Stamp: React.FC<{ f: number; t: number; text: string; c: string }> = ({ f, t, text, c }) => (
   <div style={{ textAlign: "center", marginTop: 14 }}>
     <span style={{ display: "inline-block", border: `6px solid ${c}`, borderRadius: 12, padding: "6px 26px", fontSize: 56, fontWeight: 900, color: c, transform: `rotate(-6deg) scale(${0.5 + 0.5 * pop(f, t)})`, opacity: pop(f, t) }}>{text}</span>
   </div>
