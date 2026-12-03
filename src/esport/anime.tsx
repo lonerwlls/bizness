@@ -4,7 +4,7 @@ import React from "react";
 
 export type Expr = "neutral" | "sad" | "hurt" | "angry" | "stern" | "laugh" | "shocked" | "focus" | "sneak" | "smirk" | "joy" | "cry" | "smile" | "determined" | "sleep" | "tired";
 export type Hair = "spiky" | "short" | "long" | "messy" | "emo";
-export type Pose = "down" | "desk" | "cord" | "crossed" | "point" | "belly" | "phone" | "trophy" | "fist" | "run" | "give" | "rifle" | "salute" | "reach" | "paper" | "crumple" | "carry" | "stir" | "lips" | "wag" | "pat" | "spray" | "gel";
+export type Pose = "down" | "desk" | "cord" | "crossed" | "point" | "belly" | "phone" | "trophy" | "fist" | "run" | "give" | "rifle" | "salute" | "reach" | "paper" | "crumple" | "carry" | "stir" | "lips" | "wag" | "pat" | "spray" | "gel" | "wave2" | "eat";
 
 export type Look = {
   skin: string; skinSh: string;
@@ -255,6 +255,8 @@ export const AnimeChar: React.FC<P> = (p) => {
   if (pose === "pat") armR = [shoulderR, [380, 560], [470 + 14 * Math.sin(t / 4), 880]];
   if (pose === "spray") armR = [shoulderR, [380, 430], [190, 260 + 6 * Math.sin(t / 1.5)]];
   if (pose === "gel") armR = [shoulderR, [360, 60], [110 + 30 * Math.sin(t / 3), -250]];
+  if (pose === "wave2") { armL = [shoulderL, [-340, 80], [-300 - 40 * Math.sin(t / 2.2), -230]]; armR = [shoulderR, [340, 80], [300 + 40 * Math.sin(t / 2.2), -230]]; }
+  if (pose === "eat") armR = [shoulderR, [260, 420], [70, 190]];
   if (pose === "point") armR = [shoulderR, [330, 470], [430 + 10 * Math.sin(t / 4), 380]];
   if (pose === "cord") armR = [shoulderR, [270, 520 - cord * 60], [150, 420 - cord * 120]];
   const handR = armR[armR.length - 1];
@@ -334,7 +336,7 @@ export const AnimeChar: React.FC<P> = (p) => {
           ) : null}
           {p.children}
           <Arm pts={armL} look={look} />
-          {pose !== "cord" && pose !== "lips" && pose !== "spray" && pose !== "gel" ? <Arm pts={armR} look={look} /> : null}
+          {pose !== "cord" && pose !== "lips" && pose !== "spray" && pose !== "gel" && pose !== "eat" ? <Arm pts={armR} look={look} /> : null}
         </g>
         {p.legs?.mode === "sit" ? legEl : null}
         {/* шея */}
@@ -422,7 +424,7 @@ export const AnimeChar: React.FC<P> = (p) => {
             </g>
           </g>
         ) : null}
-        {pose === "gel" ? <Arm pts={armR} look={look} /> : null}
+        {pose === "gel" || pose === "eat" ? <Arm pts={armR} look={look} /> : null}
         {pose === "lips" ? (
           <g>
             <Arm pts={armR} look={look} />
