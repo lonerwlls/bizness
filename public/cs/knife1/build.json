@@ -1,0 +1,6 @@
+{"id": "knife1", "gapAt": 4.1, "gap": 2.2, "adVoice": 23.7,
+ "beats": {"how": 2.7, "units": "скорость", "knife": 7.5, "max": "это", "ak": 11.5, "m4": 14.1, "deagle": "диглом", "pct": "выходит", "race": "пока",
+           "pros": "поэтому", "draw0": 31.2, "but": 33.8, "draw": "достать", "meet": "если", "q": 42.3, "tag": "пиши"},
+ "sfx": {"pop": ["how", "units", "ak", "m4", "deagle", "race", "pros", "draw0", "draw", "q", "tag"], "hit": ["but", "max"], "ding": ["knife", "pct"], "buzz": ["meet"]},
+ "bg": [["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw4/hq/m_5935.mp4", 0.0, 4.1], ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw6/hq/m_18390.mp4", 30.0, 2.2], ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw5/hq/m_7900.mp4", 22.0, 11.7],
+        ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw4/hq/m_5935.mp4", 5.0, 12.0], ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw6/hq/m_1760.mp4", 20.0, 19.0]]}
