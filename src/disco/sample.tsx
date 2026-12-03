@@ -103,7 +103,7 @@ export const Kitchen: React.FC<{ f: number; night?: number; lamp?: number; clock
 };
 
 /** тарелка с полотенцем в руках (поза carry): hx,hy — середина между кистями в мире */
-const Plate: React.FC<{ x: number; y: number; s: number; wipe: number }> = ({ x, y, s, wipe }) => (
+export const Plate: React.FC<{ x: number; y: number; s: number; wipe: number }> = ({ x, y, s, wipe }) => (
   <g transform={`translate(${x},${y}) scale(${s})`}>
     <ellipse cx={0} cy={0} rx={170} ry={60} fill="#f6f4ee" stroke={INK} strokeWidth={8} />
     <ellipse cx={0} cy={0} rx={110} ry={36} fill="none" stroke="#7aa0c8" strokeWidth={6} />
@@ -233,7 +233,7 @@ const Bathroom: React.FC<{ f: number }> = ({ f }) => (
   </g>
 );
 /** облачко пара/одеколона */
-const Puff: React.FC<{ x: number; y: number; r: number; o: number; c?: string }> = ({ x, y, r, o, c = "#e8f4ff" }) => (
+export const Puff: React.FC<{ x: number; y: number; r: number; o: number; c?: string }> = ({ x, y, r, o, c = "#e8f4ff" }) => (
   <g opacity={o}>
     {[[0, 0, 1], [-0.6, 0.2, 0.7], [0.6, 0.15, 0.75], [0.1, -0.45, 0.65]].map(([dx, dy, k], i) => <circle key={i} cx={x + dx * r} cy={y + dy * r} r={r * k} fill={c} style={{ filter: `blur(${r / 6}px)` }} />)}
   </g>
@@ -333,7 +333,7 @@ const Shoes = (f: number) => {
 };
 
 // ---------- H. Дискотека: зал, лучи, шар, толпа ----------
-const DCOL = ["#ff4a8a", "#4ae0ff", "#b06aff", "#ffd04a", "#4aff8a"];
+export const DCOL = ["#ff4a8a", "#4ae0ff", "#b06aff", "#ffd04a", "#4aff8a"];
 export const DiscoHall: React.FC<{ f: number; flash?: number; slow?: number }> = ({ f, flash = 0, slow = 0 }) => {
   const beat = Math.floor(f / 8);
   return (
@@ -381,11 +381,11 @@ const DANCER_LOOKS: Look[] = [
   { ...TEEN, top: "#3ab0c8", topSh: "#22809a", hairStyle: "spiky", hair: "#4a2a1a" },
 ];
 const DPOSES: Pose[] = ["trophy", "fist", "down", "point", "trophy", "salute"];
-export const Crowd: React.FC<{ g: number; slow?: number; n?: number }> = ({ g, slow = 0, n = 9 }) => (
+export const Crowd: React.FC<{ g: number; slow?: number; n?: number; x0?: number }> = ({ g, slow = 0, n = 9, x0 = -1300 }) => (
   <g>
     {Array.from({ length: n }).map((_, i) => {
       const row = i % 3, s = 0.36 + row * 0.04;
-      const x = -1300 + i * 300 + (row - 1) * 60;
+      const x = x0 + i * 300 + (row - 1) * 60;
       const bob = Math.abs(Math.sin((g + i * 5) / (4 + slow * 6))) * 40 * (1 - slow * 0.7);
       const pose = slow > 0.5 ? "down" : DPOSES[(i + Math.floor(g / 12)) % DPOSES.length];
       return <AnimeChar key={i} id={"dc" + i} look={DANCER_LOOKS[i % DANCER_LOOKS.length]} x={x} y={standY(s) + 60 * (2 - row) - bob} s={s} t={g + i * 11} legs={{ ph: 0, mode: "stand" }} pose={pose} expr={i % 2 ? "joy" : "laugh"} gaze={[i % 2 ? 0.5 : -0.5, 0]} side={i % 2 ? 0.4 : -0.4} rim={DCOL[i % 5]} rimW={3} />;
