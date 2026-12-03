@@ -21,16 +21,16 @@ const Hud = WarmHud;
 const sp = (g: number, k = 4, a = 8) => -Math.abs(Math.sin(g / k)) * a; // подпрыгивание при ходьбе
 
 // ---------- персонажи ----------
-const BOY: Look = { ...KID, top: "#5aa05a", topSh: "#3a7a3a", pants: "#3a4a7a", pantsSh: "#24305a" };
+export const BOY: Look = { ...KID, top: "#5aa05a", topSh: "#3a7a3a", pants: "#3a4a7a", pantsSh: "#24305a" };
 // бабушка: платок (красный в горошек — «длинные волосы» цвета платка), вязаная кофта, юбка
-const GRAN: Look = {
+export const GRAN: Look = {
   skin: "#eec6a6", skinSh: "#d0a084", hair: "#c8403a", hairSh: "#962a26", hairStyle: "long",
   top: "#6a7aa8", topSh: "#4a5a86", iris: "#5a4a3a", adult: true, bags: true, pants: "#5a4a5a", pantsSh: "#3a2e3a", shoe: "#3a2a20",
 };
 const ADULT: Look = { ...BOY, adult: true, stubble: true, hairStyle: "short", top: "#4a5a6a", topSh: "#34404c", pants: "#2a2a34", pantsSh: "#16161e", shoe: "#3a3030" };
 
 /** белые горошины на платке — поверх головы бабушки (в координатах персонажа) */
-const Dots: React.FC<{ x: number; y: number; s: number; mirror?: boolean }> = ({ x, y, s }) => (
+export const Dots: React.FC<{ x: number; y: number; s: number; mirror?: boolean }> = ({ x, y, s }) => (
   <g transform={`translate(${x},${y}) scale(${s})`} opacity={0.85}>
     {[[-120, -120], [-40, -170], [50, -165], [125, -110], [-150, -20], [150, -30], [-160, 80], [160, 70]].map(([a, b], i) => <circle key={i} cx={a} cy={b} r={11} fill="#fff6e8" />)}
   </g>
