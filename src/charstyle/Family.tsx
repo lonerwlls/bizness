@@ -4,9 +4,9 @@
 import React, { useMemo } from "react";
 import { mulberry } from "./components/rand";
 
-const CX = 540;
-type Pt = [number, number];
-const smoothClosed = (pts: Pt[]) => {
+export const CX = 540;
+export type Pt = [number, number];
+export const smoothClosed = (pts: Pt[]) => {
   const n = pts.length;
   let d = `M${pts[0][0]} ${pts[0][1]}`;
   for (let i = 0; i < n; i++) {
@@ -17,22 +17,22 @@ const smoothClosed = (pts: Pt[]) => {
   }
   return d + " Z";
 };
-const mirrorPts = (half: Pt[]): Pt[] => {
+export const mirrorPts = (half: Pt[]): Pt[] => {
   const right = half.map(([x, y]) => [CX + x, y] as Pt);
   const left = half.slice(1, -1).reverse().map(([x, y]) => [CX - x, y] as Pt);
   return [...right, ...left];
 };
-const mirror = (half: Pt[]) => smoothClosed(mirrorPts(half));
+export const mirror = (half: Pt[]) => smoothClosed(mirrorPts(half));
 const soft = (id: string, s: number) => (
   <filter id={id} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={s} /></filter>
 );
-const Wr: React.FC<{ d: string; w?: number; o?: number; c?: string }> = ({ d, w = 2.6, o = 0.75, c = "#6b3d2e" }) => (
+export const Wr: React.FC<{ d: string; w?: number; o?: number; c?: string }> = ({ d, w = 2.6, o = 0.75, c = "#6b3d2e" }) => (
   <>
     <path d={d} stroke={c} strokeWidth={w} strokeLinecap="round" fill="none" opacity={o * 0.55} />
     <path d={d} stroke={c} strokeWidth={w * 0.5} strokeLinecap="round" fill="none" opacity={o} />
   </>
 );
-const SkinFilters: React.FC<{ p: string; seed: number }> = ({ p, seed }) => (
+export const SkinFilters: React.FC<{ p: string; seed: number }> = ({ p, seed }) => (
   <>
     {soft(p + "b40", 40)}{soft(p + "b28", 28)}{soft(p + "b18", 18)}{soft(p + "b10", 10)}{soft(p + "b4", 4)}{soft(p + "b2", 2)}
     <filter id={p + "tex"} x="0" y="0" width="100%" height="100%">
@@ -49,7 +49,7 @@ const SkinFilters: React.FC<{ p: string; seed: number }> = ({ p, seed }) => (
 export type FamProps = { blink?: number; mouth?: number; look?: number; smile?: number; frame?: number; fear?: number };
 
 // глаз: миндаль, радужка с ободком, блик, тень века, нависающая складка
-const Eye: React.FC<{ id: string; x: number; y: number; w: number; h: number; iris: string; irisR: number; ring: string; lid: string; look: number; lashes?: boolean; smile?: number; fold?: number; line: string }> = ({ id, x, y, w, h, iris, irisR, ring, lid, look, lashes, smile = 0, fold = 1, line }) => {
+export const Eye: React.FC<{ id: string; x: number; y: number; w: number; h: number; iris: string; irisR: number; ring: string; lid: string; look: number; lashes?: boolean; smile?: number; fold?: number; line: string }> = ({ id, x, y, w, h, iris, irisR, ring, lid, look, lashes, smile = 0, fold = 1, line }) => {
   const lo = smile * 6; // при улыбке нижнее веко поднимается
   const eye = `M${x - w} ${y + 2} Q${x - w * 0.2} ${y - h - 6} ${x + w * 0.96} ${y - 2} Q${x + w * 0.1} ${y + h * 0.7 + 4 - lo} ${x - w} ${y + 2} Z`;
   return (

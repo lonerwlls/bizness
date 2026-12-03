@@ -4,6 +4,7 @@
 // sit: 0 — стоит, 1 — сидит (вид спереди: верх опускается, колени выходят вперёд, голени вертикально).
 import React from "react";
 import { GrannyPortrait, BoyPortrait } from "./Family";
+import { GrandpaPortrait } from "./Grandpa";
 
 type P = [number, number];
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -401,6 +402,131 @@ export const BoyBody: React.FC<BoyBodyProps> = (p) => {
           <Hand u={u} at={aL[2].slice(0, 2) as P} ang={ang(eL, hL)} s={1.2} grip={p.gripL ?? 0} skin={B_SKIN} />
           <Hand u={u} at={aR[2].slice(0, 2) as P} ang={ang(eR, hR)} s={1.2} flip grip={p.gripR ?? 0} skin={B_SKIN} />
         </g>
+      </FigSvg>
+    </>
+  );
+};
+
+// ============================== ДЕД ==============================
+export const GRANDPA_FOOT = 5800;
+export type GrandpaBodyProps = Omit<GrannyBodyProps, "apron">;
+const D_SKIN: [string, string, string] = ["#d4a086", "#a8705a", "#643a2c"];
+export const GrandpaBody: React.FC<GrandpaBodyProps> = (p) => {
+  const { u, frame, sit = 0, silhouette } = p;
+  const F = GRANDPA_FOOT;
+  const D = sit * 1100;
+  const SL: P = [214, 1880 + D], SR: P = [866, 1880 + D];
+  const restL: P = [140, 3420 + D], restR: P = [940, 3420 + D];
+  const lapL: P = [330, 4300], lapR: P = [750, 4300];
+  const hL = p.handL ?? lp(restL, lapL, sit), hR = p.handR ?? lp(restR, lapR, sit);
+  const UA = 800, FA = 740;
+  const eL = ik(SL, hL, UA, FA, 1), eR = ik(SR, hR, UA, FA, -1);
+  const ang = (e: P, h: P) => (Math.atan2(h[1] - e[1], h[0] - e[0]) * 180) / Math.PI;
+  const fill = (c: string) => (silhouette ? "#000" : c);
+  // ноги в брюках
+  const leg = (side: number): [number, number, number][] => {
+    const X = (x: number) => (side < 0 ? x : 1080 - x);
+    const st: [number, number, number][] = [[X(390), 3150, 330], [X(400), 4380, 250], [X(410), 5150, 215], [X(418), 5660, 200]];
+    const se: [number, number, number][] = [[X(380), 4250, 360], [X(350), 4400, 330], [X(380), 5150, 225], [X(400), 5660, 205]];
+    return st.map((a, i) => [lerp(a[0], se[i][0], sit), lerp(a[1], se[i][1], sit), lerp(a[2], se[i][2], sit)]);
+  };
+  const legs = [leg(-1), leg(1)];
+  const hip = lerp(3060, 3060 + D, 1);
+  const pelvis = `M250 ${hip - 120} L830 ${hip - 120} L850 ${hip + 200 + sit * 60} L540 ${hip + 260 + sit * 60} L230 ${hip + 200 + sit * 60} Z`;
+  const jacketL: P[] = [[150, 1780 + D], [120, 2300 + D], [110, 2800 + D], [120, 3180 + D], [500, 3200 + D], [500, 1780 + D]];
+  const jacketR: P[] = jacketL.map(([x, y]) => [1080 - x, y]);
+  const panel = (pts: P[]) => `M${pts[0][0]} ${pts[0][1]} C${pts[0][0] - 8} ${pts[1][1] - 200} ${pts[1][0]} ${pts[1][1] - 120} ${pts[1][0]} ${pts[1][1]} C${pts[1][0]} ${pts[2][1] - 200} ${pts[2][0]} ${pts[2][1] - 200} ${pts[2][0]} ${pts[2][1]} L${pts[3][0]} ${pts[3][1]} Q${(pts[3][0] + pts[4][0]) / 2} ${pts[3][1] + 30} ${pts[4][0]} ${pts[4][1]} L${pts[5][0]} ${pts[5][1]} Z`;
+  const shirt = `M380 ${1780 + D} L700 ${1780 + D} L720 ${3100 + D} L360 ${3100 + D} Z`;
+  const sleeve = (S: P, E: P, H: P): [number, number, number][] => [[S[0], S[1], 220], [E[0], E[1], 185], [lerp(E[0], H[0], 0.84), lerp(E[1], H[1], 0.84), 160]];
+  const sL = sleeve(SL, eL, hL), sR = sleeve(SR, eR, hR);
+  const Arm = ({ s, side }: { s: [number, number, number][]; side: number }) => (
+    <g>
+      <path d={limb(s)} fill={fill(`url(#${u}jk)`)} stroke="#16140f" strokeWidth={5} />
+      {!silhouette && <path d={limbSide(s, side)} fill="#000" opacity={0.35} filter={`url(#${u}b14)`} />}
+      {!silhouette && <path d={limbSide(s, -side, 0.35)} fill="#fff" opacity={0.07} filter={`url(#${u}b14)`} />}
+      {!silhouette && <path d={`M${lerp(s[1][0], s[2][0], 0.8) - 60} ${lerp(s[1][1], s[2][1], 0.8)} l 120 0`} stroke="#2a2820" strokeWidth={6} opacity={0.6} />}
+    </g>
+  );
+  return (
+    <>
+      <FigSvg footY={F}>
+        <defs>
+          <Blurs u={u} />
+          <pattern id={`${u}jk`} width="24" height="24" patternUnits="userSpaceOnUse">
+            <rect width="24" height="24" fill="#5a5642" />
+            <path d="M0 6 L24 6 M0 18 L24 18" stroke="#46432f" strokeWidth={3} />
+          </pattern>
+          <pattern id={`${u}pl`} width="60" height="60" patternUnits="userSpaceOnUse">
+            <rect width="60" height="60" fill="#7a3a34" />
+            <rect x="0" y="22" width="60" height="14" fill="#2e3a5a" opacity={0.7} />
+            <rect x="22" y="0" width="14" height="60" fill="#2e3a5a" opacity={0.7} />
+          </pattern>
+          <linearGradient id={`${u}tr`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#2a2c34" /><stop offset="0.35" stopColor="#4a4e5a" /><stop offset="1" stopColor="#1a1c22" />
+          </linearGradient>
+          <linearGradient id={`${u}vol`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.12} /><stop offset="0.4" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={0.5} />
+          </linearGradient>
+          <radialGradient id={`${u}skin`} cx="40%" cy="35%" r="70%">
+            <stop offset="0" stopColor="#e6b89c" /><stop offset="0.6" stopColor={D_SKIN[0]} /><stop offset="1" stopColor={D_SKIN[1]} />
+          </radialGradient>
+          <linearGradient id={`${u}fade`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity={0} /><stop offset="1" stopColor="#fff" stopOpacity={1} />
+          </linearGradient>
+          <mask id={`${u}seam`} maskUnits="userSpaceOnUse" x={W0} y={0} width={W1 - W0} height={9000}>
+            <rect x={W0} y={1700 + D} width={W1 - W0} height={130} fill={`url(#${u}fade)`} />
+            <rect x={W0} y={1829 + D} width={W1 - W0} height={9000} fill="#fff" />
+          </mask>
+        </defs>
+        {legs.map((lg, i) => (
+          <g key={i}>
+            <path d={limb(lg)} fill={fill(`url(#${u}tr)`)} stroke="#0e0f12" strokeWidth={5} />
+            {!silhouette && <path d={limbSide(lg, i ? 1 : -1, 0.3)} fill="#000" opacity={0.35} filter={`url(#${u}b14)`} />}
+            {!silhouette && <path d={`M${lg[1][0]} ${lg[1][1] + 60} L${lg[2][0]} ${lg[2][1]}`} stroke="#6a6e7a" strokeWidth={6} opacity={0.4} />}
+            {!silhouette && sit > 0.3 && <ellipse cx={lg[1][0]} cy={lg[1][1] - 30} rx={130} ry={80} fill="#fff" opacity={0.12 * sit} filter={`url(#${u}b28)`} />}
+          </g>
+        ))}
+        {/* сапоги */}
+        {legs.map((lg, i) => {
+          const x = lg[3][0];
+          return (
+            <g key={"b" + i}>
+              <path d={`M${x - 120} ${F} C${x - 130} ${F - 120} ${x - 110} ${F - 280} ${x - 100} ${F - 330} L${x + 100} ${F - 330} C${x + 110} ${F - 280} ${x + 130} ${F - 120} ${x + 120} ${F} Z`} fill={fill("#1e1a16")} stroke="#0a0806" strokeWidth={5} />
+              {!silhouette && <path d={`M${x - 70} ${F - 300} C${x - 80} ${F - 200} ${x - 74} ${F - 100} ${x - 60} ${F - 30}`} stroke="#fff" strokeWidth={14} opacity={0.15} fill="none" filter={`url(#${u}b6)`} />}
+              {!silhouette && <rect x={x - 124} y={F - 26} width={248} height={26} fill="#0a0806" />}
+            </g>
+          );
+        })}
+        <path d={pelvis} fill={fill(`url(#${u}tr)`)} stroke="#0e0f12" strokeWidth={5} />
+        <path d={shirt} fill={fill(`url(#${u}pl)`)} />
+        <path d={panel(jacketL)} fill={fill(`url(#${u}jk)`)} stroke="#16140f" strokeWidth={5} />
+        <path d={panel(jacketR)} fill={fill(`url(#${u}jk)`)} stroke="#16140f" strokeWidth={5} />
+      </FigSvg>
+      <Portrait top={(D / (F + 200 - H0)) * 100}>
+        <div style={{ position: "absolute", inset: 0, filter: silhouette ? "brightness(0)" : undefined }}>
+          <GrandpaPortrait frame={frame} blink={p.blink} mouth={p.mouth} look={p.look} smile={p.smile} />
+        </div>
+      </Portrait>
+      <FigSvg footY={F}>
+        <g mask={`url(#${u}seam)`}>
+          <path d={shirt} fill={fill(`url(#${u}pl)`)} />
+          <path d={panel(jacketL)} fill={fill(`url(#${u}jk)`)} stroke="#16140f" strokeWidth={5} />
+          <path d={panel(jacketR)} fill={fill(`url(#${u}jk)`)} stroke="#16140f" strokeWidth={5} />
+          {!silhouette && <><path d={panel(jacketL)} fill={`url(#${u}vol)`} /><path d={panel(jacketR)} fill={`url(#${u}vol)`} />
+            {[2100, 2400, 2700].map((y) => <circle key={y} cx={470} cy={y + D} r={16} fill="#2a2820" stroke="#0e0d0a" strokeWidth={3} />)}
+            <rect x={200} y={2650 + D} width={200} height={230} rx={10} fill="none" stroke="#2a2820" strokeWidth={6} />
+            <rect x={680} y={2650 + D} width={200} height={230} rx={10} fill="none" stroke="#2a2820" strokeWidth={6} />
+            <path d={`M520 ${2300 + D} q 6 400 -10 800`} stroke="#000" strokeWidth={40} opacity={0.2} fill="none" filter={`url(#${u}b14)`} />
+          </>}
+        </g>
+        <Arm s={sL} side={-1} />
+        <Arm s={sR} side={1} />
+        <g style={{ filter: silhouette ? "brightness(0)" : undefined }}>
+          <Hand u={u} at={sL[2].slice(0, 2) as P} ang={ang(eL, hL) + (p.angL ?? 0)} s={1.85} grip={p.gripL ?? 0} skin={D_SKIN} old />
+          <Hand u={u} at={sR[2].slice(0, 2) as P} ang={ang(eR, hR) + (p.angR ?? 0)} s={1.85} flip grip={p.gripR ?? 0} skin={D_SKIN} old />
+        </g>
+        {p.holdL && <g transform={`translate(${hL[0]} ${hL[1]})`}>{p.holdL}</g>}
+        {p.holdR && <g transform={`translate(${hR[0]} ${hR[1]})`}>{p.holdR}</g>}
       </FigSvg>
     </>
   );

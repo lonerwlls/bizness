@@ -1,0 +1,7 @@
+Все звуки — CC0 (public domain), OpenGameArt.org:
+- 100 CC0 metal and wood SFX — opengameart.org/content/100-cc0-metal-and-wood-sfx (keys, lock, metal_open, wood_squeak, metal_hit, tools)
+- Old elevator door — opengameart.org/content/old-elevator-door (скрип ворот)
+- Mechanical sounds — opengameart.org/content/mechanical-sounds (lightclunk = выключатель)
+- Fabric rustling — opengameart.org/content/fabric-rustling (брезент)
+- 68 workshop sounds — opengameart.org/content/68-workshop-sounds (инструменты)
+- Car engine start 01 / Car engine start up 02 — opengameart.org/content/car-engine-start-01, /car-engine-start-up-02
