@@ -412,14 +412,20 @@ const Morning = (f: number) => {
 // ---------- 6. Парное молоко: бабушка ставит кружку; морщишься; просишь ещё ----------
 const Milk = (f: number) => {
   const s0 = WF(37) - 3, put = WF(39) - s0, wince = WF(42) - s0, more = WF(44) - s0;
-  const KS = 0.34, GS = 0.5, kx = 150, gx = -500;
+  const KS = 0.34, GS = 0.5, kx = 150;
   if (f < wince - 3) {
-    const placing = L(f, 4, put + 4);
+    // бабушка идёт к столу с кружкой в руках, потом ставит её перед внуком
+    const arrive = Math.max(12, put - 4);
+    const walking = f < arrive;
+    const gxw = interpolate(f, [0, arrive], [-950, -230], clamp);
+    const placing = L(f, arrive, arrive + 10);
     const gy = standY(GS);
-    const handX = gx + 470 * GS + 20, handY = gy + 880 * GS;
-    const mugX = interpolate(placing, [0, 1], [gx + 60, kx - 120]), mugY = interpolate(placing, [0, 1], [gy + 560 * GS, 240]);
+    const bob = walking ? sp(f) : 0;
+    const carryX = gxw, carryY = gy + 575 * GS + bob;
+    const patX = gxw + 470 * GS + 20, patY = gy + 880 * GS - 40;
+    const mugX = placing <= 0 ? carryX : interpolate(placing, [0, 0.5, 1], [carryX, patX, kx - 120]);
+    const mugY = placing <= 0 ? carryY : interpolate(placing, [0, 0.5, 1], [carryY, patY, 240]);
     const keys: K[] = [[0, -200, -100, 0.6, -1], [wince, -50, -50, 0.72, 1]];
-    void handX; void handY;
     return (
       <AbsoluteFill>
         <WarmBg c="#6a4222" />
@@ -430,7 +436,7 @@ const Milk = (f: number) => {
               <Table />
               <Bench x={300} />
               <AnimeChar id="km" look={BOY} x={kx + 200} y={sitY(BENCH, KS)} s={KS} t={g} legs={{ ph: 0, mode: "sit" }} pose="desk" expr="sleep" gaze={[-0.6, 0.4]} side={-0.4} rim="#ffe0b0" rimW={3} />
-              <Gran id="gm" look={GRAN} x={gx} y={gy} s={GS} t={g} legs={{ ph: 0, mode: "stand" }} pose={placing < 0.95 ? "carry" : "down"} expr="smile" gaze={[0.8, 0.5]} side={0.6} rim="#ffe0b0" rimW={3} />
+              <g transform={`translate(0,${bob})`}><Gran id="gm" look={GRAN} x={gxw} y={gy} s={GS} t={g} legs={{ ph: walking ? g : 0, mode: walking ? "walk" : "stand" }} pose={walking ? "carry" : placing < 0.95 ? "pat" : "down"} expr="smile" gaze={[0.8, 0.5]} side={0.6} rim="#ffe0b0" rimW={3} /></g>
               <Mug x={mugX} y={mugY} s={0.6} />
             </g>
           )}
