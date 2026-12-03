@@ -9,10 +9,10 @@ const FPS = 30;
 export const KNIFE1_FRAMES = Math.ceil(E.total * FPS);
 const BL = "#7fb6ff";
 
-const Knife: React.FC<{ x: number; y: number; s?: number; c?: string }> = ({ x, y, s = 1, c = "#e8ecf8" }) => (
+export const Knife: React.FC<{ x: number; y: number; s?: number; c?: string }> = ({ x, y, s = 1, c = "#e8ecf8" }) => (
   <g transform={`translate(${x},${y}) scale(${s})`}><path d="M0 0 L200 -30 L230 -10 L200 10 Z" fill={c} /><rect x={-90} y={-14} width={95} height={30} rx={10} fill="#2a2f45" stroke={OR} strokeWidth={3} /></g>
 );
-const Gun: React.FC<{ x: number; y: number; s?: number; c?: string; pistol?: boolean }> = ({ x, y, s = 1, c = OR, pistol }) => (
+export const Gun: React.FC<{ x: number; y: number; s?: number; c?: string; pistol?: boolean }> = ({ x, y, s = 1, c = OR, pistol }) => (
   <g transform={`translate(${x},${y}) scale(${s})`} fill={c}>
     {pistol ? <><rect x={0} y={-24} width={190} height={44} rx={8} /><path d="M20 20 L70 20 L56 110 L14 110 Z" /></>
       : <><rect x={0} y={-22} width={420} height={44} rx={10} /><rect x={420} y={-12} width={240} height={24} rx={6} /><path d="M120 22 L170 22 L150 120 L110 120 Z" /><path d="M0 -10 L-90 10 L-90 60 L0 30 Z" /><rect x={250} y={22} width={34} height={70} rx={8} /></>}

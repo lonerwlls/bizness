@@ -1,0 +1,6 @@
+{"id": "wall1", "gapAt": 5.45, "gap": 2.2, "adVoice": 21.9,
+ "beats": {"which": "какие", "three": "всё", "w1": "оружие", "w2": "материал", "w3": "толщина", "pistol": "пистолеты", "rifle": "автоматы", "sniper": "снайперки",
+           "wood": "дерево", "concrete": "бетон", "eat": "каждая", "ak": "даже", "but": 32.0, "noise": "стрельба", "know": "прострел", "q": 40.7, "tag": "пиши"},
+ "sfx": {"pop": ["which", "three", "w1", "w2", "w3", "pistol", "rifle", "sniper", "eat", "noise", "know", "q", "tag"], "hit": ["but", "ak"], "ding": ["wood"], "buzz": ["concrete"]},
+ "bg": [["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw4/hq/m_3120.mp4", 0.0, 5.45], ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw4/hq/m_4685.mp4", 37.0, 2.2], ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw5/hq/m_20615.mp4", 20.0, 11.95],
+        ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw4/hq/m_4685.mp4", 40.0, 11.0], ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw5/hq/m_9010.mp4", 20.0, 20.0]]}
