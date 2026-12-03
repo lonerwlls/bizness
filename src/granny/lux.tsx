@@ -10,10 +10,12 @@ import { BOY, GRAN, Dots } from "./full";
 import { VOICE } from "./voice_ru";
 
 const W = 1080, H = 1920, FPS = 30;
-const T0 = 37.7; // с какой секунды озвучки начинается проба
-const WT = (i: number) => Math.round((VOICE.words[i].t - T0) * FPS);
-export const LUX_END = Math.round((46.6 - T0) * FPS);
-const L = (f: number, a: number, b: number, v0 = 0, v1 = 1, e = Easing.inOut(Easing.cubic)) => interpolate(f, [a, b], [v0, v1], { ...clamp, easing: e });
+export const T0 = 35.85; // с какой секунды озвучки начинается проба
+export const WT = (i: number) => Math.round((VOICE.words[i].t - T0) * FPS);
+export const LUX_END = Math.round((45.85 - T0) * FPS);
+export const AUDIO_END = 45.5; // дальше начинается «Лето кончается»
+export const A_AT = WT(80) - 1; // «Ночью» — окно
+export const L = (f: number, a: number, b: number, v0 = 0, v1 = 1, e = Easing.inOut(Easing.cubic)) => interpolate(f, [a, b], [v0, v1], { ...clamp, easing: e });
 const R = (k: string) => random("lux" + k);
 const INK = "#1a1018";
 const Gran: React.FC<React.ComponentProps<typeof AnimeChar>> = (p) => (
@@ -23,14 +25,14 @@ const Gran: React.FC<React.ComponentProps<typeof AnimeChar>> = (p) => (
 // ---------- события ----------
 const ZAP = WT(81);          // «гроза» — молния
 const GUST = ZAP + 34;       // порыв ветра доходит до окна (гром позже вспышки)
-const B_AT = WT(84) - 1;     // «грома» — мальчик
-const ZAP2 = B_AT + 3;       // молния прямо над домом
-const C_AT = WT(85) - 1;     // «Бабушка садится»
+export const B_AT = WT(84) - 1;     // «грома» — мальчик
+export const ZAP2 = B_AT + 3;       // молния прямо над домом
+export const C_AT = WT(85) - 1;     // «Бабушка садится»
 const ZAP3 = C_AT + 52;      // дальняя зарница
-const D_AT = WT(91) - 1;     // «пока ты не уснёшь»
+export const D_AT = WT(91) - 1;     // «пока ты не уснёшь»
 const FL = [1, 0.25, 0.95, 0.15, 0.55, 0.1, 0.3, 0.06, 0.02, 0];
 const flashAt = (f: number, z: number, a = 1) => (f >= z && f < z + FL.length ? FL[f - z] * a : 0);
-const lightning = (f: number) => Math.max(flashAt(f, ZAP), flashAt(f, ZAP2, 0.8), flashAt(f, ZAP3, 0.3));
+export const lightning = (f: number) => Math.max(flashAt(f, ZAP), flashAt(f, ZAP2, 0.8), flashAt(f, ZAP3, 0.3));
 const wind = (f: number) =>
   0.3 + 0.12 * Math.sin(f / 6.3) + 0.08 * Math.sin(f / 2.7 + 1) +
   (f >= GUST - 18 && f < GUST ? ((f - GUST + 18) / 18) * 0.5 : 0) +
@@ -46,7 +48,7 @@ const spring = (f: number, seed: number, amp = 60, k = 0.06, c = 0.13) => {
   }
   return x;
 };
-const flick = (f: number) => 1 + 0.07 * Math.sin(f * 1.9) + 0.05 * Math.sin(f * 4.3 + 1) + 0.04 * (R("fl" + f) - 0.5);
+export const flick = (f: number) => 1 + 0.07 * Math.sin(f * 1.9) + 0.05 * Math.sin(f * 4.3 + 1) + 0.04 * (R("fl" + f) - 0.5);
 
 // ---------- общий «материал»: градиенты ----------
 const Defs: React.FC = () => (
@@ -126,7 +128,7 @@ const Glow: React.FC<{ x: number; y: number; r: number; c: string; o?: number }>
 );
 
 // ---------- бревенчатая стена ----------
-const Logs: React.FC<{ x: number; y: number; w: number; h: number; k?: string }> = ({ x, y, w, h, k = "a" }) => {
+export const Logs: React.FC<{ x: number; y: number; w: number; h: number; k?: string }> = ({ x, y, w, h, k = "a" }) => {
   const n = Math.ceil(h / 96);
   return (
     <g>
@@ -143,7 +145,7 @@ const Logs: React.FC<{ x: number; y: number; w: number; h: number; k?: string }>
 };
 
 // ---------- лампа-керосинка ----------
-const KLamp: React.FC<{ x: number; y: number; f: number; s?: number; dim?: number }> = ({ x, y, f, s = 1, dim = 1 }) => {
+export const KLamp: React.FC<{ x: number; y: number; f: number; s?: number; dim?: number }> = ({ x, y, f, s = 1, dim = 1 }) => {
   const k = flick(f) * dim;
   const lean = Math.min(1, wind(f) * 0.25) * 10;
   return (
@@ -405,7 +407,7 @@ const Drops: React.FC<{ f: number; X0: number; Y0: number; X1: number; Y1: numbe
 );
 
 // ---------- освещение кадра: тёмные края + тёплые/холодные пятна света ----------
-const LightRig: React.FC<{ id: string; lights: { x: number; y: number; r: number; o?: number }[]; dark?: number; warm?: { x: number; y: number; r: number; o: number }[]; cold?: { x: number; y: number; r: number; o: number }[] }> = ({ id, lights, dark = 0.72, warm = [], cold = [] }) => (
+export const LightRig: React.FC<{ id: string; lights: { x: number; y: number; r: number; o?: number }[]; dark?: number; warm?: { x: number; y: number; r: number; o: number }[]; cold?: { x: number; y: number; r: number; o: number }[] }> = ({ id, lights, dark = 0.72, warm = [], cold = [] }) => (
   <g style={{ pointerEvents: "none" }}>
     <defs>
       <mask id={id + "m"}>
@@ -419,26 +421,27 @@ const LightRig: React.FC<{ id: string; lights: { x: number; y: number; r: number
   </g>
 );
 
-const Cam: React.FC<{ cx: number; cy: number; z: number; r?: number; sx?: number; sy?: number; children: React.ReactNode }> = ({ cx, cy, z, r = 0, sx = 0, sy = 0, children }) => (
+export const Cam: React.FC<{ cx: number; cy: number; z: number; r?: number; sx?: number; sy?: number; children: React.ReactNode }> = ({ cx, cy, z, r = 0, sx = 0, sy = 0, children }) => (
   <g transform={`translate(${540 + sx},${960 + sy}) rotate(${r}) scale(${z}) translate(${-cx},${-cy})`}>{children}</g>
 );
-const shake = (f: number, at: number, a = 16, len = 14): [number, number] => {
+export const shake = (f: number, at: number, a = 16, len = 14): [number, number] => {
   const k = f - at;
   if (k < 0 || k > len) return [0, 0];
   const d = 1 - k / len;
   return [Math.sin(k * 2.7) * a * d, Math.cos(k * 3.3) * a * 0.6 * d];
 };
-const Svg: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+export const Svg: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <svg width={W} height={H} style={{ position: "absolute" }}><Defs />{children}</svg>
 );
 
 // ======================= ПЛАН A: окно, гроза, порыв ветра =======================
-const ShotWindow = (f: number) => {
+export const ShotWindow = (f0: number) => {
+  const f = f0 + A_AT;
   const X0 = 190, Y0 = 360, X1 = 890, Y1 = 1250;
   const lit = lightning(f);
   const [sx, sy] = shake(f, GUST, 14);
   const rattle = f >= GUST && f < GUST + 10 ? Math.sin(f * 3) * 3 * (1 - (f - GUST) / 10) : 0;
-  const z = interpolate(f, [0, B_AT], [1.0, 1.1], clamp) + (f >= ZAP ? interpolate(f - ZAP, [0, 3, 20], [0, 0.03, 0], clamp) : 0);
+  const z = interpolate(f, [A_AT, B_AT], [1.0, 1.1], clamp) + (f >= ZAP ? interpolate(f - ZAP, [0, 3, 20], [0, 0.03, 0], clamp) : 0);
   const kf = flick(f);
   return (
     <AbsoluteFill style={{ background: "#0a0806" }}>
@@ -494,7 +497,7 @@ const ShotWindow = (f: number) => {
 };
 
 // ======================= ПЛАН B: мальчик под одеялом боится грома =======================
-const Fist: React.FC<{ x: number; y: number; s?: number; flip?: boolean }> = ({ x, y, s = 1, flip }) => (
+export const Fist: React.FC<{ x: number; y: number; s?: number; flip?: boolean }> = ({ x, y, s = 1, flip }) => (
   <g transform={`translate(${x},${y}) scale(${flip ? -s : s},${s})`}>
     {[0, 1, 2, 3].map((i) => (
       <g key={i}>
@@ -684,13 +687,14 @@ const ShotSleep = (f: number, d: number) => {
 const KEY = "#7CF5D0"; // мятный акцент
 const OUT = Array.from({ length: 12 }).map((_, i) => `${(Math.cos((i / 12) * Math.PI * 2) * 4).toFixed(1)}px ${(Math.sin((i / 12) * Math.PI * 2) * 4).toFixed(1)}px 0 #120c14`).join(", ");
 const GROUPS: { w: number[]; key: number[] }[] = [
+  { w: [77, 78, 79], key: [78] },
   { w: [80, 81], key: [81] },
   { w: [82, 83, 84], key: [84] },
   { w: [85, 86, 87], key: [86] },
   { w: [88, 89, 90], key: [90] },
   { w: [91, 92, 93, 94], key: [94] },
 ];
-const Subs: React.FC<{ f: number }> = ({ f }) => {
+export const Subs: React.FC<{ f: number }> = ({ f }) => {
   let gi = -1;
   GROUPS.forEach((gr, i) => { if (f >= WT(gr.w[0]) - 1) gi = i; });
   if (gi < 0) return null;
@@ -720,10 +724,10 @@ const Subs: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ---------- своя строка времени + цветокоррекция ----------
-const Hud: React.FC<{ f: number }> = ({ f }) => {
-  const sec = 23 * 3600 + 14 * 60 + 7 + Math.floor(f / FPS);
+export const Hud: React.FC<{ f: number }> = ({ f }) => {
+  const sec = f < A_AT ? 19 * 3600 + 42 * 60 + 10 + Math.floor(f / FPS) : 23 * 3600 + 14 * 60 + 7 + Math.floor((f - A_AT) / FPS);
   const t = `${String(Math.floor(sec / 3600) % 24).padStart(2, "0")}:${String(Math.floor(sec / 60) % 60).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-  const ch = f < C_AT ? "ГРОЗА" : "СКАЗКА";
+  const ch = f < A_AT ? "ВЕЧЕР" : f < C_AT ? "ГРОЗА" : "СКАЗКА";
   return (
     <svg width={W} height={H} style={{ position: "absolute" }}>
       <circle cx={52} cy={76} r={8} fill={KEY} opacity={0.5 + 0.5 * Math.abs(Math.sin(f / 10))} />
@@ -732,7 +736,7 @@ const Hud: React.FC<{ f: number }> = ({ f }) => {
     </svg>
   );
 };
-const Grade: React.FC<{ f: number }> = ({ f }) => (
+export const Grade: React.FC<{ f: number }> = ({ f }) => (
   <AbsoluteFill style={{ pointerEvents: "none" }}>
     {/* тени в холодный, свет в тёплый */}
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(40,70,120,0.35) 0%, rgba(30,40,80,0.1) 50%, rgba(120,70,30,0.25) 100%)", mixBlendMode: "soft-light" }} />
@@ -768,7 +772,7 @@ export const GrannyLux: React.FC = () => {
       <Grade f={f} />
       <Hud f={f} />
       <Subs f={f} />
-      <Audio src={staticFile("granny/voice_ru.mp3")} startFrom={Math.round(T0 * FPS)} />
+      <Audio src={staticFile("granny/voice_ru.mp3")} startFrom={Math.round(T0 * FPS)} endAt={Math.round(AUDIO_END * FPS)} />
     </AbsoluteFill>
   );
 };

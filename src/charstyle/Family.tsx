@@ -46,7 +46,7 @@ const SkinFilters: React.FC<{ p: string; seed: number }> = ({ p, seed }) => (
   </>
 );
 
-export type FamProps = { blink?: number; mouth?: number; look?: number; smile?: number; frame?: number };
+export type FamProps = { blink?: number; mouth?: number; look?: number; smile?: number; frame?: number; fear?: number };
 
 // глаз: миндаль, радужка с ободком, блик, тень века, нависающая складка
 const Eye: React.FC<{ id: string; x: number; y: number; w: number; h: number; iris: string; irisR: number; ring: string; lid: string; look: number; lashes?: boolean; smile?: number; fold?: number; line: string }> = ({ id, x, y, w, h, iris, irisR, ring, lid, look, lashes, smile = 0, fold = 1, line }) => {
@@ -288,7 +288,7 @@ const B_HEAD = mirror([
   [0, 600], [112, 608], [192, 650], [240, 730], [256, 830], [254, 930], [246, 1020], [232, 1100], [206, 1170],
   [164, 1228], [100, 1264], [0, 1276],
 ]);
-export const BoyPortrait: React.FC<FamProps & { shirt?: string; shirt2?: string }> = ({ blink = 0, mouth = 0, look = 0, smile = 0.4, shirt = "#4f8a54", shirt2 = "#2e5a34" }) => {
+export const BoyPortrait: React.FC<FamProps & { shirt?: string; shirt2?: string }> = ({ blink = 0, mouth = 0, look = 0, smile = 0.4, fear = 0, shirt = "#4f8a54", shirt2 = "#2e5a34" }) => {
   const R = useMemo(() => {
     const r = mulberry(77);
     const brow = (side: 1 | -1) => Array.from({ length: 60 }, () => {
@@ -393,9 +393,9 @@ export const BoyPortrait: React.FC<FamProps & { shirt?: string; shirt2?: string 
 
         {/* глаза: крупнее, карие, с ресницами */}
         {[-1, 1].map((s) => (
-          <Eye key={s} id={`byEye${s}`} x={CX + s * 112} y={1000} w={52} h={26 * lid} iris="#7a5030" irisR={21} ring="#3a2010" lid="#e0aa90" look={look} lashes smile={sm * 0.5} fold={0.5} line="#8a4a3a" />
+          <Eye key={s} id={`byEye${s}`} x={CX + s * 112} y={1000} w={52} h={26 * lid * (1 + fear * 0.35)} iris="#7a5030" irisR={21} ring="#3a2010" lid="#e0aa90" look={look} lashes smile={sm * 0.5} fold={0.5} line="#8a4a3a" />
         ))}
-        {[...R.browL, ...R.browR].map((b, i) => <line key={i} x1={b.x} y1={b.y} x2={b.x2} y2={b.y2} stroke={b.c} strokeWidth={b.w} strokeLinecap="round" />)}
+        <g transform={`translate(0 ${-fear * 16})`}>{[...R.browL, ...R.browR].map((b, i) => <line key={i} x1={b.x} y1={b.y - (Math.abs(b.x - CX) < 100 ? fear * 8 : 0)} x2={b.x2} y2={b.y2 - (Math.abs(b.x2 - CX) < 100 ? fear * 8 : 0)} stroke={b.c} strokeWidth={b.w} strokeLinecap="round" />)}</g>
 
         {/* рот: детский, полуулыбка */}
         <path d={`M${CX - 46} ${1178 - sm * 8} Q${CX - 22} 1168 ${CX} 1172 Q${CX + 22} 1168 ${CX + 46} ${1178 - sm * 8} Q${CX} ${1182 + mo * 0.3} ${CX - 46} ${1178 - sm * 8} Z`} fill="#c8766e" />
