@@ -35,10 +35,10 @@ const KEYS: [number, number, number, number][] = [
 ];
 // часть 4 — отдельные куски (между ними — кадры от первого лица)
 const KEYS4: [number, number, number, number][] = [
-  [T.dead - 2, 880, 1320, 1.3], [T.arrive, 880, 1320, 1.5],
+  [T.dead - 2, 1200, 1320, 1.3], [T.arrive, 1200, 1320, 1.5],
   [T.open - 2, 600, 1150, 1.12], [T.carShow - 30, 650, 1150, 1.22],
   [T.carShow + 2, 2060, 1240, 0.62], [T.painted - 4, 2040, 1240, 0.66], [T.painted + 8, 2300, 1120, 1.7], [T.note, 2330, 1120, 1.8],
-  [T.start - 4, 1700, 1240, 0.72], [T.call2 - 6, 1600, 1250, 0.78], [T.call2 + 40, 900, 1330, 1.7], [2100, 900, 1340, 1.9],
+  [T.start - 4, 1700, 1240, 0.72], [T.call2 - 6, 1600, 1250, 0.78], [T.call2 + 40, 1170, 1330, 1.7], [2100, 1170, 1340, 1.9],
 ];
 const camAt = (keys: [number, number, number, number][], f: number) => {
   let i = 0;
@@ -235,17 +235,17 @@ export const StageView: React.FC<{ g: number }> = ({ g }) => {
     if (g < T.open - 4) {
       // пусто: ворота закрыты, свет из щелей, кепка деда на табурете, машина под брезентом
       mood = "grey"; open = 0; bulb = 0; tarpQ = 0;
-      extras.push(<Stool key="st1" x={900} />, <CapProp key="cap" x={900} y={FLOOR - STOOL_H - 2} s={0.9} />, <Stool key="st2" x={740} small />);
+      extras.push(<Stool key="st1" x={1150} />, <CapProp key="cap" x={1150} y={FLOOR - STOOL_H - 2} s={0.9} />, <Stool key="st2" x={1330} small />);
     } else if (g < T.carShow) {
       // ты открываешь ворота: силуэт в проёме, серый день
       mood = "grey"; bulb = 0; tarpQ = 0;
       open = L(g, T.openG - 2, T.openG + 30, 0, 1, Easing.inOut(Easing.quad));
       const edge = 600 + open * 0.88 * 400;
       const on1 = L(g, T.openG - 12, T.openG - 2), off1 = L(g, T.openG + 34, T.openG + 48);
-      const hx = 760, hs = 0.165;
+      const hx = 800, hs = 0.165;
       const hand = on1 > 0 && off1 < 1 ? lerp2([176, 3080], toUnits(Math.max(edge, 620), 1170, hx, FLOOR, hs, BOY_FOOT), on1 * (1 - off1)) : undefined;
       actorsBack.push(boy("adult", hx, hs, { silhouette: true, handL: hand }));
-      extras.push(<Stool key="st1" x={900} />, <CapProp key="cap" x={900} y={FLOOR - STOOL_H - 2} s={0.9} />, <Stool key="st2" x={740} small />);
+      extras.push(<Stool key="st1" x={1150} />, <CapProp key="cap" x={1150} y={FLOOR - STOOL_H - 2} s={0.9} />, <Stool key="st2" x={1330} small />);
     } else {
       // машина: чистая, покрашенная; брезент на полу; потом мотор заводится, фары
       mood = "grey"; bulb = 1; tarpQ = 1;
@@ -256,7 +256,7 @@ export const StageView: React.FC<{ g: number }> = ({ g }) => {
       carDy = run ? Math.sin(g * 3.1) * (g < T.start + 20 ? 3 : 0.8) : 0;
       lights = interpolate(g, [T.start + 6, T.start + 12], [0, 1], clamp);
       exhaustT = run ? ((g - T.start) % 40) / 40 : -1;
-      extras.push(<Stool key="st1" x={900} />, <CapProp key="cap" x={900} y={FLOOR - STOOL_H - 2} s={0.9} />, <Stool key="st2" x={740} small />);
+      extras.push(<Stool key="st1" x={1150} />, <CapProp key="cap" x={1150} y={FLOOR - STOOL_H - 2} s={0.9} />, <Stool key="st2" x={1330} small />);
     }
   }
 
@@ -308,7 +308,7 @@ export const StageView: React.FC<{ g: number }> = ({ g }) => {
         {actorsFront}
         {boyHold && (
           <svg width={STAGE_W} height={2000} style={{ position: "absolute", overflow: "visible" }}>
-            <g transform={`translate(${boyHold.x + (boyHold.at[0] - 540) * boyHold.s} ${boyHold.feet - (BOY_FOOT - boyHold.at[1]) * boyHold.s}) scale(${boyHold.s / GS})`}>{boyHold.node}</g>
+            <g transform={`translate(${boyHold.x + (boyHold.at[0] - 540) * boyHold.s} ${boyHold.feet - (BOY_FOOT - boyHold.at[1]) * boyHold.s}) scale(${boyHold.s})`}>{boyHold.node}</g>
           </svg>
         )}
         <StageLight w={STAGE_W} h={2000} hole={light.hole} dark={light.dark} warm={[...light.warm, ...(beams ? [{ x: CAR_X - 500, y: FLOOR - 250, r: 900, o: 0.3 * lights }] : [])]} cold={cold} />
