@@ -154,7 +154,7 @@ const Eleven = (f: number) => {
     );
   }
   const g0 = f - nocall + 3;
-  const keys: K[] = [[0, -1150, -500, 1.3, -1], [30, -1050, -450, 1.25, 0], [70, -200, -300, 0.7, 1]];
+  const keys: K[] = [[0, -1150, -500, 1.3, -1], [22, -1050, -450, 1.25, 0], [44, -300, -300, 0.7, 1]];
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ background: "#0a0612" }} />
@@ -362,8 +362,8 @@ const Socks = (f: number) => {
               <AnimeChar id="hk" look={walking ? SOCKS : HERO} x={x} y={standY(S)} s={S} t={g} legs={{ ph: walking ? g * 0.55 : 0, mode: walking ? "walk" : "stand" }} pose="carry" mirror={walking} expr="sneak" gaze={[0.6, 0]} side={0.5} rim="#ffe0b0" rimW={3} />
               {walking ? (
                 <g>
-                  <g transform={`translate(${x - 80 * S},${hy + 30})`}><Sneaker s={0.2} c="#e84a4a" /></g>
-                  <g transform={`translate(${x + 80 * S},${hy + 40})`}><Sneaker s={0.2} c="#e84a4a" /></g>
+                  <g transform={`translate(${x - 60 * S},${hy + 45})`}><Sneaker s={0.32} c="#e84a4a" /></g>
+                  <g transform={`translate(${x + 60 * S},${hy + 60})`}><Sneaker s={0.32} c="#e84a4a" /></g>
                 </g>
               ) : null}
             </g>
@@ -397,7 +397,7 @@ const KLight = (f: number) => {
               <Glow x={-200} y={-100} r={600} c={WARM.lamp} o={0.25 * light} />
             </g>
             <AnimeChar id="hl" look={SOCKS} x={-150} y={standY(S)} s={S} t={g} legs={{ ph: 0, mode: "stand" }} pose="carry" expr={f > on ? "shocked" : "sneak"} gaze={[0.9, 0]} side={0.7} rim={light > 0.5 ? "#ffd890" : "#4a3a30"} rimW={3} />
-            <g transform={`translate(${-150 - 80 * S},${standY(S) + 590 * S})`}><Sneaker s={0.2} c="#e84a4a" /></g>
+            <g transform={`translate(${-150},${standY(S) + 590 * S + 10})`}><Sneaker s={0.32} c="#e84a4a" /></g>
           </g>
         )}
       </World>
