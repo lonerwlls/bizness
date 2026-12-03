@@ -4,7 +4,7 @@ import React from "react";
 
 export type Expr = "neutral" | "sad" | "hurt" | "angry" | "stern" | "laugh" | "shocked" | "focus" | "sneak" | "smirk" | "joy" | "cry" | "smile" | "determined" | "sleep" | "tired";
 export type Hair = "spiky" | "short" | "long" | "messy" | "emo";
-export type Pose = "down" | "desk" | "cord" | "crossed" | "point" | "belly" | "phone" | "trophy" | "fist" | "run" | "give" | "rifle" | "salute" | "reach" | "paper" | "crumple" | "carry" | "stir" | "lips" | "wag" | "pat";
+export type Pose = "down" | "desk" | "cord" | "crossed" | "point" | "belly" | "phone" | "trophy" | "fist" | "run" | "give" | "rifle" | "salute" | "reach" | "paper" | "crumple" | "carry" | "stir" | "lips" | "wag" | "pat" | "spray" | "gel";
 
 export type Look = {
   skin: string; skinSh: string;
@@ -253,6 +253,8 @@ export const AnimeChar: React.FC<P> = (p) => {
   if (pose === "lips") armR = [shoulderR, [250, 330], [95, 175]];
   if (pose === "wag") armR = [shoulderR, [330, 260], [300 + 25 * Math.sin(t / 2.5), 40]];
   if (pose === "pat") armR = [shoulderR, [380, 560], [470 + 14 * Math.sin(t / 4), 880]];
+  if (pose === "spray") armR = [shoulderR, [380, 430], [190, 260 + 6 * Math.sin(t / 1.5)]];
+  if (pose === "gel") armR = [shoulderR, [360, 60], [110 + 30 * Math.sin(t / 3), -250]];
   if (pose === "point") armR = [shoulderR, [330, 470], [430 + 10 * Math.sin(t / 4), 380]];
   if (pose === "cord") armR = [shoulderR, [270, 520 - cord * 60], [150, 420 - cord * 120]];
   const handR = armR[armR.length - 1];
@@ -332,7 +334,7 @@ export const AnimeChar: React.FC<P> = (p) => {
           ) : null}
           {p.children}
           <Arm pts={armL} look={look} />
-          {pose !== "cord" && pose !== "lips" ? <Arm pts={armR} look={look} /> : null}
+          {pose !== "cord" && pose !== "lips" && pose !== "spray" && pose !== "gel" ? <Arm pts={armR} look={look} /> : null}
         </g>
         {p.legs?.mode === "sit" ? legEl : null}
         {/* шея */}
@@ -408,6 +410,19 @@ export const AnimeChar: React.FC<P> = (p) => {
             </g>
           ) : null}
         </g>
+        {pose === "spray" ? (
+          <g>
+            <Arm pts={armR} look={look} />
+            {/* флакон одеколона в кулаке, распылитель смотрит на шею */}
+            <g transform={`translate(${handR[0] + 4},${handR[1] - 20}) rotate(-20)`}>
+              <rect x={-30} y={-70} width={60} height={110} rx={14} fill="#5aa0c8" stroke={INK} strokeWidth={4} opacity={0.95} />
+              <rect x={-14} y={-96} width={28} height={28} rx={4} fill="#c8c8d0" stroke={INK} strokeWidth={4} />
+              <rect x={-30} y={-90} width={18} height={10} rx={3} fill="#c8c8d0" stroke={INK} strokeWidth={3} />
+              <rect x={-20} y={-40} width={40} height={40} rx={6} fill="#f0f0f0" opacity={0.7} />
+            </g>
+          </g>
+        ) : null}
+        {pose === "gel" ? <Arm pts={armR} look={look} /> : null}
         {pose === "lips" ? (
           <g>
             <Arm pts={armR} look={look} />
