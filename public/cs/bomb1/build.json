@@ -1,0 +1,6 @@
+{"id": "bomb1", "gapAt": 4.6, "gap": 2.2, "adVoice": 18.85,
+ "beats": {"need": 1.9, "or5": "или", "plant": "после", "nokit": 8.9, "kit": 12.4, "price": 14.4, "ct": 16.5, "win30": "выходит", "win35": 23.8,
+           "but": 26.1, "interrupt": "если", "first": "поэтому", "sit": 33.9, "q": 36.0, "tag": "пиши"},
+ "sfx": {"pop": ["need", "or5", "plant", "nokit", "kit", "price", "ct", "win30", "win35", "first", "q", "tag"], "hit": ["but"], "ding": ["sit"], "buzz": ["interrupt"]},
+ "bg": [["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw5/hq/m_20615.mp4", 28.0, 4.6], ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw6/hq/m_18390.mp4", 30.0, 2.2], ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw4/hq/m_4320.mp4", 17.0, 12.0],
+        ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw6/hq/m_18390.mp4", 18.0, 12.0], ["/tmp/claude-0/-home-user-bizness/e7dc59d5-d045-5d52-bcb9-02693e35ed88/scratchpad/tw5/hq/m_20615.mp4", 0.0, 12.0]]}
