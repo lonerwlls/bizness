@@ -39,6 +39,7 @@ for k in X.get("ding", []): put(E[k], ping(1568), 0.5); put(E[k] + 0.12, ping(20
 for k in X.get("buzz", []): put(E[k], buzz(), 1.0)
 with wave.open(f"{P}/sfx.wav", "wb") as f:
     f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(fx, -1, 1) * 32767 * 0.7).astype(np.int16).tobytes())
+if "bg" not in C: print(json.dumps(E, ensure_ascii=False)); sys.exit(0)
 segs = C["bg"]; used = sum(d for _, _, d in segs[:-1]); segs[-1][2] = TOT - used + 0.2
 parts = []
 for i, (src, a, d) in enumerate(segs):
