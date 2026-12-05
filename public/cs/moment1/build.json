@@ -1,0 +1,59 @@
+{
+ "id": "moment1",
+ "gapAt": 0,
+ "gap": 0,
+ "adVoice": 26.0,
+ "beats": {
+  "razb": 6.8,
+  "ctx": 8.0,
+  "team": 9.4,
+  "map": 12.4,
+  "awp": 14.9,
+  "first": 18.3,
+  "k1": 19.2,
+  "smoke": 20.4,
+  "k2": 22.8,
+  "third": 23.8,
+  "k3": 24.3,
+  "answer": 26.1,
+  "k32": 28.9,
+  "three2": 29.3,
+  "fourth": 31.5,
+  "k4": 33.0,
+  "last": 34.1,
+  "k5": 36.0,
+  "won": 38.1,
+  "secret": 41.3,
+  "line2": 44.7,
+  "wait": 46.2,
+  "q": 48.8,
+  "tag": 50.8
+ },
+ "sfx": {
+  "pop": [
+   "razb",
+   "ctx",
+   "team",
+   "map",
+   "awp",
+   "answer",
+   "three2",
+   "secret",
+   "line2",
+   "wait",
+   "q",
+   "tag"
+  ],
+  "hit": [
+   "k1",
+   "k2",
+   "k3",
+   "k4",
+   "k5"
+  ],
+  "ding": [
+   "won"
+  ],
+  "buzz": []
+ }
+}

@@ -73,25 +73,25 @@ export const Moment1: React.FC = () => {
         <Tag f={f} t={E.awp + 0.3} text="z4KR · ДЕРЖИТ ОДНУ ЛИНИЮ" top={1460} c={BL} />
         <div style={{ position: "absolute", left: 0, right: 0, top: 958, height: 4, background: `repeating-linear-gradient(90deg, ${BL} 0 24px, transparent 24px 40px)`, opacity: 0.8 * pop(f, E.awp + 0.5) }} />
       </>)}
-      {vis(E.first, E.smoke) && (<><Clip s={s} t0={E.first} a={8.3} b={9.4} /><Kill f={f} t={E.first + 1.1} n="−1" who="z4KR" whom="FL1T" /></>)}
-      {vis(E.smoke, E.third) && (<><Clip s={s} t0={E.smoke} a={12.6} b={15.1} /><Tag f={f} t={E.smoke} text="ДЫМ — А ОН НЕ УХОДИТ" top={300} />{s > E.smoke + 2.5 ? <Kill f={f} t={E.smoke + 2.5} n="−2" who="z4KR" whom="zweih" /> : null}</>)}
-      {vis(E.third, E.answer) && (<><Clip s={s} t0={E.third} a={17.4} b={18.4} /><Kill f={f} t={E.third + 1.0} n="−3" who="z4KR" whom="xiELO" hs /><div style={{ position: "absolute", top: 160, right: 40, opacity: pop(f, E.third + 1.2) }}><Icon3D kind="skull" size={240} t={s} glow={RD} /></div></>)}
+      {vis(E.first, E.smoke) && (<><Clip s={s} t0={E.first} a={9.4 - (E.k1 - E.first)} b={9.4} /><Kill f={f} t={E.k1} n="−1" who="z4KR" whom="FL1T" /></>)}
+      {vis(E.smoke, E.third) && (<><Clip s={s} t0={E.smoke} a={15.1 - (E.k2 - E.smoke)} b={15.1} /><Tag f={f} t={E.smoke} text="ДЫМ — А ОН НЕ УХОДИТ" top={300} />{s > E.k2 ? <Kill f={f} t={E.k2} n="−2" who="z4KR" whom="zweih" /> : null}</>)}
+      {vis(E.third, E.answer) && (<><Clip s={s} t0={E.third} a={18.4 - (E.k3 - E.third)} b={18.4} /><Kill f={f} t={E.k3} n="−3" who="z4KR" whom="xiELO" hs /><div style={{ position: "absolute", top: 160, right: 40, opacity: pop(f, E.k3 + 0.5) }}><Icon3D kind="skull" size={240} t={s} glow={RD} /></div></>)}
 
       {/* соперники отвечают: 3 против 2 */}
       {vis(E.answer, E.fourth) && (<>
-        <Clip s={s} t0={E.answer} a={19.5} b={21.5} dim={0.5} />
+        <Clip s={s} t0={E.answer} a={21.4 - (E.k32 - E.answer)} b={21.4} dim={s > E.three2 ? 0.5 : 0} />
         <Rubric f={f} t={E.answer} a="СОПЕРНИКИ" b="ОТВЕЧАЮТ" c={RD} icon="M18 18l22 22M40 18L18 40" />
-        <Card f={f} t={E.answer + 0.1} c={OR}>
+        {s > E.three2 ? <Card f={f} t={E.three2} c={OR}>
           <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center" }}>
             <div style={{ textAlign: "center" }}><div style={{ fontSize: 150, fontWeight: 900, color: BL, lineHeight: 1 }}>3</div><div style={{ fontSize: 34, fontWeight: 900, color: BL }}>LVG</div></div>
             <div style={{ fontSize: 60, fontWeight: 900 }}>VS</div>
             <div style={{ textAlign: "center" }}><div style={{ fontSize: 150, fontWeight: 900, color: OR, lineHeight: 1 }}>2</div><div style={{ fontSize: 34, fontWeight: 900, color: OR }}>PV</div></div>
           </div>
           <div style={{ textAlign: "center", fontSize: 30, fontWeight: 800, color: "#9aa3c0", marginTop: 10 }}>минус EmiliaQAQ и C4LLM3SU3</div>
-        </Card>
+        </Card> : null}
       </>)}
-      {vis(E.fourth, E.last) && (<><Clip s={s} t0={E.fourth} a={26.8} b={28.9} /><Tag f={f} t={E.fourth} text="НЕ ПАНИКУЕТ" top={300} c={GR} />{s > E.fourth + 2.1 ? <Kill f={f} t={E.fourth + 2.1} n="−4" who="z4KR" whom="Jame" /> : null}</>)}
-      {vis(E.last, E.won) && (<><Clip s={s} t0={E.last} a={30.6} b={32.5} />{s > E.last + 1.9 ? <Kill f={f} t={E.last + 1.9} n="5/5" who="westmelon" whom="Hobbit" hs /> : null}</>)}
+      {vis(E.fourth, E.last) && (<><Clip s={s} t0={E.fourth} a={28.9 - (E.k4 - E.fourth)} b={28.9} /><Tag f={f} t={E.fourth} text="НЕ ПАНИКУЕТ" top={300} c={GR} />{s > E.k4 ? <Kill f={f} t={E.k4} n="−4" who="z4KR" whom="Jame" /> : null}</>)}
+      {vis(E.last, E.won) && (<><Clip s={s} t0={E.last} a={32.5 - (E.k5 - E.last)} b={32.5} />{s > E.k5 ? <Kill f={f} t={E.k5} n="5/5" who="westmelon" whom="Hobbit" hs /> : null}</>)}
 
       {/* раунд выигран */}
       {vis(E.won, E.secret) && (<>
@@ -102,7 +102,7 @@ export const Moment1: React.FC = () => {
 
       {/* секрет */}
       {vis(E.secret, E.q) && (<>
-        <Clip s={s} t0={E.secret} a={48} b={66} dim={0.7} />
+        <Clip s={s} t0={E.secret} a={2.0} b={9.3} dim={0.65} />
         <Rubric f={f} t={E.secret} a="СЕКРЕТ" b="ПРОСТОЙ" c={GR} icon="M16 30l9 9 17-19" />
         <Card f={f} t={E.secret + 0.1} c={GR}>
           {[{ t: E.secret + 0.4, m: "✕", c: RD, x: "не бегал за фрагами" }, { t: E.line2, m: "✔", c: GR, x: "держал одну линию" }, { t: E.wait, m: "✔", c: GR, x: "ждал, пока враги зайдут" }].map((r, i) => s > r.t - 0.1 ? (
@@ -112,7 +112,7 @@ export const Moment1: React.FC = () => {
         </Card>
       </>)}
       {s >= E.q && (<>
-        <Clip s={s} t0={E.q} a={66} b={69.5} dim={0.8} />
+        <Clip s={s} t0={E.q} a={48} b={51.5} dim={0.75} />
         <Title f={f} t={E.q} top={450} size={66}>А ТЫ БЫ ОСТАЛСЯ<br /><span style={{ color: OR }}>НА ПОЗИЦИИ?</span></Title>
         <Keys f={f} t={E.q + 0.2} w={640} h={260} keys={[{ k: "ОСТАЛСЯ", x: 40, y: 80, on: Math.floor(s * 2) % 2 }, { k: "УШЁЛ", x: 360, y: 80, on: 1 - (Math.floor(s * 2) % 2) }]} />
         {s >= E.tag ? <Tag f={f} t={E.tag} text="ПИШИ В КОММЕНТАРИЯХ" top={1180} /> : null}
