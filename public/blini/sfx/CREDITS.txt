@@ -1,0 +1,7 @@
+Все звуки — CC0 (OpenGameArt.org):
+sizzle.ogg — fryingpan01.wav, "General Household Sound Effects"
+Meow.ogg — "Meow"; cat_mewfood.ogg — "Cat purr/meow"
+doorbell-old-tring.ogg — "Doorbell ring" (qubodup)
+cut_pumpkin_01.ogg — "Cut / peel a pumpkin" (TinyWorlds)
+turn_stove_on_01_0.ogg — "Stove switch" (TinyWorlds)
+Остальные — из public/garage/sfx и public/salary/sfx (см. их CREDITS.txt).
