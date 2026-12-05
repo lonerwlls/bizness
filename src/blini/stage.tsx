@@ -81,7 +81,7 @@ export const StageView: React.FC<{ g: number }> = ({ g }) => {
       // бабушка придерживает под руку (одно движение, держит, отпускает)
       const shoulder = bScreen([844, 2100], bx, by, BS);
       const hk = L(g, T.stool, T.stool + 10) * (1 - L(g, T.give - 4, T.give + 10));
-      gL = lerp2(G_REST_L, GU(shoulder[0] + 6, shoulder[1]), hk); gripL = 0.4 * hk;
+      void shoulder; void hk;
       gLook = -0.7; gSmile = 0.8;
       // блин в сковороде: жарится → взлетает → комом
       const fly = L(g, T.flip + 10, T.lump - 2, 0, 1, Easing.linear);

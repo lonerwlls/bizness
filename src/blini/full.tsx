@@ -13,8 +13,8 @@ const S = (at: number, tr: Shot["tr"], C: React.FC<{ g: number }>): Shot => ({ a
 const SHOTS: Shot[] = [
   S(0, undefined, BedroomShot),
   S(WT(8), "right", StageView),
-  S(WT(26), "zoom", FeatherShot),
-  S(WT(32), "zoom", StageView),
+  S(WT(26), "left", FeatherShot),
+  S(WT(32), "right", StageView),
   S(WT(46), "down", MilkShot),
   S(WT(58), "zoom", StageView),
   S(WT(68), "up", PhoneShot),
