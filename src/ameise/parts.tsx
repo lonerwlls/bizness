@@ -60,8 +60,8 @@ export const AntWorld: React.FC<{ f: number; eye: THREE.Vector3; mood?: "morning
     <Sky eye={eye} mood={mood} />
     <Light eye={Math.max(4.5, eye.y)} mood={mood} dim={dim} fogFar={fogFar} />
     <Ground wet={wet} />
-    <Grass f={f} seed={seed} clear={clear} wind={wind} ck={ck} />
-    {(eye.y > 40 || (fogFar ?? 0) > 420) && <Grass f={f} seed={seed + 40} R={1500} n={45000} clear={(x, z) => x * x + z * z < 425 * 425 || clear(x, z)} wind={wind} ck={ck} />}
+    <Grass f={f} seed={seed} clear={clear} wind={wind} ck={ck} eye={eye} />
+    {(eye.y > 40 || (fogFar ?? 0) > 420) && <Grass f={f} seed={seed + 40} R={1500} n={45000} clear={(x, z) => x * x + z * z < 425 * 425 || clear(x, z)} wind={wind} ck={ck} eye={eye} />}
     {grains && <Grains seed={3} R={160} n={1400} ck={ck} clear={(x, z) => x * x + z * z < 2.5 * 2.5 || (Math.abs(x - pathX(z)) < 2.5 && z < 0 && z > -320) || (ck !== "c" && clear(x, z))} />}
     {children}
   </>

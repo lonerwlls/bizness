@@ -190,7 +190,7 @@ const bladeGeo = (() => {
   let g: THREE.BufferGeometry | null = null;
   return () => {
     if (g) return g;
-    const seg = 8, pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    const seg = 6, pos: number[] = [], uv: number[] = [], idx: number[] = [];
     for (let i = 0; i <= seg; i++) {
       const t = i / seg, w = (1 - Math.pow(t, 1.6)) * 0.5 + 0.02, z = 0.35 * t * t, y = t;
       pos.push(-w, y, z, w, y, z); uv.push(0, t, 1, t);
@@ -244,16 +244,20 @@ export const grassField = (seed: number, R: number, n: number, clear: (x: number
   }
   return (grassCache[key] = out);
 };
-export const Grass: React.FC<{ f: number; seed?: number; R?: number; n?: number; clear?: (x: number, z: number) => boolean; wind?: number; offset?: THREE.Vector3; hit?: (b: BladeInfo, f: number) => number; ck?: string }> = ({ f, seed = 1, R = 420, n = 9000, clear = () => false, wind = 1, offset = V(0, 0, 0), hit, ck }) => {
+export const Grass: React.FC<{ f: number; seed?: number; R?: number; n?: number; clear?: (x: number, z: number) => boolean; wind?: number; offset?: THREE.Vector3; hit?: (b: BladeInfo, f: number) => number; ck?: string; eye?: THREE.Vector3 }> = ({ f, seed = 1, R = 420, n = 9000, clear = () => false, wind = 1, offset = V(0, 0, 0), hit, ck, eye }) => {
   const blades = grassField(seed, R, n, clear, ck);
   const mesh = useMemo(() => {
-    const m = new THREE.InstancedMesh(bladeGeo(), new THREE.MeshStandardMaterial({ map: bladeTex(), side: THREE.DoubleSide, roughness: 0.55, metalness: 0, emissive: new THREE.Color("#2f5a12"), emissiveIntensity: 0.12 }), blades.length);
-    blades.forEach((b, i) => m.setColorAt(i, b.c));
+    const m = new THREE.InstancedMesh(bladeGeo(), new THREE.MeshLambertMaterial({ map: bladeTex(), side: THREE.DoubleSide, emissive: new THREE.Color("#2f5a12"), emissiveIntensity: 0.14 }), blades.length);
     m.frustumCulled = false;
     return m;
   }, [blades]);
+  // ближние травинки рисуем первыми: дальние за ними отбрасываются тестом глубины (в разы быстрее программного рендера)
+  const order = blades.map((_, i) => i);
+  if (eye) { const d = blades.map((b) => (b.x - eye.x) ** 2 + (b.z - eye.z) ** 2); order.sort((p, q) => d[p] - d[q]); }
   const o = new THREE.Object3D();
-  blades.forEach((b, i) => {
+  order.forEach((bi, i) => {
+    const b = blades[bi];
+    mesh.setColorAt(i, b.c);
     const sway = Math.sin(f * 0.045 + b.ph + b.x * 0.01) * 0.05 * wind + (hit ? hit(b, f) : 0);
     o.position.set(b.x + offset.x, offset.y, b.z + offset.z);
     o.rotation.set(b.lean + sway, b.rot, sway * 0.4);
@@ -261,6 +265,7 @@ export const Grass: React.FC<{ f: number; seed?: number; R?: number; n?: number;
     o.updateMatrix(); mesh.setMatrixAt(i, o.matrix);
   });
   mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   return <primitive object={mesh} />;
 };
 

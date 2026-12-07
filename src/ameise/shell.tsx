@@ -42,7 +42,7 @@ export const AmShell: React.FC<{ i: number; shots: Shot[]; fade?: boolean; overl
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <AbsoluteFill style={{ filter: `${blur > 0.05 ? `blur(${blur}px) ` : ""}${shot.grade ?? ""}`, transform: `translate(${tx}px,${ty}px) scale(${sh ? 1.03 : 1})` }}>
-        <ThreeCanvas width={1920} height={1080} gl={{ antialias: true }} camera={{ fov: 62, near: 0.05, far: 100000 }}>
+        <ThreeCanvas width={1920} height={1080} dpr={0.75} gl={{ antialias: true }} camera={{ fov: 62, near: 0.05, far: 100000 }}>
           <Env />
           <Ready f={f}>{shot.render ? shot.render(f) : null}</Ready>
         </ThreeCanvas>
