@@ -3,11 +3,15 @@
 #   python3 hls_tools.py cut  <vod_url> <нач_сек> <длит> <out.mp4> [качество=1080p60]  → кусок без перекодирования
 #   python3 hls_tools.py audio <vod_url> <out.m4a>  → весь звук эфира (Audio_Only)
 import sys, os, re, subprocess, urllib.request, tempfile
+from urllib.parse import urljoin
 from concurrent.futures import ThreadPoolExecutor
+
+UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
+def _get(u, timeout=60): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=timeout).read()
 
 def playlist(url, q):
     u = subprocess.check_output(['yt-dlp', '--no-warnings', '-f', q, '-g', url], text=True).strip().splitlines()[0]
-    base = u.rsplit('/', 1)[0] + '/'; txt = urllib.request.urlopen(u, timeout=60).read().decode()
+    base = u.rsplit('/', 1)[0] + '/'; txt = _get(u).decode()
     segs = []; t = 0.0; init = None
     lines = txt.splitlines()
     for i, l in enumerate(lines):
@@ -15,17 +19,17 @@ def playlist(url, q):
         if m: init = m.group(1)
         if l.startswith('#EXTINF:'):
             d = float(l[8:].split(',')[0]); name = lines[i + 1]
-            segs.append((t, d, base + name, base + init if init else None)); t += d
+            segs.append((t, d, urljoin(u, name), urljoin(u, init) if init else None)); t += d
     return segs
 
 def fetch(u, tries=4):
     for k in range(tries):
-        try: return urllib.request.urlopen(u, timeout=60).read()
+        try: return _get(u)
         except Exception:
             if '-muted' not in u and u.endswith('.mp4') is False: pass
             if k == tries - 1:
                 alt = re.sub(r'(\d+)\.(ts|mp4)$', r'\1-muted.\2', u)  # заглушённые куски
-                if alt != u: return urllib.request.urlopen(alt, timeout=60).read()
+                if alt != u: return _get(alt)
                 raise
 
 def grab_bytes(segs, a, b):
@@ -76,7 +80,7 @@ if __name__ == '__main__':
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tf, '-c', 'copy', '-movflags', '+faststart', o], check=True); os.remove(tf)
         print('ok', o, 'start', t0)
     elif cmd == 'audio':  # audio <url> <out.wav> [нач] [кон] → wav 16 кГц моно (для поиска громких мест и расшифровки)
-        o = sys.argv[3]; segs = playlist(url, 'Audio_Only'); dur = segs[-1][0] + segs[-1][1]
+        o = sys.argv[3]; segs = playlist(url, 'Audio_Only/160p/360p'); dur = segs[-1][0] + segs[-1][1]
         a0 = float(sys.argv[4]) if len(sys.argv) > 4 else 0; b0 = float(sys.argv[5]) if len(sys.argv) > 5 else dur
         parts = []
         for a in range(int(a0), int(b0), 600):
