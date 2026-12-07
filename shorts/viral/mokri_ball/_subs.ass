@@ -1,0 +1,51 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: G,UNCAGE,78,&H00FFFFFF,&H00FFFFFF,&H00FFFFFF,&H00000000,0,0,0,0,100,100,6,0,1,9,0,5,20,20,20,1
+Style: T,UNCAGE,78,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,0,0,0,0,100,100,6,0,1,3,2,5,20,20,20,1
+Style: N,UNCAGE,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,2,0,1,5,3,5,20,20,20,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.02,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}А {\c&H004DF2FF&\3c&H004DF2FF&}СТОП {\c&H004D6BFF&\3c&H004D6BFF&}ОНА
+Dialogue: 1,0:00:00.00,0:00:01.02,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}А {\c&H004DF2FF&}СТОП {\c&H004D6BFF&}ОНА
+Dialogue: 0,0:00:01.02,0:00:02.42,G,,0,0,0,,{\pos(540,1365)\fs75\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004DF2FF&\3c&H004DF2FF&}В {\c&H004D6BFF&\3c&H004D6BFF&}ВОЗДУХЕ {\c&H00FFFFFF&\3c&H00FFFFFF&}ВИТАЕТ
+Dialogue: 1,0:00:01.02,0:00:02.42,T,,0,0,0,,{\pos(540,1365)\fs75\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004DF2FF&}В {\c&H004D6BFF&}ВОЗДУХЕ {\c&H00FFFFFF&}ВИТАЕТ
+Dialogue: 0,0:00:03.94,0:00:04.88,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004D6BFF&\3c&H004D6BFF&}А {\c&H00FFFFFF&\3c&H00FFFFFF&}Е***Ь {\c&H004DF2FF&\3c&H004DF2FF&}ОНА
+Dialogue: 1,0:00:03.94,0:00:04.88,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004D6BFF&}А {\c&H00FFFFFF&}Е***Ь {\c&H004DF2FF&}ОНА
+Dialogue: 0,0:00:04.88,0:00:05.32,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}В {\c&H004DF2FF&\3c&H004DF2FF&}ВОЗДУХЕ
+Dialogue: 1,0:00:04.88,0:00:05.32,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}В {\c&H004DF2FF&}ВОЗДУХЕ
+Dialogue: 0,0:00:05.32,0:00:06.02,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004DF2FF&\3c&H004DF2FF&}У {\c&H004D6BFF&\3c&H004D6BFF&}МЕНЯ {\c&H00FFFFFF&\3c&H00FFFFFF&}ТАКАЯ
+Dialogue: 1,0:00:05.32,0:00:06.02,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004DF2FF&}У {\c&H004D6BFF&}МЕНЯ {\c&H00FFFFFF&}ТАКАЯ
+Dialogue: 0,0:00:06.02,0:00:06.64,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004D6BFF&\3c&H004D6BFF&}Х***Я {\c&H00FFFFFF&\3c&H00FFFFFF&}МАГНИТНО
+Dialogue: 1,0:00:06.02,0:00:06.64,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004D6BFF&}Х***Я {\c&H00FFFFFF&}МАГНИТНО
+Dialogue: 0,0:00:06.64,0:00:07.50,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}ШАРИТ {\c&H004DF2FF&\3c&H004DF2FF&}С {\c&H004D6BFF&\3c&H004D6BFF&}ЕГО
+Dialogue: 1,0:00:06.64,0:00:07.50,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}ШАРИТ {\c&H004DF2FF&}С {\c&H004D6BFF&}ЕГО
+Dialogue: 0,0:00:07.98,0:00:09.52,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004DF2FF&\3c&H004DF2FF&}ЧЕСТНО
+Dialogue: 1,0:00:07.98,0:00:09.52,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004DF2FF&}ЧЕСТНО
+Dialogue: 0,0:00:09.73,0:00:10.18,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004D6BFF&\3c&H004D6BFF&}Б*Я {\c&H00FFFFFF&\3c&H00FFFFFF&}НУ {\c&H004DF2FF&\3c&H004DF2FF&}Я
+Dialogue: 1,0:00:09.73,0:00:10.18,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004D6BFF&}Б*Я {\c&H00FFFFFF&}НУ {\c&H004DF2FF&}Я
+Dialogue: 0,0:00:10.18,0:00:10.88,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}Е**Л {\c&H004DF2FF&\3c&H004DF2FF&}Я {\c&H004D6BFF&\3c&H004D6BFF&}ЗНАЛ
+Dialogue: 1,0:00:10.18,0:00:10.88,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}Е**Л {\c&H004DF2FF&}Я {\c&H004D6BFF&}ЗНАЛ
+Dialogue: 0,0:00:10.88,0:00:11.38,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004DF2FF&\3c&H004DF2FF&}ЧТО {\c&H004D6BFF&\3c&H004D6BFF&}ЭТО {\c&H00FFFFFF&\3c&H00FFFFFF&}Х***Я
+Dialogue: 1,0:00:10.88,0:00:11.38,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004DF2FF&}ЧТО {\c&H004D6BFF&}ЭТО {\c&H00FFFFFF&}Х***Я
+Dialogue: 0,0:00:11.38,0:00:12.04,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004D6BFF&\3c&H004D6BFF&}ТАК {\c&H00FFFFFF&\3c&H00FFFFFF&}И {\c&H004DF2FF&\3c&H004DF2FF&}БУДЕТ
+Dialogue: 1,0:00:11.38,0:00:12.04,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004D6BFF&}ТАК {\c&H00FFFFFF&}И {\c&H004DF2FF&}БУДЕТ
+Dialogue: 0,0:00:12.04,0:00:13.08,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}ААА {\c&H004DF2FF&\3c&H004DF2FF&}Я {\c&H004D6BFF&\3c&H004D6BFF&}ДУМАЛ
+Dialogue: 1,0:00:12.04,0:00:13.08,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}ААА {\c&H004DF2FF&}Я {\c&H004D6BFF&}ДУМАЛ
+Dialogue: 0,0:00:13.08,0:00:13.86,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004DF2FF&\3c&H004DF2FF&}НЕ {\c&H004D6BFF&\3c&H004D6BFF&}ПУСКАЙ {\c&H00FFFFFF&\3c&H00FFFFFF&}САМ
+Dialogue: 1,0:00:13.08,0:00:13.86,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004DF2FF&}НЕ {\c&H004D6BFF&}ПУСКАЙ {\c&H00FFFFFF&}САМ
+Dialogue: 0,0:00:13.86,0:00:14.58,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004D6BFF&\3c&H004D6BFF&}СТАВИТ
+Dialogue: 1,0:00:13.86,0:00:14.58,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004D6BFF&}СТАВИТ
+Dialogue: 0,0:00:17.00,0:00:18.04,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}СУКА {\c&H004DF2FF&\3c&H004DF2FF&}Е****Я {\c&H004D6BFF&\3c&H004D6BFF&}НЕ
+Dialogue: 1,0:00:17.00,0:00:18.04,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}СУКА {\c&H004DF2FF&}Е****Я {\c&H004D6BFF&}НЕ
+Dialogue: 0,0:00:18.04,0:00:18.94,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004DF2FF&\3c&H004DF2FF&}СТАВЬ {\c&H004D6BFF&\3c&H004D6BFF&}НА {\c&H00FFFFFF&\3c&H00FFFFFF&}ХУРУ
+Dialogue: 1,0:00:18.04,0:00:18.94,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004DF2FF&}СТАВЬ {\c&H004D6BFF&}НА {\c&H00FFFFFF&}ХУРУ
+Dialogue: 0,0:00:18.94,0:00:19.90,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004D6BFF&\3c&H004D6BFF&}Б*Я {\c&H00A53DFF&\3c&H00A53DFF&}СЛОМАЛ {\c&H004DF2FF&\3c&H004DF2FF&}Б*Я
+Dialogue: 1,0:00:18.94,0:00:19.90,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H004D6BFF&}Б*Я {\c&H00A53DFF&}СЛОМАЛ {\c&H004DF2FF&}Б*Я
+Dialogue: 2,0:00:00.00,0:00:19.90,N,,0,0,0,,{\pos(540,215)}{\c&H0035F51A&}Twitch: {\c&H00FFFFFF&}mokrivskyi

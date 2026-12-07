@@ -1,0 +1,57 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: G,UNCAGE,78,&H00FFFFFF,&H00FFFFFF,&H00FFFFFF,&H00000000,0,0,0,0,100,100,6,0,1,9,0,5,20,20,20,1
+Style: T,UNCAGE,78,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,0,0,0,0,100,100,6,0,1,3,2,5,20,20,20,1
+Style: N,UNCAGE,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,2,0,1,5,3,5,20,20,20,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.52,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}НО {\c&H0045FFB4&\3c&H0045FFB4&}ГОВОРЯТ {\c&H00FF8A3D&\3c&H00FF8A3D&}ЧТО
+Dialogue: 1,0:00:00.00,0:00:01.52,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}НО {\c&H0045FFB4&}ГОВОРЯТ {\c&H00FF8A3D&}ЧТО
+Dialogue: 0,0:00:01.52,0:00:02.74,G,,0,0,0,,{\pos(540,1365)\fs75\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&\3c&H0045FFB4&}БУДУТ {\c&H00FF8A3D&\3c&H00FF8A3D&}ТАКИЕ {\c&H00FFFFFF&\3c&H00FFFFFF&}ЛЮДИ
+Dialogue: 1,0:00:01.52,0:00:02.74,T,,0,0,0,,{\pos(540,1365)\fs75\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&}БУДУТ {\c&H00FF8A3D&}ТАКИЕ {\c&H00FFFFFF&}ЛЮДИ
+Dialogue: 0,0:00:02.74,0:00:04.04,G,,0,0,0,,{\pos(540,1365)\fs66\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&\3c&H00FF8A3D&}КОТОРЫЕ {\c&H00FFFFFF&\3c&H00FFFFFF&}БУДУТ {\c&H0045FFB4&\3c&H0045FFB4&}ИДТИ
+Dialogue: 1,0:00:02.74,0:00:04.04,T,,0,0,0,,{\pos(540,1365)\fs66\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&}КОТОРЫЕ {\c&H00FFFFFF&}БУДУТ {\c&H0045FFB4&}ИДТИ
+Dialogue: 0,0:00:04.04,0:00:04.88,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}С {\c&H0045FFB4&\3c&H0045FFB4&}НАМИ {\c&H00FF8A3D&\3c&H00FF8A3D&}СПАТЬ
+Dialogue: 1,0:00:04.04,0:00:04.88,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}С {\c&H0045FFB4&}НАМИ {\c&H00FF8A3D&}СПАТЬ
+Dialogue: 0,0:00:04.88,0:00:05.62,G,,0,0,0,,{\pos(540,1365)\fs66\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&\3c&H0045FFB4&}ПАЦАНЫ {\c&H00FF8A3D&\3c&H00FF8A3D&}ВЫ {\c&H00FFFFFF&\3c&H00FFFFFF&}ДОЛЖНЫ
+Dialogue: 1,0:00:04.88,0:00:05.62,T,,0,0,0,,{\pos(540,1365)\fs66\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&}ПАЦАНЫ {\c&H00FF8A3D&}ВЫ {\c&H00FFFFFF&}ДОЛЖНЫ
+Dialogue: 0,0:00:05.62,0:00:06.48,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&\3c&H00FF8A3D&}ПОНИМАТЬ {\c&H00FFFFFF&\3c&H00FFFFFF&}ЧТО {\c&H0045FFB4&\3c&H0045FFB4&}Я
+Dialogue: 1,0:00:05.62,0:00:06.48,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&}ПОНИМАТЬ {\c&H00FFFFFF&}ЧТО {\c&H0045FFB4&}Я
+Dialogue: 0,0:00:06.48,0:00:07.42,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}БУДУ {\c&H0045FFB4&\3c&H0045FFB4&}ИГРАТЬ
+Dialogue: 1,0:00:06.48,0:00:07.42,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}БУДУ {\c&H0045FFB4&}ИГРАТЬ
+Dialogue: 0,0:00:09.60,0:00:09.84,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&\3c&H0045FFB4&}У {\c&H00FF8A3D&\3c&H00FF8A3D&}МЕНЯ
+Dialogue: 1,0:00:09.60,0:00:09.84,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&}У {\c&H00FF8A3D&}МЕНЯ
+Dialogue: 0,0:00:09.84,0:00:10.22,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&\3c&H00FF8A3D&}ЕДИНСТВЕННАЯ
+Dialogue: 1,0:00:09.84,0:00:10.22,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&}ЕДИНСТВЕННАЯ
+Dialogue: 0,0:00:10.22,0:00:10.92,G,,0,0,0,,{\pos(540,1365)\fs75\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}ПРОБЛЕМА {\c&H0045FFB4&\3c&H0045FFB4&}ТОЛЬКО
+Dialogue: 1,0:00:10.22,0:00:10.92,T,,0,0,0,,{\pos(540,1365)\fs75\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}ПРОБЛЕМА {\c&H0045FFB4&}ТОЛЬКО
+Dialogue: 0,0:00:10.92,0:00:11.28,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&\3c&H0045FFB4&}ГОРЛО
+Dialogue: 1,0:00:10.92,0:00:11.28,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&}ГОРЛО
+Dialogue: 0,0:00:11.28,0:00:11.94,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&\3c&H00FF8A3D&}Я {\c&H00FFFFFF&\3c&H00FFFFFF&}БУДУ {\c&H0045FFB4&\3c&H0045FFB4&}ИГРАТЬ
+Dialogue: 1,0:00:11.28,0:00:11.94,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&}Я {\c&H00FFFFFF&}БУДУ {\c&H0045FFB4&}ИГРАТЬ
+Dialogue: 0,0:00:11.94,0:00:13.42,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}ДО {\c&H00A53DFF&\3c&H00A53DFF&}ТАЛОГО {\c&H00FF8A3D&\3c&H00FF8A3D&}Н***Й
+Dialogue: 1,0:00:11.94,0:00:13.42,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}ДО {\c&H00A53DFF&}ТАЛОГО {\c&H00FF8A3D&}Н***Й
+Dialogue: 0,0:00:13.42,0:00:14.10,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&\3c&H0045FFB4&}Я {\c&H00FF8A3D&\3c&H00FF8A3D&}ХОЧУ {\c&H00FFFFFF&\3c&H00FFFFFF&}УСНУТЬ
+Dialogue: 1,0:00:13.42,0:00:14.10,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&}Я {\c&H00FF8A3D&}ХОЧУ {\c&H00FFFFFF&}УСНУТЬ
+Dialogue: 0,0:00:14.10,0:00:14.98,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&\3c&H00FF8A3D&}С {\c&H00A53DFF&\3c&H00A53DFF&}ДЖОЙСТИКОМ
+Dialogue: 1,0:00:14.10,0:00:14.98,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&}С {\c&H00A53DFF&}ДЖОЙСТИКОМ
+Dialogue: 0,0:00:15.02,0:00:15.34,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}ВОТ {\c&H0045FFB4&\3c&H0045FFB4&}КОГДА {\c&H00FF8A3D&\3c&H00FF8A3D&}Я
+Dialogue: 1,0:00:15.02,0:00:15.34,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}ВОТ {\c&H0045FFB4&}КОГДА {\c&H00FF8A3D&}Я
+Dialogue: 0,0:00:15.34,0:00:16.68,G,,0,0,0,,{\pos(540,1365)\fs66\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&\3c&H0045FFB4&}УСНУ {\c&H00FF8A3D&\3c&H00FF8A3D&}С {\c&H00A53DFF&\3c&H00A53DFF&}ДЖОЙСТИКОМ
+Dialogue: 1,0:00:15.34,0:00:16.68,T,,0,0,0,,{\pos(540,1365)\fs66\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&}УСНУ {\c&H00FF8A3D&}С {\c&H00A53DFF&}ДЖОЙСТИКОМ
+Dialogue: 0,0:00:16.98,0:00:17.50,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&\3c&H00FF8A3D&}ТОГДА {\c&H00FFFFFF&\3c&H00FFFFFF&}Я {\c&H0045FFB4&\3c&H0045FFB4&}ПОЙДУ
+Dialogue: 1,0:00:16.98,0:00:17.50,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&}ТОГДА {\c&H00FFFFFF&}Я {\c&H0045FFB4&}ПОЙДУ
+Dialogue: 0,0:00:17.50,0:00:18.38,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&\3c&H00FFFFFF&}СПАТЬ
+Dialogue: 1,0:00:17.50,0:00:18.38,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FFFFFF&}СПАТЬ
+Dialogue: 0,0:00:19.76,0:00:20.92,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&\3c&H0045FFB4&}НУ {\c&H00FF8A3D&\3c&H00FF8A3D&}МОЙ {\c&H00FFFFFF&\3c&H00FFFFFF&}ПЛАН
+Dialogue: 1,0:00:19.76,0:00:20.92,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H0045FFB4&}НУ {\c&H00FF8A3D&}МОЙ {\c&H00FFFFFF&}ПЛАН
+Dialogue: 0,0:00:20.92,0:00:22.40,G,,0,0,0,,{\pos(540,1365)\fs78\blur9\bord9\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&\3c&H00FF8A3D&}ИГРАТЬ {\c&H00A53DFF&\3c&H00A53DFF&}24 {\c&H00A53DFF&\3c&H00A53DFF&}ЧАСА
+Dialogue: 1,0:00:20.92,0:00:22.40,T,,0,0,0,,{\pos(540,1365)\fs78\fscx80\fscy80\t(0,90,\fscx100\fscy100)}{\c&H00FF8A3D&}ИГРАТЬ {\c&H00A53DFF&}24 {\c&H00A53DFF&}ЧАСА
+Dialogue: 2,0:00:00.00,0:00:22.40,N,,0,0,0,,{\pos(540,215)}{\c&H0035F51A&}Twitch: {\c&H00FFFFFF&}mokrivskyi

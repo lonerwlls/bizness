@@ -1,0 +1,38 @@
+{
+ "src": "/home/user/stream_watch/mokri/r_kino.mp4",
+ "parts": [
+  [
+   18.3,
+   40.0
+  ]
+ ],
+ "crop": [
+  528,
+  0,
+  864,
+  1080
+ ],
+ "layout": "block",
+ "label": [
+  "Twitch:",
+  "mokrivskyi"
+ ],
+ "model": "medium",
+ "out": "/home/user/bizness/shorts/viral/mokri_kino/mokri_kino.mp4",
+ "punch": 12.3,
+ "music": "qkthr.mp3",
+ "grade": "pink",
+ "seed": 13,
+ "frame": "white",
+ "fix": {
+  "вышелку": "",
+  "делали?": "сами делали?",
+  "Снутри": "Смотри,",
+  "Ебатя!": "Ебать!"
+ },
+ "hl": [
+  "кинотеатр,",
+  "Охуеть!",
+  "Пиздишь!"
+ ]
+}

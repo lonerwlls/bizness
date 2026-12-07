@@ -1,0 +1,40 @@
+{
+ "src": "/home/user/stream_watch/mokri/r_ball.mp4",
+ "parts": [
+  [
+   40.6,
+   58.4
+  ],
+  [
+   67.9,
+   70.0
+  ]
+ ],
+ "crop": [
+  528,
+  0,
+  864,
+  1080
+ ],
+ "layout": "block",
+ "label": [
+  "Twitch:",
+  "mokrivskyi"
+ ],
+ "model": "medium",
+ "out": "/home/user/bizness/shorts/viral/mokri_ball/mokri_ball.mp4",
+ "punch": 3.9,
+ "music": "toma_cavucada.mp3",
+ "grade": "pink",
+ "seed": 7,
+ "fix": {
+  "макнит": "магнит",
+  "хуйю": "",
+  "становишься,": ""
+ },
+ "hl": [
+  "воздухе!",
+  "сломать?",
+  "сломал"
+ ]
+}

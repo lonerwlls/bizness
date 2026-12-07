@@ -124,13 +124,13 @@ fr = S.get('frame'); fcol = {'white': 'white', 'black': 'black'}.get(fr, (fr or 
 vf = (f"[0:v]split[m][bgs];"
       f"[bgs]scale={OW}:{OH}:force_original_aspect_ratio=increase,crop={OW}:{OH},boxblur=40:3,eq=brightness=-0.32:saturation=0.8[bg];"
       f"[m]scale={bw}*{Z}:{bh}*{Z}:eval=frame:flags=lanczos:force_original_aspect_ratio=increase,crop={bw}:{bh},setsar=1,{grade},"
-      f"unsharp=5:5:0.5,noise=alls=7:allf=t,vignette=PI/5,"
+      f"unsharp=5:5:0.5,noise=alls=4:allf=t,vignette=PI/5,"
       f"rgbashift=rh=-8:bh=8:enable='{glitch}',drawbox=x=0:y=0:w=iw:h=ih:color=white@0.7:t=fill:enable='{flash}'[blk];"
       f"[bg][blk]overlay=0:{BY}" + (f",drawbox=x=18:y={BY - 18}:w={OW - 36}:h={bh + 36}:color={fcol}:t=14" if fr else '') +
       f",subtitles={D}/_subs.ass:fontsdir={FONTS_DIR},format=yuv420p[v]")
 # пыль: редкие светлые точки поверх (своя, сгенерированная), только если включено
-if S.get('dust', True):
-    vf = vf.replace('noise=alls=7:allf=t', 'noise=alls=7:allf=t,geq=lum=\'if(lt(random(1),0.00012),255,lum(X,Y))\':cb=\'cb(X,Y)\':cr=\'cr(X,Y)\'')
+if S.get('dust', False):  # точечная «пыль» — сильно раздувает файл, по умолчанию выключена
+    vf = vf.replace('noise=alls=4:allf=t', 'noise=alls=4:allf=t,geq=lum=\'if(lt(random(1),0.00004),235,lum(X,Y))\':cb=\'cb(X,Y)\':cr=\'cr(X,Y)\'')
 # --- 4) звук: голос (чистка, компрессия) + музыка с дропом на панчлайне, приглушение под речь
 mus = S.get('music')
 af = [f"[0:a]highpass=f=80,afftdn=nf=-25,acompressor=threshold=-20dB:ratio=3:attack=5:release=120,volume={S.get('voice_gain', 0.75)},asplit[vo][key]"]
@@ -149,7 +149,7 @@ if mus:
 else:
     af.append("[vo]loudnorm=I=-14:TP=-1.5:LRA=9[aout]"); af[0] = af[0].replace(',asplit[vo][key]', '[vo]')
 run(['ffmpeg', '-loglevel', 'error', '-y'] + ins + ['-filter_complex', vf + ';' + ';'.join(af), '-map', '[v]', '-map', '[aout]',
-     '-c:v', 'libx264', '-crf', str(S.get('crf', 16)), '-preset', 'slow', '-tune', 'film', '-pix_fmt', 'yuv420p', '-r', '30',
+     '-c:v', 'libx264', '-crf', str(S.get('crf', 17)), '-maxrate', '14M', '-bufsize', '28M', '-preset', 'slow', '-tune', 'film', '-pix_fmt', 'yuv420p', '-r', '30',
      '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', f'{L:.3f}', S['out']])
 os.remove(seg)
 print('OK', S['out'], f'{dur(S["out"]):.1f}s')

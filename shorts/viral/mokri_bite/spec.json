@@ -1,0 +1,39 @@
+{
+ "src": "/home/user/stream_watch/mokri/r_bite.mp4",
+ "parts": [
+  [
+   39.2,
+   56.2
+  ]
+ ],
+ "crop": [
+  528,
+  0,
+  864,
+  1080
+ ],
+ "layout": "block",
+ "label": [
+  "Twitch:",
+  "mokrivskyi"
+ ],
+ "model": "medium",
+ "out": "/home/user/bizness/shorts/viral/mokri_bite/mokri_bite.mp4",
+ "punch": 10.4,
+ "music": "no_era_amor.mp3",
+ "grade": "warm",
+ "seed": 5,
+ "fix": {
+  "циррозы": "цирроза",
+  "печи": "печени",
+  "#18": "максимум",
+  "#52": "цирроза",
+  "#54": "не умрёшь.",
+  "#56": "то, как"
+ },
+ "hl": [
+  "доживет,",
+  "доживёшь.",
+  "GTA,"
+ ]
+}
