@@ -71,7 +71,8 @@ for c in S['chunks']:
 for i, c in enumerate(ch):
     c['end'] = ch[i + 1]['lines'][0][0][2] if i + 1 < len(ch) else L
 sd = f'{D}/_subs'; subprocess.run(['rm', '-rf', sd])
-make_frames(ch, L, sd, W=1440, H=534, size=S.get('sub_size', 42) * 4 // 3)  # субтитры рисуем сразу в 1440 — чётче
+OUTW = S.get('out_w', 1080); OUTH = OUTW * 16 // 9; K = OUTW / 1080  # для TikTok — ровно 1080×1920 (их родной размер)
+make_frames(ch, L, sd, W=OUTW, H=int(400 * K), size=int(S.get('sub_size', 42) * K))  # субтитры рисуем сразу в итоговом размере
 BY = (1920 - OH) // 2; chin = S['chin_frac'] * OH if S.get('chin_frac') else float(np.median(chins)); sub_y = int(BY + chin - 70 + S.get('sub_dy', 0))
 sub_y = min(sub_y, BY + OH - 200)
 # --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
@@ -80,15 +81,15 @@ G2 = (f"cas=0.45,curves=all='0/0.02 0.3/0.2 0.7/0.7 1/0.97',eq=saturation=0.88:c
       f"colorbalance=rs=.04:bs=.02:rh=-.02:bh=.03,{BL}=0.4,rgbashift=rh=-2:bh=2,vignette=PI/4.5")
 leak = f'{ROOT}/shorts/viral/assets/leak.png'
 vf = (f"[0:v]format=rgb24,{G2}[g];[2:v]scale={OW}:{OH},format=rgba,colorchannelmixer=aa=0.5[l];"
-      f"[g][l]overlay=x='-45+45*sin(t*0.7)':y='-30+30*cos(t*0.5)':shortest=1,noise=alls=3:allf=t[blk];"
-      f"[4:v][blk]overlay=0:{BY}:shortest=1,scale=1440:2560:flags=lanczos[v0];[v0][3:v]overlay=0:{sub_y * 4 // 3}:format=auto,format=yuv420p[v]")
+      f"[g][l]overlay=x='-45+45*sin(t*0.7)':y='-30+30*cos(t*0.5)':shortest=1,noise=alls=1:allf=t[blk];"
+      f"[4:v][blk]overlay=0:{BY}:shortest=1,scale={OUTW}:{OUTH}:flags=lanczos[v0];[v0][3:v]overlay=0:{int(sub_y * K)}:format=auto,format=yuv420p[v]")
 # звук: куски исходника подряд, голос главный
 ain = []; af = []
 for i, (a, b) in enumerate(parts):
     ain += ['-ss', str(a), '-t', str(b - a), '-i', src]
 na = len(parts)
-af.append(''.join(f'[{5 + i}:a]' for i in range(na)) + f'concat=n={na}:v=0:a=1,highpass=f=70,afftdn=nf=-28,'
-          f'acompressor=threshold=-22dB:ratio=3:attack=5:release=150,loudnorm=I=-16:TP=-2:LRA=8,asplit[vo][key]')
+af.append(''.join(f'[{5 + i}:a]' for i in range(na)) + f'concat=n={na}:v=0:a=1,aresample=48000,highpass=f=60,'
+          f'acompressor=threshold=-20dB:ratio=2:attack=10:release=200:makeup=1,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,asplit[vo][key]')
 mus = S.get('music'); mi = []
 if mus:
     mp = f'{ROOT}/shorts/music/{mus}'; mm = json.load(open(f'{ROOT}/shorts/music/map.json')).get(mus, {})
@@ -103,8 +104,8 @@ else:
 cmd = (['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-f', 'lavfi', '-i', 'anullsrc', '-loop', '1', '-i', leak,
         '-framerate', str(FPS), '-i', f'{sd}/s_%05d.png', '-f', 'lavfi', '-i', f'color=c=black:s=1080x1920:r={FPS}']
        + ain + mi + ['-filter_complex', vf + ';' + ';'.join(af), '-map', '[v]', '-map', '[aout]', '-t', f'{L:.3f}',
-                     '-c:v', 'libx264', '-crf', '16', '-maxrate', '18M', '-bufsize', '36M', '-preset', 'slow', '-tune', 'film',
-                     '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', S['out']])
+                     '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2', '-crf', '15', '-maxrate', '14M', '-bufsize', '28M', '-preset', 'slow', '-tune', 'film', '-g', '60',
+                     '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', S['out']])
 subprocess.run(cmd, check=True)
 os.remove(raw); subprocess.run(['rm', '-rf', sd])
 print('OK', S['out'], f'{L:.1f}s', 'sub_y', sub_y)
