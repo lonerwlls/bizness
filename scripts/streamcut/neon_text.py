@@ -34,14 +34,15 @@ def word_img(text, color, style='metal', size=96, track=None, parts=False):
     def layer(mask, rgb, alpha=1.0):
         a = mask.point(lambda v: int(v * alpha)); L = Image.new('RGBA', (W, H), rgb + (0,)); L.putalpha(a); return L
     if style == 'tube':  # неоновая трубка: пустые буквы, светящийся контур с белой сердцевиной
-        outer = M.filter(ImageFilter.MaxFilter(9)); inner = M.filter(ImageFilter.MinFilter(5))
+        k = lambda v: max(3, int(round(v)) // 2 * 2 + 1)  # толщина трубки — пропорционально размеру (на мелком тексте не «плывёт»)
+        outer = M.filter(ImageFilter.MaxFilter(k(size * 0.094))); inner = M.filter(ImageFilter.MinFilter(k(size * 0.052)))
         ring = ImageChops.subtract(outer, inner)
         core = ImageChops.subtract(M.filter(ImageFilter.MaxFilter(3)), M.filter(ImageFilter.MinFilter(3)))
         glow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        for r, a in ((size * 0.6, 1.0), (size * 0.28, 1.0), (size * 0.1, 1.0)):
+        for r, a in ((size * 0.6, 0.9), (size * 0.28, 0.9), (size * 0.1, 0.8)):
             glow = Image.alpha_composite(glow, layer(ring.filter(ImageFilter.GaussianBlur(r)), col, a))
         body = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        body = Image.alpha_composite(body, layer(ring.filter(ImageFilter.GaussianBlur(size * 0.04)), col, 0.9))
+        body = Image.alpha_composite(body, layer(ring.filter(ImageFilter.GaussianBlur(max(0.6, size * 0.02))), col, 0.8))
         body = Image.alpha_composite(body, layer(ring, _mix(col, (255, 255, 255), 0.25)))
         body = Image.alpha_composite(body, layer(core, _mix(col, (255, 255, 255), 0.85), 0.9))
         if parts: return glow, body  # для анимации: свечение и сама трубка отдельно (одного размера)

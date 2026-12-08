@@ -68,7 +68,7 @@ for c in S['chunks']:
 for i, c in enumerate(ch):
     c['end'] = ch[i + 1]['lines'][0][0][2] if i + 1 < len(ch) else L
 sd = f'{D}/_subs'; subprocess.run(['rm', '-rf', sd])
-make_frames(ch, L, sd, W=1080, H=400, size=S.get('sub_size', 42))
+make_frames(ch, L, sd, W=1440, H=534, size=S.get('sub_size', 42) * 4 // 3)  # субтитры рисуем сразу в 1440 — чётче
 BY = (1920 - OH) // 2; chin = float(np.median(chins)); sub_y = int(BY + chin - 70 + S.get('sub_dy', 0))
 sub_y = min(sub_y, BY + OH - 200)
 # --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
@@ -78,7 +78,7 @@ G2 = (f"cas=0.45,curves=all='0/0.02 0.3/0.2 0.7/0.7 1/0.97',eq=saturation=0.88:c
 leak = f'{ROOT}/shorts/viral/assets/leak.png'
 vf = (f"[0:v]format=rgb24,{G2}[g];[2:v]scale={OW}:{OH},format=rgba,colorchannelmixer=aa=0.5[l];"
       f"[g][l]overlay=x='-45+45*sin(t*0.7)':y='-30+30*cos(t*0.5)':shortest=1,noise=alls=3:allf=t[blk];"
-      f"[4:v][blk]overlay=0:{BY}:shortest=1[v0];[v0][3:v]overlay=0:{sub_y}:format=auto,scale=1440:2560:flags=lanczos,format=yuv420p[v]")
+      f"[4:v][blk]overlay=0:{BY}:shortest=1,scale=1440:2560:flags=lanczos[v0];[v0][3:v]overlay=0:{sub_y * 4 // 3}:format=auto,format=yuv420p[v]")
 # звук: куски исходника подряд, голос главный
 ain = []; af = []
 for i, (a, b) in enumerate(parts):
