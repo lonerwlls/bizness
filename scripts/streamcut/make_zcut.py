@@ -1,0 +1,107 @@
+# Полная нарезка в утверждённом стиле (08.12): кадр 1:1 без растягивания (окно 1080×1080 из трансляции),
+# камера плавно за головой, эффекты из примеров (засвет / цветной блик / рывок / наезд / пыль),
+# цветокор 2 «ночной» + свечение + блики + зерно, неоновые субтитры (трубка) с анимацией на уровне подбородка,
+# голос главный, музыка тихо под речью с дропом на панчлайне. Чёрные поля сверху/снизу, итог 1440×2560.
+# python3 make_zcut.py <spec.json>
+# spec: {"src": файл, "parts": [[a,b],...] (секунды в src), "trans": {"1": "whip"|"burn"|"flash", ...} (номер склейки → эффект),
+#        "punch": [[t_out, z], ...] (резкий наезд с момента t_out), "dust": 0.6, "chunks": [{"lines": [[[текст, цвет, t_src], ...], ...]}, ...],
+#        "music": "funk_infernal.m4a", "punch_t": сек в ролике (дроп), "out": путь, "sub_dy": сдвиг субтитров}
+import sys, os, json, subprocess, numpy as np, cv2
+sys.path.insert(0, os.path.dirname(__file__))
+import face_track as F, fx
+from sub_anim import make_frames
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+S = json.load(open(sys.argv[1])); D = os.path.dirname(os.path.abspath(sys.argv[1]))
+src, parts = S['src'], S['parts']; OW = OH = 1080; FPS = 30
+W, H = F.probe(src)
+# --- 1) кадры: по каждому куску — слежение за головой, окно 1:1
+outs, starts, chins = [], [], []; t = 0.0
+for a, b in parts:
+    path, q = F.track(src, a, b - a); wins = F.windows_native(path, W, H, OW, OH)
+    fr = []
+    class Sink:
+        def write(self, buf): fr.append(np.frombuffer(buf, np.uint8).reshape(OH, OW, 3)[..., ::-1].copy())
+    F.pipe_frames(src, a, b - a, OW, OH, wins, Sink())
+    for (cx, cy, s), (x, y, w, h) in zip(path, wins): chins.append(cy + 0.62 * s - y)  # подбородок в окне
+    starts.append(len(outs)); outs += fr; print('part', a, b, 'face', round(q, 2), flush=True)
+N = len(outs); L = N / FPS
+U = lambda f: f.astype(np.float32) / 255; B = lambda f: (np.clip(f, 0, 1) * 255).astype(np.uint8)
+# --- 2) эффекты
+for t_out, z in S.get('punch', []):  # наезд: резко ближе с момента t_out до следующей склейки
+    i0 = int(t_out * FPS); i1 = next((s for s in starts if s > i0), N)
+    for i in range(i0, i1): outs[i] = B(fx.punch(U(outs[i]), z))
+for k, kind in S.get('trans', {}).items():
+    c = starts[int(k)]
+    if kind == 'flash':
+        up, down = fx.transition_curve('exposure')
+        for j, v in enumerate(up): outs[c - len(up) + j] = B(fx.flash_exposure(U(outs[c - len(up) + j]), v))
+        for j, v in enumerate(down): outs[c + j] = B(fx.flash_exposure(U(outs[c + j]), v))
+    elif kind == 'burn':
+        n = 9
+        for j in range(n): outs[c - n + j] = B(fx.film_burn(U(outs[c - n + j]), min(1, (j + 1) / 5), j / (n - 1)))
+        for j, v in enumerate([1, 0.7, 0.4, 0.15]): outs[c + j] = B(fx.film_burn(U(outs[c + j]), v, 1.0))
+    elif kind == 'whip':
+        n = 6
+        for j in range(n):
+            p = (j + 1) / (2 * n + 1)
+            outs[c - n + j] = B(fx.whip(U(outs[c - n + j]), U(outs[c + j]), p))
+        for j in range(n):
+            p = (n + j + 1) / (2 * n + 1)
+            outs[c + j] = B(fx.whip(U(outs[max(c - 1, 0)]), U(outs[c + j]), p))
+if S.get('dust'):
+    for i in range(N): outs[i] = B(fx.dust(U(outs[i]), i, S['dust'], 5))
+raw = f'{D}/_v.mkv'
+p = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-',
+                      '-c:v', 'libx264', '-qp', '0', '-preset', 'ultrafast', raw], stdin=subprocess.PIPE)
+for f in outs: p.stdin.write(f.tobytes())
+p.stdin.close(); p.wait(); del outs
+# --- 3) субтитры: время исходника → время ролика
+def to_out(ts):
+    for (a, b), s in zip(parts, starts):
+        if a - 0.05 <= ts <= b + 0.05: return s / FPS + (ts - a)
+    return None
+ch = []
+for c in S['chunks']:
+    lines = [[(w, col, to_out(ts)) for w, col, ts in ln if to_out(ts) is not None] for ln in c['lines']]
+    lines = [l for l in lines if l]
+    if lines: ch.append({'lines': lines})
+for i, c in enumerate(ch):
+    c['end'] = ch[i + 1]['lines'][0][0][2] if i + 1 < len(ch) else L
+sd = f'{D}/_subs'; subprocess.run(['rm', '-rf', sd])
+make_frames(ch, L, sd, W=1080, H=400, size=S.get('sub_size', 72))
+BY = (1920 - OH) // 2; chin = float(np.median(chins)); sub_y = int(BY + chin - 70 + S.get('sub_dy', 0))
+sub_y = min(sub_y, BY + OH - 200)
+# --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
+BL = "split[a][b];[b]format=gray,curves=all='0/0 0.82/0 1/1',gblur=sigma=14,format=rgb24[h];[a][h]blend=all_mode=screen:all_opacity"
+G2 = (f"cas=0.45,curves=all='0/0.02 0.3/0.2 0.7/0.7 1/0.97',eq=saturation=0.88:contrast=1.06,"
+      f"colorbalance=rs=.04:bs=.02:rh=-.02:bh=.03,{BL}=0.4,rgbashift=rh=-2:bh=2,vignette=PI/4.5")
+leak = f'{ROOT}/shorts/viral/assets/leak.png'
+vf = (f"[0:v]format=rgb24,{G2}[g];[2:v]scale={OW}:{OH},format=rgba,colorchannelmixer=aa=0.5[l];"
+      f"[g][l]overlay=x='-45+45*sin(t*0.7)':y='-30+30*cos(t*0.5)':shortest=1,noise=alls=3:allf=t[blk];"
+      f"[4:v][blk]overlay=0:{BY}:shortest=1[v0];[v0][3:v]overlay=0:{sub_y}:format=auto,scale=1440:2560:flags=lanczos,format=yuv420p[v]")
+# звук: куски исходника подряд, голос главный
+ain = []; af = []
+for i, (a, b) in enumerate(parts):
+    ain += ['-ss', str(a), '-t', str(b - a), '-i', src]
+na = len(parts)
+af.append(''.join(f'[{5 + i}:a]' for i in range(na)) + f'concat=n={na}:v=0:a=1,highpass=f=70,afftdn=nf=-28,'
+          f'acompressor=threshold=-22dB:ratio=3:attack=5:release=150,loudnorm=I=-16:TP=-2:LRA=8,asplit[vo][key]')
+mus = S.get('music'); mi = []
+if mus:
+    mp = f'{ROOT}/shorts/music/{mus}'; mm = json.load(open(f'{ROOT}/shorts/music/map.json')).get(mus, {})
+    pt = S.get('punch_t', L / 2); drops = mm.get('drops', [0]); drop = S.get('drop') or min([d for d in drops if d >= pt] or drops)
+    mi = ['-ss', f'{max(0, drop - pt):.2f}', '-i', mp]; g = S.get('music_gain', 0.07)
+    af.append(f"[{5 + na}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{L:.3f},asetpts=PTS-STARTPTS,"
+              f"volume='{g}*(1+0.8*gte(t,{pt:.2f}))':eval=frame,afade=t=in:d=0.5,afade=t=out:st={max(L - 1.5, 0):.2f}:d=1.5[mu]")
+    af.append("[mu][key]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=400[mud]")
+    af.append("[vo]aformat=channel_layouts=stereo[vo2];[vo2][mud]amix=inputs=2:normalize=0,alimiter=limit=0.89[aout]")
+else:
+    af[0] = af[0].replace(',asplit[vo][key]', '[aout]')
+cmd = (['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-f', 'lavfi', '-i', 'anullsrc', '-loop', '1', '-i', leak,
+        '-framerate', str(FPS), '-i', f'{sd}/s_%05d.png', '-f', 'lavfi', '-i', f'color=c=black:s=1080x1920:r={FPS}']
+       + ain + mi + ['-filter_complex', vf + ';' + ';'.join(af), '-map', '[v]', '-map', '[aout]', '-t', f'{L:.3f}',
+                     '-c:v', 'libx264', '-crf', '16', '-maxrate', '18M', '-bufsize', '36M', '-preset', 'slow', '-tune', 'film',
+                     '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', S['out']])
+subprocess.run(cmd, check=True)
+os.remove(raw); subprocess.run(['rm', '-rf', sd])
+print('OK', S['out'], f'{L:.1f}s', 'sub_y', sub_y)
