@@ -17,7 +17,7 @@ import { SHEAVE, Rod } from "./ship3d";
 import { Flashes, Snow, World } from "./probe";
 import { Interior, RI, SnowOut } from "./sea";
 import { Deep, InnerSeam, WindowFog, sm } from "./deep";
-import { AmphiSwarm, AmphiWindow, Bag, SiltFloor, Trieste } from "./bottom";
+import { AmphiSwarm, AmphiWindow, Bag, SiltCloud, SiltFloor, Trieste } from "./bottom";
 import { glowTex } from "./tex";
 
 const AUDIO_ONLY = !!(getInputProps() as { audioOnly?: boolean }).audioOnly;
@@ -108,14 +108,18 @@ export const Part4: React.FC = () => {
   } else if (f < T.du) {
     // «1960 … Trieste. Nach zwanzig Minuten warfen sie Ballast ab und stiegen auf.» — воспоминание в сепии
     sepia = 1;
-    const drop = T.nach + 20;
-    const rise = (x: number) => Math.pow(Math.max(0, (x - drop - 15) / 30), 2) * 0.9;
+    const land = T.neun + 45, drop = T.nach + 12;
+    // сначала опускается и садится (облако ила), после сброса дроби — всё быстрее вверх
+    const rise = (x: number) => x < land ? Math.pow((land - x) / 45, 2) * 3.5 : Math.pow(Math.max(0, (x - drop - 12) / 30), 2) * 1.6;
     const P = V(-2, FLOOR + 4.6, -14);
     const u = lin(f, [T.neun, T.du], [0, 1]);
-    const cam = V(-7 + u * 3, FLOOR + 1.2 + u * 2.5, -4 + u);
+    const ang = -0.75 + u * 1.3;
+    const cam = P.clone().add(V(Math.sin(ang) * 11, -3.2 + u * 1.5, Math.cos(ang) * 11));
     scene = (<>{outside(cam, 40, 0.3)}{floor}
       <Trieste pos={P} rotY={0.5} f={f} t0={drop} rise={rise} />
-      <Cam pos={cam} look={P.clone().add(V(0, -1 + rise(f) * 0.8, 0))} fov={50} /></>);
+      <SiltCloud c={V(P.x, FLOOR, P.z)} f={f} t0={land - 6} n={70} />
+      <pointLight position={P.clone().add(V(0, -2.5, 5))} intensity={6} distance={14} color="#e8dcc8" />
+      <Cam pos={cam} look={P.clone().add(V(0, -1.6 + rise(f) * 0.75, 0))} fov={50} /></>);
   } else if (f < T.und) {
     // «Du hast keinen Ballast» — наша капсула стоит, «Триест» далеко наверху уходит
     const u = lin(f, [T.du, T.und], [0, 1]);
@@ -125,12 +129,12 @@ export const Part4: React.FC = () => {
       <Cam pos={cam} look={C.clone().add(V(0, -1.0, 0))} fov={46} /></>);
   } else if (f < T.in) {
     // «…kein Rettungsschiff … holt eine Kugel ohne Seil aus elf Kilometern Tiefe» — наверху корабль и обрывок троса
-    const u = lin(f, [T.und, T.in], [0, 1]);
     const SX = SHEAVE.x, TOP = 9.85;
-    const sw = Math.sin(t * 0.9) * 0.25;
-    const cam = V(SX - 14 - u * 10, 3 + u * 4, 13 + u * 10);
-    scene = (<><World f={f + 900}><Rod a={V(SX, TOP, 0)} b={V(SX + sw, TOP - 2.6, 0.2)} r={0.03} color="#202020" metal={0.6} seg={8} /></World>
-      <Cam pos={cam} look={V(SX + 4, 5 - u * 2, 0)} fov={44} /></>);
+    const sw = Math.sin(t * 1.3) * 0.6;
+    const k = sm(T.und, T.in, f);
+    const cam = V(SX - 3 - k * 21, 8.5 - k * 2 + Math.sin(t * 0.8) * 0.2, 5 + k * 18);
+    scene = (<><World f={f + 900}><Rod a={V(SX, TOP, 0)} b={V(SX + sw, TOP - 2.6, 0.2 + Math.cos(t * 1.1) * 0.3)} r={0.06} color="#202020" metal={0.6} seg={8} /></World>
+      <Cam pos={cam} look={V(SX + sw * 0.5, TOP - 1.8, 0.2).lerp(V(SX + 4, 4, 0), k)} fov={44} /></>);
   } else if (f < T.zittern) {
     // «In der Kugel sind es noch sechs Grad» — изморозь-туман на стекле, дыхание
     const u = lin(f, [T.in, T.zittern], [0, 1]);
@@ -148,7 +152,7 @@ export const Part4: React.FC = () => {
     // «Also: nicht bewegen. Ruhig atmen.» — медленное дыхание: камера плавно поднимается и опускается
     const br = Math.sin((f - T.also) / 30 * 1.4);
     scene = inside(<>
-      <Cam pos={V(0.0, 0.02 + br * 0.03, -0.2 + br * 0.015)} look={V(0, -0.15 + br * 0.04, RI)} fov={lin(f, [T.also, T.sechs], [60, 50])} />
+      <Cam pos={V(0.0, 0.02 + br * 0.03, -0.2 + br * 0.015)} look={V(lin(f, [T.also, T.sechs], [-0.7, 0.5]), -0.15 + br * 0.04, RI)} fov={lin(f, [T.also, T.sechs], [60, 50])} />
       <HandCam side={1} local={V(-0.3, -0.75, -1.0)} rot={[1.4, 0.2, -0.6]} grip={0.6} f={f} />
     </>, { fog: 0.8 });
   } else if (f < T.das) {
@@ -162,10 +166,10 @@ export const Part4: React.FC = () => {
   } else if (f < T.zehn) {
     // телефон: 3 %, «Bildschirmzeit heute – sechs Stunden», «Diesmal schimpft niemand», экран гаснет
     const off = sm(T.schwarz - 4, T.schwarz + 12, f);
-    const near = sm(T.letzte, T.bild + 10, f);
-    const lower = sm(T.schwarz + 14, T.zehn, f);
+    const near = 0.45 * sm(T.das + 10, T.letzte, f) + 0.55 * sm(T.letzte, T.bild + 10, f);
+    const lower = sm(T.schwarz + 4, T.schwarz + 28, f);
     scene = inside(<>
-      <Cam pos={V(0.1 + Math.sin(t * 0.6) * 0.04, 0.2, -0.6)} look={V(0.3, lin(f, [T.das, T.das + 20], [0, -0.7]), RI)} fov={56} />
+      <Cam pos={V(0.1 + Math.sin(t * 0.6) * 0.06 - lower * 0.1, 0.2 + Math.sin(t * 0.9) * 0.015, -0.6 + near * 0.06)} look={V(0.3 + Math.sin(t * 0.35) * 0.12 - lower * 0.25, lin(f, [T.das, T.das + 20], [0, -0.7]) * (1 - lower) + lower * 0.05, RI)} fov={56 - lower * 4} />
       <pointLight position={[0.4, -0.2, 0.2]} intensity={1.6 * (1 - off * 0.8)} distance={3} color="#cfe0ff" />
       <PhoneHand f={f} lift={ip(f, [T.das - 4, T.das + 10], [0, 1]) * (1 - lower)} near={near * (1 - lower)} draw={phoneLast(f, T.bild, sec, pct, off)} />
     </>, { fog: 0.45, lamp: 0.75 });
@@ -174,9 +178,10 @@ export const Part4: React.FC = () => {
     const u = lin(f, [T.zehn, T.zwoelf], [0, 1]);
     blur = sm(T.die, T.zwoelf, f) * (2.5 + Math.sin(f * 0.21) * 1.5);
     dark = u * 0.35;
-    const sway = Math.sin(f * 0.04) * 0.08 * u;
+    const sway = Math.sin(f * 0.045) * 0.15 * (0.3 + u);
+    const toG = sm(0.55, 1, u) * 0.8;
     scene = inside(<>
-      <Cam pos={V(sway, 0.02 + Math.sin(f * 0.05) * 0.03 * u, -0.3)} look={V(sway * 3, -0.2 - u * 0.3, RI)} fov={56 - u * 6} roll={sway * 0.8} />
+      <Cam pos={V(sway, 0.02 - u * 0.18 + Math.sin(f * 0.05) * 0.04 * u, -0.3)} look={V(sway * 3, -0.2 - u * 0.3, RI).lerp(V(-1.416, -0.73, 1.326), toG)} fov={56 - u * 8} roll={sway * 0.8} />
     </>, { fog: 0.7, lamp: 0.7 - u * 0.15, o2: lin(f, [T.zehn, T.zwoelf], [0.17, 0.02]) });
   } else if (f < T.lampe) {
     // «Zwölf Stunden. Die Sauerstoffanzeige steht auf null.»
@@ -185,7 +190,7 @@ export const Part4: React.FC = () => {
     blur = 2 + Math.sin(f * 0.2) * 1;
     dark = 0.35 + u * 0.1;
     scene = inside(<>
-      <Cam pos={G.clone().add(nrm.clone().multiplyScalar(0.9 - u * 0.3)).add(V(0.05, 0.2, 0))} look={G} fov={46} />
+      <Cam pos={G.clone().add(nrm.clone().multiplyScalar(1.0 - u * 0.45)).add(V(0.05 + Math.sin(u * 2.2) * 0.25, 0.25 - u * 0.12, 0))} look={G} fov={46} />
       <pointLight position={G.clone().add(V(0.6, 0.4, -0.6))} intensity={0.9} distance={2} color="#ffe2b0" />
     </>, { fog: 0.7, lamp: 0.55, o2: lin(f, [T.zwoelf, T.null], [0.02, 0]) });
   } else if (f < T.wie) {
@@ -198,13 +203,13 @@ export const Part4: React.FC = () => {
       <Capsule pos={C} rotY={0.3} lamp={lamp} beam={lamp} />
       <pointLight position={V(1.2, FLOOR + 1.6, 2.5)} intensity={10 * lamp} distance={9} color="#ffe6c0" />
       <directionalLight position={[-3, 5, -4]} intensity={0.5 * lamp} color="#6f9fb8" />
-      {f > T.dunkel + 10 && <Flashes cam={C.clone().add(V(0, 1, 3))} f={f} n={5} R={6} />}
+      {f > T.dunkel + 10 && <Flashes cam={C.clone().add(V(0, 1.5, -5))} f={f} n={5} R={3.5} />}
       <Cam pos={cam} look={C.clone().add(V(0, -0.4, 0))} fov={48} /></>);
   } else if (f < T.und2) {
     // «Wie lange überlebst du…? Drei Stunden Fall und etwa neuneinhalb am Grund» — темнота, светятся только рачки-«призраки»
     const u = lin(f, [T.wie, T.und2], [0, 1]);
     const cam = V(Math.sin(u) * 4, FLOOR + 2.5, 5);
-    scene = (<><Deep far={18} amb={0.02} /><Flashes cam={C} f={f} n={10} R={8} />
+    scene = (<><Deep far={18} amb={0.02} /><Flashes cam={C.clone().add(V(0, 1.5, -5))} f={f} n={10} R={3.5} />
       <Capsule pos={C} rotY={0.3} />
       <directionalLight position={[-3, 5, -4]} intensity={0.25} color="#5a7a90" />
       <Cam pos={cam} look={C} fov={46} /></>);
@@ -215,10 +220,10 @@ export const Part4: React.FC = () => {
     scene = (<><color attach="background" args={["#020406"]} />
       <hemisphereLight args={["#6a8aa0", "#000000", 0.5]} />
       <pointLight position={[0.3, 0.4, hz + 1.0]} intensity={2.5} distance={2.5} color="#cfe6ff" />
-      <AmphiWindow f={f} t0={T.und2 - 120} n={30} />
-      <Cam pos={V(0.15 - u * 0.2, 0.05, hz - 0.15 - u * 0.1)} look={V(0, 0, hz + 0.56)} fov={40} /></>);
-    blur = sm(T.ohne + 20, T.wie2, f) * 6;
-    dark = sm(T.ohne + 20, T.wie2, f) * 0.45;
+      <AmphiWindow f={f} t0={T.und2 - 120} n={45} loop />
+      <Cam pos={V(0.15 - u * 0.3 + Math.sin(t * 0.3) * 0.05, 0.05 + Math.sin(t * 0.23) * 0.06, hz - 0.15 - u * 0.25)} look={V(Math.sin(t * 0.2) * 0.08, 0, hz + 0.56)} fov={40} roll={Math.sin(t * 0.17) * 0.06} /></>);
+    blur = sm(T.ohne + 20, T.wie2, f) * 2;
+    dark = sm(T.ohne + 20, T.wie2, f) * 0.3;
   }
 
   const cuts = [T.neun, T.du, T.und, T.in, T.zittern, T.also, T.sechs, T.das, T.zehn, T.zwoelf, T.lampe, T.wie, T.und2];

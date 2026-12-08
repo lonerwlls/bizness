@@ -74,16 +74,22 @@ const amphiGeo = () => {
 };
 const amphiMat = () => new THREE.MeshPhysicalMaterial({ color: "#f6eee2", roughness: 0.3, clearcoat: 0.6, emissive: "#3a3026", emissiveIntensity: 0.4, transparent: true, opacity: 0.88 });
 // по стеклу иллюминатора (вид изнутри): ползут из-за края, пересекают окно и уходят
-export const AmphiWindow: React.FC<{ f: number; t0: number; n?: number }> = ({ f, t0, n = 70 }) => {
+export const AmphiWindow: React.FC<{ f: number; t0: number; n?: number; loop?: boolean }> = ({ f, t0, n = 70, loop = false }) => {
   const hz = RI * Math.cos(0.2);
   const geo = useMemo(amphiGeo, []);
   const mesh = useMemo(() => new THREE.InstancedMesh(geo, amphiMat(), n), [geo, n]);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   for (let i = 0; i < n; i++) {
     const st = t0 + hash(i, 1) * 90, a = (f - st) / 30;
-    const a0 = hash(i, 2) * Math.PI * 2, a1 = a0 + Math.PI + (hash(i, 3) - 0.5) * 1.6;
-    const P0 = V(Math.cos(a0) * 0.75, Math.sin(a0) * 0.75, 0), P1 = V(Math.cos(a1) * 0.75, Math.sin(a1) * 0.75, 0);
-    const sp = 0.08 + hash(i, 4) * 0.1, L = P0.distanceTo(P1), u = Math.max(0, Math.min(1, (a * sp) / L));
+    const sp = 0.08 + hash(i, 4) * 0.1;
+    // loop: дойдя до края, рачок разворачивается и ползёт дальше по новой хорде (без скачков)
+    let a0 = hash(i, 2) * Math.PI * 2, a1 = a0 + Math.PI + (hash(i, 3) - 0.5) * 1.6, rest = a * sp;
+    let P0 = V(Math.cos(a0) * 0.75, Math.sin(a0) * 0.75, 0), P1 = V(Math.cos(a1) * 0.75, Math.sin(a1) * 0.75, 0);
+    for (let k = 1; loop && k < 40 && rest > P0.distanceTo(P1); k++) {
+      rest -= P0.distanceTo(P1); a0 = a1; a1 = a0 + Math.PI + (hash(i, 3 + k * 11) - 0.5) * 1.6;
+      P0 = P1; P1 = V(Math.cos(a1) * 0.75, Math.sin(a1) * 0.75, 0);
+    }
+    const L = P0.distanceTo(P1), u = Math.max(0, Math.min(1, (loop ? rest : a * sp) / L));
     const dir = P1.clone().sub(P0).normalize(), nrm = V(-dir.y, dir.x, 0);
     const wig = Math.sin(a * 5 + i) * 0.03;
     const pp = P0.clone().lerp(P1, u).add(nrm.multiplyScalar(wig));
@@ -226,7 +232,9 @@ export const Trieste: React.FC<{ pos: THREE.Vector3; rotY?: number; f: number; t
   for (let i = 0; i < 160; i++) {
     const te = t0 + (i / 160) * 70; if (f < te) continue;
     const h = hop[i % 2], fall = ((f - te) / 30) * 3, yy = rise(te);
-    shot.push(<mesh key={i} position={[pos.x + h.x + (hash(i, 1) - 0.5) * 0.3, pos.y + yy + h.y - 0.7 - fall, pos.z + (hash(i, 2) - 0.5) * 0.3]}><sphereGeometry args={[0.05, 6, 4]} />{dark}</mesh>);
+    // дробь падает и остаётся лежать на дне (ничего не исчезает)
+    const sy = Math.max(pos.y - 4.5, pos.y + yy + h.y - 0.7 - fall);
+    shot.push(<mesh key={i} position={[pos.x + h.x + (hash(i, 1) - 0.5) * 0.4, sy, pos.z + (hash(i, 2) - 0.5) * 0.4]}><sphereGeometry args={[0.1, 8, 6]} /><meshStandardMaterial color="#b9b3a6" roughness={0.4} metalness={0.5} /></mesh>);
   }
   return (
     <>

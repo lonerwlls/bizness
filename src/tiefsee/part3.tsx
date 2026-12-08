@@ -36,9 +36,9 @@ const hz = RI * Math.cos(0.2);
 const warm = new THREE.Color("#ffe2b0");
 const FLOOR = -10937;
 
-const PhoneHand: React.FC<{ f: number; lift: number; draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void }> = ({ f, lift, draw }) => {
+const PhoneHand: React.FC<{ f: number; lift: number; draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void; near?: number }> = ({ f, lift, draw, near = 0 }) => {
   const { camera } = useThree();
-  const p = camera.localToWorld(V(0.12, -1.4 + lift * 0.9 + Math.sin(f / 18) * 0.01, -1.0));
+  const p = camera.localToWorld(V(0.12 - near * 0.1, -1.4 + lift * 0.9 + near * 0.15 + Math.sin(f / 18) * 0.01, -1.0 + near * 0.25));
   const q = camera.quaternion.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, -0.15, -0.06)));
   return (
     <group position={p} quaternion={q}>
@@ -145,10 +145,14 @@ export const Part3: React.FC = () => {
       <Cam pos={cam} look={S8.clone().add(V(0.3, 0.6, 1.0))} fov={55} /></>);
   } else if (f < T.drei) {
     // «Handy: Akku neunzehn Prozent. Wetter … nicht verfügbar»
+    // телефон подносится к глазам, потом рука опускается и взгляд уходит к окну
+    const near = sm(T.handy + 8, T.handy + 70, f);
+    const lower = sm(T.drei - 45, T.drei - 4, f);
+    const lookY = lin(f, [T.handy, T.handy + 20], [0, -0.7]) * (1 - lower) + lower * 0.1;
     scene = inside(<>
-      <Cam pos={V(0.1 + Math.sin(t * 0.6) * 0.05, 0.2, -0.6)} look={V(0.3, lin(f, [T.handy, T.handy + 20], [0, -0.7]), RI)} fov={56} />
+      <Cam pos={V(0.1 + Math.sin(t * 0.6) * 0.05 - lower * 0.08, 0.2, -0.6 + near * 0.08)} look={V(0.3 - lower * 0.3 + Math.sin(t * 0.4) * 0.08, lookY, RI)} fov={56 - lower * 6} />
       <pointLight position={[0.4, -0.2, 0.2]} intensity={1.6} distance={3} color="#cfe0ff" />
-      <PhoneHand f={f} lift={ip(f, [T.handy - 4, T.handy + 10], [0, 1])} draw={phone19(f, T.handy + 6, sec, pct)} />
+      <PhoneHand f={f} lift={ip(f, [T.handy - 4, T.handy + 10], [0, 1]) * (1 - lower)} near={near * (1 - lower)} draw={phone19(f, T.handy + 6, sec, pct)} />
     </>);
   } else if (f < T.ein2) {
     // «Drei Stunden» — в луче появляется дно
@@ -271,7 +275,10 @@ export const Part3: React.FC = () => {
     hud = "depth";
     const u = lin(f, [T.sie2, N], [0, 1]);
     const B = V(0.9, FLOOR + 0.02, 6.2);
-    const cam = B.clone().add(V(-0.5 + u * 0.15, 0.45 - u * 0.12, -0.6 + u * 0.15));
+    // медленный облёт пакета: угол меняется на ~50°
+    const ang = -0.9 + u * 0.9;
+    const R = 0.78 - u * 0.2;
+    const cam = B.clone().add(V(Math.sin(ang) * R, 0.5 - u * 0.18, -Math.cos(ang) * R));
     scene = (<>{outside(cam, 24, 0.12)}{floor}<Capsule pos={C} rotY={0.1} lamp={1} beam={1} />
       <Bag pos={B} rotY={0.6} f={f} />
       <pointLight position={B.clone().add(V(-0.5, 1.2, -1))} intensity={4} distance={4} color="#ffe6c0" />
