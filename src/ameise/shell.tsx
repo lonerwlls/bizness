@@ -1,7 +1,8 @@
 // Оболочка части «Ameisengröße»: 3D-сцены и вставки настоящих видео, голос, музыка (Kevin MacLeod), атмосферные звуки, HUD.
 import { ThreeCanvas } from "@remotion/three";
 import React from "react";
-import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, OffthreadVideo, Sequence, getInputProps, interpolate, staticFile, useCurrentFrame } from "remotion";
+const AUDIO_ONLY = !!(getInputProps() as { audioOnly?: boolean }).audioOnly; // рендер одного звука без 3D
 import { BatteryHud, Grain } from "../eiszeit/kit";
 import { HudTimer } from "../eiszeit/parts";
 import { Ready, cl } from "../venus10/kit3d";
@@ -42,11 +43,11 @@ export const AmShell: React.FC<{ i: number; shots: Shot[]; fade?: boolean; overl
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <AbsoluteFill style={{ filter: `${blur > 0.05 ? `blur(${blur}px) ` : ""}${shot.grade ?? ""}`, transform: `translate(${tx}px,${ty}px) scale(${sh ? 1.03 : 1})` }}>
-        <ThreeCanvas width={1920} height={1080} dpr={0.75} gl={{ antialias: true }} camera={{ fov: 62, near: 0.05, far: 100000 }}>
+        {!AUDIO_ONLY && <ThreeCanvas width={1920} height={1080} dpr={0.75} gl={{ antialias: true }} camera={{ fov: 62, near: 0.05, far: 100000 }}>
           <Env />
           <Ready f={f}>{shot.render ? shot.render(f) : null}</Ready>
-        </ThreeCanvas>
-        {v && (
+        </ThreeCanvas>}
+        {v && !AUDIO_ONLY && (
           <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
             <Sequence from={shot.from} durationInFrames={next - shot.from + 2}>
               <AbsoluteFill style={{ transform: `scale(${vz}) translate(${(v.x ?? 0) * (vz - 1) * 300}px, ${(v.y ?? 0) * (vz - 1) * 300}px)` }}>
