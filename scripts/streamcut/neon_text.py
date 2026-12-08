@@ -25,7 +25,7 @@ def _grad(size, top, bot, grain=10, seed=1):
         g = ImageChops.add(ImageChops.multiply(g, Image.new('RGB', (w, h), (236, 236, 236))), ImageChops.subtract(n, Image.new('RGB', (w, h), (110, 110, 110))), 1.0, 0)
     return g
 
-def word_img(text, color, style='metal', size=96, track=None):
+def word_img(text, color, style='metal', size=96, track=None, parts=False):
     font = ImageFont.truetype(FONT, size); track = size * 0.16 if track is None else track
     m = _mask(text, font, track); pad = int(size * 0.9)
     W, H = m.width + 2 * pad, m.height + 2 * pad
@@ -37,10 +37,15 @@ def word_img(text, color, style='metal', size=96, track=None):
         outer = M.filter(ImageFilter.MaxFilter(9)); inner = M.filter(ImageFilter.MinFilter(5))
         ring = ImageChops.subtract(outer, inner)
         core = ImageChops.subtract(M.filter(ImageFilter.MaxFilter(3)), M.filter(ImageFilter.MinFilter(3)))
-        for r, a in ((size * 0.6, 1.0), (size * 0.28, 1.0), (size * 0.1, 1.0), (size * 0.04, 0.9)):
-            out = Image.alpha_composite(out, layer(ring.filter(ImageFilter.GaussianBlur(r)), col, a))
-        out = Image.alpha_composite(out, layer(ring, _mix(col, (255, 255, 255), 0.25)))
-        out = Image.alpha_composite(out, layer(core, _mix(col, (255, 255, 255), 0.85), 0.9))
+        glow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        for r, a in ((size * 0.6, 1.0), (size * 0.28, 1.0), (size * 0.1, 1.0)):
+            glow = Image.alpha_composite(glow, layer(ring.filter(ImageFilter.GaussianBlur(r)), col, a))
+        body = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        body = Image.alpha_composite(body, layer(ring.filter(ImageFilter.GaussianBlur(size * 0.04)), col, 0.9))
+        body = Image.alpha_composite(body, layer(ring, _mix(col, (255, 255, 255), 0.25)))
+        body = Image.alpha_composite(body, layer(core, _mix(col, (255, 255, 255), 0.85), 0.9))
+        if parts: return glow, body  # для анимации: свечение и сама трубка отдельно (одного размера)
+        out = Image.alpha_composite(glow, body)
         return out.crop(out.getbbox())
     # тень вниз-вправо (объём)
     sh = Image.new('L', (W, H), 0); sh.paste(M.filter(ImageFilter.MaxFilter(5)), (int(size * 0.05), int(size * 0.07)))
