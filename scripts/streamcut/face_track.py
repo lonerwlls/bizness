@@ -47,7 +47,15 @@ def track(src, start, dur, fps=30, every=2):
     # убрать выбросы (ложные «лица») медианой, затем мягко сгладить
     def med(a, r=7): p = np.pad(a, r, mode='edge'); return np.array([np.median(p[j:j + 2 * r + 1]) for j in range(len(a))])
     def smooth(a, r): p = np.pad(a, r, mode='edge'); kk = np.hanning(2 * r + 3)[1:-1]; kk /= kk.sum(); return np.convolve(p, kk, 'valid')
-    xs, ys, ss = smooth(med(xs), 18), smooth(med(ys), 18), smooth(med(ss, 15), 30)
+    xs, ys, ss = smooth(med(xs, 10), 30), smooth(med(ys, 10), 30), smooth(med(ss, 20), 60)
+    # «операторская» плавность: мёртвая зона (мелкие покачивания головы камера не повторяет) + мягкая пружина
+    def follow(a, dead, k=0.06):
+        o = np.empty_like(a); c = a[0]; v = 0.0
+        for j, x in enumerate(a):
+            d = x - c; d = 0.0 if abs(d) < dead else d - np.sign(d) * dead
+            v = 0.82 * v + k * d; c += v; o[j] = c
+        return smooth(o, 12)
+    xs, ys = follow(xs, H * 0.025), follow(ys, H * 0.02)
     return np.stack([xs, ys, ss], 1), len(pts) / max(len(raw), 1)
 
 def windows(path, W, H, out_aspect=4 / 5, face_frac=0.36, eye_y=0.40):
