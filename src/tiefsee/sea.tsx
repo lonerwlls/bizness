@@ -144,7 +144,7 @@ export const Bottle: React.FC<{ pos: THREE.Vector3; rot?: [number, number, numbe
     if (y > 0.37) { p.setXYZ(i, x, y, z); continue; } // горлышко жёсткое
     const dent = 0.5 + 0.5 * Math.sin(a * 3 + y * 20 + hash(Math.round(a * 3), Math.round(y * 30)) * 2);
     const k = 1 - crush * (0.35 + 0.6 * dent) * Math.min(1, y / 0.05) * (y > 0.3 ? (0.37 - y) / 0.07 : 1);
-    p.setXYZ(i, Math.cos(a) * r * k, y * (1 - crush * 0.12), Math.sin(a) * r * k);
+    p.setXYZ(i, Math.cos(a) * r * k, y * (1 - crush * 0.12), Math.sin(a) * r * k * (1 - crush * 0.55));
   }
   p.needsUpdate = true; geo.computeVertexNormals();
   return (

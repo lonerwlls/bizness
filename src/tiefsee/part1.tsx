@@ -42,10 +42,10 @@ const phoneScreen = (f: number, tNet: number, pct: number) => (ctx: CanvasRender
 };
 
 // рука с телефоном ближе к центру кадра (в координатах камеры)
-const PhoneHand: React.FC<{ f: number; shiver: number; draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void }> = ({ f, shiver, draw }) => {
+const PhoneHand: React.FC<{ f: number; shiver: number; lift: number; draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void }> = ({ f, shiver, lift, draw }) => {
   const { camera } = useThree();
   const j = shiver ? Math.sin(f * 2.7) * 0.008 : 0;
-  const p = camera.localToWorld(V(0.12 + j, -0.5 + Math.sin(f / 18) * 0.01, -1.0));
+  const p = camera.localToWorld(V(0.12 + j, -1.4 + lift * 0.9 + Math.sin(f / 18) * 0.01, -1.0));
   const q = camera.quaternion.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, -0.15, -0.06 + j * 2)));
   return (
     <group position={p} quaternion={q}>
@@ -197,20 +197,21 @@ export const Part1: React.FC = () => {
     const vib = at("vibriert");
     const shiver = f >= vib - 2 && f < vib + 22 ? 1 : 0;
     scene = (<><color attach="background" args={[bg]} />
-      <Cam pos={V(0.1, 0.25, -0.8)} look={V(0.35, -0.6, RI)} fov={60} />
+      <Cam pos={V(0.1 + Math.sin(t * 0.6) * 0.08, 0.25 - lin(f, [T.handy, T.alle], [0, 0.15]), -0.8 + lin(f, [T.handy, T.alle], [0, 0.25]))} look={V(lin(f, [T.handy, vib + 10], [0, 0.35]), lin(f, [T.handy, vib + 10, T.alle], [0.1, -0.6, -0.8]), RI)} fov={lin(f, [T.handy, T.alle], [62, 52])} />
       <Interior light={L.color} li={L.k * 1.6} depthV={Math.min(1, d / 1000)} />
       <hemisphereLight args={[bg, "#000000", 0.6]} />
       <pointLight position={[0.4, -0.2, 0.2]} intensity={1.6} distance={3} color="#cfe0ff" />
       <SnowOut c={V(0, 0, 0)} f={f} minR={RI + 0.6} n={900} size={0.06} drift={0.01} />
-      <PhoneHand f={f} shiver={shiver} draw={phoneScreen(f, at("Kein", 3) - 2, 100 - d * 0.008)} /></>);
+      <PhoneHand f={f} shiver={shiver} lift={ip(f, [vib - 6, vib + 8], [0, 1])} draw={phoneScreen(f, at("Kein", 3) - 2, 100 - d * 0.008)} /></>);
     if (shiver) shake = 2.5;
   } else if (f < T.dich) {
     // «Alle zehn Meter … ein Bar mehr» — пустая бутылка на полозьях сминается
     hud = "press";
     const u = lin(f, [T.alle, T.dich], [0, 1]);
-    const crush = Math.min(0.92, 0.15 + Math.floor(u * 5) * 0.16 + (u * 5 % 1 < 0.2 ? (u * 5 % 1) / 0.2 * 0.16 : 0.16) - 0.16);
+    const st = Math.floor(u * 5), fr = (u * 5) % 1;
+    const crush = Math.min(0.95, (st + Math.min(1, fr / 0.12)) * 0.19);
     const B = S.clone().add(V(0.1, -1.12, 0.65));
-    const cam = S.clone().add(V(0.9 + u * 0.4, -0.75, 1.9 - u * 0.2));
+    const cam = S.clone().add(V(1.3 - u * 0.9, -0.6 - u * 0.35, 1.9 - u * 0.5));
     scene = (<><Under depth={d} cam={cam} f={f} rays={0.3} /><hemisphereLight args={["#7fd0e6", "#000", 0.7]} />
       <Capsule pos={S} rotY={0} />
       <Bottle pos={B} rot={[0, 0, -Math.PI / 2]} crush={crush} />
@@ -220,7 +221,7 @@ export const Part1: React.FC = () => {
     // «Dich schützt nur der Stahl» — камера скользит по болтам фланца и отъезжает
     hud = "press";
     const u = lin(f, [T.dich, T.z200], [0, 1]);
-    const a = 0.6 + u * 1.1, r = 1.35 + Math.pow(u, 2) * 4;
+    const a = 0.6 + u * 1.1, r = 1.9 + Math.pow(u, 2) * 3.6;
     const cam = S.clone().add(V(Math.sin(a) * r, 0.25 + u * 1.2, Math.cos(a) * r));
     scene = (<><Under depth={d} cam={cam} f={f} rays={0.2} /><hemisphereLight args={["#6cc0d8", "#000", 0.6]} />
       <Capsule pos={S} rotY={0.2} rotX={0.05} />
@@ -229,9 +230,10 @@ export const Part1: React.FC = () => {
     // «Zweihundert Meter. Die Dämmerzone.»
     hud = "depth";
     const u = lin(f, [T.z200, T.schatten], [0, 1]);
-    const cam = S.clone().add(V(7 - u * 2, 2.5 - u, 12));
-    scene = (<><Under depth={d} cam={cam} f={f} /><hemisphereLight args={["#3d8fb0", "#000", 0.9]} /><Capsule pos={S} rotY={0.4} rotX={0.05} />
-      <LanternFish center={S.clone().add(V(-6 + u * 3, -3, -6))} f={f} n={50} R={4} dir={0.2} />
+    const cam = S.clone().add(V(10 - u * 6, 3 - u * 1.8, 16 - u * 8));
+    scene = (<><Under depth={d} cam={cam} f={f} /><hemisphereLight args={["#3d8fb0", "#000", 0.9]} /><Capsule pos={S} rotY={0.4 + u * 0.3} rotX={0.05} />
+      <FishSchool center={S.clone().add(V(9 - u * 14, 1.5, 9))} f={f} n={90} R={2.2} dir={Math.PI} seed={21} color="#24404d" />
+      <LanternFish center={S.clone().add(V(-4 + u * 3, -1.5, -3))} f={f} n={60} R={3.5} dir={0.2} />
       <Cam pos={cam} look={S} fov={46} /></>);
   } else if (f < T.wal) {
     // «Plötzlich: ein Schatten, größer als ein Bus» — снизу: над капсулой проходит огромный силуэт
@@ -303,12 +305,17 @@ export const Part1: React.FC = () => {
       <Flashes cam={S} f={f} n={14} R={9} />
       <Cam pos={cam} look={S} fov={50} /></>);
   } else {
-    // «Dann, bei tausend Metern, ist das letzte bisschen Sonne weg. Für immer.» — взгляд вверх, свет гаснет
+    // «Dann, bei tausend Metern, ist das letzte bisschen Sonne weg. Für immer.» — свет сверху гаснет, капсула проваливается мимо камеры во тьму
     hud = "depth";
-    const o = lin(f, [T.dann2, at("immer")], [0.35, 0]);
-    const cam = S.clone().add(V(1.2, -7, 2));
-    scene = (<><Under depth={d} cam={cam} f={f} /><SurfaceFromBelow y={S.y + 45} o={o} t={t} /><Capsule pos={S} rotY={0.5} />
-      <Cam pos={cam} look={S.clone().add(V(0, 20, 0))} fov={58} /></>);
+    const S0 = V(0, -depthAt(T.dann2) - 1.5, 0);
+    const k = f - T.dann2;
+    const C = S0.clone().add(V(0, -k * 0.055 - Math.pow(Math.max(0, k - 90) / 30, 2) * 0.6, 0));
+    const o = lin(f, [T.dann2, at("immer")], [0.4, 0]);
+    const cam = S0.clone().add(V(2.4, -5, 3.2));
+    const look = C.clone().add(V(0, lin(k, [0, 120, 200], [7, 2, -2]), 0));
+    scene = (<><Under depth={d} cam={cam} f={f} /><SurfaceFromBelow y={S0.y + 45} o={o} t={t} /><hemisphereLight args={["#2d6f8a", "#000", 0.35 * (o / 0.4)]} />
+      <Capsule pos={C} rotY={0.5 + k * 0.003} rotX={0.05} />
+      <Cam pos={cam} look={look} fov={58} /></>);
   }
 
   const cuts = [T.dive + 12, T.cut, T.kugel, T.seil, ropeCut, T.wie, T.splash, T.sinkst, T.bis, T.nach, T.blau, T.handy, T.alle, T.dich, T.z200, T.schatten, T.wal, T.er, T.und, T.draussen, T.drei, T.dann2];
