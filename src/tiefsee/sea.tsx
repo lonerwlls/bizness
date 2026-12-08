@@ -77,7 +77,7 @@ export const Whale: React.FC<{ pos: THREE.Vector3; yaw?: number; pitch?: number;
   const head = (sx: number) => (sx - 0.62) * L;
   return (
     <group position={pos} rotation={[0, yaw, pitch, "YZX"]} scale={sc}>
-      <mesh geometry={geo}>{mat}</mesh>
+      <mesh geometry={geo} frustumCulled={false}>{mat}</mesh>
       <group position={[head(0) + 0.05, wave(0), 0]} rotation={[0, 0, Math.atan(slope) * 1.6]}>
         <mesh geometry={flukes}><meshStandardMaterial color="#3a3c3f" roughness={0.8} /></mesh>
       </group>
@@ -111,6 +111,7 @@ export const FishSchool: React.FC<{ center: THREE.Vector3; f: number; n?: number
     m.compose(p, q, sc); mb.setMatrixAt(i, m); mt.setMatrixAt(i, m);
   }
   mb.instanceMatrix.needsUpdate = true; mt.instanceMatrix.needsUpdate = true;
+  mb.frustumCulled = false; mt.frustumCulled = false;
   return <><primitive object={mb} /><primitive object={mt} /></>;
 };
 
@@ -125,7 +126,7 @@ export const LanternFish: React.FC<{ center: THREE.Vector3; f: number; n?: numbe
     for (let k = 0; k < 4; k++) { const q = c.clone().add(fwd.clone().multiplyScalar(-k * 0.06)); arr.push(q.x, q.y - 0.03, q.z); }
   }
   geo.setAttribute("position", new THREE.Float32BufferAttribute(arr, 3));
-  return <points geometry={geo}><pointsMaterial map={glowTex()} color="#8ff3ff" size={0.12} transparent opacity={0.9 * on} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} /></points>;
+  return <points geometry={geo} frustumCulled={false}><pointsMaterial map={glowTex()} color="#8ff3ff" size={0.12} transparent opacity={0.9 * on} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} /></points>;
 };
 
 // ---------- пластиковая бутылка: сминается давлением (crush 0..1) ----------
@@ -149,7 +150,7 @@ export const Bottle: React.FC<{ pos: THREE.Vector3; rot?: [number, number, numbe
   p.needsUpdate = true; geo.computeVertexNormals();
   return (
     <group position={pos} rotation={rot}>
-      <mesh geometry={geo}><meshPhysicalMaterial color="#cfe9f2" transparent opacity={0.55} roughness={0.15} transmission={0} side={THREE.DoubleSide} depthWrite={false} /></mesh>
+      <mesh geometry={geo} frustumCulled={false}><meshPhysicalMaterial color="#cfe9f2" transparent opacity={0.55} roughness={0.15} transmission={0} side={THREE.DoubleSide} depthWrite={false} /></mesh>
       <mesh position={[0, 0.455 * (1 - crush * 0.12), 0]}><cylinderGeometry args={[0.04, 0.04, 0.04, 16]} /><meshStandardMaterial color="#1f6fd1" roughness={0.5} /></mesh>
       <mesh position={[0, 0.27 * (1 - crush * 0.12), 0]}><cylinderGeometry args={[0.122 * (1 - crush * 0.55), 0.122 * (1 - crush * 0.55), 0.08, 32, 1, true]} /><meshStandardMaterial color="#e2412d" roughness={0.6} side={THREE.DoubleSide} /></mesh>
     </group>
@@ -175,7 +176,7 @@ export const SnowOut: React.FC<{ c: THREE.Vector3; f: number; n?: number; B?: nu
     arr[i * 3] = q.x; arr[i * 3 + 1] = q.y; arr[i * 3 + 2] = q.z;
   }
   geo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
-  return <points geometry={geo}><pointsMaterial map={glowTex()} color={color} size={size} transparent opacity={0.8} depthWrite={false} /></points>;
+  return <points geometry={geo} frustumCulled={false}><pointsMaterial map={glowTex()} color={color} size={size} transparent opacity={0.8} depthWrite={false} /></points>;
 };
 
 // ---------- интерьер капсулы (масштаб ×2.6, чтобы руки из FPHands были в размер) ----------

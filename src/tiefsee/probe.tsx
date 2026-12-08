@@ -70,7 +70,7 @@ export const Ocean: React.FC<{ f: number }> = ({ f }) => {
   const t = f / 30;
   for (let i = 0; i < p.count; i++) p.setY(i, waveY(p.getX(i), p.getZ(i), t));
   p.needsUpdate = true; geo.computeVertexNormals();
-  return <mesh geometry={geo} receiveShadow><meshStandardMaterial color="#123f5a" roughness={0.14} metalness={0.35} envMapIntensity={1.1} normalMap={rippleTex()} normalScale={new THREE.Vector2(0.12, 0.12)} /></mesh>;
+  return <mesh geometry={geo} receiveShadow frustumCulled={false}><meshStandardMaterial color="#123f5a" roughness={0.14} metalness={0.35} envMapIntensity={1.1} normalMap={rippleTex()} normalScale={new THREE.Vector2(0.12, 0.12)} /></mesh>;
 };
 
 // ---------- свет «золотого часа» с тенями ----------
@@ -133,7 +133,7 @@ export const Jelly: React.FC<{ p: THREE.Vector3; s?: number; f: number; hue?: nu
       </mesh>
       <mesh scale={[0.45, 0.4, 0.45]} position={[0, 0.15, 0]}><sphereGeometry args={[1, 20, 12]} /><meshBasicMaterial color={col.clone().lerp(new THREE.Color("#ffffff"), 0.5)} transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} /></mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} scale={1 + pulse * 0.12}><torusGeometry args={[1, 0.04, 8, 48]} /><meshBasicMaterial color={col} transparent opacity={0.8} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} toneMapped={false} /></mesh>
-      <points geometry={geo}><pointsMaterial map={glowTex()} color={col} size={0.22} transparent opacity={0.9} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} /></points>
+      <points geometry={geo} frustumCulled={false}><pointsMaterial map={glowTex()} color={col} size={0.22} transparent opacity={0.9} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} /></points>
       <sprite scale={5.5}><spriteMaterial map={glowTex()} color={col} transparent opacity={0.35 + pulse * 0.08} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} /></sprite>
     </group>
   );
@@ -189,7 +189,7 @@ export const Snow: React.FC<{ cam: THREE.Vector3; n?: number; size?: number; col
     arr[i * 3] = wrap(hash(i, 1) * 400, cam.x); arr[i * 3 + 1] = wrap(hash(i, 2) * 400, cam.y); arr[i * 3 + 2] = wrap(hash(i, 3) * 400, cam.z);
   }
   geo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
-  return <points geometry={geo}><pointsMaterial map={glowTex()} color={color} size={size * 2.2} transparent opacity={0.8} depthWrite={false} /></points>;
+  return <points geometry={geo} frustumCulled={false}><pointsMaterial map={glowTex()} color={color} size={size * 2.2} transparent opacity={0.8} depthWrite={false} /></points>;
 };
 export const Rays: React.FC<{ f: number; y0: number; k: number }> = ({ f, y0, k }) => (
   <group position={[0, y0, 0]}>
