@@ -210,3 +210,38 @@ export const SiltFloor: React.FC<{ y: number; R?: number }> = ({ y, R = 200 }) =
   }, [R]);
   return <mesh geometry={geo} position={[0, y, 0]}><meshStandardMaterial map={siltTex()} roughness={1} /></mesh>;
 };
+
+// ---------- батискаф «Триест» (1960): поплавок, рубка, бункеры с дробью, гондола ----------
+export const Trieste: React.FC<{ pos: THREE.Vector3; rotY?: number; f: number; t0?: number; rise?: (f: number) => number }> = ({ pos, rotY = 0, f, t0 = 1e9, rise = () => 0 }) => {
+  const hull = useMemo(() => {
+    const pts: THREE.Vector2[] = [];
+    for (let i = 0; i <= 40; i++) { const y = -7.5 + (i / 40) * 15; const k = Math.abs(y) / 7.5; pts.push(new THREE.Vector2(1.8 * Math.pow(Math.max(0, 1 - Math.pow(k, 3)), 0.5) + 0.02, y)); }
+    const g = new THREE.LatheGeometry(pts, 40); g.rotateZ(Math.PI / 2); return g;
+  }, []);
+  const paint = <meshStandardMaterial color="#d8d3c6" roughness={0.6} metalness={0.2} />;
+  const dark = <meshStandardMaterial color="#3d4246" roughness={0.5} metalness={0.6} />;
+  const hop = [V(-2.6, -1.9, 0), V(2.6, -1.9, 0)];
+  const y = rise(f);
+  const shot: React.ReactNode[] = [];
+  for (let i = 0; i < 160; i++) {
+    const te = t0 + (i / 160) * 70; if (f < te) continue;
+    const h = hop[i % 2], fall = ((f - te) / 30) * 3, yy = rise(te);
+    shot.push(<mesh key={i} position={[pos.x + h.x + (hash(i, 1) - 0.5) * 0.3, pos.y + yy + h.y - 0.7 - fall, pos.z + (hash(i, 2) - 0.5) * 0.3]}><sphereGeometry args={[0.05, 6, 4]} />{dark}</mesh>);
+  }
+  return (
+    <>
+      <group position={[pos.x, pos.y + y, pos.z]} rotation={[0, rotY, 0]}>
+        <mesh geometry={hull}>{paint}</mesh>
+        <mesh position={[0, 1.6, 0]}><boxGeometry args={[10, 0.12, 1.2]} />{dark}</mesh>
+        <mesh position={[0.8, 2.3, 0]}><boxGeometry args={[1.4, 1.4, 1.0]} />{paint}</mesh>
+        {hop.map((h, i) => <mesh key={i} position={h}><cylinderGeometry args={[0.55, 0.35, 1.3, 16]} />{dark}</mesh>)}
+        <mesh position={[0, -2.2, 0]}><cylinderGeometry args={[0.45, 0.45, 1.2, 16]} />{dark}</mesh>
+        <mesh position={[0, -3.4, 0]}><sphereGeometry args={[1.1, 32, 24]} />{dark}</mesh>
+        <mesh position={[0, -3.4, 1.08]}><circleGeometry args={[0.12, 16]} /><meshBasicMaterial color="#ffcf8a" toneMapped={false} /></mesh>
+        <pointLight position={[0, -3.6, 1.6]} intensity={4} distance={8} color="#ffe0b0" />
+        <pointLight position={[0, 3, 4]} intensity={6} distance={14} color="#e8e0d0" />
+      </group>
+      {shot}
+    </>
+  );
+};
