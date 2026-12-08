@@ -68,7 +68,7 @@ for c in S['chunks']:
 for i, c in enumerate(ch):
     c['end'] = ch[i + 1]['lines'][0][0][2] if i + 1 < len(ch) else L
 sd = f'{D}/_subs'; subprocess.run(['rm', '-rf', sd])
-make_frames(ch, L, sd, W=1080, H=400, size=S.get('sub_size', 56))
+make_frames(ch, L, sd, W=1080, H=400, size=S.get('sub_size', 42))
 BY = (1920 - OH) // 2; chin = float(np.median(chins)); sub_y = int(BY + chin - 70 + S.get('sub_dy', 0))
 sub_y = min(sub_y, BY + OH - 200)
 # --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
