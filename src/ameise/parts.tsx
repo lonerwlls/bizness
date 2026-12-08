@@ -360,8 +360,10 @@ export const AM3: React.FC<{ fade?: boolean }> = ({ fade }) => {
   const shots: Shot[] = [
     // 1. холодно: серое утро, дрожащие руки, ветер гнёт траву
     { from: 0, render: (f) => {
-      const pos = V(0, 4.3 + Math.sin(f * 1.3) * 0.02, -60);
-      return (<><AntWorld f={f} eye={pos} mood="grey" wind={2.5} /><Eye pos={pos} look={pos.clone().add(V(Math.sin(f / 40) * 3, -2.2, -10))} fov={62} /><FPHands f={f} k={K_ANT} up={ip(f, [0, 20], [0.3, 0.75])} left={1} shiver={2} leftReach={V(-0.28, -0.4, -1.0)} /></>);
+      // идёшь сквозь ветер, сжавшись: шаг, покачивание, порывы, оглядываешься
+      const pos = V(Math.sin(f * 0.1) * 0.12, 4.3 + Math.abs(Math.sin(f * 0.2)) * 0.12 + Math.sin(f * 1.3) * 0.02, -60 - f * 0.05);
+      const gust = Math.pow(Math.max(0, Math.sin(f / 22)), 3);
+      return (<><AntWorld f={f} eye={pos} mood="grey" wind={2.5 + gust * 2} /><Eye pos={pos} look={pos.clone().add(V(Math.sin(f / 30) * 5, -2.2, -10))} fov={62} roll={Math.sin(f * 0.1) * 0.03 + gust * 0.06} /><FPHands f={f} k={K_ANT} up={ip(f, [0, 20], [0.3, 0.75])} left={1} shiver={2} leftReach={V(-0.28, -0.4, -1.0)} /></>);
     } },
     // 2. большой шар тепла и крошечный: крошечный остывает за секунды
     { from: T.koerper, render: (f) => {
@@ -380,8 +382,10 @@ export const AM3: React.FC<{ fade?: boolean }> = ({ fade }) => {
     // 4. сердце колотится, живот урчит
     { from: T.herz, render: (f) => {
       const beat = Math.pow(Math.max(0, Math.sin(f * 0.55)), 8);
-      const pos = V(0, 4.3, -60);
-      return (<><AntWorld f={f} eye={pos} mood="grey" wind={2} /><Eye pos={pos} look={pos.clone().add(V(0, -6 - beat * 0.6, -8))} fov={64 - beat * 2} /><FPHands f={f} k={K_ANT} up={0.7} left={1} shiver={1.5} leftReach={V(-0.15, -0.55, -0.85)} /></>);
+      // приседаешь от слабости, мир пульсирует в такт сердцу
+      const dt = f - T.herz;
+      const pos = V(0, ip(f, [T.herz, T.herz + 30], [4.3, 2.6]), -63 - beat * 0.2);
+      return (<><AntWorld f={f} eye={pos} mood="grey" wind={2} /><Eye pos={pos} look={pos.clone().add(V(Math.sin(dt / 30) * 4, -6 - beat * 0.8, -8))} fov={64 - beat * 6} roll={Math.sin(dt / 24) * 0.05} /><FPHands f={f} k={K_ANT} up={0.7} left={1} shiver={1.5} leftReach={V(-0.15, -0.55, -0.85)} /></>);
     } },
     // 5–6. кричишь великану (кроссовки проходят мимо) — тебя не слышно
     { from: T.hilfe, render: (f) => {
@@ -404,8 +408,9 @@ export const AM3: React.FC<{ fade?: boolean }> = ({ fade }) => {
     // 8–10. глаза: мир расплывается, холод и голод
     { from: T.augen, render: (f) => {
       const yaw = Math.sin(f / 45) * 0.5;
-      const pos = V(0, 4.3 + Math.sin(f * 1.3) * 0.02, -30);
-      return (<><AntWorld f={f} eye={pos} mood="grey" dim={lin(f, [T.frierst, T.allein], [1, 0.75])} /><Eye pos={pos} look={pos.clone().add(V(Math.sin(yaw) * 10, 0.5, -Math.cos(yaw) * 10))} fov={64} /><FPHands f={f} k={K_ANT} up={lin(f, [T.frierst, T.frierst + 20], [0, 0.6])} left={lin(f, [T.frierst, T.frierst + 20], [0, 1])} shiver={1.5} /></>);
+      // бредёшь шатаясь, голова кружится
+      const pos = V(Math.sin(f * 0.09) * 0.3, 4.3 + Math.abs(Math.sin(f * 0.18)) * 0.15 + Math.sin(f * 1.3) * 0.02, lin(f, [T.augen, T.allein], [-8, -30]));
+      return (<><AntWorld f={f} eye={pos} mood="grey" dim={lin(f, [T.frierst, T.allein], [1, 0.75])} /><Eye pos={pos} look={pos.clone().add(V(Math.sin(yaw) * 10, 0.5 + Math.sin(f / 17) * 0.6, -Math.cos(yaw) * 10))} fov={64 + Math.sin(f / 21) * 4} roll={Math.sin(f / 20) * 0.12} /><FPHands f={f} k={K_ANT} up={lin(f, [T.frierst, T.frierst + 20], [0, 0.6])} left={lin(f, [T.frierst, T.frierst + 20], [0, 1])} shiver={1.5} /></>);
     }, blur: (f) => lin(f, [T.augen + 20, T.unscharf, T.allein - 10], [0, 9, 7]) },
     // 11. «Und du bist nicht allein»: из травы высовывается голова муравья
     { from: T.allein, flash: "none", render: (f) => {
