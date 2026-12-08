@@ -93,6 +93,15 @@ def enhance(crop, out_w, out_h, mix=0.75):
     l = cv2.resize(crop, (out_w, out_h), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
     return np.clip(e * mix + l * (1 - mix), 0, 255).astype(np.uint8)
 
+def windows_native(path, W, H, out_w, out_h):
+    """Без растягивания: окно ровно размером выходной картинки (1 пиксель трансляции = 1 пиксель ролика),
+    камера плывёт за головой по горизонтали и чуть по вертикали в пределах кадра."""
+    res = []
+    for cx, cy, s in path:
+        x = np.clip(cx - out_w / 2, 0, W - out_w); y = np.clip(cy - 0.40 * out_h, 0, H - out_h)
+        res.append((x, y, out_w, out_h))
+    return res
+
 def pipe_frames(src, start, dur, out_w, out_h, wins, stdin, fps=30, hq=False):
     W, H = probe(src)
     for i, fr in enumerate(_read(src, start, dur, W, H, fps)):
