@@ -31,7 +31,18 @@ def layout(chunk, W, size):
     for ln, ims, s, tw in rows:
         x = (W - tw) // 2; h = max(g.height for g, _ in ims)
         for (t, c, ts), (g, b) in zip(ln, ims):
-            items.append({'ts': ts, 'glow': np.asarray(g, np.float32) / 255, 'body': np.asarray(b, np.float32) / 255, 'x': x, 'y': y + (h - g.height) // 2})
+            body = np.asarray(b, np.float32) / 255
+            col = body[..., 3].sum(0) > 0.5; segs = []; st = None
+            for i, v in enumerate(col):
+                if v and st is None: st = i
+                if not v and st is not None:
+                    if i - st > 2: segs.append((st, i))
+                    st = None
+            if st is not None: segs.append((st, len(col)))
+            cen = np.array([(a_ + b_) / 2 for a_, b_ in segs] or [body.shape[1] / 2])
+            owner = np.abs(np.arange(body.shape[1])[:, None] - cen[None, :]).argmin(1)  # каждый столбец — ближайшей букве
+            items.append({'ts': ts, 'glow': np.asarray(g, np.float32) / 255, 'body': body, 'x': x, 'y': y + (h - g.height) // 2,
+                          'owner': owner, 'nl': len(cen)})
             x += g.width - int(s * 0.9) + int(s * 0.1)
         y += h - int(s * 1.42)  # строки ближе друг к другу
     return items
@@ -40,19 +51,32 @@ def frame(items, t, end, W, H):
     out = np.zeros((H, W, 4), np.float32)
     for it in items:
         dt = t - it['ts']
-        if dt < 0 or t >= end: continue
+        if dt < 0 or t >= it.get('gone', end): continue
         a_in = _sm(dt / 0.30); smear = 14 * (1 - _sm(dt / 0.30)); g_on = 0.1 + 0.9 * _sm((dt - 0.08) / 0.45)  # плавно: ~9 кадров проявление, свечение ~0,5 с
-        ex = (t - (end - 0.25)) / 0.25  # 0..1 — исчезновение слева направо (~7 кадров)
         gl = it['glow'].copy(); bd = it['body'].copy()
         gl[..., 3] *= g_on * a_in; bd[..., 3] *= a_in
         lay = np.zeros_like(gl)
-        # «over»: тело поверх свечения
         a = bd[..., 3:4] + gl[..., 3:4] * (1 - bd[..., 3:4])
         lay[..., :3] = (bd[..., :3] * bd[..., 3:4] + gl[..., :3] * gl[..., 3:4] * (1 - bd[..., 3:4])) / np.maximum(a, 1e-6)
         lay[..., 3:4] = a
-        if ex > 0:
-            w = lay.shape[1]; xs = np.linspace(0, 1, w)[None, :, None]
-            lay[..., 3:4] *= np.clip((xs - ex * 1.3) / 0.3 + 1, 0, 1); smear = max(smear, 10 * ex)
+        te = it['exit']
+        if t >= te:  # исчезновение по буквам, как в примерах
+            k0 = it['k0']; fr = np.array([_sm((t - (te + (k0 + j) * it['step'])) / 0.22) for j in range(it['nl'])])
+            if fr.max() > 0:
+                out_l = np.zeros_like(lay)
+                for j in range(it['nl']):
+                    m = (it['owner'] == j)
+                    if not m.any(): continue
+                    sl = lay * m[None, :, None]
+                    sl[..., 3:4] *= (1 - fr[j])
+                    if fr[j] > 0.02:
+                        r = 3 + 16 * fr[j]
+                        pre = _hblur(sl[..., :3] * sl[..., 3:4], r); al = _hblur(sl[..., 3:4], r)
+                        sl = np.concatenate([pre / np.maximum(al, 1e-6), al], axis=2)
+                    A2 = sl[..., 3:4] + out_l[..., 3:4] * (1 - sl[..., 3:4])
+                    out_l[..., :3] = (sl[..., :3] * sl[..., 3:4] + out_l[..., :3] * out_l[..., 3:4] * (1 - sl[..., 3:4])) / np.maximum(A2, 1e-6)
+                    out_l[..., 3:4] = A2
+                lay = out_l
         if smear >= 1:
             pre = lay[..., :3] * lay[..., 3:4]; pre = _hblur(pre, smear); al = _hblur(lay[..., 3:4], smear)
             lay = np.concatenate([pre / np.maximum(al, 1e-6), al], axis=2)
@@ -67,11 +91,22 @@ def frame(items, t, end, W, H):
 
 def make_frames(chunks, L, out_dir, W=1440, H=520, size=96, fps=30):
     os.makedirs(out_dir, exist_ok=True)
-    laid = [(layout(c, W, size), c['end']) for c in chunks]
+    laid = []
+    for c in chunks:
+        items = layout(c, W, size); n = sum(it['nl'] for it in items) or 1
+        last = max(it['ts'] for it in items) if items else 0
+        # буквы гаснут по очереди слева направо (~1,2 кадра на букву, каждая ~7 кадров), как в примерах;
+        # начинаем не раньше, чем последнее слово успело загореться, и можем слегка зайти на следующую фразу
+        step = 0.04; total = n * step + 0.22; te = max(c['end'] + 0.12 - total, last + 0.3)
+        if te + total > c['end'] + 0.12: step = max(0.018, (c['end'] + 0.12 - te - 0.22) / n)
+        k = 0
+        for it in items: it['exit'] = te; it['step'] = step; it['k0'] = k; it['gone'] = te + n * step + 0.24; k += it['nl']
+        laid.append((items, max(c['end'], te + n * step + 0.24)))
     blank = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     for n in range(int(round(L * fps))):
         t = n / fps; img = None
-        for items, end in laid:
+        for items, end in laid:  # на стыке старая фраза догорает, новая уже появляется — накладываем
             if items and items[0]['ts'] <= t < end:
-                img = Image.fromarray((np.clip(frame(items, t, end, W, H), 0, 1) * 255).astype(np.uint8), 'RGBA'); break
+                fr_ = Image.fromarray((np.clip(frame(items, t, end, W, H), 0, 1) * 255).astype(np.uint8), 'RGBA')
+                img = fr_ if img is None else Image.alpha_composite(img, fr_)
         (img or blank).save(f'{out_dir}/s_{n:05d}.png', compress_level=1)
