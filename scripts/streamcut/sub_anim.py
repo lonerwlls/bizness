@@ -33,7 +33,7 @@ def layout(chunk, W, size):
         for (t, c, ts), (g, b) in zip(ln, ims):
             items.append({'ts': ts, 'glow': np.asarray(g, np.float32) / 255, 'body': np.asarray(b, np.float32) / 255, 'x': x, 'y': y + (h - g.height) // 2})
             x += g.width - int(s * 0.9) + int(s * 0.1)
-        y += h - int(s * 0.95)
+        y += h - int(s * 1.42)  # строки ближе друг к другу
     return items
 
 def frame(items, t, end, W, H):
@@ -41,8 +41,8 @@ def frame(items, t, end, W, H):
     for it in items:
         dt = t - it['ts']
         if dt < 0 or t >= end: continue
-        a_in = 0.2 + 0.8 * _sm(dt / 0.13); smear = 18 * (1 - _sm(dt / 0.15)); g_on = 0.15 + 0.85 * _sm((dt - 0.06) / 0.27)
-        ex = (t - (end - 0.17)) / 0.17  # 0..1 — исчезновение слева направо
+        a_in = _sm(dt / 0.30); smear = 14 * (1 - _sm(dt / 0.30)); g_on = 0.1 + 0.9 * _sm((dt - 0.08) / 0.45)  # плавно: ~9 кадров проявление, свечение ~0,5 с
+        ex = (t - (end - 0.25)) / 0.25  # 0..1 — исчезновение слева направо (~7 кадров)
         gl = it['glow'].copy(); bd = it['body'].copy()
         gl[..., 3] *= g_on * a_in; bd[..., 3] *= a_in
         lay = np.zeros_like(gl)
@@ -52,7 +52,7 @@ def frame(items, t, end, W, H):
         lay[..., 3:4] = a
         if ex > 0:
             w = lay.shape[1]; xs = np.linspace(0, 1, w)[None, :, None]
-            lay[..., 3:4] *= np.clip((xs - ex * 1.25) / 0.18 + 1, 0, 1); smear = max(smear, 14 * ex)
+            lay[..., 3:4] *= np.clip((xs - ex * 1.3) / 0.3 + 1, 0, 1); smear = max(smear, 10 * ex)
         if smear >= 1:
             pre = lay[..., :3] * lay[..., 3:4]; pre = _hblur(pre, smear); al = _hblur(lay[..., 3:4], smear)
             lay = np.concatenate([pre / np.maximum(al, 1e-6), al], axis=2)
@@ -65,7 +65,7 @@ def frame(items, t, end, W, H):
         O[..., 3:4] = A
     return out
 
-def make_frames(chunks, L, out_dir, W=1440, H=760, size=138, fps=30):
+def make_frames(chunks, L, out_dir, W=1440, H=520, size=96, fps=30):
     os.makedirs(out_dir, exist_ok=True)
     laid = [(layout(c, W, size), c['end']) for c in chunks]
     blank = Image.new('RGBA', (W, H), (0, 0, 0, 0))
