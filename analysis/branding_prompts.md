@@ -19,3 +19,9 @@ Auf Überlebenstimer schicken wir dich an die tödlichsten Orte des Universums u
 🎬 Neue Folgen regelmäßig.
 
 Abonniere und finde heraus, wo du am längsten überlebst. ⏱
+
+## Обложка (Marianengraben), 16:9
+Highly detailed black and white charcoal and ink illustration, etching style, dramatic high contrast, deep black background, heavy film grain. Deep sea at the bottom of the Mariana Trench: a tiny steel diving sphere with one small round window sits alone on the muddy seafloor, its two weak lamps cutting cones of light into total darkness. A snapped steel cable hangs loose from the top of the sphere. Above it, emerging from the black, a gigantic anglerfish with a huge open mouth full of needle teeth and a glowing lure hangs over the sphere, many times larger than it. Faint trench walls rise into blackness. Huge scale, crushing pressure, claustrophobic, ominous, cinematic. Completely monochrome except one single bright yellow (#FFD60A) accent: the glow of the anglerfish lure. Empty dark space in the top left corner for text. 16:9, no text.
+
+Надпись: «11 KM TIEF..» — «11 KM» жёлтым, «TIEF..» белым; Anton / Montserrat Black; слева сверху, крупно. Жёлтая стрелка — на оборванный трос. В правом нижнем углу таймер: маленькое «ÜBERLEBT» и «12:30:00».
+Запасной вариант надписи: «KEIN ZURÜCK..».
