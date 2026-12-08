@@ -366,7 +366,7 @@ export const Ruler: React.FC<{ pos: THREE.Vector3; rotY?: number }> = ({ pos, ro
 
 // ---------- руки героя (кожа, рукава худи) и телефон ----------
 const SKIN = "#e7b896", SLEEVE = "#3c5a4a";
-const Hand: React.FC<{ side: 1 | -1; grip?: number; shiver?: number; f?: number }> = ({ side, grip = 0, shiver = 0, f = 0 }) => (
+export const Hand: React.FC<{ side: 1 | -1; grip?: number; shiver?: number; f?: number }> = ({ side, grip = 0, shiver = 0, f = 0 }) => (
   <group scale={[side, 1, 1]} rotation={[Math.sin(f * 1.7) * 0.02 * shiver, 0, Math.sin(f * 2.3) * 0.03 * shiver]}>
     <mesh position={[0, -0.62, 0.05]} rotation={[0.25, 0, 0]}><cylinderGeometry args={[0.16, 0.19, 0.95, 24]} /><meshStandardMaterial color={SLEEVE} roughness={0.95} /></mesh>
     <mesh position={[0, -0.16, 0.02]} rotation={[0.25, 0, 0]}><torusGeometry args={[0.15, 0.04, 12, 32]} /><meshStandardMaterial color="#2f4a3c" roughness={1} /></mesh>

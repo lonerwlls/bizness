@@ -33,7 +33,7 @@ const skyTex = (() => {
     t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   };
 })();
-const SkyEnv: React.FC = () => {
+export const SkyEnv: React.FC = () => {
   const { gl, scene } = useThree();
   useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl);
@@ -46,8 +46,8 @@ const SkyEnv: React.FC = () => {
   scene.environment = (scene as unknown as { _sky?: THREE.Texture })._sky ?? null;
   return null;
 };
-const NoEnv: React.FC = () => { const { scene } = useThree(); scene.environment = null; return null; };
-const Sky: React.FC = () => (
+export const NoEnv: React.FC = () => { const { scene } = useThree(); scene.environment = null; return null; };
+export const Sky: React.FC = () => (
   <>
   <SkyEnv />
   <>
@@ -64,7 +64,7 @@ export const waveY = (x: number, z: number, t: number) => {
   for (const [k, a, d, p] of WAVES) y += a * Math.sin(k * (x * Math.cos(d) + z * Math.sin(d)) + t * Math.sqrt(9.8 * k) + p);
   return y;
 };
-const Ocean: React.FC<{ f: number }> = ({ f }) => {
+export const Ocean: React.FC<{ f: number }> = ({ f }) => {
   const geo = useMemo(() => { const g = new THREE.PlaneGeometry(700, 700, 220, 220); g.rotateX(-Math.PI / 2); return g; }, []);
   const p = geo.attributes.position as THREE.BufferAttribute;
   const t = f / 30;
@@ -74,7 +74,7 @@ const Ocean: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ---------- свет «золотого часа» с тенями ----------
-const DayLights: React.FC = () => (
+export const DayLights: React.FC = () => (
   <>
     <ambientLight intensity={0.18} />
     <hemisphereLight args={["#a9c8e6", "#0d2a3a", 0.55]} />
@@ -84,16 +84,16 @@ const DayLights: React.FC = () => (
     <directionalLight position={[-420, 60, -700]} intensity={1.8} color="#ffbf80" />
   </>
 );
-const shipMotion = (t: number) => ({ heave: waveY(0, 0, t) * 0.3, roll: Math.sin(t * 0.8) * 0.02 });
-const CAP_Y = 6.2; // центр капсулы, когда висит (в координатах судна)
+export const shipMotion = (t: number) => ({ heave: waveY(0, 0, t) * 0.3, roll: Math.sin(t * 0.8) * 0.02 });
+export const CAP_Y = 6.2; // центр капсулы, когда висит (в координатах судна)
 // судно + океан + небо; children — в координатах судна (качаются вместе с ним)
-const World: React.FC<{ f: number; children?: React.ReactNode }> = ({ f, children }) => {
+export const World: React.FC<{ f: number; children?: React.ReactNode }> = ({ f, children }) => {
   const m = shipMotion(f / 30);
   return (<><Sky /><fog attach="fog" args={["#c9b39d", 140, 900]} /><DayLights /><Ocean f={f} /><Ship f={f} heave={m.heave} roll={m.roll}>{children}</Ship></>);
 };
 
 // искры: вылетают из точки p в кадр t0, гаснут за ~0,4 с
-const Sparks: React.FC<{ f: number; t0: number; p: THREE.Vector3; n?: number; seed?: number; power?: number }> = ({ f, t0, p, n = 14, seed = 1, power = 1 }) => {
+export const Sparks: React.FC<{ f: number; t0: number; p: THREE.Vector3; n?: number; seed?: number; power?: number }> = ({ f, t0, p, n = 14, seed = 1, power = 1 }) => {
   const u = (f - t0) / 30;
   if (u < 0 || u > 0.55) return null;
   return (
@@ -112,7 +112,7 @@ const Sparks: React.FC<{ f: number; t0: number; p: THREE.Vector3; n?: number; se
 };
 
 // светящаяся медуза: пульсирующий купол + щупальца из светящихся бусин
-const Jelly: React.FC<{ p: THREE.Vector3; s?: number; f: number; hue?: number; ph?: number }> = ({ p, s = 1, f, hue = 0.52, ph = 0 }) => {
+export const Jelly: React.FC<{ p: THREE.Vector3; s?: number; f: number; hue?: number; ph?: number }> = ({ p, s = 1, f, hue = 0.52, ph = 0 }) => {
   const pulse = Math.sin(f * 0.16 + ph);
   const col = new THREE.Color().setHSL(hue, 0.85, 0.6);
   const geo = useMemo(() => new THREE.BufferGeometry(), []);
@@ -139,7 +139,7 @@ const Jelly: React.FC<{ p: THREE.Vector3; s?: number; f: number; hue?: number; p
   );
 };
 // короткие вспышки живого света в темноте вокруг камеры
-const Flashes: React.FC<{ cam: THREE.Vector3; f: number; n?: number; R?: number }> = ({ cam, f, n = 22, R = 14 }) => (
+export const Flashes: React.FC<{ cam: THREE.Vector3; f: number; n?: number; R?: number }> = ({ cam, f, n = 22, R = 14 }) => (
   <>
     {Array.from({ length: n }, (_, i) => {
       const per = 36 + Math.floor(hash(i, 7) * 30), ph = Math.floor(hash(i, 8) * per), cyc = Math.floor((f + ph) / per), age = (f + ph) % per;
@@ -155,7 +155,7 @@ const Flashes: React.FC<{ cam: THREE.Vector3; f: number; n?: number; R?: number 
 );
 
 // ---------- брызги: капли, корона, пена ----------
-const Splash: React.FC<{ f: number; t0: number; pos: THREE.Vector3 }> = ({ f, t0, pos }) => {
+export const Splash: React.FC<{ f: number; t0: number; pos: THREE.Vector3 }> = ({ f, t0, pos }) => {
   const u = (f - t0) / 30;
   if (u < 0 || u > 2.2) return null;
   const cr = Math.sin(Math.min(1, u / 0.9) * Math.PI);
@@ -180,7 +180,7 @@ export const waterColor = (depth: number) => {
   const k = Math.min(1, Math.log10(1 + depth) / Math.log10(1200));
   return new THREE.Color("#1b7a96").lerp(new THREE.Color("#02060b"), k);
 };
-const Snow: React.FC<{ cam: THREE.Vector3; n?: number; size?: number; color?: string }> = ({ cam, n = 1800, size = 0.06, color = "#cfe6ee" }) => {
+export const Snow: React.FC<{ cam: THREE.Vector3; n?: number; size?: number; color?: string }> = ({ cam, n = 1800, size = 0.06, color = "#cfe6ee" }) => {
   const geo = useMemo(() => new THREE.BufferGeometry(), []);
   const arr = new Float32Array(n * 3);
   const B = 30;
@@ -191,7 +191,7 @@ const Snow: React.FC<{ cam: THREE.Vector3; n?: number; size?: number; color?: st
   geo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
   return <points geometry={geo}><pointsMaterial map={glowTex()} color={color} size={size * 2.2} transparent opacity={0.8} depthWrite={false} /></points>;
 };
-const Rays: React.FC<{ f: number; y0: number; k: number }> = ({ f, y0, k }) => (
+export const Rays: React.FC<{ f: number; y0: number; k: number }> = ({ f, y0, k }) => (
   <group position={[0, y0, 0]}>
     {Array.from({ length: 9 }, (_, i) => (
       <mesh key={i} position={[(hash(i, 1) - 0.5) * 30, -14, (hash(i, 2) - 0.5) * 30 - 10]} rotation={[0.15, hash(i, 3) * 3, 0.1 + Math.sin(f / 40 + i) * 0.05]}>
@@ -201,7 +201,7 @@ const Rays: React.FC<{ f: number; y0: number; k: number }> = ({ f, y0, k }) => (
     ))}
   </group>
 );
-const Under: React.FC<{ depth: number; cam: THREE.Vector3; f: number; rays?: number }> = ({ depth, cam, f, rays = 0 }) => {
+export const Under: React.FC<{ depth: number; cam: THREE.Vector3; f: number; rays?: number }> = ({ depth, cam, f, rays = 0 }) => {
   const c = waterColor(depth);
   return (
     <>
@@ -218,7 +218,7 @@ const Under: React.FC<{ depth: number; cam: THREE.Vector3; f: number; rays?: num
 };
 
 // ---------- поперечный разрез впадины с Эверестом (1 ед. = 100 м) ----------
-const TrenchCut: React.FC<{ f: number; t0: number }> = ({ f, t0 }) => {
+export const TrenchCut: React.FC<{ f: number; t0: number }> = ({ f, t0 }) => {
   const grow = ip(f, [t0 + 10, t0 + 45], [0, 1]);
   const prof = useMemo(() => {
     const s = new THREE.Shape();
@@ -268,14 +268,14 @@ const TrenchCut: React.FC<{ f: number; t0: number }> = ({ f, t0 }) => {
 };
 
 // ---------- HUD ----------
-const fmtM = (m: number) => Math.round(m).toLocaleString("de-DE") + " m";
-const Depth: React.FC<{ m: number; o: number }> = ({ m, o }) => (
+export const fmtM = (m: number) => Math.round(m).toLocaleString("de-DE") + " m";
+export const Depth: React.FC<{ m: number; o: number }> = ({ m, o }) => (
   <div style={{ position: "absolute", right: 80, top: 380, opacity: o, textAlign: "right", fontFamily: "IceMont", color: "white", textShadow: "0 4px 20px rgba(0,0,0,0.6)" }}>
     <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: 6, color: "#FFD60A" }}>TIEFE</div>
     <div style={{ fontSize: 120, fontWeight: 900, lineHeight: 1 }}>{fmtM(m)}</div>
   </div>
 );
-const Label: React.FC<{ x: number; y: number; o: number; children: React.ReactNode; color?: string; size?: number }> = ({ x, y, o, children, color = "white", size = 44 }) => (
+export const Label: React.FC<{ x: number; y: number; o: number; children: React.ReactNode; color?: string; size?: number }> = ({ x, y, o, children, color = "white", size = 44 }) => (
   <div style={{ position: "absolute", left: x, top: y, opacity: o, fontFamily: "IceMont", fontWeight: 900, fontSize: size, color, textShadow: "0 3px 14px rgba(0,0,0,0.75)", whiteSpace: "nowrap" }}>{children}</div>
 );
 
