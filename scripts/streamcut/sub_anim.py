@@ -8,6 +8,9 @@ import os, numpy as np
 from PIL import Image
 from neon_text import word_img
 
+FADE = 0.36  # сколько гаснет каждая буква (медленнее, как в примере)
+ZOOM = 0.09  # фраза медленно приближается за время показа (+9%)
+
 def _sm(x): x = min(max(x, 0.0), 1.0); return x * x * (3 - 2 * x)
 
 def _hblur(a, r):  # горизонтальный смаз (скользящее среднее по x)
@@ -61,7 +64,7 @@ def frame(items, t, end, W, H):
         lay[..., 3:4] = a
         te = it['exit']
         if t >= te:  # исчезновение по буквам, как в примерах
-            k0 = it['k0']; fr = np.array([_sm((t - (te + (k0 + j) * it['step'])) / 0.22) for j in range(it['nl'])])
+            k0 = it['k0']; fr = np.array([_sm((t - (te + (k0 + j) * it['step'])) / FADE) for j in range(it['nl'])])
             if fr.max() > 0:
                 out_l = np.zeros_like(lay)
                 for j in range(it['nl']):
@@ -97,16 +100,22 @@ def make_frames(chunks, L, out_dir, W=1440, H=520, size=96, fps=30):
         last = max(it['ts'] for it in items) if items else 0
         # буквы гаснут по очереди слева направо (~1,2 кадра на букву, каждая ~7 кадров), как в примерах;
         # начинаем не раньше, чем последнее слово успело загореться, и можем слегка зайти на следующую фразу
-        step = 0.04; total = n * step + 0.22; te = max(c['end'] + 0.12 - total, last + 0.3)
-        if te + total > c['end'] + 0.12: step = max(0.018, (c['end'] + 0.12 - te - 0.22) / n)
+        step = 0.055; total = n * step + FADE; te = max(c['end'] + 0.2 - total, last + 0.3)
+        if te + total > c['end'] + 0.2: step = max(0.025, (c['end'] + 0.2 - te - FADE) / n)
         k = 0
-        for it in items: it['exit'] = te; it['step'] = step; it['k0'] = k; it['gone'] = te + n * step + 0.24; k += it['nl']
-        laid.append((items, max(c['end'], te + n * step + 0.24)))
+        for it in items: it['exit'] = te; it['step'] = step; it['k0'] = k; it['gone'] = te + n * step + FADE + 0.02; k += it['nl']
+        laid.append((items, max(c['end'], te + n * step + FADE + 0.02)))
     blank = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     for n in range(int(round(L * fps))):
         t = n / fps; img = None
         for items, end in laid:  # на стыке старая фраза догорает, новая уже появляется — накладываем
             if items and items[0]['ts'] <= t < end:
                 fr_ = Image.fromarray((np.clip(frame(items, t, end, W, H), 0, 1) * 255).astype(np.uint8), 'RGBA')
+                bb = fr_.getbbox()
+                if bb and ZOOM:  # плавное приближение вокруг центра фразы
+                    z = 1 + ZOOM * _sm((t - items[0]['ts']) / max(end - items[0]['ts'], 0.3))
+                    cx, cy = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2
+                    big = fr_.resize((int(W * z), int(H * z)), Image.BICUBIC)
+                    fr_ = Image.new('RGBA', (W, H), (0, 0, 0, 0)); fr_.paste(big, (int(cx - cx * z), int(cy - cy * z)), big)
                 img = fr_ if img is None else Image.alpha_composite(img, fr_)
         (img or blank).save(f'{out_dir}/s_{n:05d}.png', compress_level=1)

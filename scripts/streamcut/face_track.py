@@ -1,0 +1,70 @@
+# Слежение камерой за головой стримера (как в примерах пользователя): находим лицо (OpenCV Haar: анфас + профиль),
+# сглаживаем путь (камера плывёт мягко, без дёрганий, с «мёртвой зоной»), режем окно 4:5 вокруг лица.
+# track(src, start, dur, region=(x,y,w,h)) -> список центров (cx, cy, size) по кадрам 30 к/с в координатах исходника
+# render_follow(src, start, dur, out_w, out_h, path, zoom=1.0, region=None) -> пишет поток кадров в ffmpeg (stdin) — см. pipe_frames
+import subprocess, numpy as np, cv2, os
+
+CASC = [cv2.CascadeClassifier(os.path.join(cv2.data.haarcascades, f)) for f in
+        ('haarcascade_frontalface_default.xml', 'haarcascade_profileface.xml')]
+
+def _read(src, start, dur, w, h, fps=30, scale=None):
+    vf = f'fps={fps}' + (f',scale={scale[0]}:{scale[1]}' if scale else '')
+    p = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-ss', str(start), '-t', str(dur), '-i', src, '-vf', vf,
+                          '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+    W, H = scale or (w, h); n = W * H * 3
+    while True:
+        b = p.stdout.read(n)
+        if len(b) < n: break
+        yield np.frombuffer(b, np.uint8).reshape(H, W, 3)
+
+def probe(src):
+    o = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', src], text=True)
+    return tuple(map(int, o.strip().split(',')[:2]))
+
+def detect(img):
+    g = cv2.equalizeHist(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)); best = None
+    for k, c in enumerate(CASC):
+        for flip in ((False, True) if k == 1 else (False,)):
+            gg = cv2.flip(g, 1) if flip else g
+            fs = c.detectMultiScale(gg, 1.12, 5, minSize=(int(g.shape[0] * 0.08),) * 2)
+            for (x, y, w, h) in fs:
+                if flip: x = g.shape[1] - x - w
+                if best is None or w * h > best[2] * best[3]: best = (x, y, w, h)
+    return best
+
+def track(src, start, dur, fps=30, every=2):
+    W, H = probe(src); sw = 480; sh = int(H * sw / W) // 2 * 2; k = W / sw
+    raw = []
+    for i, fr in enumerate(_read(src, start, dur, W, H, fps, (sw, sh))):
+        if i % every == 0:
+            d = detect(fr); raw.append((i, None if d is None else ((d[0] + d[2] / 2) * k, (d[1] + d[3] / 2) * k, d[2] * k)))
+        n = i + 1
+    t = np.arange(n); pts = [(i, v) for i, v in raw if v]
+    if not pts: return np.tile([W / 2, H / 2, H * 0.3], (n, 1)), 0.0
+    xs = np.interp(t, [i for i, _ in pts], [v[0] for _, v in pts])
+    ys = np.interp(t, [i for i, _ in pts], [v[1] for _, v in pts])
+    ss = np.interp(t, [i for i, _ in pts], [v[2] for _, v in pts])
+    # убрать выбросы (ложные «лица») медианой, затем мягко сгладить
+    def med(a, r=7): p = np.pad(a, r, mode='edge'); return np.array([np.median(p[j:j + 2 * r + 1]) for j in range(len(a))])
+    def smooth(a, r): p = np.pad(a, r, mode='edge'); kk = np.hanning(2 * r + 3)[1:-1]; kk /= kk.sum(); return np.convolve(p, kk, 'valid')
+    xs, ys, ss = smooth(med(xs), 18), smooth(med(ys), 18), smooth(med(ss, 15), 30)
+    return np.stack([xs, ys, ss], 1), len(pts) / max(len(raw), 1)
+
+def windows(path, W, H, out_aspect=4 / 5, face_frac=0.36, eye_y=0.40):
+    # окно вокруг лица: высота окна ≈ size/face_frac, лицо на ~40% от верха; не выходит за кадр
+    res = []
+    for cx, cy, s in path:
+        h = min(H, max(s / face_frac, H * 0.45)); w = h * out_aspect
+        if w > W: w = W; h = w / out_aspect
+        x = np.clip(cx - w / 2, 0, W - w); y = np.clip(cy - eye_y * h, 0, H - h)
+        res.append((x, y, w, h))
+    return res
+
+def pipe_frames(src, start, dur, out_w, out_h, wins, stdin, fps=30):
+    W, H = probe(src)
+    for i, fr in enumerate(_read(src, start, dur, W, H, fps)):
+        x, y, w, h = wins[min(i, len(wins) - 1)]
+        # субпиксельный кроп через аффинное преобразование — камера плывёт без ступенек
+        M = np.array([[out_w / w, 0, -x * out_w / w], [0, out_h / h, -y * out_h / h]], np.float32)
+        o = cv2.warpAffine(fr, M, (out_w, out_h), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
+        stdin.write(o.tobytes())
