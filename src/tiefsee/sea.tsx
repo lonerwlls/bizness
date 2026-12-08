@@ -159,8 +159,8 @@ export const Bottle: React.FC<{ pos: THREE.Vector3; rot?: [number, number, numbe
 // ---------- поверхность снизу: яркое «окно» неба ----------
 export const SurfaceFromBelow: React.FC<{ y?: number; o?: number; t?: number }> = ({ y = 0, o = 1, t = 0 }) => (
   <group position={[0, y, 0]}>
-    <mesh rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[400, 400]} /><meshBasicMaterial color="#5fc4dd" transparent opacity={0.45 * o} fog={false} depthWrite={false} side={THREE.DoubleSide} /></mesh>
-    <mesh rotation={[Math.PI / 2, 0, t * 0.05]} position={[0, -0.1, 0]}><planeGeometry args={[120, 120]} /><meshBasicMaterial map={glowTex()} color="#e9fbff" transparent opacity={0.9 * o} fog={false} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} /></mesh>
+    <mesh rotation={[Math.PI / 2, 0, 0]}><circleGeometry args={[1500, 64]} /><meshBasicMaterial color="#5fc4dd" transparent opacity={0.45 * o} fog={true} depthWrite={false} side={THREE.DoubleSide} /></mesh>
+    <mesh rotation={[Math.PI / 2, 0, t * 0.05]} position={[0, -0.1, 0]}><circleGeometry args={[60, 64]} /><meshBasicMaterial map={glowTex()} color="#e9fbff" transparent opacity={0.9 * o} fog={false} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} /></mesh>
   </group>
 );
 

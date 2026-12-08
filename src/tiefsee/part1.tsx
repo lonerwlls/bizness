@@ -312,7 +312,7 @@ export const Part1: React.FC = () => {
     const C = S0.clone().add(V(0, -k * 0.055 - Math.pow(Math.max(0, k - 90) / 30, 2) * 0.6, 0));
     const o = lin(f, [T.dann2, at("immer")], [0.4, 0]);
     const cam = S0.clone().add(V(2.4, -5, 3.2));
-    const look = C.clone().add(V(0, lin(k, [0, 120, 200], [7, 2, -2]), 0));
+    const look = C.clone().add(V(0, lin(k, [0, 120, 200], [2.2, 0.6, -1.5]), 0));
     scene = (<><Under depth={d} cam={cam} f={f} /><SurfaceFromBelow y={S0.y + 45} o={o} t={t} /><hemisphereLight args={["#2d6f8a", "#000", 0.35 * (o / 0.4)]} />
       <Capsule pos={C} rotY={0.5 + k * 0.003} rotX={0.05} />
       <Cam pos={cam} look={look} fov={58} /></>);
