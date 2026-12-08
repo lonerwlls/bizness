@@ -477,7 +477,7 @@ export const AM4: React.FC<{ fade?: boolean }> = ({ fade }) => {
     // 3. усики
     { from: T.fuehler, render: (f) => {
       const a = V(0, 0, -16);
-      return (<><AntWorld f={f} eye={ME}><Ant pos={a} yaw={0.3} f={f} s={S} mand={0.2} look={Math.sin(f / 20) * 0.6} /></AntWorld><Eye pos={V(3.5, 3.2, -6.5 + (f - T.fuehler) * 0.02)} look={V(0.6, 2.2, -13)} fov={48} /></>);
+      return (<><AntWorld f={f} eye={ME}><Ant pos={a} yaw={0.3} f={f} s={S} mand={0.2} look={Math.sin(f / 20) * 0.6} /></AntWorld><Eye pos={V(3.5 - (f - T.fuehler) * 0.03, 3.2 + Math.sin(f / 20) * 0.3, -6.5 + (f - T.fuehler) * 0.02)} look={V(0.6, 2.2, -13)} fov={48} /></>);
     } },
     // 4. челюсти открываются
     { from: T.kiefer, render: (f) => {
@@ -526,12 +526,12 @@ export const AM4: React.FC<{ fade?: boolean }> = ({ fade }) => {
     { from: T.allein, render: (f) => {
       const z = lin(f, [T.allein, T.dutz], [-10, -60]);
       const pts = Array.from({ length: 20 }, (_, i) => V(Math.sin(i / 3) * 0.6, 0, -10 - i * 2.6));
-      return (<><AntWorld f={f} eye={ME}><Ant pos={V(Math.sin(z / 8) * 0.6, 0, z)} yaw={Math.PI} f={f} dist={-z} s={S} spray={0.25} /><ScentTrail f={f} pts={pts} t0={T.duft} /></AntWorld><Eye pos={ME} look={V(0, 0.8, z)} fov={54} /></>);
+      return (<><AntWorld f={f} eye={ME}><Ant pos={V(Math.sin(z / 8) * 0.6, 0, z)} yaw={Math.PI} f={f} dist={-z} s={S} spray={0.25} /><ScentTrail f={f} pts={pts} t0={T.duft} /></AntWorld><Eye pos={ME.clone().add(V(Math.sin(f / 35) * 0.6, -lin(f, [T.allein, T.duft], [0, 1.6]), -(f - T.allein) * 0.02))} look={V(0, 0.4, z)} fov={54} roll={Math.sin(f / 40) * 0.04} /></>);
     } },
     // 14. по следу бегут десятки сестёр
     { from: T.dutz, render: (f) => {
       const pts = Array.from({ length: 20 }, (_, i) => V(Math.sin(i / 3) * 0.6, 0, -10 - i * 2.6));
-      return (<><AntWorld f={f} eye={ME}><ScentTrail f={f} pts={pts} t0={0} /><AntArmy f={f} n={30} from={V(0, 0, -120)} to={V(0, 0, -6)} speed={0.6} t0={T.dutz - 60} spread={10} /></AntWorld><Eye pos={ME} look={V(0, 0.5, -30)} fov={58} /></>);
+      return (<><AntWorld f={f} eye={ME}><ScentTrail f={f} pts={pts} t0={0} /><AntArmy f={f} n={30} from={V(0, 0, -120)} to={V(0, 0, -6)} speed={0.6} t0={T.dutz - 60} spread={10} /></AntWorld><Eye pos={ME.clone().add(V(Math.sin(f * 1.2) * 0.03, 0, lin(f, [T.dutz, T.nest2], [0, 4])))} look={V(Math.sin(f / 25) * 3, 0.5, -30)} fov={58} roll={Math.sin(f / 18) * 0.03} /></>);
     } },
     // 15. муравейник: тысячи муравьёв выходят наружу
     { from: T.nest2, render: (f) => {
@@ -612,7 +612,7 @@ export const AM5: React.FC<{ fade?: boolean }> = ({ fade }) => {
     }, blur: (f) => lin(f, [T.acht, T.acht + 20, T.scharf, T.scharf + 20], [0, 0, 6, 0]) },
     // 6. заметил: приседает, готовится к прыжку
     { from: T.entdeckt, render: (f) => {
-      const pos = V(0.4, 3.3, -10);
+      const pos = V(0.4 + Math.sin(f / 30) * 0.3, 3.3, -10 - lin(f, [T.entdeckt, T.springt], [0, 3]));
       return (<><AntWorld f={f} eye={pos} dim={0.7} ck="shelter" clear={SHELTER_CLEAR}><Shelter /><Spider pos={SP} yaw={Math.PI + faceTo(SP, pos)} f={f} s={1} crouch={ip(f, [T.entdeckt, T.springt], [0, 1])} /></AntWorld><Eye pos={pos} look={SP.clone().add(V(0, 1.6, 0))} fov={54} /></>);
     }, shake: (f) => lin(f, [T.springt - 20, T.springt], [0, 1.5]) },
     // 7. прыжок — дугой, вид сбоку, за ним тянется страховочная нить
@@ -629,7 +629,7 @@ export const AM5: React.FC<{ fade?: boolean }> = ({ fade }) => {
     }, shake: () => 1.2 },
     // 9. гром: небо темнеет, вспышка
     { from: T.donner, flash: "white", render: (f) => {
-      const pos = V(0, 4.4, 40);
+      const pos = V(Math.sin(f / 20) * 0.3, 4.4 + Math.abs(Math.sin(f * 0.2)) * 0.1, 40 - (f - T.donner) * 0.04);
       const fl = Math.max(0, 1 - Math.abs(f - T.donner - 18) / 6);
       return (<><AntWorld f={f} eye={pos} mood="storm" dim={1 + fl * 2} wind={3} /><Eye pos={pos} look={pos.clone().add(V(2, 7, -10))} fov={70} /></>);
     } },
@@ -652,8 +652,8 @@ export const AM5: React.FC<{ fade?: boolean }> = ({ fade }) => {
     // 15. лужи становятся озёрами — вода поднимается к глазам
     { from: T.pfuetz, render: (f) => {
       const lvl = lin(f, [T.pfuetz, T.landet], [0.2, 3.2]);
-      const pos = V(0, 4.4, 0);
-      return (<><AntWorld f={f} eye={pos} mood="storm" wet={1}><RainStreaks f={f} center={V(0, 0, -40)} n={60} R={90} H={240} /><Rain f={f} impacts={imp2} water={lvl} /><Flood level={lvl} f={f} /></AntWorld><Eye pos={pos} look={pos.clone().add(V(0, -1.5, -10))} fov={66} /></>);
+      const pos = V(Math.sin(f / 14) * 0.25, 4.4 + Math.sin(f / 9) * 0.08, 0);
+      return (<><AntWorld f={f} eye={pos} mood="storm" wet={1}><RainStreaks f={f} center={V(0, 0, -40)} n={60} R={90} H={240} /><Rain f={f} impacts={imp2} water={lvl} /><Flood level={lvl} f={f} /></AntWorld><Eye pos={pos} look={pos.clone().add(V(Math.sin(f / 30) * 4, -1.5, -10))} fov={66} roll={Math.sin(f / 16) * 0.05} /></>);
     }, shake: () => 1 },
     // 16. на тебя падает тень: садится дрозд
     { from: T.landet, flash: "none", render: (f) => {
@@ -750,12 +750,12 @@ export const AM6: React.FC<{ fade?: boolean }> = ({ fade = true }) => {
     // 7. телефон: 1 % и последнее сообщение
     { from: T.handy, render: (f) => {
       const g = OFF[5] + f;
-      const pos = V(0, 3.4, 0);
+      const pos = V(Math.sin(f / 26) * 0.2, 3.4 + Math.sin(f / 11) * 0.05, -(f - T.handy) * 0.004);
       const draw = (ctx: CanvasRenderingContext2D, W: number, H: number) => {
         msgScreen(g, f, T.akku, "Akku: 1 %", "Bitte aufladen.", "!", false, T.nachricht, "Letzte Nachricht", "Gerät zu klein für diese Welt.")(ctx, W);
         if (f > T.welt + 30) { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); }
       };
-      return (<><AntWorld f={f} eye={pos} mood="grey" dim={0.6} /><Eye pos={pos} look={pos.clone().add(V(0.3, 1.2 - ip(f, [T.handy, T.handy + 20], [0, 4]), -10))} fov={62} /><FPHands f={f} k={K_ANT} up={ip(f, [T.handy, T.handy + 20], [0, 1])} left={0} shiver={1.2} phone={draw} /></>);
+      return (<><AntWorld f={f} eye={pos} mood="grey" dim={0.6} /><Eye pos={pos} look={pos.clone().add(V(0.3 + Math.sin(f / 33) * 0.4, 1.2 - ip(f, [T.handy, T.handy + 20], [0, 4]), -10))} fov={62 - lin(f, [T.handy, T.erstes], [0, 6])} roll={Math.sin(f / 21) * 0.03} /><FPHands f={f} k={K_ANT} up={ip(f, [T.handy, T.handy + 20], [0, 1])} left={0} shiver={1.2} phone={draw} /></>);
     } },
     // 8. вопрос зрителю
     { from: T.erstes, render: (f) => {
@@ -767,7 +767,7 @@ export const AM6: React.FC<{ fade?: boolean }> = ({ fade = true }) => {
     // 9. тизер: мир без солнца — солнце гаснет, всё темнеет и покрывается инеем
     { from: T.abo, flash: "white", render: (f) => {
       const k = ip(f, [T.sonne, T.sonne + 60], [0, 1]);
-      const pos = V(0, 4.4, 0);
+      const pos = V(Math.sin(f / 30) * 0.3, 4.4 + Math.abs(Math.sin(f * 0.15)) * 0.08, -(f - T.abo) * 0.03);
       return (<><AntWorld f={f} eye={pos} mood="grey" dim={1 - k * 0.85} />
         <mesh position={[pos.x + 400, 2400, pos.z - 2000]}><sphereGeometry args={[130, 32, 20]} /><meshBasicMaterial color={new THREE.Color("#ffd27a").lerp(new THREE.Color("#120c08"), k)} fog={false} /></mesh>
         <Eye pos={pos} look={pos.clone().add(V(2, 4 + lin(f, [T.abo, T.abo + 60], [0, 1]) * 8, -10))} fov={68} /></>);
