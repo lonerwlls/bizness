@@ -1,12 +1,19 @@
 // Стальная капсула ⌀2 м: швы, болты, иллюминатор, прожекторы, баллоны с кислородом, полозья, люк
-import React from "react";
+import React, { useMemo } from "react";
 import * as THREE from "three";
-import { capsuleTex } from "./tex";
+import { capsuleTex, ctex } from "./tex";
 import { Rod } from "./ship3d";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const steel = { color: "#5b646b", metalness: 0.85, roughness: 0.35 } as const;
 
+// луч гаснет к дальнему концу (без видимого «донышка» конуса)
+const beamFade = () => ctex("beamfade", 8, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#fff"); gr.addColorStop(0.35, "#888"); gr.addColorStop(1, "#000"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, [1, 1], false);
+// прожектор с целью внутри группы капсулы (иначе цель «висит» в начале координат и свет уходит не туда)
+const LampSpot: React.FC<{ lamp: number }> = ({ lamp }) => {
+  const tgt = useMemo(() => new THREE.Object3D(), []);
+  return (<><primitive object={tgt} position={[0, -2.5, 9]} /><spotLight position={[0, 0.8, 0.9]} target={tgt} angle={0.5} penumbra={0.7} intensity={80 * lamp} distance={45} color="#fff1d0" /></>);
+};
 export const Capsule: React.FC<{ pos?: THREE.Vector3; rotY?: number; rotX?: number; lamp?: number; cable?: number; beam?: number; o2?: number }> = ({ pos = V(0, 0, 0), rotY = 0, rotX = 0, lamp = 0, cable = 0, beam = 0, o2 = 0 }) => (
   <group position={pos} rotation={[rotX, rotY, 0]}>
     {/* корпус */}
@@ -28,10 +35,10 @@ export const Capsule: React.FC<{ pos?: THREE.Vector3; rotY?: number; rotX?: numb
         <Rod a={V(0, -0.05, -0.2)} b={V(0, 0, 0)} r={0.03} color="#3a4045" metal={0.8} seg={6} />
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.08, 0.1, 0.18, 20]} /><meshStandardMaterial color="#2a2f33" metalness={0.8} roughness={0.3} /></mesh>
         <mesh position={[0, 0, 0.092]}><circleGeometry args={[0.07, 20]} /><meshBasicMaterial color={new THREE.Color("#3b3b3b").lerp(new THREE.Color("#fff3d6"), lamp)} toneMapped={false} /></mesh>
-        {beam > 0 && <mesh position={[0, 0, 3.2]} rotation={[-Math.PI / 2, 0, 0]}><coneGeometry args={[1.4, 6.2, 24, 1, true]} /><meshBasicMaterial color="#ffe9bd" transparent opacity={0.07 * beam} depthWrite={false} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} /></mesh>}
+        {beam > 0 && <mesh position={[0, 0, 4.1]} rotation={[-Math.PI / 2, 0, 0]}><coneGeometry args={[2.0, 8, 32, 1, true]} /><meshBasicMaterial color="#ffe9bd" alphaMap={beamFade()} transparent opacity={0.09 * beam} depthWrite={false} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} /></mesh>}
       </group>
     ))}
-    {lamp > 0.01 && <spotLight position={[0, 0.8, 0.9]} target-position={[0, -2.5, 9]} angle={0.5} penumbra={0.7} intensity={80 * lamp} distance={45} color="#fff1d0" />}
+    {lamp > 0.01 && <LampSpot lamp={lamp} />}
     {/* баллоны с кислородом сбоку, на хомутах, с манометром */}
     {[-0.16, 0.16].map((dz) => (
       <group key={dz} position={[-1.0, -0.1, -0.3 + dz]}>

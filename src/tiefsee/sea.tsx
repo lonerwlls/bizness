@@ -202,7 +202,7 @@ const Gauge: React.FC<{ pos: [number, number, number]; rot: [number, number, num
   </group>
 );
 // light — цвет света, попадающего через окно (уже «отфильтрованный» водой); depthV — 0..1 стрелка глубиномера
-export const Interior: React.FC<{ light: THREE.Color; li: number; depthV: number; o2V?: number; lamp?: number }> = ({ light, li, depthV, o2V = 1, lamp = 0 }) => {
+export const Interior: React.FC<{ light: THREE.Color; li: number; depthV: number; o2V?: number; lamp?: number; thermos?: boolean }> = ({ light, li, depthV, o2V = 1, lamp = 0, thermos = true }) => {
   const wall = useMemo(() => { const g = new THREE.SphereGeometry(RI, 72, 48, 0, Math.PI * 2, 0.2, Math.PI - 0.2); g.rotateX(Math.PI / 2); return g; }, []);
   const hz = RI * Math.cos(0.2), hr = RI * Math.sin(0.2);
   return (
@@ -220,11 +220,11 @@ export const Interior: React.FC<{ light: THREE.Color; li: number; depthV: number
         <Gauge pos={[0.27, 0.02, 0.07]} rot={[0, 0, 0]} label="O2" v={o2V} />
       </group>
       {/* красный термос на ремне, красный вентиль, кабели */}
-      <group position={[1.45, -0.55, 1.45]} rotation={[0.1, -0.7, 0.15]}>
+      {thermos && <group position={[1.45, -0.55, 1.45]} rotation={[0.1, -0.7, 0.15]}>
         <mesh><cylinderGeometry args={[0.16, 0.16, 0.7, 24]} /><meshStandardMaterial color="#d0182a" roughness={0.45} metalness={0.2} /></mesh>
         <mesh position={[0, 0.42, 0]}><cylinderGeometry args={[0.13, 0.15, 0.14, 24]} /><meshStandardMaterial color="#b9bec1" metalness={0.8} roughness={0.3} /></mesh>
         <mesh position={[0, 0.05, 0]}><torusGeometry args={[0.175, 0.02, 6, 24]} /><meshStandardMaterial color="#1b1b1b" /></mesh>
-      </group>
+      </group>}
       <group position={[0.75, 0.95, 1.95]} rotation={[0.4, -0.35, 0]}>
         <mesh><torusGeometry args={[0.16, 0.03, 8, 28]} /><meshStandardMaterial color="#d0182a" roughness={0.45} /></mesh>
         {[0, 1, 2].map((i) => <mesh key={i} rotation={[0, 0, (i * Math.PI) / 3]}><boxGeometry args={[0.32, 0.025, 0.025]} /><meshStandardMaterial color="#d0182a" roughness={0.45} /></mesh>)}
