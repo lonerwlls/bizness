@@ -22,7 +22,7 @@
 > Und es wird dunkler. Bei zweihundert Metern kommt kaum noch Sonnenlicht an. Hier wachsen keine Pflanzen mehr. Ab jetzt lebt alles von dem, was von oben herabrieselt.
 
 ## 3. 200–1000 м: сумеречная зона, кашалот (3–17 мин)
-**По-русски:** тёмно-синие сумерки. Каждую ночь миллиарды животных поднимаются наверх кормиться — крупнейшая миграция на Земле. Мимо проплывает кашалот (ныряет за гигантскими кальмарами, задерживает дыхание больше часа). Вспышки: 3 из 4 животных здесь светятся. На 1000 м солнце пропадает навсегда.
+**По-русски:** тёмно-синие сумерки. Каждую ночь миллиарды животных поднимаются наверх кормиться — крупнейшая миграция на Земле. Мимо проплывает кашалот (ныряет за гигантскими кальмарами, задерживает дыхание больше часа). Вспышки: 3 из 4 животных здесь светятся. Вампирский кальмар — крови не пьёт, ест «морской снег», от страха выворачивается «зонтиком». На 1000 м солнце пропадает навсегда.
 **Что видим:** стаи светящихся рыбок поднимаются мимо капсулы, огромный кашалот в 3D проходит рядом (капсула качается от волны), вспышки света. Телефон: «Akku 81 %».
 
 > Willkommen in der Dämmerzone. Draußen ist es nicht schwarz, sondern tiefblau, wie kurz vor der Nacht. Hier lebt vermutlich der größte Teil aller Fische der Welt.
@@ -30,6 +30,7 @@
 > Plötzlich: ein Schatten, größer als ein Bus. Ein Pottwal. Er taucht über tausend Meter tief, um Riesenkalmare zu jagen, und hält dafür über eine Stunde die Luft an. Du hast Luft für zwölf Stunden – und trotzdem ist er hier unten der Gewinner.
 > Dein Handy: Akku einundachtzig Prozent. Du bist seit zwölf Minuten unterwegs.
 > Draußen blitzt etwas auf. Und noch etwas. Drei von vier Tieren hier unten können leuchten. Sie locken damit Beute an, blenden Feinde oder rufen um Hilfe.
+> Vor dem Fenster treibt ein Vampirtintenfisch. Trotz des Namens trinkt er kein Blut, er frisst Meeresschnee. Und wenn er Angst hat, stülpt er sich um wie einen Regenschirm.
 > Dann, bei tausend Metern, ist das letzte bisschen Sonne weg. Für immer.
 
 ## 4. 1000–3800 м: полночная зона, удильщик, глубина «Титаника» (17 мин – 1 ч)
@@ -60,6 +61,7 @@
 
 > Sechstausend Meter. Jetzt fällst du in den Graben selbst. Forscher nennen diese Zone Hadal – nach Hades, dem Gott der Unterwelt.
 > Links und rechts tauchen im Licht Felswände auf. Der Marianengraben ist über zweitausend Kilometer lang. Hier schiebt sich eine Erdplatte unter die andere – deshalb ist er so tief. Und deshalb bebt hier oft die Erde.
+> Die Wände rücken näher. Unten ist der Graben nur noch wenige Kilometer breit.
 > Ein dumpfes Grollen. Die Kugel vibriert. Steine lösen sich aus der Wand und fallen neben dir in die Tiefe.
 > Und dann siehst du es: ein winziger Wassertropfen an einer Schraube des Fensters. Bei sechshundert Bar wäre ein echtes Leck kein Tropfen. Es wäre ein Strahl, der durch Haut und Knochen schneidet wie ein Messer.
 > Du starrst auf den Tropfen. Er bewegt sich nicht. Es ist Kondenswasser. Dein eigener Atem.
@@ -85,9 +87,10 @@
 > Im Lampenlicht siehst du noch etwas am Boden. Eine Plastiktüte. Sie war vor dir hier.
 
 ## 9. Ожидание (3 ч – 9 ч)
-**По-русски:** здесь бывали всего несколько десятков человек, и все — на аппаратах, которые могли всплыть. Ни одно спасательное судно не поднимет шар без троса с 11 км, а если и попробует — пройдут дни. Холод: в капсуле +6 °C. Дрожь тратит кислород — значит, не двигаться, дышать спокойно. 6 часов: телефон 3 %, последнее уведомление: «Экранное время сегодня — 6 часов». Экран гаснет.
+**По-русски:** первыми сюда в 1960 г. спустились двое на «Триесте»: на 9 000 м треснуло внешнее стекло, они всё равно дошли до дна, пробыли 20 минут и всплыли, сбросив балласт. У тебя балласта нет. Здесь бывали всего несколько десятков человек, и все — на аппаратах, которые могли всплыть. Ни одно спасательное судно не поднимет шар без троса с 11 км, а если и попробует — пройдут дни. Холод: в капсуле +6 °C. Дрожь тратит кислород — значит, не двигаться, дышать спокойно. 6 часов: телефон 3 %, последнее уведомление: «Экранное время сегодня — 6 часов». Экран гаснет.
 
 > Jetzt beginnt der schwerste Teil: warten. Worauf eigentlich?
+> Neunzehnhundertsechzig kamen zum ersten Mal zwei Männer hierher, im Tauchboot Trieste. Bei neuntausend Metern gab es einen lauten Knall: Eine äußere Scheibe war gesprungen. Sie tauchten trotzdem weiter. Am Grund blieben sie zwanzig Minuten. Dann ließen sie Ballast ab und stiegen wieder auf. Du hast keinen Ballast zum Abwerfen.
 > Bis heute waren nur wenige Dutzend Menschen hier unten. Alle in Spezial-U-Booten, die wieder auftauchen konnten. Kein Rettungsschiff der Welt kann eine Kugel ohne Seil aus elf Kilometern Tiefe holen. Und selbst wenn es jemand versucht: Bis es hier ist, vergehen Tage.
 > Die Kälte wird schlimmer. In der Kugel sind es noch sechs Grad. Du ziehst die Knie an, machst dich klein. Zittern kostet Energie – und Sauerstoff.
 > Also: nicht bewegen. Ruhig atmen. Jeder Atemzug zählt.
@@ -119,4 +122,6 @@
 - Липарисы — самые глубоко снятые рыбы (8 336 м, 2022 г.). Глубже ~8 200–8 400 м рыбы, по расчётам, жить не могут.
 - Бокоплавы *Hirondellea gigas* живут на дне Бездны Челленджера, длина до ~5 см.
 - Пластиковый пакет найден на глубине ≈ 10 898 м (японская база данных, 2018 г.).
+- «Триест» (1960): на ~9 000 м треснуло внешнее стекло, на дне были ~20 мин.
+- Вампирский кальмар живёт на 600–1 200 м, питается «морским снегом».
 - Люди на дне: «Триест» (1960), Кэмерон (2012), Весково и пассажиры (с 2019) — всего несколько десятков человек.
