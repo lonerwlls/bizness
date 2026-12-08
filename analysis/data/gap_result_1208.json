@@ -1,0 +1,632 @@
+{
+ "Mars": {
+  "de_n": 13,
+  "de_max": 280968,
+  "de_top": [
+   {
+    "t": "Mysterium Mars: Was erwartet uns dort wirklich? | XL Universum Doku",
+    "ch": "Real Stories Deutschland",
+    "v": 280968,
+    "sec": 8173
+   },
+   {
+    "t": "XXL Doku: Könnten wir auf dem Roten Planeten überleben?",
+    "ch": "Spark Deutschland",
+    "v": 228792,
+    "sec": 8163
+   },
+   {
+    "t": "In den Tiefen des Weltalls: Leben auf dem Mars | XL Naturdoku",
+    "ch": "XL Natur",
+    "v": 173469,
+    "sec": 8163
+   }
+  ],
+  "en_max": 17076858,
+  "en_top": [
+   {
+    "t": "What Would Dying on Every Planet Be Like? (Venus Takes 5 Seconds)",
+    "ch": "What If",
+    "v": 17076858,
+    "sec": 1543
+   },
+   {
+    "t": "Could You Survive On Mars?",
+    "ch": "Airrack",
+    "v": 6946613,
+    "sec": 864
+   },
+   {
+    "t": "This is How First Humans Will Survive on Mars",
+    "ch": "Zem TV",
+    "v": 6749976,
+    "sec": 655
+   }
+  ]
+ },
+ "Titan": {
+  "de_n": 14,
+  "de_max": 55519,
+  "de_top": [
+   {
+    "t": "Die 'Titan' Saga",
+    "ch": "SolarBalls Deutsch",
+    "v": 55519,
+    "sec": 1132
+   },
+   {
+    "t": "Was wäre, wenn Saturn unseren Mond ersetzt?",
+    "ch": "Was wäre wenn - What If Deutsch",
+    "v": 44963,
+    "sec": 801
+   },
+   {
+    "t": "Was passiert, wenn man in die Seen des Titans (Saturns Mond) springt?",
+    "ch": "Was wäre wenn - What If Deutsch",
+    "v": 6094,
+    "sec": 513
+   }
+  ],
+  "en_max": 5511229,
+  "en_top": [
+   {
+    "t": "By the way, Can You Survive Attack on Titan?",
+    "ch": "DanPlan",
+    "v": 5511229,
+    "sec": 518
+   },
+   {
+    "t": "Could The Modern World Beat The Rumbling? (Attack on Titan Final Season) | RE-UPLOAD",
+    "ch": "ZenithAniManga",
+    "v": 1741962,
+    "sec": 483
+   },
+   {
+    "t": "Let Me Explain Why It Would Be Preferable To Colonize Titan Instead Of Mars!",
+    "ch": "Insane Curiosity",
+    "v": 1561414,
+    "sec": 849
+   }
+  ]
+ },
+ "Europa (Jupitermond)": {
+  "de_n": 9,
+  "de_max": 208911,
+  "de_top": [
+   {
+    "t": "Was passiert, wenn man Wasser bis an seine absolute Grenze komprimiert?",
+    "ch": "Opa Alberto",
+    "v": 208911,
+    "sec": 1045
+   },
+   {
+    "t": "JUPITER-MOND EUROPA: Aliens unterm Eis? „Vielleicht das größte Rätsel im Sonnensystem!“ WELT HD Doku",
+    "ch": "WELT Space",
+    "v": 46281,
+    "sec": 1201
+   },
+   {
+    "t": "So sah der Planet Venus aus - Aber ein Vorgang änderte alles - Gezeitentheorie",
+    "ch": "LPIndie - Astronomie und Wissenschaft",
+    "v": 24833,
+    "sec": 323
+   }
+  ],
+  "en_max": 16013441,
+  "en_top": [
+   {
+    "t": "We Might Find Alien Life In 1,603 Days",
+    "ch": "Veritasium",
+    "v": 16013441,
+    "sec": 1075
+   },
+   {
+    "t": "Something Weird Is Happening On Europa",
+    "ch": "The Space Race",
+    "v": 6055716,
+    "sec": 891
+   },
+   {
+    "t": "What If We Found Life on Jupiter's Moon Europa Where You'd FREEZE Solid?",
+    "ch": "What If",
+    "v": 986490,
+    "sec": 608
+   }
+  ]
+ },
+ "Neutronenstern": {
+  "de_n": 12,
+  "de_max": 4884635,
+  "de_top": [
+   {
+    "t": "Schwarze Löcher Erklärt - Von der Geburt bis zum Tod",
+    "ch": "Dinge Erklärt – Kurzgesagt",
+    "v": 4884635,
+    "sec": 705
+   },
+   {
+    "t": "Liegen wir mit Schwarzen Löchern falsch? | Harald Lesch | Terra X Lesch & Co",
+    "ch": "Terra X Lesch & Co",
+    "v": 2609619,
+    "sec": 1677
+   },
+   {
+    "t": "Was passiert, wenn ein winziges schwarzes Loch neben dir auftaucht?",
+    "ch": "Dinge Erklärt – Kurzgesagt",
+    "v": 2598933,
+    "sec": 216
+   }
+  ],
+  "en_max": 23811737,
+  "en_top": [
+   {
+    "t": "Neutron Stars – The Most Extreme Things that are not Black Holes",
+    "ch": "Kurzgesagt – In a Nutshell",
+    "v": 23811737,
+    "sec": 446
+   },
+   {
+    "t": "Warning: DO NOT TRY—Seeing How Close I Can Get To a Drop of Neutrons",
+    "ch": "The Action Lab",
+    "v": 20585535,
+    "sec": 506
+   },
+   {
+    "t": "What If a 6 BILLION Ton Spoonful of Neutron Star Appeared on Earth?",
+    "ch": "What If",
+    "v": 2578061,
+    "sec": 240
+   }
+  ]
+ },
+ "Jupiter Sturz": {
+  "de_n": 8,
+  "de_max": 274005,
+  "de_top": [
+   {
+    "t": "Was würde passieren, wenn du auf den Jupiter fallen würdest?",
+    "ch": "TopWelt",
+    "v": 274005,
+    "sec": 606
+   },
+   {
+    "t": "Was passiert wenn DU durch den JUPITER fällst? | Marius Angeschrien Twitch Story",
+    "ch": "MARIUS",
+    "v": 41643,
+    "sec": 633
+   },
+   {
+    "t": "Das passiert, wenn du in Jupiter hinein fällst!",
+    "ch": "Astro-Tim",
+    "v": 8068,
+    "sec": 335
+   }
+  ],
+  "en_max": 12143416,
+  "en_top": [
+   {
+    "t": "What If You Fell Into Jupiter?",
+    "ch": "What If",
+    "v": 12143416,
+    "sec": 263
+   },
+   {
+    "t": "What If You Fell Into Jupiter on 1 Nanosecond ?",
+    "ch": "Meet Arnold",
+    "v": 11213903,
+    "sec": 191
+   },
+   {
+    "t": "Falling Into Jupiter (Simulation)",
+    "ch": "Stargaze",
+    "v": 11063353,
+    "sec": 304
+   }
+  ]
+ },
+ "Sonne verschwindet": {
+  "de_n": 4,
+  "de_max": 2866783,
+  "de_top": [
+   {
+    "t": "Was passiert wenn die Erde aus dem Sonnensystem fliegt? - Einzelgänger-Erde",
+    "ch": "Dinge Erklärt – Kurzgesagt",
+    "v": 2866783,
+    "sec": 542
+   },
+   {
+    "t": "Was, wenn ein Planet plötzlich aus dem Sonnensystem verschwinden würde",
+    "ch": "SONNENSEITE",
+    "v": 1449676,
+    "sec": 490
+   },
+   {
+    "t": "Wie die Sonne entstanden ist – und wie sie sterben wird | Quarks",
+    "ch": "Quarks",
+    "v": 223272,
+    "sec": 528
+   }
+  ],
+  "en_max": 20890196,
+  "en_top": [
+   {
+    "t": "What If The Sun Disappeared?",
+    "ch": "Vsauce",
+    "v": 20890196,
+    "sec": 703
+   },
+   {
+    "t": "If The Sun Goes Out For 24 Hours",
+    "ch": "Ridddle",
+    "v": 19819499,
+    "sec": 433
+   },
+   {
+    "t": "What If the Sun Exploded Tomorrow?",
+    "ch": "What If",
+    "v": 11406927,
+    "sec": 313
+   }
+  ]
+ },
+ "Asteroid Dinosaurier": {
+  "de_n": 17,
+  "de_max": 1019579,
+  "de_top": [
+   {
+    "t": "Countdown zum Weltuntergang   Der Killer Asteroid Doku",
+    "ch": "Salz Mann",
+    "v": 1019579,
+    "sec": 2660
+   },
+   {
+    "t": "Kann die Menschheit einen Riesen-Asteroiden stoppen?",
+    "ch": "Dinge Erklärt – Kurzgesagt",
+    "v": 1016922,
+    "sec": 768
+   },
+   {
+    "t": "Was Ist, Wenn Der Größte Asteroid Die Erde Trifft?",
+    "ch": "Ridddle DE",
+    "v": 864267,
+    "sec": 647
+   }
+  ],
+  "en_max": 10410556,
+  "en_top": [
+   {
+    "t": "Experience the Disaster that Wiped Out Dinosaurs",
+    "ch": "Science Channel",
+    "v": 10410556,
+    "sec": 277
+   },
+   {
+    "t": "How Long Did The Dinosaurs Actually Survive After The Asteroid?",
+    "ch": "ExtinctZoo ",
+    "v": 4585070,
+    "sec": 595
+   },
+   {
+    "t": "Could Humans Survive the Dinosaur-Killing Asteroid?  Featuring @LEMMiNO",
+    "ch": "melodysheep",
+    "v": 2898114,
+    "sec": 1052
+   }
+  ]
+ },
+ "Fall durch die Erde": {
+  "de_n": 6,
+  "de_max": 100813,
+  "de_top": [
+   {
+    "t": "Was passiert, wenn du durch die Erde springst?",
+    "ch": "KrassVermessen",
+    "v": 100813,
+    "sec": 582
+   },
+   {
+    "t": "Was wäre, wenn man durch die Erde fallen und auf der anderen Seite herauskommen würde?",
+    "ch": "SONNENSEITE",
+    "v": 23387,
+    "sec": 612
+   },
+   {
+    "t": "Was wäre, wenn man ein Loch durch die Erde graben würde?",
+    "ch": "Was wäre wenn - What If Deutsch",
+    "v": 3113,
+    "sec": 253
+   }
+  ],
+  "en_max": 18478602,
+  "en_top": [
+   {
+    "t": "What Would a Journey to the Earth’s Core Be Like?",
+    "ch": "BRIGHT SIDE",
+    "v": 18478602,
+    "sec": 597
+   },
+   {
+    "t": "Drilling Hole in Earth? | What if We Dug a Hole Through The Earth? | Journey to the Earth’s Core",
+    "ch": "Peekaboo Kidz",
+    "v": 7080201,
+    "sec": 399
+   },
+   {
+    "t": "What If You Fell Into the Deepest Hole on Earth, the SCORCHING Well to Hell?",
+    "ch": "What If",
+    "v": 2946000,
+    "sec": 361
+   }
+  ]
+ },
+ "Pompeji": {
+  "de_n": 18,
+  "de_max": 767,
+  "de_top": [
+   {
+    "t": "Du landest im Jahr 79 in Pompeji. Der Vesuv bricht aus – überlebst du?",
+    "ch": "Plötzlich Damals",
+    "v": 767,
+    "sec": 1354
+   },
+   {
+    "t": "Was geschah in Pompejis letzten 24 Stunden?",
+    "ch": "Faktenhorizont",
+    "v": 547,
+    "sec": 868
+   },
+   {
+    "t": "Hättest du den Untergang von Pompeji überlebt?",
+    "ch": "Damals erklärt",
+    "v": 183,
+    "sec": 1075
+   }
+  ],
+  "en_max": 33418818,
+  "en_top": [
+   {
+    "t": "A Day in Pompeii - Full-length animation",
+    "ch": "ZERO ONE",
+    "v": 33418818,
+    "sec": 520
+   },
+   {
+    "t": "Run, sail, or hide? How to survive the destruction of Pompeii - Gary Devore",
+    "ch": "TED-Ed",
+    "v": 3034326,
+    "sec": 331
+   },
+   {
+    "t": "Could You Survive the Last Day of Pompeii?",
+    "ch": "Deep Dive Weekly",
+    "v": 178,
+    "sec": 529
+   }
+  ]
+ },
+ "Mount Everest Todeszone": {
+  "de_n": 18,
+  "de_max": 447208,
+  "de_top": [
+   {
+    "t": "Mount Everest außer Kontrolle: Stau in der Todeszone | Doku | Bergwelten",
+    "ch": "Bergwelten",
+    "v": 447208,
+    "sec": 838
+   },
+   {
+    "t": "Top 6 der schlimmsten Todesfälle auf dem Everest in der Geschichte der Menschheit",
+    "ch": "Echoes DE",
+    "v": 418370,
+    "sec": 1373
+   },
+   {
+    "t": "Tod am Mount Everest - Die Tragödie von 1996",
+    "ch": "Laibachs Doku-Kanal",
+    "v": 413833,
+    "sec": 6078
+   }
+  ],
+  "en_max": 3653465,
+  "en_top": [
+   {
+    "t": "The Worst Mount Everest Deaths in Human History",
+    "ch": "Simple Paint",
+    "v": 3653465,
+    "sec": 958
+   },
+   {
+    "t": "All The Ways Mt. Everest Can Kill You | WIRED",
+    "ch": "WIRED",
+    "v": 1834091,
+    "sec": 521
+   },
+   {
+    "t": "How Dangerous Is The Mount Everest “Death Zone”? | To Live Or Die On Everest",
+    "ch": "Discovery Australia",
+    "v": 1185560,
+    "sec": 482
+   }
+  ]
+ },
+ "Antarktis Wostok": {
+  "de_n": 9,
+  "de_max": 90494,
+  "de_top": [
+   {
+    "t": "Antarktis-Trip bei -50°C: Wo Forscher für den Mars trainieren | Galileo Travel",
+    "ch": "Galileo Travel",
+    "v": 90494,
+    "sec": 1375
+   },
+   {
+    "t": "Ein Tag im Leben auf der Antarktis",
+    "ch": "Wissenswert",
+    "v": 73442,
+    "sec": 683
+   },
+   {
+    "t": "ABGELEGENSTE INSEL DER WELT (SIE STERBEN WEGEN UNSEREN BAKTERIEN) 🦠😨 || MertAbi x CoachLim React ",
+    "ch": "MertAbiReacts",
+    "v": 63341,
+    "sec": 1762
+   }
+  ],
+  "en_max": 1005,
+  "en_top": [
+   {
+    "t": "How Long You'd Last in Antarctica Through Time",
+    "ch": "Deep Time Dropout",
+    "v": 1005,
+    "sec": 819
+   },
+   {
+    "t": "Dropped in Antarctica With Nothing: How Long Could You Survive?",
+    "ch": "Okay, What If? ",
+    "v": 170,
+    "sec": 451
+   },
+   {
+    "t": "How Long Would You Survive Alone in Antarctica?",
+    "ch": "Could You Survive?",
+    "v": 101,
+    "sec": 1093
+   }
+  ]
+ },
+ "Weltall ohne Anzug": {
+  "de_n": 4,
+  "de_max": 5937,
+  "de_top": [
+   {
+    "t": "Was wäre, wenn du ohne Raumanzug im Weltall spazierst?",
+    "ch": "Was wäre wenn - What If Deutsch",
+    "v": 5937,
+    "sec": 192
+   },
+   {
+    "t": "Wie lange überlebst du im Weltall ohne Raumanzug?",
+    "ch": "woltemari",
+    "v": 74,
+    "sec": 300
+   },
+   {
+    "t": "Wie lange überlebst du im All ohne Raumanzug?",
+    "ch": "Bob erklärt",
+    "v": 69,
+    "sec": 615
+   }
+  ],
+  "en_max": 3417517,
+  "en_top": [
+   {
+    "t": "What If You Went To Space Without A Spacesuit? | Space Video | The Dr Binocs Show | Peekaboo Kidz",
+    "ch": "Peekaboo Kidz",
+    "v": 3417517,
+    "sec": 322
+   },
+   {
+    "t": "How Long Could You Survive on Each Planet Without a Spacesuit?",
+    "ch": "Ridddle",
+    "v": 2084235,
+    "sec": 626
+   },
+   {
+    "t": "How Long You Could Survive in Space Without a Space Suit",
+    "ch": "Today I Found Out",
+    "v": 422672,
+    "sec": 339
+   }
+  ]
+ },
+ "Supervulkan": {
+  "de_n": 4,
+  "de_max": 1191909,
+  "de_top": [
+   {
+    "t": "Amerikas Supervulkan Yellowstone: Welche Folgen hätte ein Ausbruch? | ZDFinfo Doku",
+    "ch": "ZDFinfo Dokus & Reportagen",
+    "v": 1191909,
+    "sec": 2631
+   },
+   {
+    "t": "Ich habe einen VULKAN AUSBRUCH in Minecraft überlebt!",
+    "ch": "Dektiv",
+    "v": 499227,
+    "sec": 1561
+   },
+   {
+    "t": "3h+ Die gefährlichsten Vulkane der Geschichte | Spezialdoku",
+    "ch": "Timeline Deutschland",
+    "v": 445668,
+    "sec": 13416
+   }
+  ],
+  "en_max": 5310633,
+  "en_top": [
+   {
+    "t": "What If the Yellowstone Volcano Erupted Tomorrow?",
+    "ch": "What If",
+    "v": 5310633,
+    "sec": 300
+   },
+   {
+    "t": "How Much Of America Would Survive A Super Eruption At Yellowstone?",
+    "ch": "Spark",
+    "v": 2453386,
+    "sec": 2986
+   },
+   {
+    "t": "Yellowstone: The Eruption That Would Bury America in Ash (S1, E7) | Mega Disasters | Full Episode",
+    "ch": "HISTORY",
+    "v": 1176928,
+    "sec": 2726
+   }
+  ]
+ },
+ "Im Inneren eines Hurrikans": {
+  "de_n": 9,
+  "de_max": 2484570,
+  "de_top": [
+   {
+    "t": "Ich hab 12 Tage tödliche TORNADOS gejagt! 🌪️👮‍♂️",
+    "ch": "HeyMoritz",
+    "v": 2484570,
+    "sec": 2190
+   },
+   {
+    "t": "Sturm-Warnung [Ep. 5]: Die Zerstörungskraft eines EF-3-Tornados | BILD Doku",
+    "ch": "BILD",
+    "v": 188243,
+    "sec": 2482
+   },
+   {
+    "t": "WIR überleben einen WASSERTORNADO und DAS ist passiert… 😭",
+    "ch": "Marvinvlogt Filme",
+    "v": 145796,
+    "sec": 2867
+   }
+  ],
+  "en_max": 9248068,
+  "en_top": [
+   {
+    "t": "I Tried To Record The Inside Of A Tornado",
+    "ch": "HIGH RISK Chris",
+    "v": 9248068,
+    "sec": 1002
+   },
+   {
+    "t": "Storm Chasing In A $750,000 Tornado-Proof Tank!",
+    "ch": "Supercar Blondie",
+    "v": 8292968,
+    "sec": 1768
+   },
+   {
+    "t": "Can Storm Chaser Vehicles Really Survive EF5 Tornado Winds? | MythBusters",
+    "ch": "MythBusters",
+    "v": 4989328,
+    "sec": 486
+   }
+  ]
+ }
+}

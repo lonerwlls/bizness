@@ -1,0 +1,16 @@
+{
+ "Mars": ["Wie lange überlebst du auf dem Mars", "how long would you survive on mars"],
+ "Titan": ["Wie lange überlebst du auf Titan Saturnmond", "how long would you survive on titan"],
+ "Europa (Jupitermond)": ["Wie lange überlebst du auf Europa Jupitermond Ozean", "survive on europa jupiter moon ocean"],
+ "Neutronenstern": ["Was passiert wenn du einem Neutronenstern zu nahe kommst", "what if you got close to a neutron star"],
+ "Jupiter Sturz": ["Was passiert wenn du in den Jupiter fällst", "what if you fell into jupiter"],
+ "Sonne verschwindet": ["Was passiert wenn die Sonne verschwindet überleben", "what if the sun disappeared"],
+ "Asteroid Dinosaurier": ["Wie lange überlebst du den Asteroideneinschlag Dinosaurier", "survive the asteroid that killed the dinosaurs"],
+ "Fall durch die Erde": ["Was passiert wenn du durch die Erde fällst Erdkern", "what if you fell through the earth core"],
+ "Pompeji": ["Wie lange überlebst du in Pompeji Vesuv", "could you survive pompeii eruption"],
+ "Mount Everest Todeszone": ["Wie lange überlebst du in der Todeszone Mount Everest", "how long can you survive in the death zone everest"],
+ "Antarktis Wostok": ["Wie lange überlebst du in der Antarktis allein", "how long would you survive in antarctica"],
+ "Weltall ohne Anzug": ["Wie lange überlebst du im Weltall ohne Raumanzug", "how long can you survive in space without a suit"],
+ "Supervulkan": ["Wie lange überlebst du einen Supervulkan Ausbruch", "could you survive a supervolcano eruption"],
+ "Im Inneren eines Hurrikans": ["Wie lange überlebst du in einem Hurrikan Tornado", "could you survive inside a tornado hurricane"]
+}
