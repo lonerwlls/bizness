@@ -68,7 +68,7 @@ for c in S['chunks']:
 for i, c in enumerate(ch):
     c['end'] = ch[i + 1]['lines'][0][0][2] if i + 1 < len(ch) else L
 sd = f'{D}/_subs'; subprocess.run(['rm', '-rf', sd])
-make_frames(ch, L, sd, W=1080, H=400, size=S.get('sub_size', 72))
+make_frames(ch, L, sd, W=1080, H=400, size=S.get('sub_size', 56))
 BY = (1920 - OH) // 2; chin = float(np.median(chins)); sub_y = int(BY + chin - 70 + S.get('sub_dy', 0))
 sub_y = min(sub_y, BY + OH - 200)
 # --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
@@ -90,10 +90,10 @@ mus = S.get('music'); mi = []
 if mus:
     mp = f'{ROOT}/shorts/music/{mus}'; mm = json.load(open(f'{ROOT}/shorts/music/map.json')).get(mus, {})
     pt = S.get('punch_t', L / 2); drops = mm.get('drops', [0]); drop = S.get('drop') or min([d for d in drops if d >= pt] or drops)
-    mi = ['-ss', f'{max(0, drop - pt):.2f}', '-i', mp]; g = S.get('music_gain', 0.07)
+    mi = ['-ss', f'{max(0, drop - pt):.2f}', '-i', mp]; g = S.get('music_gain', 0.22)
     af.append(f"[{5 + na}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{L:.3f},asetpts=PTS-STARTPTS,"
-              f"volume='{g}*(1+0.8*gte(t,{pt:.2f}))':eval=frame,afade=t=in:d=0.5,afade=t=out:st={max(L - 1.5, 0):.2f}:d=1.5[mu]")
-    af.append("[mu][key]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=400[mud]")
+              f"volume='{g}*(1+0.5*gte(t,{pt:.2f}))':eval=frame,afade=t=in:d=0.5,afade=t=out:st={max(L - 1.5, 0):.2f}:d=1.5[mu]")
+    af.append("[mu][key]sidechaincompress=threshold=0.06:ratio=3:attack=20:release=350[mud]")
     af.append("[vo]aformat=channel_layouts=stereo[vo2];[vo2][mud]amix=inputs=2:normalize=0,alimiter=limit=0.89[aout]")
 else:
     af[0] = af[0].replace(',asplit[vo][key]', '[aout]')
