@@ -14,7 +14,7 @@ export const rnd = (i: number, k: number) => hash(i * 1.37 + 0.11, k * 2.71 + 0.
 const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, repeat = true) => {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   draw(c.getContext("2d")!);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 };
@@ -30,13 +30,13 @@ export const soilTex = () => once("soil", () => canvasTex(1024, 1024, (g) => {
     img.data[i] = 92 * v + 10; img.data[i + 1] = 66 * v + 8; img.data[i + 2] = 44 * v + 6; img.data[i + 3] = 255;
   }
   g.putImageData(img, 0, 0);
-  for (let i = 0; i < 2600; i++) {
-    const x = hash(i, 1) * 1024, y = hash(i, 2) * 1024, r = 1.5 + hash(i, 3) * 6, l = hash(i, 4);
-    g.fillStyle = l > 0.6 ? `rgba(196,170,128,${0.5 + l * 0.4})` : `rgba(30,20,12,${0.4 + l * 0.5})`;
+  for (let i = 0; i < 1100; i++) { // камешки и комочки: крупнее и мягче, чтобы земля не «рябила» при движении
+    const x = hash(i, 1) * 1024, y = hash(i, 2) * 1024, r = 3 + hash(i, 3) * 9, l = hash(i, 4);
+    g.fillStyle = l > 0.6 ? `rgba(160,136,104,${0.22 + l * 0.18})` : `rgba(40,28,18,${0.2 + l * 0.3})`;
     g.beginPath(); g.ellipse(x, y, r, r * (0.6 + hash(i, 5) * 0.4), hash(i, 6) * 3, 0, Math.PI * 2); g.fill();
   }
   for (let i = 0; i < 70; i++) { // сухие травинки на земле
-    g.strokeStyle = `rgba(${150 + hash(i, 7) * 60},${130 + hash(i, 8) * 50},70,0.55)`; g.lineWidth = 3 + hash(i, 9) * 4;
+    g.strokeStyle = `rgba(${140 + hash(i, 7) * 40},${120 + hash(i, 8) * 40},70,0.35)`; g.lineWidth = 3 + hash(i, 9) * 4;
     const x = hash(i, 10) * 1024, y = hash(i, 11) * 1024, a = hash(i, 12) * 6.28, L = 60 + hash(i, 13) * 160;
     g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * L * 0.5 + 20, y + Math.sin(a) * L * 0.5, x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();
   }
@@ -134,8 +134,8 @@ export const walkCam = (f: number, o: { from: THREE.Vector3; yaw: number; speed:
   const eye = o.eye ?? 4.5, t = f - (o.t0 ?? 0), run = o.run ?? 0;
   const dir = V(Math.sin(o.yaw), 0, -Math.cos(o.yaw));
   const phase = t * (0.2 + run * 0.12); // ≈ 1 шаг в ~0.5 с
-  const bob = Math.abs(Math.sin(phase)) * eye * (0.035 + run * 0.03);
-  const side = Math.sin(phase) * eye * (0.02 + run * 0.015);
+  const bob = Math.abs(Math.sin(phase)) * eye * (0.018 + run * 0.018);
+  const side = Math.sin(phase) * eye * (0.012 + run * 0.01);
   const right = V(-dir.z, 0, dir.x);
   const pos = o.from.clone().add(dir.clone().multiplyScalar(t * o.speed)).add(right.clone().multiplyScalar(side));
   pos.y = eye - eye * 0.03 + bob;

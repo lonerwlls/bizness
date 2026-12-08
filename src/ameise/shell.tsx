@@ -2,8 +2,9 @@
 import { ThreeCanvas } from "@remotion/three";
 import React from "react";
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, getInputProps, interpolate, staticFile, useCurrentFrame } from "remotion";
-const AUDIO_ONLY = !!(getInputProps() as { audioOnly?: boolean }).audioOnly; // рендер одного звука без 3D
-import { BatteryHud, Grain } from "../eiszeit/kit";
+const IP = getInputProps() as { audioOnly?: boolean; noGrain?: boolean; dpr?: number };
+const AUDIO_ONLY = !!IP.audioOnly; // рендер одного звука без 3D
+import { BatteryHud } from "../eiszeit/kit";
 import { HudTimer } from "../eiszeit/parts";
 import { Ready, cl } from "../venus10/kit3d";
 import { FRAMES, LEAD, MUSIC, MUSIC_START, OFF, STORY, batteryAt } from "./timeline";
@@ -22,6 +23,15 @@ export type Snd = { at: number; src: string; vol?: number; len?: number; rate?: 
 export type Amb = { src: string; vol: number; from?: number; to?: number; fade?: number };
 
 const Env: React.FC = () => { useEnv(); return null; };
+// Лёгкое плёночное зерно: слабее и меняется реже, чтобы картинка не «мерцала» после сжатия
+const SoftGrain: React.FC<{ f: number }> = ({ f }) => (
+  <AbsoluteFill style={{ pointerEvents: "none", mixBlendMode: "overlay", opacity: 0.12 }}>
+    <svg width={1920} height={1080}>
+      <filter id="sg"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves={1} seed={Math.floor(f / 3) % 5} /><feColorMatrix type="saturate" values="0" /></filter>
+      <rect width={1920} height={1080} filter="url(#sg)" />
+    </svg>
+  </AbsoluteFill>
+);
 
 export const AmShell: React.FC<{ i: number; shots: Shot[]; fade?: boolean; overlay?: (f: number) => React.ReactNode; sfx?: Snd[]; amb?: Amb[]; timer0?: number; musicVol?: number; noHud?: boolean }> = ({ i, shots, fade, overlay, sfx = [], amb = [], timer0, musicVol = 0.17, noHud }) => {
   const f = useCurrentFrame();
@@ -37,13 +47,14 @@ export const AmShell: React.FC<{ i: number; shots: Shot[]; fade?: boolean; overl
   const sec = st ? interpolate(f, [0, N], st, cl) : timer0 !== undefined && f >= timer0 ? (f - timer0) / 30 : null;
   const blur = shot.blur ? shot.blur(f) : 0;
   const sh = shot.shake ? shot.shake(f) : 0;
-  const tx = sh ? Math.sin(f * 2.3) * sh : 0, ty = sh ? Math.cos(f * 1.7) * sh : 0;
+  // плавная «ручная» тряска без мелкого дрожания от кадра к кадру
+  const tx = sh ? (Math.sin(f * 0.9) + Math.sin(f * 0.37) * 0.5) * sh * 0.7 : 0, ty = sh ? (Math.cos(f * 0.7) + Math.sin(f * 0.29) * 0.5) * sh * 0.7 : 0;
   const v = shot.video;
   const vz = v ? interpolate(f, [shot.from, next], [v.z0 ?? 1.04, v.z1 ?? 1.14], cl) : 1;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <AbsoluteFill style={{ filter: `${blur > 0.05 ? `blur(${blur}px) ` : ""}${shot.grade ?? ""}`, transform: `translate(${tx}px,${ty}px) scale(${sh ? 1.03 : 1})` }}>
-        {!AUDIO_ONLY && <ThreeCanvas width={1920} height={1080} dpr={0.75} gl={{ antialias: true }} camera={{ fov: 62, near: 0.05, far: 100000 }}>
+        {!AUDIO_ONLY && <ThreeCanvas width={1920} height={1080} dpr={IP.dpr ?? 0.75} gl={{ antialias: true }} camera={{ fov: 62, near: 0.05, far: 100000 }}>
           <Env />
           <Ready f={f}>{shot.render ? shot.render(f) : null}</Ready>
         </ThreeCanvas>}
@@ -66,7 +77,7 @@ export const AmShell: React.FC<{ i: number; shots: Shot[]; fade?: boolean; overl
       {!noHud && sec !== null && <HudTimer sec={sec} stopped={i === 5 && f > N - 60} />}
       {!noHud && <BatteryHud appear={-100} pct={batteryAt(OFF[i] + f)} />}
       <AbsoluteFill style={{ pointerEvents: "none", background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(0,0,0,0.42) 100%)" }} />
-      <Grain />
+      {!IP.noGrain && <SoftGrain f={f} />}
       {fade && <AbsoluteFill style={{ background: "black", opacity: interpolate(f, [N - 14, N], [0, 1], cl) }} />}
       <Sequence from={LEAD}><Audio src={staticFile(`ameise/p${i + 1}/voice.mp3`)} /></Sequence>
       <Audio src={staticFile(`ameise/music/${MUSIC[i]}.mp3`)} startFrom={MUSIC_START[i] * 30} volume={(x) => musicVol * interpolate(x, [0, 20, N - 25, N], [0, 1, 1, 0], cl)} />

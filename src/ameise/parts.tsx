@@ -361,7 +361,7 @@ export const AM3: React.FC<{ fade?: boolean }> = ({ fade }) => {
     // 1. холодно: серое утро, дрожащие руки, ветер гнёт траву
     { from: 0, render: (f) => {
       // идёшь сквозь ветер, сжавшись: шаг, покачивание, порывы, оглядываешься
-      const pos = V(Math.sin(f * 0.1) * 0.12, 4.3 + Math.abs(Math.sin(f * 0.2)) * 0.12 + Math.sin(f * 1.3) * 0.02, -60 - f * 0.05);
+      const pos = V(Math.sin(f * 0.1) * 0.12, 4.3 + Math.abs(Math.sin(f * 0.2)) * 0.12 + Math.sin(f * 0.45) * 0.015, -60 - f * 0.05);
       const gust = Math.pow(Math.max(0, Math.sin(f / 22)), 3);
       return (<><AntWorld f={f} eye={pos} mood="grey" wind={2.5 + gust * 2} /><Eye pos={pos} look={pos.clone().add(V(Math.sin(f / 30) * 5, -2.2, -10))} fov={62} roll={Math.sin(f * 0.1) * 0.03 + gust * 0.06} /><FPHands f={f} k={K_ANT} up={ip(f, [0, 20], [0.3, 0.75])} left={1} shiver={2} leftReach={V(-0.28, -0.4, -1.0)} /></>);
     } },
@@ -409,7 +409,7 @@ export const AM3: React.FC<{ fade?: boolean }> = ({ fade }) => {
     { from: T.augen, render: (f) => {
       const yaw = Math.sin(f / 45) * 0.5;
       // бредёшь шатаясь, голова кружится
-      const pos = V(Math.sin(f * 0.09) * 0.3, 4.3 + Math.abs(Math.sin(f * 0.18)) * 0.15 + Math.sin(f * 1.3) * 0.02, lin(f, [T.augen, T.allein], [-8, -30]));
+      const pos = V(Math.sin(f * 0.09) * 0.3, 4.3 + Math.abs(Math.sin(f * 0.18)) * 0.15 + Math.sin(f * 0.45) * 0.015, lin(f, [T.augen, T.allein], [-8, -30]));
       return (<><AntWorld f={f} eye={pos} mood="grey" dim={lin(f, [T.frierst, T.allein], [1, 0.75])} /><Eye pos={pos} look={pos.clone().add(V(Math.sin(yaw) * 10, 0.5 + Math.sin(f / 17) * 0.6, -Math.cos(yaw) * 10))} fov={64 + Math.sin(f / 21) * 4} roll={Math.sin(f / 20) * 0.12} /><FPHands f={f} k={K_ANT} up={lin(f, [T.frierst, T.frierst + 20], [0, 0.6])} left={lin(f, [T.frierst, T.frierst + 20], [0, 1])} shiver={1.5} /></>);
     }, blur: (f) => lin(f, [T.augen + 20, T.unscharf, T.allein - 10], [0, 9, 7]) },
     // 11. «Und du bist nicht allein»: из травы высовывается голова муравья
@@ -466,7 +466,7 @@ export const AM4: React.FC<{ fade?: boolean }> = ({ fade }) => {
     // 1. что-то приближается из травы
     { from: 0, render: (f) => {
       const z = lin(f, [0, T.sechs], [-70, -24]);
-      const pos = ME.clone().add(V(Math.sin(f * 1.1) * 0.02, 0, 0));
+      const pos = ME.clone().add(V(Math.sin(f * 0.45) * 0.015, 0, 0));
       return (<><AntWorld f={f} eye={pos}><Ant pos={V(Math.sin(f / 30) * 1.5, 0, z)} yaw={0} f={f} dist={f * 0.35} s={S} mand={0.3} /></AntWorld><Eye pos={pos} look={V(0, 1.5, z)} fov={lin(f, [0, T.sechs], [56, 44])} /></>);
     } },
     // 2. шесть ног — низко у земли, лапы идут «тройками»
@@ -531,7 +531,7 @@ export const AM4: React.FC<{ fade?: boolean }> = ({ fade }) => {
     // 14. по следу бегут десятки сестёр
     { from: T.dutz, render: (f) => {
       const pts = Array.from({ length: 20 }, (_, i) => V(Math.sin(i / 3) * 0.6, 0, -10 - i * 2.6));
-      return (<><AntWorld f={f} eye={ME}><ScentTrail f={f} pts={pts} t0={0} /><AntArmy f={f} n={30} from={V(0, 0, -120)} to={V(0, 0, -6)} speed={0.6} t0={T.dutz - 60} spread={10} /></AntWorld><Eye pos={ME.clone().add(V(Math.sin(f * 1.2) * 0.03, 0, lin(f, [T.dutz, T.nest2], [0, 4])))} look={V(Math.sin(f / 25) * 3, 0.5, -30)} fov={58} roll={Math.sin(f / 18) * 0.03} /></>);
+      return (<><AntWorld f={f} eye={ME}><ScentTrail f={f} pts={pts} t0={0} /><AntArmy f={f} n={30} from={V(0, 0, -120)} to={V(0, 0, -6)} speed={0.6} t0={T.dutz - 60} spread={10} /></AntWorld><Eye pos={ME.clone().add(V(Math.sin(f * 0.45) * 0.015, 0, lin(f, [T.dutz, T.nest2], [0, 4])))} look={V(Math.sin(f / 25) * 3, 0.5, -30)} fov={58} roll={Math.sin(f / 18) * 0.03} /></>);
     } },
     // 15. муравейник: тысячи муравьёв выходят наружу
     { from: T.nest2, render: (f) => {
@@ -719,7 +719,7 @@ export const AM6: React.FC<{ fade?: boolean }> = ({ fade = true }) => {
   const shots: Shot[] = [
     // 1. вечер: сидишь под травинкой, дрожишь, солнце садится
     { from: 0, render: (f) => {
-      const pos = V(0, 3.2 + Math.sin(f * 1.2) * 0.02, 0);
+      const pos = V(0, 3.2 + Math.sin(f * 0.45) * 0.015, 0);
       const yaw = lin(f, [0, T.ameise], [-0.3, 0.25]);
       return (<><AntWorld f={f} eye={pos} mood="grey" dim={lin(f, [0, T.ameise], [1.2, 0.8])} /><Eye pos={pos} look={pos.clone().add(V(Math.sin(yaw) * 10, 2.5, -Math.cos(yaw) * 10))} fov={64} /><FPHands f={f} k={K_ANT} up={0.55} left={1} shiver={1.8} leftReach={V(-0.25, -0.45, -0.95)} /></>);
     }, grade: "saturate(1.1)" },
