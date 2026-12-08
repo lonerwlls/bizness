@@ -12,17 +12,20 @@ import face_track as F, fx
 from sub_anim import make_frames
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 S = json.load(open(sys.argv[1])); D = os.path.dirname(os.path.abspath(sys.argv[1]))
-src, parts = S['src'], S['parts']; OW = OH = 1080; FPS = 30
+src, parts = S['src'], S['parts']; FPS = 30
+CAM = S.get('cam')  # [x,y,w,h] — маленькая вебка: берём окно целиком, по ширине 1080 (без слежения)
+OW = 1080; OH = int(round(1080 * CAM[3] / CAM[2] / 2) * 2) if CAM else 1080
 W, H = F.probe(src)
 # --- 1) кадры: по каждому куску — слежение за головой, окно 1:1
 outs, starts, chins = [], [], []; t = 0.0
 for a, b in parts:
-    path, q = F.track(src, a, b - a); wins = F.windows_native(path, W, H, OW, OH)
+    path, q = F.track(src, a, b - a)
+    wins = [tuple(CAM)] * len(path) if CAM else F.windows_native(path, W, H, OW, OH)
     fr = []
     class Sink:
         def write(self, buf): fr.append(np.frombuffer(buf, np.uint8).reshape(OH, OW, 3)[..., ::-1].copy())
     F.pipe_frames(src, a, b - a, OW, OH, wins, Sink())
-    for (cx, cy, s), (x, y, w, h) in zip(path, wins): chins.append(cy + 0.62 * s - y)  # подбородок в окне
+    for (cx, cy, s), (x, y, w, h) in zip(path, wins): chins.append((cy + 0.62 * s - y) * OH / h)  # подбородок в окне
     starts.append(len(outs)); outs += fr; print('part', a, b, 'face', round(q, 2), flush=True)
 N = len(outs); L = N / FPS
 U = lambda f: f.astype(np.float32) / 255; B = lambda f: (np.clip(f, 0, 1) * 255).astype(np.uint8)
@@ -69,7 +72,7 @@ for i, c in enumerate(ch):
     c['end'] = ch[i + 1]['lines'][0][0][2] if i + 1 < len(ch) else L
 sd = f'{D}/_subs'; subprocess.run(['rm', '-rf', sd])
 make_frames(ch, L, sd, W=1440, H=534, size=S.get('sub_size', 42) * 4 // 3)  # субтитры рисуем сразу в 1440 — чётче
-BY = (1920 - OH) // 2; chin = float(np.median(chins)); sub_y = int(BY + chin - 70 + S.get('sub_dy', 0))
+BY = (1920 - OH) // 2; chin = S['chin_frac'] * OH if S.get('chin_frac') else float(np.median(chins)); sub_y = int(BY + chin - 70 + S.get('sub_dy', 0))
 sub_y = min(sub_y, BY + OH - 200)
 # --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
 BL = "split[a][b];[b]format=gray,curves=all='0/0 0.82/0 1/1',gblur=sigma=14,format=rgb24[h];[a][h]blend=all_mode=screen:all_opacity"
