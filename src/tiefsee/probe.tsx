@@ -369,7 +369,7 @@ export const Probe: React.FC = () => {
     const cam = V(3.2, -1.2 - u * 11, 6.5);
     depthM = Math.max(0, -S.y - 1);
     scene = (<><Under depth={8 + u * 60} cam={cam} f={f} rays={1 - u} /><Capsule pos={S} rotY={0.5} rotX={0.05} lamp={1} beam={1} o2={1} />
-      <Jelly p={V(-4.5, -9, -5)} s={1.2} f={f} hue={0.55} ph={0.4} /><Jelly p={V(5, -17, -7)} s={1.6} f={f} hue={0.82} ph={2.1} />
+      <Jelly p={V(-4.5, -2.5 - u * 12, -5)} s={1.2} f={f} hue={0.55} ph={0.4} /><Jelly p={V(6, -1 - u * 9, -9)} s={1.5} f={f} hue={0.82} ph={2.1} />
       <Flashes cam={cam} f={f} n={10} R={10} />
       {Array.from({ length: 30 }, (_, i) => { const k = ((f * 0.04 + hash(i, 1)) % 1); return <mesh key={i} position={[S.x + (hash(i, 2) - 0.5) * 1.2, S.y + 1 + k * 6, S.z + (hash(i, 3) - 0.5) * 1.2]}><sphereGeometry args={[0.04 + hash(i, 4) * 0.06, 8, 6]} /><meshStandardMaterial color="#e8fbff" transparent opacity={0.7 * (1 - k)} /></mesh>; })}
       <Cam pos={cam} look={S.clone().add(V(0, -0.8, 0))} fov={50} /></>);
