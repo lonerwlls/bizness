@@ -68,11 +68,42 @@ def windows(path, W, H, out_aspect=4 / 5, face_frac=0.36, eye_y=0.40):
         res.append((x, y, w, h))
     return res
 
-def pipe_frames(src, start, dur, out_w, out_h, wins, stdin, fps=30):
+_NET = None
+def _esrgan():
+    global _NET
+    if _NET is None:
+        import torch
+        code = open(os.path.join(os.path.dirname(__file__), 'upscale.py')).read()
+        code = code[code.index('class SRVGG'):code.index('torch.set_num_threads')]
+        ns = {'nn': torch.nn, 'F': torch.nn.functional, 'torch': torch}; exec(code, ns)
+        net = ns['SRVGG'](); sd = torch.load('/home/user/models/realesr-general-x4v3.pth', map_location='cpu')
+        net.load_state_dict(sd.get('params', sd)); net.eval(); torch.set_grad_enabled(False); torch.set_num_threads(os.cpu_count()); _NET = net
+    return _NET
+
+def enhance(crop, out_w, out_h, mix=0.75):
+    """Против «пикселей»: лёгкое шумоподавление → Real-ESRGAN ×4 с ~2/3 размера → в размер кадра;
+    смешиваем с обычным увеличением (mix — доля нейросети), чтобы кожа не была «пластиковой»."""
+    import torch
+    net = _esrgan(); iw, ih = int(out_w * 0.375) // 2 * 2, int(out_h * 0.375) // 2 * 2
+    dn = cv2.fastNlMeansDenoisingColored(crop, None, 3, 3, 5, 15)
+    small = cv2.resize(dn, (iw, ih), interpolation=cv2.INTER_AREA)
+    t = torch.from_numpy(small[..., ::-1].copy()).permute(2, 0, 1)[None].float() / 255
+    e = (net(t).clamp(0, 1)[0].permute(1, 2, 0).numpy()[..., ::-1] * 255).astype(np.float32)
+    e = cv2.resize(e, (out_w, out_h), interpolation=cv2.INTER_AREA)
+    l = cv2.resize(crop, (out_w, out_h), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
+    return np.clip(e * mix + l * (1 - mix), 0, 255).astype(np.uint8)
+
+def pipe_frames(src, start, dur, out_w, out_h, wins, stdin, fps=30, hq=False):
     W, H = probe(src)
     for i, fr in enumerate(_read(src, start, dur, W, H, fps)):
         x, y, w, h = wins[min(i, len(wins) - 1)]
         # субпиксельный кроп через аффинное преобразование — камера плывёт без ступенек
-        M = np.array([[out_w / w, 0, -x * out_w / w], [0, out_h / h, -y * out_h / h]], np.float32)
-        o = cv2.warpAffine(fr, M, (out_w, out_h), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
+        if hq:  # вырезаем окно в исходном разрешении (субпиксельно), затем увеличиваем нейросетью
+            cw, ch = int(round(w)), int(round(h))
+            M = np.array([[1, 0, -x], [0, 1, -y]], np.float32)
+            crop = cv2.warpAffine(fr, M, (cw, ch), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+            o = enhance(crop, out_w, out_h)
+        else:
+            M = np.array([[out_w / w, 0, -x * out_w / w], [0, out_h / h, -y * out_h / h]], np.float32)
+            o = cv2.warpAffine(fr, M, (out_w, out_h), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
         stdin.write(o.tobytes())
