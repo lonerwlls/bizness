@@ -276,9 +276,14 @@ export const Part2: React.FC = () => {
     const W = dir.clone().multiplyScalar(RI - 0.12).add(V(0, -0.12, 0));
     const press = sm(T.das2, T.das2 + 30, f);
     const hp = W.clone().add(dir.clone().multiplyScalar(-0.45 * (1 - press))).add(V(0, -0.35 * (1 - press), 0));
+    // ладонь медленно скользит по стене, камера плавно подходит к руке
+    const tan = V(-dir.z, 0, dir.x);
+    const slide = tan.clone().multiplyScalar(0.1 * sm(T.das2 + 30, T.wuerde, f)).add(V(0, -0.04 * u, 0));
+    const hp2 = hp.clone().add(slide);
+    const camA = dir.clone().multiplyScalar(0.5 + u * 0.38).add(V(-0.36 + u * 0.22, 0.18 - u * 0.08 + Math.sin(t * 1.2) * 0.01, -0.35 + u * 0.05));
     scene = inside(<>
-      <Cam pos={dir.clone().multiplyScalar(0.7 + u * 0.15).add(V(-0.25, 0.12 + Math.sin(t * 1.2) * 0.01, -0.35))} look={W.clone().add(V(0, 0.05, 0))} fov={52} />
-      <group position={hp} rotation={[0, -1.99, 0]}><group rotation={[-0.95, 0, 0.1]}><Hand side={-1} grip={0.02} f={f} /></group></group>
+      <Cam pos={camA} look={W.clone().add(slide).add(V(0, 0.05, 0))} fov={54 - u * 8} />
+      <group position={hp2} rotation={[0, -1.99, 0]}><group rotation={[-0.95, 0, 0.1]}><Hand side={-1} grip={0.02} f={f} /></group></group>
     </>);
   } else if (f < T.handy) {
     // «Würde die Kugel nachgeben … Wimpernschlag» — воображение: сфера схлопывается, моргание
@@ -432,11 +437,15 @@ export const Part2: React.FC = () => {
     const b = V(1.45, -0.6, 1.45).add(V(0.25, 0, -0.4));
     const u = lin(f, [T.ein4, T.du2], [0, 1]);
     const wide = sm(T.strahl - 10, T.strahl + 4, f);
-    const cam = a.clone().add(V(0.14, 0.05, -0.36)).lerp(V(-0.45, 0.3, 0.2 + u * 0.1), wide);
+    // пока ждём «Strahl»: камера облетает болт, капля набухает и дрожит
+    const swell = sm(T.ein4, T.strahl - 4, f);
+    const orb = 0.5 * swell;
+    const cam = a.clone().add(V(0.14 * Math.cos(orb) + 0.2 * Math.sin(orb), 0.05 - 0.05 * swell, -0.36 + 0.1 * swell)).lerp(V(-0.45, 0.3, 0.2 + u * 0.1), wide);
     const look = a.clone().lerp(V(0.8, -0.55, 1.75), wide);
     scene = inside(<>
       <Cam pos={cam} look={look} fov={lin(f, [T.ein4, T.strahl - 10, T.strahl + 4], [34, 34, 58])} />
-      {len < 0.5 && <Drop pos={BOLT.clone().add(V(0, -0.03, -0.012))} f={f} wob={0.06} o={1 - len * 2} />}
+      {len < 0.5 && <Drop pos={BOLT.clone().add(V(0, -0.03 - swell * 0.01, -0.012))} f={f} wob={0.02 + swell * 0.08} o={1 - len * 2} r={0.035 + swell * 0.015} />}
+      <pointLight position={a.clone().add(V(0.2, 0.15, -0.3))} intensity={1.4 * (1 - wide * 0.5)} distance={1.2} color="#fff2dc" />
       <Jet a={a} b={b} len={len} f={f} />
       <Thermos cut={cut} />
       <pointLight position={[1.2, -0.3, 1.2]} intensity={len * 1.5} distance={2} color="#cfeeff" />
@@ -448,7 +457,7 @@ export const Part2: React.FC = () => {
     const target = BOLT.clone().add(V(0, -0.04, 0));
     const reach = sm(T.nicht, T.kond + 6, f);
     scene = inside(<>
-      <Cam pos={target.clone().add(V(0.12 - u * 0.03, 0.05, -0.38 + u * 0.08))} look={target} fov={34 - u * 4} />
+      <Cam pos={target.clone().add(V(0.12 - u * 0.16, 0.05 - u * 0.05, -0.38 + u * 0.1))} look={target} fov={34 - u * 6} />
       <Drop pos={BOLT.clone().add(V(0, -0.03, -0.012))} f={f} wob={0.004} />
       <pointLight position={target.clone().add(V(0.2, 0.15, -0.3))} intensity={1.4} distance={1.2} color="#fff2dc" />
       {reach > 0 && <HandW side={-1} pos={target.clone().add(V(0.02, -0.5 + reach * 0.22, -0.12))} rot={[0.35, 0.2, 0.15]} grip={0.2} f={f} />}
