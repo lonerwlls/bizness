@@ -8,6 +8,9 @@ import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, staticFile,
 import { Cam, Ready, V, cl, hash, ip } from "../venus10/kit3d";
 import { HudTimer } from "../eiszeit/parts";
 import { VOICE } from "./voice_probe";
+import { Ship, SHEAVE, Rod } from "./ship3d";
+import { Capsule } from "./capsule3d";
+import { glowTex, rippleTex, rockTex, waterGradTex } from "./tex";
 
 export const LEAD = 6;
 export const PROBE_FRAMES = 720;
@@ -67,66 +70,107 @@ const Ocean: React.FC<{ f: number }> = ({ f }) => {
   const t = f / 30;
   for (let i = 0; i < p.count; i++) p.setY(i, waveY(p.getX(i), p.getZ(i), t));
   p.needsUpdate = true; geo.computeVertexNormals();
-  return <mesh geometry={geo}><meshStandardMaterial color="#123f5a" roughness={0.16} metalness={0.35} envMapIntensity={1.1} /></mesh>;
+  return <mesh geometry={geo} receiveShadow><meshStandardMaterial color="#123f5a" roughness={0.14} metalness={0.35} envMapIntensity={1.1} normalMap={rippleTex()} normalScale={new THREE.Vector2(0.12, 0.12)} /></mesh>;
 };
 
-// ---------- судно с А-рамой на корме ----------
-const Ship: React.FC<{ f: number }> = ({ f }) => {
-  const t = f / 30, roll = Math.sin(t * 0.8) * 0.02, heave = waveY(0, 0, t) * 0.3;
+// ---------- свет «золотого часа» с тенями ----------
+const DayLights: React.FC = () => (
+  <>
+    <ambientLight intensity={0.18} />
+    <hemisphereLight args={["#a9c8e6", "#0d2a3a", 0.55]} />
+    <directionalLight castShadow position={[-60, 70, 80]} intensity={3.4} color="#ffd3a0"
+      shadow-mapSize={[2048, 2048]} shadow-camera-left={-42} shadow-camera-right={42} shadow-camera-top={42} shadow-camera-bottom={-42}
+      shadow-camera-near={1} shadow-camera-far={300} shadow-bias={-0.0003} shadow-normalBias={0.04} />
+    <directionalLight position={[-420, 60, -700]} intensity={1.8} color="#ffbf80" />
+  </>
+);
+const shipMotion = (t: number) => ({ heave: waveY(0, 0, t) * 0.3, roll: Math.sin(t * 0.8) * 0.02 });
+const CAP_Y = 6.2; // центр капсулы, когда висит (в координатах судна)
+// судно + океан + небо; children — в координатах судна (качаются вместе с ним)
+const World: React.FC<{ f: number; children?: React.ReactNode }> = ({ f, children }) => {
+  const m = shipMotion(f / 30);
+  return (<><Sky /><fog attach="fog" args={["#c9b39d", 140, 900]} /><DayLights /><Ocean f={f} /><Ship f={f} heave={m.heave} roll={m.roll}>{children}</Ship></>);
+};
+
+// искры: вылетают из точки p в кадр t0, гаснут за ~0,4 с
+const Sparks: React.FC<{ f: number; t0: number; p: THREE.Vector3; n?: number; seed?: number; power?: number }> = ({ f, t0, p, n = 14, seed = 1, power = 1 }) => {
+  const u = (f - t0) / 30;
+  if (u < 0 || u > 0.55) return null;
   return (
-    <group position={[0, heave, 0]} rotation={[roll, 0, roll * 0.5]}>
-      <mesh position={[0, 1.2, 0]}><boxGeometry args={[34, 3.4, 9]} /><meshStandardMaterial color="#1f2b3a" roughness={0.6} /></mesh>
-      <mesh position={[0, 3.2, 0]}><boxGeometry args={[34, 0.6, 9]} /><meshStandardMaterial color="#e9edf0" roughness={0.5} /></mesh>
-      <mesh position={[17.5, 1.6, 0]} rotation={[0, 0, 0]}><cylinderGeometry args={[4.5, 4.5, 4.2, 3, 1, false, Math.PI / 2, Math.PI]} /><meshStandardMaterial color="#1f2b3a" roughness={0.6} /></mesh>
-      <mesh position={[6, 6, 0]}><boxGeometry args={[12, 5, 7]} /><meshStandardMaterial color="#f2f4f5" roughness={0.45} /></mesh>
-      <mesh position={[7, 9.4, 0]}><boxGeometry args={[8, 2, 6]} /><meshStandardMaterial color="#f2f4f5" roughness={0.45} /></mesh>
-      <mesh position={[7, 9.4, 3.02]}><boxGeometry args={[7, 0.8, 0.05]} /><meshStandardMaterial color="#14202c" roughness={0.1} metalness={0.6} /></mesh>
-      <mesh position={[8, 12.5, 0]}><cylinderGeometry args={[0.15, 0.15, 5]} /><meshStandardMaterial color="#d9dde0" /></mesh>
-      {/* А-рама */}
-      {[-2.8, 2.8].map((z) => <mesh key={z} position={[-17, 7, z]} rotation={[0, 0, 0.5]}><boxGeometry args={[0.6, 8, 0.6]} /><meshStandardMaterial color="#e2701f" roughness={0.5} /></mesh>)}
-      <mesh position={[-18.9, 10.5, 0]}><boxGeometry args={[0.7, 0.7, 6.2]} /><meshStandardMaterial color="#e2701f" roughness={0.5} /></mesh>
+    <group position={p}>
+      {Array.from({ length: n }, (_, i) => {
+        const a = hash(i, seed) * Math.PI * 2, e = (hash(i, seed + 1) - 0.3) * 1.6, sp = (2 + hash(i, seed + 2) * 5) * power;
+        const x = Math.cos(a) * Math.cos(e) * sp * u, z = Math.sin(a) * Math.cos(e) * sp * u, y = Math.sin(e) * sp * u - 4.9 * u * u;
+        const k = 1 - u / 0.55;
+        return (<group key={i} position={[x, y, z]}>
+          <mesh><sphereGeometry args={[0.018, 6, 4]} /><meshBasicMaterial color="#fff2b0" toneMapped={false} /></mesh>
+          <sprite scale={0.16 * k + 0.04}><spriteMaterial map={glowTex()} color="#ffb347" transparent opacity={k} blending={THREE.AdditiveBlending} depthWrite={false} /></sprite>
+        </group>);
+      })}
     </group>
   );
 };
 
-// ---------- стальная капсула 2 м ----------
-const Sphere: React.FC<{ pos: THREE.Vector3; rotY?: number; lamp?: number; cable?: number }> = ({ pos, rotY = 0, lamp = 0, cable = 0 }) => (
-  <group position={pos} rotation={[0, rotY, 0]}>
-    <mesh><sphereGeometry args={[1, 48, 32]} /><meshStandardMaterial color="#7d868c" metalness={0.85} roughness={0.32} /></mesh>
-    <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[1.005, 0.045, 10, 64]} /><meshStandardMaterial color="#59626a" metalness={0.9} roughness={0.3} /></mesh>
-    {Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return <mesh key={i} position={[Math.cos(a) * 1.03, 0, Math.sin(a) * 1.03]}><sphereGeometry args={[0.035, 8, 6]} /><meshStandardMaterial color="#454c52" metalness={0.9} roughness={0.3} /></mesh>; })}
-    {/* иллюминатор */}
-    <group position={[0, 0.12, 0.97]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.3, 0.34, 0.16, 40]} /><meshStandardMaterial color="#4b5359" metalness={0.9} roughness={0.25} /></mesh>
-      <mesh position={[0, 0, 0.085]}><circleGeometry args={[0.22, 40]} /><meshPhysicalMaterial color="#06121b" roughness={0.05} metalness={0} clearcoat={1} envMapIntensity={0.35} emissive="#2a6f8f" emissiveIntensity={0.15 + lamp * 0.1} /></mesh>
-      {Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2; return <mesh key={i} position={[Math.cos(a) * 0.28, Math.sin(a) * 0.28, 0.09]}><sphereGeometry args={[0.022, 8, 6]} /><meshStandardMaterial color="#2f353a" metalness={0.9} /></mesh>; })}
+// светящаяся медуза: пульсирующий купол + щупальца из светящихся бусин
+const Jelly: React.FC<{ p: THREE.Vector3; s?: number; f: number; hue?: number; ph?: number }> = ({ p, s = 1, f, hue = 0.52, ph = 0 }) => {
+  const pulse = Math.sin(f * 0.16 + ph);
+  const col = new THREE.Color().setHSL(hue, 0.85, 0.6);
+  const geo = useMemo(() => new THREE.BufferGeometry(), []);
+  const arr: number[] = [];
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2;
+    for (let j = 0; j < 14; j++) {
+      const d = j / 13, r = 0.75 * (1 + pulse * 0.08) * (1 - d * 0.5);
+      arr.push(Math.cos(a) * r + Math.sin(f * 0.07 + j * 0.5 + k) * 0.18 * d, -0.1 - d * 3.2, Math.sin(a) * r + Math.cos(f * 0.06 + j * 0.45 + k) * 0.18 * d);
+    }
+  }
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(arr, 3));
+  return (
+    <group position={[p.x, p.y + Math.sin(f * 0.05 + ph) * 0.3, p.z]} scale={s} rotation={[0.2 * Math.sin(ph), ph, 0.15]}>
+      <mesh scale={[1 + pulse * 0.12, 0.8 - pulse * 0.12, 1 + pulse * 0.12]}>
+        <sphereGeometry args={[1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshBasicMaterial color={col} transparent opacity={0.28} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
+      </mesh>
+      <mesh scale={[0.45, 0.4, 0.45]} position={[0, 0.15, 0]}><sphereGeometry args={[1, 20, 12]} /><meshBasicMaterial color={col.clone().lerp(new THREE.Color("#ffffff"), 0.5)} transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} /></mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} scale={1 + pulse * 0.12}><torusGeometry args={[1, 0.04, 8, 48]} /><meshBasicMaterial color={col} transparent opacity={0.8} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} toneMapped={false} /></mesh>
+      <points geometry={geo}><pointsMaterial map={glowTex()} color={col} size={0.22} transparent opacity={0.9} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} /></points>
+      <sprite scale={5.5}><spriteMaterial map={glowTex()} color={col} transparent opacity={0.35 + pulse * 0.08} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} /></sprite>
     </group>
-    {/* лампа */}
-    <group position={[0, 0.62, 0.8]} rotation={[0.6, 0, 0]} scale={0.7}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.1, 0.12, 0.2, 20]} /><meshStandardMaterial color="#30363b" metalness={0.8} /></mesh>
-      <mesh position={[0, 0, 0.105]}><circleGeometry args={[0.085, 20]} /><meshBasicMaterial color={new THREE.Color("#3a3a3a").lerp(new THREE.Color("#fff6dc"), lamp)} /></mesh>
-    </group>
-    {lamp > 0.01 && <spotLight position={[0, 0.7, 1]} target-position={[0, -2, 8]} angle={0.45} penumbra={0.6} intensity={60 * lamp} distance={40} color="#fff1d0" />}
-    {/* люк и проушина */}
-    <mesh position={[0, 0.98, 0]}><cylinderGeometry args={[0.34, 0.38, 0.12, 32]} /><meshStandardMaterial color="#59626a" metalness={0.9} roughness={0.3} /></mesh>
-    <mesh position={[0, 1.16, 0]}><torusGeometry args={[0.12, 0.035, 8, 20]} /><meshStandardMaterial color="#59626a" metalness={0.9} /></mesh>
-    {cable > 0 && <mesh position={[0, 1.2 + cable / 2, 0]}><cylinderGeometry args={[0.025, 0.025, cable, 6]} /><meshStandardMaterial color="#222" /></mesh>}
-  </group>
+  );
+};
+// короткие вспышки живого света в темноте вокруг камеры
+const Flashes: React.FC<{ cam: THREE.Vector3; f: number; n?: number; R?: number }> = ({ cam, f, n = 22, R = 14 }) => (
+  <>
+    {Array.from({ length: n }, (_, i) => {
+      const per = 36 + Math.floor(hash(i, 7) * 30), ph = Math.floor(hash(i, 8) * per), cyc = Math.floor((f + ph) / per), age = (f + ph) % per;
+      if (age > 14) return null;
+      const k = age < 4 ? age / 4 : 1 - (age - 4) / 10;
+      const o = V((hash(i, cyc) - 0.5) * R * 2, (hash(i, cyc + 50) - 0.5) * R * 2, (hash(i, cyc + 90) - 0.5) * R * 2);
+      const col = hash(i, 3) > 0.5 ? "#59f2ff" : "#7dffb5";
+      return (<group key={i} position={cam.clone().add(o)}>
+        {Array.from({ length: 6 }, (_, j) => <sprite key={j} position={[(hash(i * 7 + j, cyc) - 0.5) * 1.4, (hash(i * 7 + j, cyc + 3) - 0.5) * 1.4, (hash(i * 7 + j, cyc + 5) - 0.5) * 1.4]} scale={0.35 + hash(j, i) * 0.5}><spriteMaterial map={glowTex()} color={col} transparent opacity={k} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} /></sprite>)}
+      </group>);
+    })}
+  </>
 );
 
-// ---------- брызги ----------
+// ---------- брызги: капли, корона, пена ----------
 const Splash: React.FC<{ f: number; t0: number; pos: THREE.Vector3 }> = ({ f, t0, pos }) => {
   const u = (f - t0) / 30;
-  if (u < 0 || u > 1.6) return null;
+  if (u < 0 || u > 2.2) return null;
+  const cr = Math.sin(Math.min(1, u / 0.9) * Math.PI);
   return (
     <group position={pos}>
-      {Array.from({ length: 90 }, (_, i) => {
-        const a = hash(i, 1) * Math.PI * 2, sp = 2 + hash(i, 2) * 5, up = 4 + hash(i, 3) * 7;
+      {Array.from({ length: 220 }, (_, i) => {
+        const a = hash(i, 1) * Math.PI * 2, sp = 1 + hash(i, 2) * 7, up = 2 + hash(i, 3) * 11;
         const x = Math.cos(a) * sp * u, z = Math.sin(a) * sp * u, y = up * u - 4.9 * u * u;
         if (y < -0.3) return null;
-        return <mesh key={i} position={[x, y, z]}><sphereGeometry args={[0.08 + hash(i, 4) * 0.14, 6, 5]} /><meshStandardMaterial color="#eaf4f8" roughness={0.2} transparent opacity={Math.max(0, 1 - u * 0.7)} /></mesh>;
+        return <mesh key={i} position={[x, y, z]} castShadow><sphereGeometry args={[0.025 + hash(i, 4) * 0.07, 6, 5]} /><meshStandardMaterial color="#eef7fa" roughness={0.15} transparent opacity={Math.max(0, 0.9 - u * 0.5)} /></mesh>;
       })}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.15, 0]}><ringGeometry args={[0.5 + u * 5, 1 + u * 5.5, 48]} /><meshBasicMaterial color="#ffffff" transparent opacity={Math.max(0, 0.7 - u * 0.5)} /></mesh>
+      {u < 0.9 && <mesh position={[0, 1.6 * cr, 0]} scale={[1 + u * 2.2, 1, 1 + u * 2.2]}><cylinderGeometry args={[1.3, 1.0, 3.2 * cr + 0.01, 32, 1, true]} /><meshStandardMaterial color="#f3fbfd" roughness={0.3} transparent opacity={0.28 * (1 - u)} side={THREE.DoubleSide} depthWrite={false} /></mesh>}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.25, 0]}><circleGeometry args={[1.5 + u * 4, 48]} /><meshStandardMaterial color="#e6f2f5" roughness={0.6} transparent opacity={Math.max(0, 0.75 - u * 0.32)} depthWrite={false} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.3, 0]}><ringGeometry args={[1.4 + u * 6, 2 + u * 6.8, 64]} /><meshBasicMaterial color="#ffffff" transparent opacity={Math.max(0, 0.8 - u * 0.4)} depthWrite={false} /></mesh>
+      {Array.from({ length: 14 }, (_, i) => <sprite key={"m" + i} position={[(hash(i, 9) - 0.5) * 4 * (0.4 + u), 1 + hash(i, 10) * 3 * Math.min(1, u * 2), (hash(i, 11) - 0.5) * 4 * (0.4 + u)]} scale={2 + u * 3}><spriteMaterial map={glowTex()} color="#f4fbff" transparent opacity={Math.max(0, 0.35 - u * 0.17)} depthWrite={false} /></sprite>)}
     </group>
   );
 };
@@ -145,7 +189,7 @@ const Snow: React.FC<{ cam: THREE.Vector3; n?: number; size?: number; color?: st
     arr[i * 3] = wrap(hash(i, 1) * 400, cam.x); arr[i * 3 + 1] = wrap(hash(i, 2) * 400, cam.y); arr[i * 3 + 2] = wrap(hash(i, 3) * 400, cam.z);
   }
   geo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
-  return <points geometry={geo}><pointsMaterial color={color} size={size} transparent opacity={0.75} depthWrite={false} /></points>;
+  return <points geometry={geo}><pointsMaterial map={glowTex()} color={color} size={size * 2.2} transparent opacity={0.8} depthWrite={false} /></points>;
 };
 const Rays: React.FC<{ f: number; y0: number; k: number }> = ({ f, y0, k }) => (
   <group position={[0, y0, 0]}>
@@ -167,38 +211,57 @@ const Under: React.FC<{ depth: number; cam: THREE.Vector3; f: number; rays?: num
       <ambientLight intensity={Math.max(0.05, 1 - depth / 400)} color="#9fd6e6" />
       <directionalLight position={[3, 20, 4]} intensity={Math.max(0, 2 - depth / 120)} color="#cdeef7" />
       <Snow cam={cam} />
-      {depth > 250 && <Snow cam={cam} n={260} size={0.14} color={f % 20 < 10 ? "#5fe8ff" : "#7affd2"} />}
+      {depth > 250 && <><Snow cam={cam} n={260} size={0.12} color="#6ff0ff" /><Flashes cam={cam} f={f} n={40} /></>}
       {rays > 0 && <Rays f={f} y0={cam.y + 10} k={rays} />}
     </>
   );
 };
 
-// ---------- поперечный разрез впадины с Эверестом ----------
+// ---------- поперечный разрез впадины с Эверестом (1 ед. = 100 м) ----------
 const TrenchCut: React.FC<{ f: number; t0: number }> = ({ f, t0 }) => {
   const grow = ip(f, [t0 + 10, t0 + 45], [0, 1]);
   const prof = useMemo(() => {
     const s = new THREE.Shape();
-    s.moveTo(-260, 5); s.lineTo(-260, -30); s.lineTo(-120, -45); s.lineTo(-50, -70); s.lineTo(-18, -106); s.lineTo(0, -109.35); s.lineTo(20, -104); s.lineTo(55, -66); s.lineTo(130, -48); s.lineTo(260, -40); s.lineTo(260, -140); s.lineTo(-260, -140); s.lineTo(-260, 5);
-    return new THREE.ExtrudeGeometry(s, { depth: 40, bevelEnabled: false });
+    const P: [number, number][] = [[-260, -30], [-180, -38], [-120, -45], [-80, -55], [-50, -70], [-32, -88], [-18, -106], [0, -109.35], [20, -104], [36, -84], [55, -66], [90, -55], [130, -48], [200, -44], [260, -40]];
+    s.moveTo(-260, 5);
+    for (const [x, y] of P) s.lineTo(x, y + (x > -255 && x < 255 ? (hash(x, 3) - 0.5) * 3 : 0));
+    s.lineTo(260, -140); s.lineTo(-260, -140); s.lineTo(-260, 5);
+    return new THREE.ExtrudeGeometry(s, { depth: 40, bevelEnabled: true, bevelSize: 1.5, bevelThickness: 2, bevelSegments: 2 });
   }, []);
   const mtn = useMemo(() => {
     const pts: THREE.Vector2[] = [];
-    for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push(new THREE.Vector2(Math.max(0.01, 26 * Math.pow(1 - u, 1.4) * (0.85 + 0.15 * hash(i, 5))), u * 88.49)); }
-    return new THREE.LatheGeometry(pts, 7);
+    for (let i = 0; i <= 30; i++) { const u = i / 30; pts.push(new THREE.Vector2(Math.max(0.01, 28 * Math.pow(1 - u, 1.35)), u * 88.49)); }
+    const g = new THREE.LatheGeometry(pts, 14).toNonIndexed();
+    const p = g.attributes.position as THREE.BufferAttribute, cols: number[] = [];
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), r = Math.hypot(x, z);
+      const n = 1 + (hash(Math.round(a * 4), Math.round(y / 6)) - 0.5) * 0.45;
+      p.setXYZ(i, Math.cos(a) * r * n, y, Math.sin(a) * r * n);
+      const snow = y > 62 + hash(Math.round(a * 4), 2) * 10;
+      const c = snow ? new THREE.Color("#f2f6fa") : new THREE.Color("#5f5853").lerp(new THREE.Color("#8d867f"), hash(Math.round(a * 4), Math.round(y / 6) + 7));
+      cols.push(c.r, c.g, c.b);
+    }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); g.computeVertexNormals();
+    return g;
   }, []);
+  const dot = ip(f, [t0, t0 + 40], [0, 1]);
   return (
     <>
       <NoEnv />
-      <color attach="background" args={["#071521"]} />
-      <ambientLight intensity={0.6} />
-      <directionalLight position={[40, 120, 80]} intensity={2.2} />
-      {/* водная толща: градиент */}
-      <mesh position={[0, -55, -30]}><planeGeometry args={[600, 112]} /><meshBasicMaterial color="#0b2d44" /></mesh>
-      <mesh position={[0, 0.3, -29]}><planeGeometry args={[600, 1.2]} /><meshBasicMaterial color="#9fd3e6" /></mesh>
-      <mesh geometry={prof} position={[0, 0, -40]}><meshStandardMaterial color="#3a3029" roughness={0.95} /></mesh>
+      <color attach="background" args={["#8fbad6"]} />
+      <hemisphereLight args={["#cfe6f5", "#1a120c", 0.7]} />
+      <directionalLight position={[60, 120, 140]} intensity={2.6} color="#fff1dc" />
+      <directionalLight position={[-120, 20, 60]} intensity={0.6} color="#7fb8ff" />
+      {/* небо над водой и толща воды с градиентом */}
+      <mesh position={[0, 30, -31]}><planeGeometry args={[700, 60]} /><meshBasicMaterial color="#9cc7e0" /></mesh>
+      <mesh position={[0, -70, -30]}><planeGeometry args={[700, 140]} /><meshBasicMaterial map={waterGradTex()} /></mesh>
+      <mesh position={[0, 0.3, -29]}><planeGeometry args={[700, 0.8]} /><meshBasicMaterial color="#e8f7ff" /></mesh>
+      <mesh geometry={prof} position={[0, 0, -40]}><meshStandardMaterial map={rockTex([0.035, 0.035], "rockcut")} color="#ffffff" emissive="#2a2018" roughness={0.95} /></mesh>
+      {/* путь вниз: жёлтая точка опускается к дну */}
+      <mesh position={[0, -dot * 108, 6]}><sphereGeometry args={[1.2, 16, 12]} /><meshBasicMaterial color="#FFD60A" toneMapped={false} /></mesh>
+      <mesh position={[0, -dot * 54, 5.5]}><boxGeometry args={[0.35, dot * 108 + 0.01, 0.1]} /><meshBasicMaterial color="#FFD60A" transparent opacity={0.6} /></mesh>
       <group position={[0, -109.35, -8]} scale={[1, grow, 1]}>
-        <mesh geometry={mtn}><meshStandardMaterial color="#7d7a78" roughness={0.9} flatShading /></mesh>
-        <mesh position={[0, 80, 0]} scale={[1, 1, 1]}><coneGeometry args={[6.2, 8.5, 7]} /><meshStandardMaterial color="#f4f7fa" roughness={0.7} flatShading /></mesh>
+        <mesh geometry={mtn}><meshStandardMaterial vertexColors roughness={0.9} flatShading /></mesh>
       </group>
     </>
   );
@@ -221,75 +284,104 @@ export const Probe: React.FC = () => {
   const f = useCurrentFrame();
   const T = { dive: at("Unter") - 6, cut: at("Der") - 4, kugel: at("Du") - 4, fenster: at("Ein") - 4, lampe: at("Lampe") - 4, luft: at("Luft") - 6, seil: at("Dann") - 4, gekappt: at("gekappt"), unten: at("Wie") - 2, teaser: at("unten") + 14 };
   const ropeCut = T.gekappt + 2;
-  const STOCK_END = T.gekappt - 4;
   const t = f / 30;
   let scene: React.ReactNode = null;
   let stock: { src: string; from: number; to: number; start: number; label?: string } | null = null;
   let depthM = -1;
 
+  const m = shipMotion(t);
+  const SX = SHEAVE.x;
+  // мировая позиция висящей капсулы (качка учтена приблизительно)
+  const capW = V(SX, CAP_Y + m.heave, 0);
   if (f < T.dive) {
-    // 1. над океаном на рассвете, облёт судна
-    const u = f / T.dive;
-    const pos = V(-52 + u * 14, 5 + waveY(-52 + u * 14, 26, t) * 0.25, 30 - u * 6);
-    scene = (<><Sky /><fog attach="fog" args={["#c9b39d", 120, 850]} /><ambientLight intensity={0.35} /><directionalLight position={[-400, 80, -700]} intensity={3} color="#ffd9b0" /><hemisphereLight args={["#9ec3e0", "#0b2233", 0.6]} />
-      <Ocean f={f} /><Ship f={f} /><Sphere pos={V(-18.9, 6.2 + waveY(0, 0, t) * 0.3, 0)} cable={3.1} /><Cam pos={pos} look={V(-12, 5, 0)} fov={40} /></>);
+    // 1. над океаном на рассвете: низкий проход камеры к корме судна
+    const u = ip(f, [0, T.dive], [0, 1]);
+    const pos = V(-62 + u * 16, 3.2 + u * 2.5 + waveY(-62 + u * 16, 30, t) * 0.15, 34 - u * 8);
+    scene = (<><World f={f}><Capsule pos={V(SX, CAP_Y, 0)} rotY={0.2} cable={2.86} /></World><Cam pos={pos} look={V(-14, 6 - u, 0)} fov={38} /></>);
   } else if (f < T.cut) {
-    // 2. камера ныряет: 11 км за 3 секунды, цвет уходит в черноту
+    // 2. камера ныряет: 11 км за 3 секунды; мимо — светящиеся медузы и вспышки
     const u = lin(f, [T.dive + 12, T.cut - 4], [0, 1]);
     depthM = 10935 * Math.pow(u, 2.2);
-    const above = f < T.dive + 12;
-    if (above) {
+    if (f < T.dive + 12) {
       const k = (f - T.dive) / 12;
-      const pos = V(-32, 8 - k * 11, 10 - k * 4);
-      scene = (<><Sky /><fog attach="fog" args={["#c9b39d", 120, 850]} /><ambientLight intensity={0.35} /><directionalLight position={[-400, 80, -700]} intensity={3} color="#ffd9b0" /><hemisphereLight args={["#9ec3e0", "#0b2233", 0.6]} />
-        <Ocean f={f} /><Ship f={f} /><Cam pos={pos} look={pos.clone().add(V(0.5, -10, -1.5 + k))} fov={60} /></>);
+      const pos = V(-36, 8 - k * 11, 12 - k * 4);
+      scene = (<><World f={f}><Capsule pos={V(SX, CAP_Y, 0)} rotY={0.2} cable={2.86} /></World><Cam pos={pos} look={pos.clone().add(V(0.5, -10, -1.5 + k))} fov={60} /></>);
     } else {
       const cam = V(0, -depthM * 0.05, 0);
-      scene = (<><Under depth={depthM} cam={cam} f={f} rays={lin(depthM, [0, 150], [1, 0])} /><Cam pos={cam} look={cam.clone().add(V(0.3, -10, 1))} fov={70} roll={f * 0.01} /></>);
+      const J: [number, number, number, number, number][] = [[-4, -12, -3, 0.55, 1.1], [5, -26, 2, 0.48, 1.6], [-3.5, -44, 3, 0.8, 1.3], [4, -70, -2, 0.55, 1.8], [-5, -105, 1, 0.9, 1.5], [3, -150, -3, 0.5, 2], [-4, -200, 2, 0.78, 2.2], [5, -255, -1, 0.52, 2.4], [-5, -320, -2, 0.9, 2.6], [4, -400, 2, 0.6, 2.8], [-4, -480, 0, 0.82, 3]];
+      scene = (<><Under depth={depthM} cam={cam} f={f} rays={lin(depthM, [0, 150], [1, 0])} />
+        {J.map(([x, y, z, h, sc], i) => <Jelly key={i} p={V(x, y, z)} s={sc} f={f} hue={h} ph={i * 1.7} />)}
+        <Cam pos={cam} look={cam.clone().add(V(0.3, -10, 1))} fov={70} roll={(f - T.dive) * 0.008} /></>);
     }
   } else if (f < T.kugel) {
     // 3. разрез: Эверест целиком помещается во впадину — и сверху ещё 2 км воды
     const u = (f - T.cut) / (T.kugel - T.cut);
     scene = (<><TrenchCut f={f} t0={T.cut} /><Cam pos={V(-20 + u * 15, -58, 150 - u * 20)} look={V(0, -58, 0)} fov={55} /></>);
   } else if (f < T.seil) {
-    // 4–7. капсула на тросе над палубой: облёт, иллюминатор, лампа, воздух
+    // 4–7. капсула над водой за кормой: облёт, иллюминатор, лампы, баллоны с воздухом
     const lamp = ip(f, [T.lampe + 4, T.lampe + 10], [0, 1]);
-    const S = V(-18.9, 6.2 + waveY(0, 0, t) * 0.3, 0);
-    let pos: THREE.Vector3, look = S.clone(), fov = 40;
-    if (f < T.fenster) { const a = lin(f, [T.kugel, T.fenster], [-0.9, 0.1]); pos = S.clone().add(V(Math.sin(a) * 8, 1.2 - (f - T.kugel) * 0.004, Math.cos(a) * 8)); }
-    else if (f < T.luft) { const u = lin(f, [T.fenster, T.luft], [0, 1]); pos = S.clone().add(V(0.6 - u * 0.4, 0.4, 3.6 - u * 1.3)); look = S.clone().add(V(0, 0.25, 0.9)); fov = 38; }
-    else { const a = lin(f, [T.luft, T.seil], [-0.5, -1.3]); pos = S.clone().add(V(Math.sin(a) * 6, -0.4, Math.cos(a) * 6)); }
-    scene = (<><Sky /><fog attach="fog" args={["#c9b39d", 120, 850]} /><ambientLight intensity={0.35} /><directionalLight position={[-400, 80, -700]} intensity={3} color="#ffd9b0" /><hemisphereLight args={["#9ec3e0", "#0b2233", 0.6]} />
-      <Ocean f={f} /><Ship f={f} /><Sphere pos={S} rotY={0.2} lamp={lamp} cable={3.1} /><Cam pos={pos} look={look} fov={fov} /></>);
+    const o2 = ip(f, [T.luft, T.luft + 20], [0, 1]);
+    let pos: THREE.Vector3, look = capW.clone(), fov = 40;
+    if (f < T.fenster) { const a = lin(f, [T.kugel, T.fenster], [-1.1, 0.15]); pos = capW.clone().add(V(Math.sin(a) * 7.5, 1.4 - (f - T.kugel) * 0.006, Math.cos(a) * 7.5)); }
+    else if (f < T.luft) { const u = lin(f, [T.fenster, T.luft], [0, 1]); pos = capW.clone().add(V(0.75 - u * 0.5, 0.55 - u * 0.1, 3.7 - u * 1.4)); look = capW.clone().add(V(0.15, 0.25, 0.9)); fov = 38; }
+    else { const a = lin(f, [T.luft, T.seil], [-1.95, -1.15]); pos = capW.clone().add(V(Math.sin(a) * 3.3, 0.15, Math.cos(a) * 3.3)); look = capW.clone().add(V(-1.0, 0.1, -0.3)); fov = 42; }
+    scene = (<><World f={f}><Capsule pos={V(SX, CAP_Y, 0)} rotY={0.2} lamp={lamp} cable={2.86} o2={o2} /></World><Cam pos={pos} look={look} fov={fov} /></>);
   } else if (f < T.unten) {
-    // 8. настоящая съёмка спуска аппарата → трос рвётся, капсула падает в воду
-    if (f < STOCK_END) stock = { src: "rov", from: T.seil, to: STOCK_END, start: 2, label: "ECHTE AUFNAHME · NOAA" };
+    // 8. трос под нагрузкой: лопаются пряди, искры → обрыв → капсула падает в воду
+    const BR = 9.0, TOP = 9.85;
     const drop = Math.max(0, f - ropeCut) / 30;
-    const S = V(-18.9, 6.2 - 4.9 * drop * drop * 1.2, 0);
-    const swing = f < ropeCut ? Math.sin(f / 3) * 0.05 : 0;
-    scene = (<><Sky /><fog attach="fog" args={["#c9b39d", 120, 850]} /><ambientLight intensity={0.35} /><directionalLight position={[-400, 80, -700]} intensity={3} color="#ffd9b0" /><hemisphereLight args={["#9ec3e0", "#0b2233", 0.6]} />
-      <Ocean f={f} /><Ship f={f} />{S.y > -1.5 && <Sphere pos={S} rotY={0.2 + swing} lamp={1} cable={f < ropeCut ? 4 : 0} />}
-      {f >= ropeCut && <mesh position={[-18.9, 10.3 + Math.min(2, (f - ropeCut) * 0.3), 0]} rotation={[0, 0, Math.sin(f) * 0.6]}><cylinderGeometry args={[0.025, 0.025, 2.4, 6]} /><meshStandardMaterial color="#222" /></mesh>}
-      <Splash f={f} t0={ropeCut + 18} pos={V(-18.9, 0, 0)} />
-      <Cam pos={V(-30, 4.5, 12)} look={V(-19, 3.5, 0)} fov={46} /></>);
+    const capY = CAP_Y - 6.37 * drop * drop;
+    const splashAt = ropeCut + 26;
+    const swing = f < ropeCut ? Math.sin(f / 4) * 0.03 : drop * 0.6;
+    const vib = f < ropeCut ? Math.sin(f * 1.7) * 0.012 * ip(f, [T.seil, ropeCut], [0.3, 1]) : 0;
+    const strands = [0, 1, 2, 3, 4].map((i) => T.seil + 6 + i * 5);
+    const parts: React.ReactNode[] = [];
+    if (f < ropeCut) {
+      parts.push(<Rod key="c1" a={V(SX, TOP, 0)} b={V(SX + vib, BR + 0.05, 0)} r={0.03} color="#202020" metal={0.6} seg={8} />);
+      parts.push(<Rod key="c2" a={V(SX + vib, BR - 0.05, 0)} b={V(SX, capY + 1.24, 0)} r={0.03} color="#202020" metal={0.6} seg={8} />);
+      parts.push(<Rod key="c3" a={V(SX + vib, BR - 0.06, 0)} b={V(SX + vib, BR + 0.06, 0)} r={0.016} color="#8a8a8a" metal={0.9} seg={6} />);
+    } else {
+      const age = (f - ropeCut) / 30, th = Math.PI * 0.85 * (1 - Math.exp(-age * 7)) + Math.sin(age * 22) * 0.25 * Math.exp(-age * 4);
+      parts.push(<Rod key="u" a={V(SX, TOP, 0)} b={V(SX + Math.sin(th) * 0.85, TOP - Math.cos(th) * 0.85, Math.sin(th) * 0.2)} r={0.03} color="#202020" metal={0.6} seg={8} />);
+      parts.push(<Rod key="l" a={V(SX, capY + 1.24, 0)} b={V(SX + Math.sin(drop * 3) * 0.9, capY + 1.24 + 1.4 * Math.cos(drop * 1.5), 0.3 * drop)} r={0.03} color="#202020" metal={0.6} seg={8} />);
+    }
+    strands.forEach((fb, i) => {
+      if (f < fb || f >= ropeCut + 3) return;
+      const age = Math.min(1, (f - fb) / 5), a = hash(i, 4) * Math.PI * 2;
+      const dir = V(Math.cos(a), 0.6 - i * 0.25, Math.sin(a)).normalize();
+      parts.push(<Rod key={"s" + i} a={V(SX + vib, BR, 0)} b={V(SX + vib, BR, 0).add(dir.multiplyScalar(0.08 + 0.3 * age))} r={0.007} color="#b0b0b0" metal={0.9} seg={4} />);
+      parts.push(<Sparks key={"sp" + i} f={f} t0={fb} p={V(SX, BR, 0.05)} n={10} seed={i * 13 + 2} power={0.6} />);
+    });
+    parts.push(<Sparks key="big" f={f} t0={ropeCut} p={V(SX, BR, 0.05)} n={40} seed={77} power={1.3} />);
+    const close = f < ropeCut + 6;
+    const cam = close ? V(SX - 2.6, 8.3 + m.heave, 3.6) : V(SX - 15, 2.6, 15);
+    const look = close ? V(SX, 8.6 + m.heave, 0) : V(SX + 1, Math.max(2.2, capY * 0.6), 0);
+    scene = (<><World f={f}>
+      {capY > -3 && <Capsule pos={V(SX, capY, 0)} rotY={0.2 + swing} rotX={drop * 0.3} lamp={1} />}
+      {parts}
+    </World>
+      <Splash f={f} t0={splashAt} pos={V(SX, 0, 0)} />
+      <Cam pos={cam} look={look} fov={close ? 34 : 44} /></>);
   } else {
-    // 9. под водой: капсула с лампой уходит вниз, в темноту
+    // 9. под водой: капсула с прожекторами уходит вниз, вокруг оживает темнота
     const u = (f - T.unten) / (PROBE_FRAMES - T.unten);
     const S = V(0, -2 - u * 16, 0);
     const cam = V(3.2, -1.2 - u * 11, 6.5);
     depthM = Math.max(0, -S.y - 1);
-    scene = (<><Under depth={8 + u * 60} cam={cam} f={f} rays={1 - u} /><Sphere pos={S} rotY={0.5} lamp={1} />
+    scene = (<><Under depth={8 + u * 60} cam={cam} f={f} rays={1 - u} /><Capsule pos={S} rotY={0.5} rotX={0.05} lamp={1} beam={1} o2={1} />
+      <Jelly p={V(-4.5, -9, -5)} s={1.2} f={f} hue={0.55} ph={0.4} /><Jelly p={V(5, -17, -7)} s={1.6} f={f} hue={0.82} ph={2.1} />
+      <Flashes cam={cam} f={f} n={10} R={10} />
       {Array.from({ length: 30 }, (_, i) => { const k = ((f * 0.04 + hash(i, 1)) % 1); return <mesh key={i} position={[S.x + (hash(i, 2) - 0.5) * 1.2, S.y + 1 + k * 6, S.z + (hash(i, 3) - 0.5) * 1.2]}><sphereGeometry args={[0.04 + hash(i, 4) * 0.06, 8, 6]} /><meshStandardMaterial color="#e8fbff" transparent opacity={0.7 * (1 - k)} /></mesh>; })}
       <Cam pos={cam} look={S.clone().add(V(0, -0.8, 0))} fov={50} /></>);
     if (f >= T.teaser) stock = { src: "angler_dark", from: T.teaser, to: PROBE_FRAMES, start: 0 };
   }
 
   const shake = f >= ropeCut && f < ropeCut + 24 ? Math.sin(f * 0.9) * (1 - (f - ropeCut) / 24) * 8 : 0;
-  const flash = Math.max(...[T.dive + 12, T.cut, T.kugel, T.seil, STOCK_END, T.unten, T.teaser].map((c) => lin(f, [c - 4, c, c + 5], [0, 0.85, 0])));
+  const flash = Math.max(...[T.dive + 12, T.cut, T.kugel, T.seil, ropeCut, T.unten, T.teaser].map((c) => lin(f, [c - 4, c, c + 5], [0, 0.85, 0])));
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <AbsoluteFill style={{ transform: `translate(${shake}px, ${shake * 0.6}px)` }}>
-        <ThreeCanvas width={1920} height={1080} gl={{ antialias: true }} camera={{ fov: 45, near: 0.05, far: 3000 }}>
+        <ThreeCanvas shadows width={1920} height={1080} gl={{ antialias: true }} camera={{ fov: 45, near: 0.05, far: 3000 }}>
           <Ready f={f}>{scene}</Ready>
         </ThreeCanvas>
       </AbsoluteFill>
@@ -330,8 +422,9 @@ export const Probe: React.FC = () => {
       <Sequence from={T.dive + 12} durationInFrames={T.cut - T.dive - 12}><Audio src={staticFile("ameise/sfx/whoosh_deep.mp3")} volume={0.35} /></Sequence>
       <Sequence from={T.cut + 10} durationInFrames={60}><Audio src={staticFile("ameise/sfx/rumble.mp3")} volume={0.3} /></Sequence>
       <Sequence from={T.kugel} durationInFrames={T.seil - T.kugel}><Audio src={staticFile("ameise/sfx/wind.mp3")} volume={0.1} /></Sequence>
+      <Sequence from={ropeCut - 1} durationInFrames={45}><Audio src={staticFile("ameise/sfx/thunder.mp3")} volume={(x) => 0.4 * lin(x, [0, 30, 45], [1, 0.6, 0])} /></Sequence>
       <Sequence from={ropeCut} durationInFrames={20}><Audio src={staticFile("ameise/sfx/whoosh.mp3")} volume={0.35} /></Sequence>
-      <Sequence from={ropeCut + 18} durationInFrames={50}><Audio src={staticFile("ameise/sfx/splash.mp3")} volume={0.45} /></Sequence>
+      <Sequence from={ropeCut + 26} durationInFrames={50}><Audio src={staticFile("ameise/sfx/splash.mp3")} volume={0.45} /></Sequence>
       <Sequence from={T.unten} durationInFrames={PROBE_FRAMES - T.unten}><Audio src={staticFile("ameise/sfx/rumble.mp3")} volume={0.25} /></Sequence>
     </AbsoluteFill>
   );
