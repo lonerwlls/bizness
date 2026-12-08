@@ -249,8 +249,12 @@ export const AM2: React.FC<{ fade?: boolean }> = ({ fade }) => {
       const stuck = lin(f, [T.kleb, T.kleb + 10], [0, 1]);
       const tug = stuck * Math.sin(f / 3) * 0.12 * lin(f, [T.ober, T.ober + 20], [0.4, 1]);
       const reach = ip(f, [T.durst, T.vorsicht + 20], [0, 1]);
-      const cam = pos.clone().add(V(0, 0, tug));
-      return (<><AntWorld f={f} eye={cam} ck="drop" clear={(x, z) => CLEAR(x, z) || (x * x + (z + 27) * (z + 27) < 4)}><Blade pos={V(0.6, 0, -27.5)} h={110} w={4.5} rot={0} /><Dew pos={DROP} r={0.9} f={f} wob={0.04 + stuck * 0.04} squash={0.12 + stuck * 0.1} /></AntWorld><Eye pos={cam} look={cam.clone().add(V(0, -0.8, -10))} fov={58} /><FPHands f={f} k={K_ANT} up={0.2} left={1} shiver={stuck * 0.6} leftReach={V(-0.25 + reach * 0.15, -0.42 + reach * 0.12, -1.05 - reach * 0.55 + tug * 0.25)} /></>);
+      // камера не стоит: покачивание и рывки; капля с травинкой «едут» за застрявшей рукой
+      const u = f - T.durst;
+      const off = V(Math.sin(u / 24) * 0.6, Math.sin(u / 17) * 0.15, 0);
+      const cam = pos.clone().add(off).add(V(0, 0, tug));
+      const dp = DROP.clone().add(off.clone().multiplyScalar(stuck));
+      return (<><AntWorld f={f} eye={cam} ck="drop" clear={(x, z) => CLEAR(x, z) || (x * x + (z + 27) * (z + 27) < 4)}><Blade pos={V(0.6 + off.x * stuck * 0.8, 0, -27.5)} h={110} w={4.5} rot={off.x * stuck * 0.02} /><Dew pos={dp} r={0.9} f={f} wob={0.04 + stuck * 0.07} squash={0.12 + stuck * (0.1 + Math.abs(Math.sin(f / 3)) * 0.08)} /></AntWorld><Eye pos={cam} look={cam.clone().add(V(0, -0.8, -10))} fov={58 - stuck * 4} roll={tug * 0.3} /><FPHands f={f} k={K_ANT} up={0.2} left={1} shiver={stuck * 0.9} leftReach={V(-0.25 + reach * 0.15, -0.42 + reach * 0.12, -1.05 - reach * 0.55 + tug * 0.25)} /></>);
     }, shake: (f) => lin(f, [T.kleb, T.kleb + 10, T.kopf - 10, T.kopf], [0, 4, 4, 0]) },
     // 7. голова в капле — всё синее и мутное, рывок назад
     { from: T.kopf, flash: "none", render: (f) => {
