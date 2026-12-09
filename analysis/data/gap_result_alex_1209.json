@@ -1,0 +1,536 @@
+{
+ "Urmenschen: Alltag": {
+  "de_n": 23,
+  "de_max": 163508,
+  "de_top": [
+   {
+    "t": "Was haben Menschen in der Steinzeit eigentlich den ganzen Tag gemacht?",
+    "ch": "Alex",
+    "v": 163508,
+    "sec": 985
+   },
+   {
+    "t": "Was haben Urmenschen eigentlich den ganzen Tag gemacht?",
+    "ch": "Grum",
+    "v": 2658,
+    "sec": 1190
+   },
+   {
+    "t": "Was taten Urmenschen den ganzen Tag ohne Arbeit?",
+    "ch": "Urzeit Überleben",
+    "v": 2057,
+    "sec": 1641
+   }
+  ],
+  "en_max": 19580464,
+  "en_top": [
+   {
+    "t": "What Did Ancient Humans Actually Do All Day?",
+    "ch": "Ink Explainer",
+    "v": 19580464,
+    "sec": 673
+   },
+   {
+    "t": "What Did Ancient Humans Do at Night?",
+    "ch": "Zenn",
+    "v": 8187130,
+    "sec": 512
+   },
+   {
+    "t": "What Did Ancient Humans Do all Day Before Jobs Existed?",
+    "ch": "Axen",
+    "v": 3453203,
+    "sec": 513
+   }
+  ]
+ },
+ "Urmenschen: Schlaf/Mücken": {
+  "de_n": 15,
+  "de_max": 300158,
+  "de_top": [
+   {
+    "t": "Wie Urzeitmenschen in der Eiszeit schliefen, ohne zu erfrieren",
+    "ch": "Grum",
+    "v": 300158,
+    "sec": 1428
+   },
+   {
+    "t": "Die gesamte Geschichte der Steinzeit zum Einschlafen",
+    "ch": "Langweilige Geschichte",
+    "v": 39448,
+    "sec": 7554
+   },
+   {
+    "t": "Wie haben Menschen in der Eiszeit geschlafen, um zu überleben?",
+    "ch": "Echos Der Auslöschung ",
+    "v": 591,
+    "sec": 635
+   }
+  ],
+  "en_max": 8187130,
+  "en_top": [
+   {
+    "t": "What Did Ancient Humans Do at Night?",
+    "ch": "Zenn",
+    "v": 8187130,
+    "sec": 512
+   },
+   {
+    "t": "What Did Early Humans ACTUALLY Do All Day? | History for Sleep",
+    "ch": "Sleepy Time Historian",
+    "v": 2993986,
+    "sec": 8136
+   },
+   {
+    "t": "Why Humans Are Supposed to Sleep in Two 4-Hour Phases",
+    "ch": "Half as Interesting",
+    "v": 2764122,
+    "sec": 380
+   }
+  ]
+ },
+ "Urmenschen: Hygiene": {
+  "de_n": 3,
+  "de_max": 4348,
+  "de_top": [
+   {
+    "t": "Warum haben sich Urmenschen nicht die Hände gewaschen?",
+    "ch": "UrHans",
+    "v": 4348,
+    "sec": 775
+   },
+   {
+    "t": "Die Wahrheit über ihre Hygiene! – Wie unsere Vorfahren wirklich überlebten",
+    "ch": "Arzt_Berlin",
+    "v": 20,
+    "sec": 479
+   },
+   {
+    "t": "Wie wuschen sich Urmenschen ohne Seife?",
+    "ch": "Urzeit Erklärt",
+    "v": 7,
+    "sec": 631
+   }
+  ],
+  "en_max": 332348,
+  "en_top": [
+   {
+    "t": "How Did Ancient Humans Deal With Hygiene?",
+    "ch": "A Guy Named Why",
+    "v": 332348,
+    "sec": 534
+   },
+   {
+    "t": "How Did Ancient Humans Stay Clean in Freezing Winters?",
+    "ch": "ICE AGE SURVIVAL",
+    "v": 79169,
+    "sec": 1510
+   },
+   {
+    "t": "How Did Ancient Humans Stay Clean?",
+    "ch": "Explain In Paint",
+    "v": 54142,
+    "sec": 1427
+   }
+  ]
+ },
+ "Urmenschen: Kleidung": {
+  "de_n": 4,
+  "de_max": 120493,
+  "de_top": [
+   {
+    "t": "Hatten Männer immer schon die Hosen an? | Stimmt es, dass...? Reupload | ARTE",
+    "ch": "ARTEde",
+    "v": 120493,
+    "sec": 1383
+   },
+   {
+    "t": "Warum haben die Urmenschen angefangen, Kleidung zu tragen?",
+    "ch": "Sapioo",
+    "v": 562,
+    "sec": 740
+   },
+   {
+    "t": "Warum tragen Menschen überhaupt Kleidung?",
+    "ch": "Strichgedanken",
+    "v": 116,
+    "sec": 520
+   }
+  ],
+  "en_max": 6234149,
+  "en_top": [
+   {
+    "t": "Why Did Humans Start Wearing Clothes?",
+    "ch": "Relic Explains",
+    "v": 6234149,
+    "sec": 495
+   },
+   {
+    "t": "Why Did Ancient Humans Start Wearing Clothes?",
+    "ch": "Mack",
+    "v": 1106057,
+    "sec": 1206
+   },
+   {
+    "t": "Why Did Humans Start Wearing Clothes?",
+    "ch": "HazeInk",
+    "v": 489390,
+    "sec": 557
+   }
+  ]
+ },
+ "Urmenschen: Essen": {
+  "de_n": 17,
+  "de_max": 35707,
+  "de_top": [
+   {
+    "t": "Paleo Ernährung: Was isst man?",
+    "ch": "Ernährungsnavi",
+    "v": 35707,
+    "sec": 282
+   },
+   {
+    "t": "Wie haben unsere Vorfahren WIRKLICH gegessen?",
+    "ch": "Real History Deutschland",
+    "v": 34547,
+    "sec": 1740
+   },
+   {
+    "t": "Was aßen Urmenschen zuerst, wenn das Essen ausging?",
+    "ch": "Ahnenhirn",
+    "v": 531,
+    "sec": 899
+   }
+  ],
+  "en_max": 19580464,
+  "en_top": [
+   {
+    "t": "What Did Ancient Humans Actually Do All Day?",
+    "ch": "Ink Explainer",
+    "v": 19580464,
+    "sec": 673
+   },
+   {
+    "t": "The Discoveries That Prove Humans Are Absolutely Insane",
+    "ch": "ExtinctZoo ",
+    "v": 3324324,
+    "sec": 1432
+   },
+   {
+    "t": "What Did Early Humans ACTUALLY Do All Day? | History for Sleep",
+    "ch": "Sleepy Time Historian",
+    "v": 2993986,
+    "sec": 8136
+   }
+  ]
+ },
+ "Mensch schwächer als Tiere": {
+  "de_n": 2,
+  "de_max": 320447,
+  "de_top": [
+   {
+    "t": "Krank, schwach, gefährlich? Auch diese Tiere verdienen ein Zuhause | Hallo Tierheim! | S04/E04 | WDR",
+    "ch": "WDR",
+    "v": 320447,
+    "sec": 1768
+   },
+   {
+    "t": "Halten wilde Tiere Menschen für schwach?",
+    "ch": "Nez",
+    "v": 18,
+    "sec": 584
+   }
+  ],
+  "en_max": 1139544,
+  "en_top": [
+   {
+    "t": "Why Are Humans So Much Weaker Than Other Animals?",
+    "ch": "Donno",
+    "v": 1139544,
+    "sec": 621
+   },
+   {
+    "t": "Why Did Evolution Make Humans So Much Weaker Than Other Animals?",
+    "ch": "Basically Primitive",
+    "v": 195112,
+    "sec": 1357
+   },
+   {
+    "t": "Why Are Humans So Weak Compared to Other Animals?",
+    "ch": "Ancestor Mode",
+    "v": 61565,
+    "sec": 2159
+   }
+  ]
+ },
+ "Geld: Deutsche leisten sich Autos": {
+  "de_n": 18,
+  "de_max": 734700,
+  "de_top": [
+   {
+    "t": "Auto durchgerechnet: Was lohnt sich mehr – kaufen, leasen oder finanzieren?",
+    "ch": "Finanztip",
+    "v": 734700,
+    "sec": 583
+   },
+   {
+    "t": "Leasing vs. Kauf: Was ist wirklich billiger? (2025)",
+    "ch": "Korbinian Faltner",
+    "v": 319313,
+    "sec": 491
+   },
+   {
+    "t": "Wie Autos dein Geld vernichten...",
+    "ch": "Finanzfluss",
+    "v": 287718,
+    "sec": 721
+   }
+  ],
+  "en_max": 626054,
+  "en_top": [
+   {
+    "t": "How Are Brits Suddenly Affording Brand New BYDs And Jaecoos?!",
+    "ch": "British Finance with Jack",
+    "v": 626054,
+    "sec": 812
+   },
+   {
+    "t": "How Are Brits Affording Brand New Audis and BMWs on £30k Salaries?",
+    "ch": "British Finance with Jack",
+    "v": 360104,
+    "sec": 758
+   },
+   {
+    "t": "How Are Brits Suddenly Affording Brand New Chinese SUVs On £30k Salaries?",
+    "ch": "British Finance with Jack",
+    "v": 161631,
+    "sec": 926
+   }
+  ]
+ },
+ "Geld: Deutsche leisten sich Haus": {
+  "de_n": 19,
+  "de_max": 1287567,
+  "de_top": [
+   {
+    "t": "500.000-Euro-Haus: So viel Gehalt brauchst du wirklich",
+    "ch": "VR Bank Mittelhaardt eG",
+    "v": 1287567,
+    "sec": 762
+   },
+   {
+    "t": "Immobilie kaufen & vermieten: Lohnt sich das? | Finanzfluss",
+    "ch": "Finanzfluss",
+    "v": 1085638,
+    "sec": 1030
+   },
+   {
+    "t": "Häuser nur für Reiche - Lohnt es sich noch, ein Haus zu kaufen? | SWR Doku",
+    "ch": "SWR Doku",
+    "v": 1070113,
+    "sec": 2704
+   }
+  ],
+  "en_max": 712165,
+  "en_top": [
+   {
+    "t": "How Are Americans Affording $500,000 Homes on Average Salaries?",
+    "ch": "The Infographics Show",
+    "v": 712165,
+    "sec": 891
+   },
+   {
+    "t": "How Are Americans Affording $600,000 Homes on Average Salaries?",
+    "ch": "American Finance With Nate",
+    "v": 588004,
+    "sec": 1192
+   },
+   {
+    "t": "How Are Americans Affording $500,000 Homes on Average Salaries?",
+    "ch": "Wealth Logic ",
+    "v": 262050,
+    "sec": 960
+   }
+  ]
+ },
+ "Psychologie Carl Jung": {
+  "de_n": 19,
+  "de_max": 313667,
+  "de_top": [
+   {
+    "t": "Du kommst nicht von einer Person los? Tu das SOFORT | Carl Jung",
+    "ch": "Der Weg des Selbst",
+    "v": 313667,
+    "sec": 2070
+   },
+   {
+    "t": "Dein Leben ZERFÄLLT? Carl Jung: Genau SO beginnt dein bestes Kapitel",
+    "ch": "MASKENLOS",
+    "v": 220317,
+    "sec": 2494
+   },
+   {
+    "t": "DU DENKST ZU VIEL – UND DAS ZERSTÖRT DEIN LEBEN | Carl Jung",
+    "ch": "Tiefe Psyche",
+    "v": 171920,
+    "sec": 679
+   }
+  ],
+  "en_max": 3546940,
+  "en_top": [
+   {
+    "t": "Becoming Your True Self - The Psychology of Carl Jung",
+    "ch": "Pursuit of Wonder",
+    "v": 3546940,
+    "sec": 920
+   },
+   {
+    "t": "Talk to Yourself Like This and Your Life Will Change | Carl Jung",
+    "ch": "Carl Jung Philosophy",
+    "v": 1609734,
+    "sec": 2721
+   },
+   {
+    "t": "The Modern Shaman: A Guide to Carl Jung",
+    "ch": "Sisyphus 55",
+    "v": 984936,
+    "sec": 678
+   }
+  ]
+ },
+ "Psychologie Anzeichen": {
+  "de_n": 13,
+  "de_max": 968238,
+  "de_top": [
+   {
+    "t": "10 Zeichen, dass dich ein Mann mag",
+    "ch": "SONNENSEITE",
+    "v": 968238,
+    "sec": 708
+   },
+   {
+    "t": "2 Zeichen, dass ein Mann dich zutiefst liebt und 5, dass ER es nicht tut",
+    "ch": "Roland Demian",
+    "v": 353253,
+    "sec": 652
+   },
+   {
+    "t": "6 Anzeichen, dass eine Frau auf dich steht, es aber nicht zeigen will",
+    "ch": "upDate dein Leben",
+    "v": 243064,
+    "sec": 312
+   }
+  ],
+  "en_max": 11417948,
+  "en_top": [
+   {
+    "t": "10 Signs Your Crush Likes You",
+    "ch": "Psych2Go",
+    "v": 11417948,
+    "sec": 371
+   },
+   {
+    "t": "6 Signs a Person Likes You Even If You Don’t Think So",
+    "ch": "Psych2Go",
+    "v": 7371060,
+    "sec": 326
+   },
+   {
+    "t": "7 Signs a Girl is Attracted to You (But She’ll Never Say It)",
+    "ch": "Beyond Attraction",
+    "v": 2311484,
+    "sec": 259
+   }
+  ]
+ },
+ "Seltene Merkmale (Stickman)": {
+  "de_n": 10,
+  "de_max": 2489302,
+  "de_top": [
+   {
+    "t": "Wie einzigartig bist Du? - 10 Seltene Merkmale des Körpers!",
+    "ch": "JERYKO",
+    "v": 2489302,
+    "sec": 312
+   },
+   {
+    "t": "18 Seltenste Körpermerkmale, die Deine Familie Haben Könnte",
+    "ch": "SONNENSEITE",
+    "v": 215636,
+    "sec": 613
+   },
+   {
+    "t": "12 extrem seltene Eigenschaften, die du wahrscheinlich nicht hast",
+    "ch": "SONNENSEITE",
+    "v": 131142,
+    "sec": 576
+   }
+  ],
+  "en_max": 2585207,
+  "en_top": [
+   {
+    "t": "The genes you don't get from your parents (but can't live without) - Devin Shuman",
+    "ch": "TED-Ed",
+    "v": 2585207,
+    "sec": 303
+   },
+   {
+    "t": "Mom vs. Dad: What Did You Inherit?",
+    "ch": "AsapSCIENCE",
+    "v": 2341261,
+    "sec": 245
+   },
+   {
+    "t": "8 Weird Traits You Actually Got from Neanderthal DNA",
+    "ch": "Explains A Lot",
+    "v": 1234613,
+    "sec": 625
+   }
+  ]
+ },
+ "Geschichte zum Einschlafen": {
+  "de_n": 24,
+  "de_max": 6159999,
+  "de_top": [
+   {
+    "t": "Weltgeschichte - grundlegende historische Fakten (Doku Hörbuch)",
+    "ch": "Andere Geschichten",
+    "v": 6159999,
+    "sec": 13184
+   },
+   {
+    "t": "Hörbuch   Europa in Mittelalter Geschichte Doku Hörbuch",
+    "ch": "Melissa Dikken",
+    "v": 979235,
+    "sec": 12415
+   },
+   {
+    "t": "Die gesamte Geschichte von Deutschland zum Einschlafen",
+    "ch": "Ruhe der Zeit",
+    "v": 774519,
+    "sec": 6822
+   }
+  ],
+  "en_max": 4365242,
+  "en_top": [
+   {
+    "t": "Boring History For Sleep | Why You Wouldn't Last a Day in Medieval Times and more",
+    "ch": "Sleepless Historian",
+    "v": 4365242,
+    "sec": 7625
+   },
+   {
+    "t": "Go To Sleep While I Teach You History Facts for Two Hours",
+    "ch": "Chat History Compilations",
+    "v": 3827904,
+    "sec": 7527
+   },
+   {
+    "t": "What Did Early Humans ACTUALLY Do All Day? | History for Sleep",
+    "ch": "Sleepy Time Historian",
+    "v": 2993986,
+    "sec": 8136
+   }
+  ]
+ }
+}
