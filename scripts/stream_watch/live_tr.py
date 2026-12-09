@@ -1,12 +1,16 @@
 # Расшифровка записи эфира в реальном времени: берёт новые куски .ts (по 60 с) из папки record.sh
 # и дописывает строки "имя_куска<TAB>сек<TAB>текст" в <папка>/tr.txt.
-#   python3 live_tr.py /home/user/stream_watch/seg_mell
+#   python3 live_tr.py /home/user/stream_watch/seg_mell [хранить_мин=40]
+# Куски старше «хранить_мин» удаляются (чтобы диск не кончился за многочасовой эфир); 0 — не удалять.
 import sys, os, time, glob, subprocess, numpy as np
 from faster_whisper import WhisperModel
-d = sys.argv[1]; out = os.path.join(d, 'tr.txt')
+d = sys.argv[1]; KEEP = float(sys.argv[2]) if len(sys.argv) > 2 else 40; out = os.path.join(d, 'tr.txt')
 done = set(l.split('\t')[0] for l in open(out)) if os.path.exists(out) else set()
 m = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=2)
 while True:
+    if KEEP > 0:
+        for s in glob.glob(os.path.join(d, '*.ts')):
+            if os.path.basename(s) in done and time.time() - os.path.getmtime(s) > KEEP * 60: os.remove(s)
     segs = sorted(glob.glob(os.path.join(d, '*.ts')))[:-1]  # последний ещё пишется
     new = [s for s in segs if os.path.basename(s) not in done]
     if not new: time.sleep(20); continue
