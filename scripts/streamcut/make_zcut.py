@@ -83,6 +83,10 @@ leak = f'{ROOT}/shorts/viral/assets/leak.png'
 vf = (f"[0:v]format=rgb24,{G2}[g];[2:v]scale={OW}:{OH},format=rgba,colorchannelmixer=aa=0.5[l];"
       f"[g][l]overlay=x='-45+45*sin(t*0.7)':y='-30+30*cos(t*0.5)':shortest=1,noise=alls=1:allf=t[blk];"
       f"[4:v][blk]overlay=0:{BY}:shortest=1,scale={OUTW}:{OUTH}:flags=lanczos[v0];[v0][3:v]overlay=0:{int(sub_y * K)}:format=auto,format=yuv420p[v]")
+if S.get('bg') == 'blur':  # размытый фон сверху/снизу (тот же кадр, сильно размыт и притемнён) вместо чёрных полей
+    vf = vf.replace("noise=alls=1:allf=t[blk];", "noise=alls=1:allf=t,split[blk][bk];"
+                    "[bk]scale=1080:1920,gblur=sigma=60,eq=brightness=-0.1:saturation=0.85[bgv];")
+    vf = vf.replace("[4:v][blk]overlay=0:", "[bgv][blk]overlay=0:")
 # звук: куски исходника подряд, голос главный
 ain = []; af = []
 for i, (a, b) in enumerate(parts):
