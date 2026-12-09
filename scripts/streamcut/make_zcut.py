@@ -24,7 +24,7 @@ for a, b in parts:
     fr = []
     class Sink:
         def write(self, buf): fr.append(np.frombuffer(buf, np.uint8).reshape(OH, OW, 3)[..., ::-1].copy())
-    F.pipe_frames(src, a, b - a, OW, OH, wins, Sink())
+    F.pipe_frames(src, a, b - a, OW, OH, wins, Sink(), hq=S.get("hq", False))
     for (cx, cy, s), (x, y, w, h) in zip(path, wins): chins.append((cy + 0.62 * s - y) * OH / h)  # подбородок в окне
     starts.append(len(outs)); outs += fr; print('part', a, b, 'face', round(q, 2), flush=True)
 N = len(outs); L = N / FPS
