@@ -14,6 +14,41 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 S = json.load(open(sys.argv[1])); D = os.path.dirname(os.path.abspath(sys.argv[1]))
 src, parts = S['src'], S['parts']; FPS = 30
 CAM = S.get('cam')  # [x,y,w,h] — маленькая вебка: берём окно целиком, по ширине 1080 (без слежения)
+def speech_end(src, b, lim=1.2):
+    """Где на самом деле заканчивается фраза после b: громкость падает и держится низкой ≥0,18 с. Возвращает секунду в src."""
+    sr = 16000
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(max(0, b - 1.0)), '-t', str(1.0 + lim), '-i', src, '-ac', '1', '-ar', str(sr),
+                          '-f', 's16le', '-'], capture_output=True).stdout
+    x = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+    hop = sr // 50; e = np.array([np.sqrt(np.mean(x[i:i + hop] ** 2) + 1e-9) for i in range(0, len(x) - hop, hop)])
+    if len(e) < 60: return b
+    ref = np.percentile(e[:50], 90); thr = max(ref * 0.18, 0.004)  # 18% от уровня речи перед концом куска
+    k0 = 50; quiet = 0
+    for k in range(k0, len(e)):
+        quiet = quiet + 1 if e[k] < thr else 0
+        if quiet >= 9: return b + (k - 8 - k0) * 0.02 + 0.12  # +0,12 с «воздуха» после последнего звука
+    return b + 0.15  # речь идёт сплошняком дальше — не тянем в следующую фразу
+# (замечание пользователя 09.12) фразы не должны обрываться: каждый кусок продлеваем до конца сказанного,
+# последний — ещё +0,5 с тишины/реакции. Отключить: "no_tail": true
+if not S.get('no_tail'):
+    np_ = []
+    for i, (a, b) in enumerate(parts):
+        e = speech_end(src, b)
+        nxt = parts[i + 1][0] if i + 1 < len(parts) else None
+        if nxt is not None and a < nxt and nxt - b < 1.3: e = min(e, nxt)  # не залезать в следующий кусок, если он идёт сразу за этим
+        if i == len(parts) - 1: e += S.get('tail', 0.5)
+        np_.append([a, round(max(b, e), 2)])
+        if np_[-1][1] > b + 0.02: print(f'part {i}: конец {b} → {np_[-1][1]} (договариваем фразу)', flush=True)
+    parts = np_
+    sh = {}  # сдвиг таймингов наездов/субтитров не нужен для субтитров (они в секундах исходника), но наезды в секундах ролика:
+    acc = 0.0; oldacc = 0.0
+    for (a, b), (a0, b0) in zip(parts, S['parts']):
+        sh[(oldacc, oldacc + b0 - a0)] = acc - oldacc; acc += b - a; oldacc += b0 - a0
+    def remap(t):
+        for (x0, x1), d in sh.items():
+            if x0 - 1e-6 <= t <= x1 + 1e-6: return t + d
+        return t
+    S['punch'] = [[remap(t), z] for t, z in S.get('punch', [])]
 OW = 1080; OH = int(round(1080 * CAM[3] / CAM[2] / 2) * 2) if CAM else 1080
 W, H = F.probe(src)
 # --- 1) кадры: по каждому куску — слежение за головой, окно 1:1
@@ -92,7 +127,7 @@ ain = []; af = []
 for i, (a, b) in enumerate(parts):
     ain += ['-ss', str(a), '-t', str(b - a), '-i', src]
 na = len(parts)
-af.append(''.join(f'[{5 + i}:a]' for i in range(na)) + f'concat=n={na}:v=0:a=1,aresample=48000,highpass=f=60,'
+af.append(''.join(f'[{5 + i}:a]afade=t=out:st={max(0, b - a - 0.06):.3f}:d=0.06[p{i}];' for i, (a, b) in enumerate(parts)) + ''.join(f'[p{i}]' for i in range(na)) + f'concat=n={na}:v=0:a=1,aresample=48000,highpass=f=60,'
           f'acompressor=threshold=-20dB:ratio=2:attack=10:release=200:makeup=1,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,asplit[vo][key]')
 mus = S.get('music'); mi = []
 if mus:
