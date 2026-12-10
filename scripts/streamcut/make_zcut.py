@@ -75,6 +75,8 @@ for t_out, z in S.get('punch', []):  # наезд: резко ближе с мо
     for i in range(i0, i1): outs[i] = B(fx.punch(U(outs[i]), z))
 for k, kind in S.get('trans', {}).items():
     c = starts[int(k)]
+    if kind == 'whip':  # 10.12: пользователь убрал «рывок вбок» — вместо него белая вспышка
+        kind = 'flash'
     if kind == 'flash':
         up, down = fx.transition_curve('exposure')
         for j, v in enumerate(up): outs[c - len(up) + j] = B(fx.flash_exposure(U(outs[c - len(up) + j]), v))
