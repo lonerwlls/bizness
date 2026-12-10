@@ -1,0 +1,5 @@
+Все звуки — CC0 (public domain), OpenGameArt.org:
+- 7-eating-crunches (crunch.*), apple-bite (bite), liquid-bottle-drink-set by qubodup (swallow-*),
+  8-wet-squish-slurp-impacts (squish), 25-sounds-from-avalanche-minigame (gust, howl, step_snow, woosh1),
+  3-pop-sounds (pop*), bell-dingschimes (bell), engine-sounds2 (engine), motor-sound-effect (motor)
+- paper_*, whoosh, ding1 — из public/salary/sfx; metal_hit_02, tool_clatter — из public/garage/sfx (CC0)
