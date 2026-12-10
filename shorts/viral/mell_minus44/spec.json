@@ -1,5 +1,5 @@
 {
- "src": "/home/user/stream_watch/mlive/m0652.ts",
+ "src": "/home/user/stream_watch/mlive/m0652.mp4",
  "cam": [
   0,
   490,
@@ -270,5 +270,7 @@
    ]
   }
  ],
- "out": "/home/user/bizness/shorts/viral/mell_minus44/mell_minus44.mp4"
+ "out": "/home/user/bizness/shorts/viral/mell_minus44/mell_minus44.mp4",
+ "chin_frac": 0.93,
+ "sub_max": 120
 }
