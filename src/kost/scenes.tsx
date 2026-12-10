@@ -4,7 +4,7 @@ import { Toon, INK, darker, Pose, Face } from "../toon/Toon";
 import { CAST } from "./cast";
 import { WT, L, talk } from "./common";
 import {
-  Cam, Key, Sky, Blocks, Snow, Flakes, FLOOR, LatiaoPack, LatiaoStick, RabbitCandy, Jelly, Mochi, MochiBox, DurianBox,
+  Defs, Light, Glow, Lamp, Cam, Key, Sky, Blocks, Snow, Flakes, FLOOR, LatiaoPack, LatiaoStick, RabbitCandy, Jelly, Mochi, MochiBox, DurianBox,
   Stink, Puff, Icon, Stele, Table, Lantern, Label, pop, Durian,
 } from "./world";
 
@@ -17,7 +17,8 @@ const chewAt = (g: number, a: number, b: number) => (g >= a && g < b ? Math.max(
 const Street: React.FC<{ g: number; horizon?: number; id?: string }> = ({ horizon = 1000, id = "sk" }) => (
   <>
     <Sky id={id} />
-    <Blocks y={horizon} />
+    <Blocks y={horizon - 40} far seed={"f" + id} />
+    <Blocks y={horizon} seed={"n" + id} />
     <Snow y={horizon} />
   </>
 );
@@ -41,6 +42,7 @@ export const HookShot: React.FC<{ g: number }> = ({ g }) => {
   const hand = mv(g, WT(3) - 6, WT(3) + 4, [38, -58], [118, -122]);
   return (
     <svg width={1080} height={1920}>
+      <Defs />
       <Cam g={g} keys={keys}>
         <Street g={g} />
         <Stele x={540} y={800} s={1.05} />
@@ -50,6 +52,9 @@ export const HookShot: React.FC<{ g: number }> = ({ g }) => {
           face={{ mouth: "smile", talk: tk, look: [0.6, 0.3], brows: g > WT(5) ? "up" : "flat" }} />
         <Table x0={150} x1={930} top={1160} />
         <TableGoods g={g} top={1160} cx={540} at={WT(4)} />
+        <Lamp x={-40} y={1200} dir={1} /><Lamp x={1120} y={1200} dir={-1} />
+        <Light id="lh" hole={[540, 1080, 950]} dark={0.6} warm={[[130, 1010, 260, 0.9], [950, 1010, 260, 0.9], [540, 1200, 420, 0.35]]} cold={[[540, 700, 420, 0.35]]} />
+        <Glow x={130} y={1010} r={90} c="#ff6a4a" /><Glow x={950} y={1010} r={90} c="#ff6a4a" />
         <Flakes g={g} n={60} />
       </Cam>
     </svg>
@@ -68,8 +73,11 @@ const Car: React.FC<{ glass: number; children?: React.ReactNode; g: number }> = 
       {children}
       <defs><clipPath id="win"><path d={WIN} /></clipPath></defs>
       {/* кузов с вырезами окон */}
-      <path d={`${body} ${WIN} M380,1000 L380,880 Q420,810 450,800 L450,1000 Z`} fillRule="evenodd" fill="#f2c230" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+      <path d={`${body} ${WIN} M380,1000 L380,880 Q420,810 450,800 L450,1000 Z`} fillRule="evenodd" fill="url(#kTaxi)" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
       <path d="M60,1130 L1040,1130" stroke={darker("#f2c230", 0.3)} strokeWidth={5} />
+      <path d="M80,1060 Q500,1030 1020,1050" stroke="#fff8d0" strokeWidth={10} opacity={0.6} fill="none" />
+      <rect x={1000} y={1060} width={40} height={34} rx={8} fill="#fff6d8" stroke={INK} strokeWidth={4} />
+      <rect x={56} y={1070} width={18} height={40} rx={6} fill="#ff3a2a" stroke={INK} strokeWidth={3} />
       <path d="M460,1000 L460,1250 M900,1010 L900,1250" stroke={darker("#f2c230", 0.35)} strokeWidth={4} />
       <rect x={760} y={1050} width={60} height={14} rx={6} fill={darker("#f2c230", 0.4)} />
       {/* шашечки */}
@@ -124,8 +132,10 @@ export const TaxiShot: React.FC<{ g: number }> = ({ g }) => {
   const stick = g >= tLat - 2 && g < tNorm + 30;
   return (
     <svg width={1080} height={1920}>
+      <Defs />
       <Cam g={g} keys={keys} shake={g >= tWin + 20 && g < tWin + 32 ? 4 : 0}>
-        <Sky id="sk-t" top="#8fb0cc" bot="#eed6c6" />
+        <Sky id="sk-t" />
+        <Blocks y={1040} far seed="tf" />
         <Blocks y={1080} seed="t" />
         <Snow y={1080} />
         {/* табло температуры */}
@@ -133,7 +143,9 @@ export const TaxiShot: React.FC<{ g: number }> = ({ g }) => {
           <rect x={88} y={560} width={16} height={520} fill="#5a5f6a" stroke={INK} strokeWidth={4} />
           <rect x={10} y={470} width={190} height={110} rx={10} fill="#1d1f28" stroke={INK} strokeWidth={6} />
           <text x={105} y={548} textAnchor="middle" fontFamily="Montserrat, Arial" fontWeight={900} fontSize={64} fill="#ff6a4a">−30°</text>
+          <Glow x={105} y={525} r={130} c="#ff5a3a" o={0.7} />
         </g>
+        <Lamp x={330} y={1160} dir={1} h={700} />
         <Car glass={glass} g={g}>
           {/* руль */}
           <ellipse cx={790} cy={965} rx={18} ry={64} fill="none" stroke="#1a1a20" strokeWidth={14} transform="rotate(-18,790,965)" />
@@ -148,6 +160,8 @@ export const TaxiShot: React.FC<{ g: number }> = ({ g }) => {
           {/* снег в салон */}
           {glass > 0.6 && <Flakes g={g} n={40} wind={-3} speed={1.5} area={[460, 790, 900, 1010]} />}
         </Car>
+        <Light id="lt" hole={[680, 960, 900]} dark={0.55} warm={[[1060, 1080, 340, 0.8]]} cold={[[760, 930, 260, 0.45]]} />
+        <Glow x={1040} y={1077} r={110} c="#fff0c0" />
         {/* иней на усах и пар изо рта на морозе */}
         {out && <Puff x={740} y={900} k={((g - tMinus) % 24) / 24} s={0.8} />}
         <Flakes g={g} n={70} wind={glass > 0.5 ? -2.2 : 0.6} speed={glass > 0.5 ? 1.6 : 1} />
@@ -173,7 +187,8 @@ const Stall: React.FC<{ g: number }> = ({ g }) => (
 );
 const Counter: React.FC = () => (
   <g>
-    <rect x={90} y={1190} width={740} height={160} fill="#b07a4a" stroke={INK} strokeWidth={6} />
+    <rect x={90} y={1190} width={740} height={160} fill="url(#kWood)" stroke={INK} strokeWidth={6} />
+    <rect x={90} y={1190} width={740} height={160} fill="#000" filter="url(#kwood)" opacity={0.6} />
     {[0, 1].map((i) => <line key={i} x1={90} y1={1250 + i * 50} x2={830} y2={1250 + i * 50} stroke={darker("#b07a4a", 0.25)} strokeWidth={4} />)}
     <rect x={70} y={1176} width={780} height={26} rx={6} fill={darker("#b07a4a", 0.1)} stroke={INK} strokeWidth={5} />
     {/* семечки и лук на прилавке */}
@@ -213,8 +228,10 @@ export const GrannyShot: React.FC<{ g: number }> = ({ g }) => {
   const sFace: Face = { mouth: "smile", talk: talk(g, g >= tSay && g < tWho - 4), brows: g >= tSay ? "up" : "flat", look: [0.8, 0] };
   return (
     <svg width={1080} height={1920}>
+      <Defs />
       <Cam g={g} keys={keys} shake={g >= tWho && g < tWho + 8 ? 6 : 0}>
-        <Sky id="sk-m" top="#a4c2d8" bot="#f0dcca" />
+        <Sky id="sk-m" />
+        <Blocks y={1020} far seed="mf" />
         <Blocks y={1060} seed="m" />
         <Snow y={1060} />
         <Stall g={g} />
@@ -225,10 +242,15 @@ export const GrannyShot: React.FC<{ g: number }> = ({ g }) => {
             {candyAtGranny && <RabbitCandy x={gHand[0] + 8} y={gHand[1] - 8} s={0.55} rot={-20} open={unwrapped ? 1 : 0} />}
           </g>} />
         <Counter />
+        {/* лампочка над прилавком — источник света */}
+        <line x1={250} y1={800} x2={250} y2={840} stroke={INK} strokeWidth={4} />
+        <circle cx={250} cy={854} r={16} fill="#fff4c8" stroke={INK} strokeWidth={3} />
         <Toon id="sel2" r={CAST.seller} x={SX} y={SY} s={S} t={g} facing={-1}
           pose={{ hand: sHand }}
           face={sFace}
           front={candyAtSeller ? <RabbitCandy x={sHand[0] + 6} y={sHand[1] - 6} s={0.55} /> : null} />
+        <Light id="lm" hole={[470, 960, 820]} dark={0.62} warm={[[300, 880, 520, 0.9]]} />
+        <Glow x={250} y={854} r={120} />
         <Flakes g={g} n={60} />
       </Cam>
     </svg>
@@ -240,9 +262,13 @@ const BusStop: React.FC = () => (
   <g>
     <rect x={140} y={720} width={20} height={630} fill="#5a6a7a" stroke={INK} strokeWidth={4} />
     <rect x={920} y={720} width={20} height={630} fill="#5a6a7a" stroke={INK} strokeWidth={4} />
-    <rect x={160} y={760} width={760} height={420} fill="rgba(190,220,240,0.35)" stroke={INK} strokeWidth={4} />
+    <rect x={160} y={760} width={760} height={420} fill="url(#kGlass)" stroke={INK} strokeWidth={4} />
     <path d="M100,700 L980,700 L1000,740 L80,740 Z" fill="#3e6aa8" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
     <path d="M100,690 L980,690 L980,700 L100,700 Z" fill="#fff" stroke={INK} strokeWidth={4} />
+    {/* световой короб с рекламой — источник холодного света */}
+    <rect x={700} y={930} width={200} height={240} rx={8} fill="#e8f4ff" stroke={INK} strokeWidth={5} />
+    <rect x={714} y={944} width={172} height={212} fill="#ffb8d0" />
+    <circle cx={800} cy={1030} r={50} fill="#ff7aa8" stroke={INK} strokeWidth={4} /><rect x={790} y={960} width={20} height={26} fill="#fff" stroke={INK} strokeWidth={3} />
     <rect x={720} y={790} width={170} height={110} rx={8} fill="#2e8a4a" stroke={INK} strokeWidth={5} />
     <Label x={805} y={866} text="A" size={80} fill="#fff" />
     {/* скамейка */}
@@ -279,6 +305,7 @@ export const KidShot: React.FC<{ g: number }> = ({ g }) => {
   const empties = [0, 1, 2].map((i) => pop(g, tThree + 4 + i * 7));
   return (
     <svg width={1080} height={1920}>
+      <Defs />
       <Cam g={g} keys={keys}>
         <Street g={g} horizon={1040} />
         <BusStop />
@@ -287,6 +314,9 @@ export const KidShot: React.FC<{ g: number }> = ({ g }) => {
           face={face}
           front={<Jelly x={hand[0] + (sipping ? -4 : 6)} y={hand[1] + (sipping ? 0 : -10)} s={0.62} rot={sipping ? -40 : 0} squeeze={squeeze} c={g >= tThree ? "#ffb04a" : "#ff7aa8"} />} />
         {empties.map((k, i) => k > 0 && <g key={i} transform={`translate(${640 + i * 62},${1250}) scale(${k})`}><Jelly x={0} y={-18} s={0.5} rot={-70 + i * 12} squeeze={1} /></g>)}
+        <Lamp x={-20} y={1360} dir={1} h={760} />
+        <Light id="lk" hole={[520, 1050, 820]} dark={0.6} warm={[[160, 640, 360, 0.7]]} cold={[[800, 1050, 380, 0.7]]} />
+        <Glow x={800} y={1050} r={150} c="#cfe6ff" o={0.6} />
         <Icon x={KX + 30} y={KY - 360 * S * 0.84} k={g >= tQ + 4 && g < tNo + 10 ? pop(g, tQ + 4) : 0} kind="?" />
         <Flakes g={g} n={60} />
       </Cam>
@@ -315,6 +345,10 @@ const Gym: React.FC<{ g: number; stamp: number }> = ({ stamp }) => (
       <text x={915} y={990} textAnchor="middle" fontFamily="Montserrat, Arial" fontWeight={900} fontSize={34} fill="#7CF5D0">КАРДИО</text>
       {stamp > 0 && <g transform={`translate(915,975) scale(${stamp})`}><path d="M-70,-40 L70,40 M70,-40 L-70,40" stroke="#e8402e" strokeWidth={16} strokeLinecap="round" /></g>}
     </g>
+    {/* резиновый пол с фактурой */}
+    <rect x={-400} y={FLOOR} width={1900} height={800} fill="#000" filter="url(#kgrain)" opacity={0.8} />
+    {/* лампы под потолком */}
+    {[300, 820].map((x) => <g key={x}><line x1={x} y1={-400} x2={x} y2={560} stroke={INK} strokeWidth={4} /><path d={`M${x - 70},600 L${x + 70},600 L${x + 40},560 L${x - 40},560 Z`} fill="#2a2c34" stroke={INK} strokeWidth={4} /><ellipse cx={x} cy={602} rx={60} ry={10} fill="#fff4d0" /><path d={`M${x - 60},602 L${x + 60},602 L${x + 260},${FLOOR} L${x - 260},${FLOOR} Z`} fill="#ffe0a8" opacity={0.08} filter="url(#kb18)" /></g>)}
     {/* скамья */}
     <rect x={80} y={1240} width={380} height={30} rx={10} fill="#b8302a" stroke={INK} strokeWidth={5} />
     <rect x={120} y={1270} width={18} height={80} fill="#3a3c48" stroke={INK} strokeWidth={4} />
@@ -355,6 +389,7 @@ export const JockShot: React.FC<{ g: number }> = ({ g }) => {
   const roll = L(g, tCard + 10, tCard + 40);
   return (
     <svg width={1080} height={1920}>
+      <Defs />
       <Cam g={g} keys={keys}>
         <Gym g={g} stamp={pop(g, tCard + 12)} />
         {/* гантель катится по полу */}
@@ -372,6 +407,9 @@ export const JockShot: React.FC<{ g: number }> = ({ g }) => {
             {g >= tM - 6 && g < tRice - 2 && <Mochi x={hand[0] + 4} y={hand[1] - 16} s={0.6} />}
             {g >= tRice - 2 && g < tRice + 26 && <><Mochi x={hand[0] + 8} y={hand[1] - 14} s={0.9} half={1} /><Mochi x={handB[0] - 8} y={handB[1] - 14} s={0.9} half={-1} /></>}
           </g>} />
+        <Light id="lg" hole={[560, 1050, 900]} dark={0.55} warm={[[300, 620, 380, 0.8], [820, 620, 380, 0.8], [560, FLOOR, 500, 0.3]]} />
+        <Glow x={300} y={604} r={110} /><Glow x={820} y={604} r={110} />
+        <Glow x={915} y={975} r={90} c="#7CF5D0" o={0.5} />
         <Icon x={JX0 + 40} y={standY - 420 * S} k={g >= tThink + 2 && g < tAte - 6 ? pop(g, tThink + 2) : 0} kind="..." />
       </Cam>
     </svg>
@@ -390,6 +428,7 @@ export const DurianShot: React.FC<{ g: number }> = ({ g }) => {
   const gHand: P2 = g >= tYet ? mv(g, tYet + 2, tYet + 34, [38, -58], [84, -156]) : [38, -58];
   return (
     <svg width={1080} height={1920}>
+      <Defs />
       <Cam g={g} keys={keys}>
         <Street g={g} />
         {lineup.map((c, i) => {
@@ -404,6 +443,8 @@ export const DurianShot: React.FC<{ g: number }> = ({ g }) => {
         <Table x0={160} x1={920} top={1180} />
         <DurianBox x={540} y={1170} s={1.3} open={open} />
         <Stink x={540} y={1110} g={g} k={L(g, tD + 10, tD + 20)} />
+        <Lamp x={-40} y={1200} dir={1} /><Lamp x={1120} y={1200} dir={-1} />
+        <Light id="ld" hole={[540, 1060, 900]} dark={0.6} warm={[[60, 600, 380, 0.8], [1020, 600, 380, 0.8], [540, 1180, 420, 0.3]]} cold={[[540, 1110, 200, 0.2]]} />
         <Flakes g={g} n={50} />
       </Cam>
     </svg>
@@ -426,6 +467,10 @@ const Truck: React.FC<{ x: number; y: number; g: number }> = ({ x, y, g }) => {
         <g key={cx} transform={`translate(${cx},-40)`}><circle r={46} fill="#2a2830" stroke={INK} strokeWidth={6} /><g transform={`rotate(${g * 14})`}><circle r={20} fill="#a8aab8" stroke={INK} strokeWidth={4} /><line x1={-20} y1={0} x2={20} y2={0} stroke={INK} strokeWidth={4} /></g></g>
       ))}
       <Lantern x={-40} y={-290} s={0.7} g={g} />
+      <rect x={240} y={-110} width={18} height={26} rx={4} fill="#fff6d0" stroke={INK} strokeWidth={3} />
+      <path d="M256,-110 L900,-200 L900,40 L256,-84 Z" fill="#fff0c0" opacity={0.25} filter="url(#kb18)" />
+      <Glow x={250} y={-97} r={120} c="#fff0c0" />
+      <rect x={-432} y={-110} width={12} height={22} fill="#ff3a2a" /><Glow x={-426} y={-99} r={60} c="#ff3a2a" o={0.8} />
     </g>
   );
 };
@@ -438,10 +483,11 @@ export const TruckShot: React.FC<{ g: number }> = ({ g }) => {
   const k2: Key[] = cx !== undefined ? [[g, cx, 1060, 0.9]] : keys.slice(1);
   return (
     <svg width={1080} height={1920}>
+      <Defs />
       <Cam g={g} keys={k2}>
-        <Sky id="sk-r" top="#87a9c8" bot="#f4cdb8" />
+        <Sky id="sk-r" />
         {/* степь: ровный горизонт */}
-        <rect x={-1500} y={1000} width={6000} height={1200} fill="#eef2f7" />
+        <rect x={-1500} y={1000} width={6000} height={1200} fill="url(#kSnow)" />
         <path d="M-1500,1000 L4500,1000" stroke={INK} strokeWidth={4} />
         <rect x={-1500} y={1190} width={6000} height={120} fill="#8c8e9a" />
         <path d="M-1500,1190 L4500,1190 M-1500,1310 L4500,1310" stroke={INK} strokeWidth={4} />
@@ -454,6 +500,7 @@ export const TruckShot: React.FC<{ g: number }> = ({ g }) => {
         </g>
         <Stele x={1980} y={1000} s={1} />
         <Truck x={tx} y={1290} g={g} />
+        <Light id="lr" hole={[tx + 100, 1150, 1000]} dark={0.5} cold={[[1980, 900, 500, 0.5]]} />
         <Flakes g={g} n={60} wind={-1.5} area={[-600, -300, 3200, 2300]} />
       </Cam>
     </svg>
@@ -479,6 +526,7 @@ export const EndShot: React.FC<{ g: number }> = ({ g }) => {
   const wave = g >= tCom ? L(g, tCom + 2, tCom + 10) - L(g, tCom + 18, tCom + 28) : 0; // одна отмашка и вниз
   return (
     <svg width={1080} height={1920}>
+      <Defs />
       <Cam g={g} keys={keys}>
         <Street g={g} />
         <Stele x={540} y={780} s={1.05} />
@@ -501,6 +549,8 @@ export const EndShot: React.FC<{ g: number }> = ({ g }) => {
         {g >= tLink && g < tWho && <g transform={`translate(860,${1010 - L(g, tLink, tLink + 10, 0, 40)}) scale(${pop(g, tLink)})`}>
           <path d="M0,-80 L50,-10 L18,-10 L18,60 L-18,60 L-18,-10 L-50,-10 Z" fill="#7CF5D0" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
         </g>}
+        <Lamp x={-40} y={1220} dir={1} /><Lamp x={1120} y={1220} dir={-1} />
+        <Light id="le" hole={[540, 1050, 950]} dark={0.55} warm={[[60, 610, 380, 0.8], [1020, 610, 380, 0.8]]} cold={[[540, 700, 420, 0.3]]} />
         <Icon x={420} y={900} k={g >= tCom + 2 ? pop(g, tCom + 2) : 0} kind="..." />
         <Flakes g={g} n={60} />
       </Cam>

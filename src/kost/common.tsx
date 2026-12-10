@@ -109,8 +109,9 @@ export const Hud: React.FC<{ f: number; year: string; place: string; start: numb
 
 export const Grade: React.FC<{ f: number }> = ({ f }) => (
   <AbsoluteFill style={{ pointerEvents: "none" }}>
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 65% at 50% 45%, rgba(0,0,0,0) 55%, rgba(20,14,30,0.42) 100%)" }} />
-    <AbsoluteFill style={{ opacity: 0.08, mixBlendMode: "overlay" }}>
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(40,70,120,0.3) 0%, rgba(30,40,80,0.08) 50%, rgba(120,70,30,0.25) 100%)", mixBlendMode: "soft-light" }} />
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 75% 60% at 50% 46%, rgba(0,0,0,0) 45%, rgba(4,4,10,0.75) 100%)" }} />
+    <AbsoluteFill style={{ opacity: 0.13, mixBlendMode: "overlay" }}>
       <svg width={W} height={H}><filter id="ggr"><feTurbulence type="fractalNoise" baseFrequency="0.9" seed={f % 12} numOctaves={2} /></filter><rect width={W} height={H} filter="url(#ggr)" /></svg>
     </AbsoluteFill>
   </AbsoluteFill>

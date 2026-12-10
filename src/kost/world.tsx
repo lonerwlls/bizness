@@ -27,40 +27,102 @@ export const Cam: React.FC<{ g: number; keys: Key[]; shake?: number; children: R
 };
 export const pop = (g: number, at: number, len = 8) => interpolate(g, [at, at + len * 0.6, at + len], [0, 1.15, 1], clamp);
 
-// ---------- небо, город, снег ----------
-export const Sky: React.FC<{ top?: string; bot?: string; id?: string }> = ({ top = "#8fb6d8", bot = "#f4d4bc", id = "sky" }) => (
+// ---------- общие градиенты и фильтры (как в «Блинах») ----------
+export const Defs: React.FC = () => (
+  <defs>
+    <filter id="kb3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
+    <filter id="kb8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" /></filter>
+    <filter id="kb18" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="18" /></filter>
+    <filter id="kb40" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="40" /></filter>
+    <filter id="kgrain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves={2} seed={3} /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0" /><feComposite in2="SourceGraphic" operator="in" /></filter>
+    <filter id="kwood"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.12" numOctaves={3} seed={7} /><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0 0.04  0 0 0 0.5 0" /><feComposite in2="SourceGraphic" operator="in" /></filter>
+    <linearGradient id="kSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9aaccc" /><stop offset="0.35" stopColor="#c4d0e6" /><stop offset="1" stopColor="#7c8cb0" /></linearGradient>
+    <linearGradient id="kWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#a8703e" /><stop offset="1" stopColor="#5e3a1e" /></linearGradient>
+    <linearGradient id="kChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f4f6" /><stop offset="0.5" stopColor="#8a8c94" /><stop offset="1" stopColor="#dadce2" /></linearGradient>
+    <linearGradient id="kTaxi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe070" /><stop offset="0.45" stopColor="#f2c230" /><stop offset="1" stopColor="#b8861a" /></linearGradient>
+    <linearGradient id="kRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e84a3a" /><stop offset="1" stopColor="#8e1e1a" /></linearGradient>
+    <linearGradient id="kGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#cfe6f8" stopOpacity={0.55} /><stop offset="1" stopColor="#6a8ab0" stopOpacity={0.25} /></linearGradient>
+    <radialGradient id="kWarm" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#ffd08a" stopOpacity={0.9} /><stop offset="0.4" stopColor="#ffb060" stopOpacity={0.35} /><stop offset="1" stopColor="#ff9a40" stopOpacity={0} /></radialGradient>
+    <radialGradient id="kCold" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#bfe0ff" stopOpacity={0.8} /><stop offset="1" stopColor="#6aa0ff" stopOpacity={0} /></radialGradient>
+  </defs>
+);
+/** свет в сцене: темнота вне источника (multiply) + тёплые/холодные пятна (screen). Большие поля, чтобы не было краёв. */
+export const Light: React.FC<{ id: string; hole: [number, number, number]; dark: number; warm?: [number, number, number, number][]; cold?: [number, number, number, number][] }> = ({ id, hole, dark, warm = [], cold = [] }) => (
+  <g style={{ pointerEvents: "none" }}>
+    <defs>
+      <radialGradient id={id} gradientUnits="userSpaceOnUse" cx={hole[0]} cy={hole[1]} r={hole[2]}>
+        <stop offset="0" stopColor="#070914" stopOpacity={0} /><stop offset="0.55" stopColor="#070914" stopOpacity={dark * 0.45} /><stop offset="1" stopColor="#070914" stopOpacity={dark} />
+      </radialGradient>
+    </defs>
+    <rect x={-3000} y={-3000} width={9000} height={9000} fill={`url(#${id})`} style={{ mixBlendMode: "multiply" }} />
+    {warm.map(([x, y, r, o], i) => <circle key={"w" + i} cx={x} cy={y} r={r} fill="url(#kWarm)" opacity={o} style={{ mixBlendMode: "screen" }} />)}
+    {cold.map(([x, y, r, o], i) => <circle key={"c" + i} cx={x} cy={y} r={r} fill="url(#kCold)" opacity={o} style={{ mixBlendMode: "screen" }} />)}
+  </g>
+);
+/** светящаяся точка источника (лампа, окно) */
+export const Glow: React.FC<{ x: number; y: number; r: number; c?: string; o?: number }> = ({ x, y, r, c = "#ffcf80", o = 0.8 }) => (
+  <g style={{ mixBlendMode: "screen" }}>
+    <circle cx={x} cy={y} r={r} fill={c} opacity={o * 0.35} filter="url(#kb40)" />
+    <circle cx={x} cy={y} r={r * 0.35} fill={c} opacity={o * 0.7} filter="url(#kb8)" />
+  </g>
+);
+
+// ---------- небо, город, снег: сумерки, свет окон и фонарей ----------
+export const Sky: React.FC<{ top?: string; bot?: string; id?: string }> = ({ top = "#16203c", bot = "#c88a72", id = "sky" }) => (
   <>
-    <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top} /><stop offset="1" stopColor={bot} /></linearGradient></defs>
-    <rect x={-2000} y={-2000} width={6000} height={5000} fill={`url(#${id})`} />
+    <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top} /><stop offset="0.55" stopColor="#3e4c7a" /><stop offset="0.85" stopColor={bot} /><stop offset="1" stopColor="#f0b88a" /></linearGradient></defs>
+    <rect x={-3000} y={-2000} width={9000} height={3100} fill={`url(#${id})`} />
   </>
 );
-/** панельки на горизонте */
-export const Blocks: React.FC<{ y: number; x0?: number; x1?: number; seed?: string }> = ({ y, x0 = -400, x1 = 1500, seed = "b" }) => {
+/** панельки: объём (светлая/тёмная грань), снег на крышах, светящиеся окна; far — дальний размытый слой */
+export const Blocks: React.FC<{ y: number; x0?: number; x1?: number; seed?: string; far?: boolean }> = ({ y, x0 = -600, x1 = 1700, seed = "b", far = false }) => {
   const out: React.ReactNode[] = [];
   let x = x0, i = 0;
   while (x < x1) {
-    const w = 170 + R(seed + i) * 120, h = 220 + R(seed + "h" + i) * 260;
-    const c = ["#c7b4a6", "#b8c2cc", "#d3c3a6", "#a9b5c4"][i % 4];
+    const w = (far ? 140 : 190) + R(seed + i) * 120, h = (far ? 300 : 240) + R(seed + "h" + i) * (far ? 300 : 260);
+    const c = far ? ["#3a4468", "#44507a", "#384062"][i % 3] : ["#6a6478", "#5c6680", "#76687a", "#586078"][i % 4];
+    const side = w * 0.22;
     out.push(
       <g key={i}>
-        <rect x={x} y={y - h} width={w} height={h} fill={c} stroke={INK} strokeWidth={4} />
-        <rect x={x} y={y - h} width={w * 0.22} height={h} fill={darker(c, 0.12)} />
-        {Array.from({ length: Math.floor(h / 46) }).map((_, r) => Array.from({ length: Math.floor(w / 38) }).map((__, k) => (
-          <rect key={r + "-" + k} x={x + 12 + k * 38} y={y - h + 16 + r * 46} width={20} height={24} fill={R(seed + i + r + k) > 0.7 ? "#ffd98a" : darker(c, 0.3)} />
-        )))}
+        <rect x={x} y={y - h} width={w} height={h} fill={c} />
+        <rect x={x + w - side} y={y - h} width={side} height={h} fill={darker(c, 0.35)} />
+        <linearGradient id={`${seed}g${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" stopOpacity={0.08} /><stop offset="1" stopColor="#000" stopOpacity={0.25} /></linearGradient>
+        <rect x={x} y={y - h} width={w} height={h} fill={`url(#${seed}g${i})`} />
+        <rect x={x - 4} y={y - h - 10} width={w + 8} height={14} rx={6} fill="#e8eef8" />
+        {Array.from({ length: Math.floor((h - 30) / 46) }).map((_, r) => Array.from({ length: Math.floor((w - side) / 36) }).map((__, k) => {
+          const lit = R(seed + i + "_" + r + "_" + k) > 0.55;
+          return <rect key={r + "-" + k} x={x + 12 + k * 36} y={y - h + 22 + r * 46} width={20} height={26} fill={lit ? (R(seed + "c" + r + k) > 0.5 ? "#ffd27a" : "#ffb862") : darker(c, 0.4)} />;
+        }))}
+        {!far && <rect x={x} y={y - h} width={w} height={h} fill="none" stroke={INK} strokeWidth={3} opacity={0.5} />}
       </g>,
     );
-    x += w + 16; i++;
+    x += w + (far ? 6 : 22); i++;
   }
-  return <g opacity={0.9}>{out}</g>;
+  return <g filter={far ? "url(#kb3)" : undefined}>{out}{!far && <g style={{ mixBlendMode: "screen" }} opacity={0.5} filter="url(#kb8)">{/* свечение окон */}</g>}</g>;
 };
-export const Snow: React.FC<{ y: number; x0?: number; x1?: number; h?: number }> = ({ y, x0 = -1200, x1 = 2400, h = 1600 }) => (
+export const Snow: React.FC<{ y: number; x0?: number; x1?: number; h?: number }> = ({ y, x0 = -2000, x1 = 4000, h = 1800 }) => (
   <>
-    <rect x={x0} y={y} width={x1 - x0} height={h} fill="#eef2f7" />
-    <rect x={x0} y={y} width={x1 - x0} height={22} fill="#d6e0ec" />
-    {Array.from({ length: 14 }).map((_, i) => <ellipse key={i} cx={x0 + R("sd" + i) * (x1 - x0)} cy={y + 80 + R("sy" + i) * 500} rx={60 + R("sr" + i) * 120} ry={10} fill="#dde6f0" />)}
-    <line x1={x0} y1={y} x2={x1} y2={y} stroke={INK} strokeWidth={4} />
+    <rect x={x0} y={y} width={x1 - x0} height={h} fill="url(#kSnow)" />
+    {Array.from({ length: 22 }).map((_, i) => {
+      const cx = x0 + R("sd" + i) * (x1 - x0), cy = y + 60 + R("sy" + i) * 700, rx = 80 + R("sr" + i) * 200;
+      return <g key={i}><ellipse cx={cx} cy={cy} rx={rx} ry={16 + rx * 0.06} fill="#dbe4f4" opacity={0.7} /><ellipse cx={cx + rx * 0.2} cy={cy + 10} rx={rx * 0.8} ry={8} fill="#6a7aa0" opacity={0.25} /></g>;
+    })}
+    {Array.from({ length: 60 }).map((_, i) => <circle key={"sp" + i} cx={x0 + R("sp" + i) * (x1 - x0)} cy={y + 20 + R("sq" + i) * 900} r={1.6 + R("sz" + i) * 2} fill="#fff" opacity={0.7} />)}
+    <rect x={x0} y={y} width={x1 - x0} height={40} fill="#c8d4ea" opacity={0.6} />
+    <rect x={x0} y={y + h - 900} width={x1 - x0} height={900} fill="#000" opacity={0} />
   </>
+);
+/** уличный фонарь с тёплым светом */
+export const Lamp: React.FC<{ x: number; y: number; h?: number; dir?: 1 | -1 }> = ({ x, y, h = 620, dir = 1 }) => (
+  <g>
+    <rect x={x - 7} y={y - h} width={14} height={h} fill="url(#kChrome)" stroke={INK} strokeWidth={3} />
+    <path d={`M${x},${y - h} q${dir * 40},-30 ${dir * 90},-10`} stroke="#5a5e6a" strokeWidth={10} fill="none" strokeLinecap="round" />
+    <path d={`M${x + dir * 70},${y - h - 14} l${dir * 44},0 l${dir * -8},22 l${dir * -28},0 Z`} fill="#3a3e4a" stroke={INK} strokeWidth={3} />
+    <ellipse cx={x + dir * 92} cy={y - h + 10} rx={18} ry={7} fill="#fff4d0" />
+    <path d={`M${x + dir * 78},${y - h + 10} L${x + dir * 106},${y - h + 10} L${x + dir * 260},${y} L${x + dir * -60},${y} Z`} fill="#ffd89a" opacity={0.1} filter="url(#kb18)" />
+    <Glow x={x + dir * 92} y={y - h + 10} r={120} />
+    <ellipse cx={x + dir * 100} cy={y + 10} rx={240} ry={44} fill="#ffcf8a" opacity={0.28} filter="url(#kb18)" />
+  </g>
 );
 /** падающий снег; wind — снос вбок */
 export const Flakes: React.FC<{ g: number; n?: number; wind?: number; area?: [number, number, number, number]; speed?: number }> = ({ g, n = 70, wind = 0.6, area = [-300, -300, 1700, 2300], speed = 1 }) => {
@@ -70,9 +132,10 @@ export const Flakes: React.FC<{ g: number; n?: number; wind?: number; area?: [nu
     <g>
       {Array.from({ length: n }).map((_, i) => {
         const sp = (2 + R("fs" + i) * 3) * speed;
-        const y = y0 + (((R("fy" + i) * h + g * sp) % h) + h) % h;
+        const near = R("fn" + i) > 0.85;
+        const y = y0 + (((R("fy" + i) * h + g * sp * (near ? 1.8 : 1)) % h) + h) % h;
         const x = x0 + (((R("fx" + i) * w + g * sp * wind + Math.sin(g / 20 + i) * 10) % w) + w) % w;
-        return <circle key={i} cx={x} cy={y} r={3 + R("fr" + i) * 5} fill="#fff" opacity={0.85} />;
+        return <circle key={i} cx={x} cy={y} r={near ? 9 : 2.5 + R("fr" + i) * 4} fill="#fff" opacity={near ? 0.5 : 0.85} filter={near ? "url(#kb3)" : undefined} />;
       })}
     </g>
   );
@@ -216,13 +279,15 @@ export const Stele: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s 
   const word = "КОСТАНАЙ";
   return (
     <g transform={`translate(${x},${y}) scale(${s})`}>
+      <defs><linearGradient id="kStele" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7ac0ff" /><stop offset="0.5" stopColor="#3a8ee0" /><stop offset="1" stopColor="#1e4c9a" /></linearGradient></defs>
+      <g style={{ mixBlendMode: "screen" }}><ellipse cx={0} cy={-90} rx={420} ry={120} fill="#7ab8ff" opacity={0.35} filter="url(#kb40)" /></g>
       <path d="M-620,140 Q-420,-10 0,-14 Q420,-10 620,140 Z" fill="#eef2f7" />
       <path d="M-620,140 Q-420,-10 0,-14 Q420,-10 620,140" fill="none" stroke={INK} strokeWidth={4} />
       <ellipse cx={-180} cy={40} rx={160} ry={18} fill="#dde6f0" />
       <rect x={-330} y={-40} width={660} height={40} fill="#8a96a8" stroke={INK} strokeWidth={5} />
       <rect x={-330} y={-40} width={120} height={40} fill={darker("#8a96a8", 0.2)} />
       {word.split("").map((ch, i) => (
-        <text key={i} x={-280 + i * 80} y={-52} textAnchor="middle" style={TXT} fontSize={110} fill={i % 2 ? "#2f7fd0" : "#3a8ee0"} stroke={INK} strokeWidth={7} paintOrder="stroke">{ch}</text>
+        <text key={i} x={-280 + i * 80} y={-52} textAnchor="middle" style={TXT} fontSize={110} fill="url(#kStele)" stroke={INK} strokeWidth={7} paintOrder="stroke">{ch}</text>
       ))}
       {/* шапки снега на буквах */}
       {word.split("").map((_, i) => <ellipse key={i} cx={-280 + i * 80} cy={-138} rx={30} ry={8} fill="#fff" stroke={INK} strokeWidth={3} />)}
@@ -234,7 +299,9 @@ export const Table: React.FC<{ x0: number; x1: number; top: number; floor?: numb
   <g>
     <rect x={x0 + 20} y={top} width={14} height={floor - top} fill="#5a4a3a" stroke={INK} strokeWidth={4} />
     <rect x={x1 - 34} y={top} width={14} height={floor - top} fill="#5a4a3a" stroke={INK} strokeWidth={4} />
-    <path d={`M${x0},${top} L${x1},${top} L${x1 + 10},${top + 110} L${x0 - 10},${top + 110} Z`} fill={cloth} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    <path d={`M${x0},${top} L${x1},${top} L${x1 + 10},${top + 110} L${x0 - 10},${top + 110} Z`} fill={cloth === "#c8352e" ? "url(#kRed)" : cloth} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    {Array.from({ length: Math.floor((x1 - x0) / 70) }).map((_, i) => <path key={"f" + i} d={`M${x0 + 30 + i * 70},${top + 6} q6,50 -4,100`} stroke="#5a0e0c" strokeWidth={6} opacity={0.35} fill="none" />)}
+    <rect x={x0} y={top} width={x1 - x0} height={18} fill="#fff" opacity={0.12} />
     <path d={`M${x0 - 10},${top + 110} L${x1 + 10},${top + 110}`} stroke="#f2c24a" strokeWidth={8} />
     {Array.from({ length: Math.floor((x1 - x0) / 90) }).map((_, i) => <circle key={i} cx={x0 + 50 + i * 90} cy={top + 55} r={14} fill="none" stroke="#f2c24a" strokeWidth={5} />)}
     <rect x={x0 - 6} y={top - 12} width={x1 - x0 + 12} height={14} rx={4} fill={darker(cloth, 0.15)} stroke={INK} strokeWidth={4} />

@@ -2,7 +2,8 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { Edit, Shot } from "../salary/kit";
-import { WT, Subs, Grade, Fonts, clamp } from "./common";
+import { WT, Subs, Grade, Fonts, Hud, clamp } from "./common";
+import { LatiaoFP, CandyFP, JellyFP, MochiFP, DurianFP, PhoneFP } from "./fp";
 import { HookShot, TaxiShot, GrannyShot, KidShot, JockShot, DurianShot, TruckShot, EndShot } from "./scenes";
 
 export const FULL_END = Math.round(55.25 * 30) + 24;
@@ -10,12 +11,24 @@ const S = (at: number, tr: Shot["tr"], C: React.FC<{ g: number }>): Shot => ({ a
 const SHOTS: Shot[] = [
   S(0, undefined, HookShot),
   S(WT(8), "right", TaxiShot),
+  S(WT(16) - 2, "up", LatiaoFP),
+  S(WT(18) - 2, "down", TaxiShot),
   S(WT(28), "left", GrannyShot),
+  S(WT(35) - 2, "up", CandyFP),
+  S(WT(38) - 2, "down", GrannyShot),
   S(WT(45), "right", KidShot),
+  S(WT(48) - 2, "up", JellyFP),
+  S(WT(51) - 2, "down", KidShot),
   S(WT(59), "left", JockShot),
+  S(WT(64) - 2, "up", MochiFP),
+  S(WT(68) - 2, "down", JockShot),
   S(WT(73), "down", DurianShot),
+  S(WT(74) - 2, "up", DurianFP),
+  S(WT(76) - 2, "down", DurianShot),
   S(WT(81), "right", TruckShot),
   S(WT(90), "up", EndShot),
+  S(WT(92) - 2, "up", PhoneFP),
+  S(WT(98) - 4, "down", EndShot),
 ];
 
 type Fx = { at: number; src: string; vol: number; from?: number; len?: number };
@@ -47,6 +60,16 @@ const SFX: Fx[] = [
   F(WT(101) + 2, "bell.ogg", 0.4),
 ];
 
+const place = (f: number) => {
+  if (f < WT(8)) return "ВЪЕЗД В ГОРОД";
+  if (f < WT(28)) return "ТАКСИ · −30°";
+  if (f < WT(45)) return "РЫНОК";
+  if (f < WT(59)) return "ОСТАНОВКА";
+  if (f < WT(73)) return "СПОРТЗАЛ";
+  if (f < WT(81)) return "ДЕГУСТАЦИЯ";
+  if (f < WT(90)) return "ТРАССА";
+  return "ДЕГУСТАЦИЯ";
+};
 export const KostFull: React.FC = () => {
   const f = useCurrentFrame();
   const fade = interpolate(f, [FULL_END - 18, FULL_END - 2], [0, 1], clamp);
@@ -55,6 +78,7 @@ export const KostFull: React.FC = () => {
       <Fonts />
       <Edit f={f} shots={SHOTS} end={FULL_END} />
       <Grade f={f} />
+      <Hud f={f} year="КОСТАНАЙ" place={place(f)} start={18 * 3600 + 42 * 60} />
       <Subs f={f} end={FULL_END - 14} />
       <AbsoluteFill style={{ background: "#000", opacity: fade }} />
       <Audio src={staticFile("kost/voice.mp3")} />
