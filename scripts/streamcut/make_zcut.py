@@ -30,9 +30,14 @@ def speech_end(src, b, lim=1.2):
     return b + 0.15  # речь идёт сплошняком дальше — не тянем в следующую фразу
 # (замечание пользователя 09.12) фразы не должны обрываться: каждый кусок продлеваем до конца сказанного,
 # последний — ещё +0,5 с тишины/реакции. Отключить: "no_tail": true
+parts = [[p[0], p[1]] + list(p[2:]) for p in parts]
+if S.get('no_tail'): parts = [[p[0], p[1]] for p in parts]
 if not S.get('no_tail'):
     np_ = []
-    for i, (a, b) in enumerate(parts):
+    for i, pt in enumerate(parts):
+        a, b = pt[0], pt[1]
+        if len(pt) > 2:  # [a, b, "hard"] — конец задан точно по концу слова (дальше говорит лишнее), не продлеваем
+            np_.append([a, b]); continue
         e = speech_end(src, b)
         nxt = parts[i + 1][0] if i + 1 < len(parts) else None
         if nxt is not None and a < nxt and nxt - b < 1.3: e = min(e, nxt)  # не залезать в следующий кусок, если он идёт сразу за этим
@@ -42,7 +47,7 @@ if not S.get('no_tail'):
     parts = np_
     sh = {}  # сдвиг таймингов наездов/субтитров не нужен для субтитров (они в секундах исходника), но наезды в секундах ролика:
     acc = 0.0; oldacc = 0.0
-    for (a, b), (a0, b0) in zip(parts, S['parts']):
+    for (a, b), (a0, b0, *_) in zip(parts, S['parts']):
         sh[(oldacc, oldacc + b0 - a0)] = acc - oldacc; acc += b - a; oldacc += b0 - a0
     def remap(t):
         for (x0, x1), d in sh.items():
@@ -109,7 +114,7 @@ sd = f'{D}/_subs'; subprocess.run(['rm', '-rf', sd])
 OUTW = S.get('out_w', 1080); OUTH = OUTW * 16 // 9; K = OUTW / 1080  # для TikTok — ровно 1080×1920 (их родной размер)
 make_frames(ch, L, sd, W=OUTW, H=int(400 * K), size=int(S.get('sub_size', 42) * K))  # субтитры рисуем сразу в итоговом размере
 BY = (1920 - OH) // 2; chin = S['chin_frac'] * OH if S.get('chin_frac') else float(np.median(chins)); sub_y = int(BY + chin - 70 + S.get('sub_dy', 0))
-sub_y = min(sub_y, BY + OH - 200)
+sub_y = min(sub_y, BY + OH - S.get('sub_max', 200))  # sub_max меньше — можно ниже (закрыть вшитые субтитры)
 # --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
 BL = "split[a][b];[b]format=gray,curves=all='0/0 0.82/0 1/1',gblur=sigma=14,format=rgb24[h];[a][h]blend=all_mode=screen:all_opacity"
 G2 = (f"cas=0.45,curves=all='0/0.02 0.3/0.2 0.7/0.7 1/0.97',eq=saturation=0.88:contrast=1.06,"
