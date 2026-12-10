@@ -3,7 +3,7 @@
 # цветокор 2 «ночной» + свечение + блики + зерно, неоновые субтитры (трубка) с анимацией на уровне подбородка,
 # голос главный, музыка тихо под речью с дропом на панчлайне. Чёрные поля сверху/снизу, итог 1440×2560.
 # python3 make_zcut.py <spec.json>
-# spec: {"src": файл, "parts": [[a,b],...] (секунды в src), "trans": {"1": "whip"|"burn"|"flash", ...} (номер склейки → эффект),
+# spec (+ "aspect": "4:5"/"3:4"/"16:9"/"9:16" — форма окна): {"src": файл, "parts": [[a,b],...] (секунды в src), "trans": {"1": "whip"|"burn"|"flash", ...} (номер склейки → эффект),
 #        "punch": [[t_out, z], ...] (резкий наезд с момента t_out), "dust": 0.6, "chunks": [{"lines": [[[текст, цвет, t_src], ...], ...]}, ...],
 #        "music": "funk_infernal.m4a", "punch_t": сек в ролике (дроп), "out": путь, "sub_dy": сдвиг субтитров}
 import sys, os, json, subprocess, numpy as np, cv2
@@ -56,11 +56,16 @@ if not S.get('no_tail'):
     S['punch'] = [[remap(t), z] for t, z in S.get('punch', [])]
 OW = 1080; OH = int(round(1080 * CAM[3] / CAM[2] / 2) * 2) if CAM else 1080
 W, H = F.probe(src)
+# aspect: "1:1" (по умолчанию), "4:5", "3:4", "16:9", "9:16" — форма окна для уникализации (правило 10.12 (3))
+WIN = None
+if S.get('aspect') and not CAM:
+    aw, ah = map(float, S['aspect'].split(':')); OH = int(round(1080 * ah / aw / 2) * 2)
+    if OH > H: WIN = (int(round(H * aw / ah / 2) * 2), H)  # выше трансляции — берём всю высоту, лёгкое увеличение
 # --- 1) кадры: по каждому куску — слежение за головой, окно 1:1
 outs, starts, chins = [], [], []; t = 0.0
 for a, b in parts:
     path, q = F.track(src, a, b - a)
-    wins = [tuple(CAM)] * len(path) if CAM else F.windows_native(path, W, H, OW, OH)
+    wins = [tuple(CAM)] * len(path) if CAM else F.windows_native(path, W, H, OW, OH, WIN)
     fr = []
     class Sink:
         def write(self, buf): fr.append(np.frombuffer(buf, np.uint8).reshape(OH, OW, 3)[..., ::-1].copy())
