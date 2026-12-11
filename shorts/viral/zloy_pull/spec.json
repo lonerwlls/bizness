@@ -308,5 +308,13 @@
    ]
   }
  ],
- "out": "/home/user/bizness/shorts/viral/zloy_pull/zloy_pull.mp4"
+ "out": "/home/user/bizness/shorts/viral/zloy_pull/zloy_pull.mp4",
+ "cx": [
+  760,
+  760,
+  760,
+  760,
+  640
+ ],
+ "chin_frac": 0.8
 }

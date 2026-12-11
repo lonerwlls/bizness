@@ -65,6 +65,9 @@ if S.get('aspect') and not CAM:
 outs, starts, chins = [], [], []; t = 0.0
 for a, b in parts:
     path, q = F.track(src, a, b - a)
+    if S.get('cx'):  # ручной центр окна по горизонтали (число или список по кускам) — если слежение цепляется не за то лицо
+        cxs = S['cx'] if isinstance(S['cx'], list) else [S['cx']] * len(parts); fx_ = cxs[len(starts)]
+        path = [(fx_, cy, sz) for cx, cy, sz in path]
     wins = [tuple(CAM)] * len(path) if CAM else F.windows_native(path, W, H, OW, OH, WIN)
     fr = []
     class Sink:
