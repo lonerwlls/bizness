@@ -10,6 +10,10 @@
 
 А у тебя пальцы морщатся быстро? Пиши в комментариях 👇
 
+Музыка: «Investigations» — Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
 #shorts #наука #тело #факты #медицина #познавательное
 
 **Теги:** почему пальцы морщатся в воде, морщинистые пальцы, нервная система, интересные факты, тело человека, наука, медицина, познавательное видео

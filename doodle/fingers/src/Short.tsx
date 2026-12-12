@@ -188,23 +188,92 @@ const Arrow: React.FC<{x0: number; y0: number; x1: number; y1: number; k?: numbe
 	);
 };
 
+/* small handwritten caption inside a drawing */
+const Txt: React.FC<{x: number; y: number; text: string; s?: number; c?: string; k?: number}> = ({x, y, text, s = 1, c = INK, k = 1}) => (
+	<text x={x} y={y} textAnchor="middle" fontFamily="Rubik" fontWeight={900} fontSize={58 * s} fill={c} opacity={Math.min(1, k * 1.5)} transform={`translate(${x},${y}) scale(${0.8 + 0.2 * Math.min(k, 1)}) translate(${-x},${-y})`}>
+		{text}
+	</text>
+);
+/* magnifier bubble: a circle with a line to the spot it magnifies; children drawn inside (clipped) */
+const Zoom: React.FC<{cx: number; cy: number; r: number; fx: number; fy: number; id: string; children: React.ReactNode}> = ({cx, cy, r, fx, fy, id, children}) => (
+	<g>
+		<path d={`M${fx},${fy} L${cx - r * 0.7},${cy + r * 0.7}`} {...SW} strokeDasharray="18 14" />
+		<circle cx={fx} cy={fy} r={30} {...SW} fill="none" />
+		<clipPath id={id}>
+			<circle cx={cx} cy={cy} r={r - 6} />
+		</clipPath>
+		<circle cx={cx} cy={cy} r={r} fill="#fff" {...SW} />
+		<g clipPath={`url(#${id})`}>{children}</g>
+		<circle cx={cx} cy={cy} r={r} fill="none" {...SW} strokeWidth={12} />
+	</g>
+);
+const Balloon: React.FC<{x: number; y: number; k: number}> = ({x, y, k}) => (
+	<g transform={`translate(${x},${y})`} {...SW}>
+		<ellipse cx={0} cy={0} rx={110 - 50 * k} ry={140 - 60 * k} fill={RED} />
+		<path d={`M0,${140 - 60 * k} l-12,22 l24,0 Z`} fill={RED} strokeWidth={6} />
+		<path d={`M0,${162 - 60 * k} q-20,50 10,100`} strokeWidth={5} fill="none" />
+		{k > 0.2 ? <path d={`M${120 - 40 * k},-40 q30,-10 50,10 M${120 - 40 * k},0 q40,0 60,20`} strokeWidth={6} fill="none" opacity={0.6} /> : null}
+	</g>
+);
+const Stopwatch: React.FC<{x: number; y: number; f: number; s?: number}> = ({x, y, f, s = 1}) => {
+	const a = (f / 30) * Math.PI;
+	return (
+		<g transform={`translate(${x},${y}) scale(${s})`} {...SW}>
+			<rect x={-16} y={-120} width={32} height={26} rx={6} fill="#fff" />
+			<circle r={95} fill="#fff" />
+			<path d={`M0,0 L${Math.sin(a) * 70},${-Math.cos(a) * 70}`} stroke={RED} strokeWidth={10} />
+			<circle r={8} fill={INK} />
+		</g>
+	);
+};
+const Trophy: React.FC<{x: number; y: number; k: number}> = ({x, y, k}) => (
+	<g transform={`translate(${x},${y}) scale(${k})`} {...SW}>
+		<path d="M-60,-80 L60,-80 L50,-10 Q40,30 0,36 Q-40,30 -50,-10 Z" fill="#ffd23c" />
+		<path d="M-60,-64 q-40,0 -36,30 q4,26 40,20 M60,-64 q40,0 36,30 q-4,26 -40,20" fill="none" strokeWidth={7} />
+		<rect x={-14} y={36} width={28} height={30} fill="#ffd23c" />
+		<rect x={-44} y={66} width={88} height={24} rx={4} fill="#ffd23c" />
+	</g>
+);
+/* a hand that carries a marble from bowl A to bowl B, period p frames */
+const Carry: React.FC<{x0: number; x1: number; y: number; f: number; p: number; wr?: boolean}> = ({x0, x1, y, f, p, wr}) => {
+	const k = (f % p) / p;
+	const x = x0 + (x1 - x0) * k;
+	const yy = y - 120 * Math.sin(k * Math.PI);
+	return (
+		<g>
+			<circle cx={x} cy={yy + 40} r={20} fill="#9fd6ff" {...SW} strokeWidth={5} />
+			<g transform={`translate(${x},${yy - 40}) rotate(180) scale(0.42)`}>
+				<Hand x={0} y={0} wr={wr} />
+			</g>
+		</g>
+	);
+};
+
 /* ------------------------------------------------------------ beats (a new drawing on each key word) */
 type Beat = {t: number; C: React.FC<{f: number; g: number}>};
+const mini = {x: 800, y: 1240, s: 0.62};
 const BEATS: Beat[] = [
-	{t: 0.0, C: ({g}) => <Hero t={g} pose={{hand: [110, -480 + Math.sin(g / 3) * 30], handB: [-70, -150]}} face={{mouth: 'grin', brows: 'up'}} />},
-	{t: 0.82, C: ({g}) => <Hero t={g} s={1.25} y={1320} pose={{hand: [160, -330], handB: [-70, -150]}} face={{mouth: 'smile', brows: 'up', look: [0.3, 0.1]}} />},
-	{t: 2.06, C: ({g}) => <Tub t={g} />},
-	{t: 3.58, C: ({f}) => (
+	{t: 0.0, C: ({g}) => <Hero t={g} pose={{hand: [110, -480 + Math.sin(g / 3) * 30], handB: [-70, -150]}} face={{eyes: 'happy', mouth: 'laugh'}} />},
+	{t: 0.82, C: ({g}) => <Hero t={g} s={1.25} y={1320} pose={{hand: [160, -330], handB: [-70, -150]}} face={{eyes: 'half', mouth: 'smirk', brows: 'one', look: [0.3, 0.1]}} />},
+	{t: 2.06, C: ({g, f}) => (
 		<g>
-			<Finger x={540} y={820} s={1.15} puff={kk(f, 0, 30)} />
-			{f > 20 ? <Q x={830} y={560} /> : null}
+			<Tub t={g} />
+			<Txt x={540} y={1260} text="пальцы в ванной" k={pop(f, 6)} />
+		</g>
+	)},
+	{t: 3.58, C: ({f, g}) => (
+		<g>
+			<Finger x={460} y={820} s={1.1} puff={kk(f, 0, 30)} />
+			<Txt x={460} y={1210} text="разбухают?" k={pop(f, 10)} />
+			<Hero {...mini} t={g} pose={{hand: [40, -380], handB: [-70, -170], head: 8}} face={{eyes: 'side', mouth: 'wavy', brows: 'one'}} facing={-1} />
+			{f > 16 ? <Q x={800} y={560} s={0.8} /> : null}
 		</g>
 	)},
 	{t: 5.58, C: ({f, g}) => (
 		<g>
-			<Finger x={540} y={820} s={1.15} puff={1} />
-			<Cross x={540} y={700} r={220} k={kk(f, 6, 16)} />
-			<Hero x={850} y={1220} s={0.6} t={g} pose={{hand: [60, -470 + Math.sin(g / 2) * 20], handB: [-70, -150]}} face={{mouth: 'flat', brows: 'down'}} facing={-1} />
+			<Finger x={460} y={820} s={1.1} puff={1} />
+			<Cross x={460} y={700} r={220} k={kk(f, 6, 16)} />
+			<Hero {...mini} t={g} pose={{hand: [60, -470 + Math.sin(g / 2) * 20], handB: [-70, -150]}} face={{eyes: 'half', mouth: 'smirk', brows: 'down'}} facing={-1} />
 		</g>
 	)},
 	{t: 6.56, C: ({f}) => (
@@ -213,14 +282,22 @@ const BEATS: Beat[] = [
 			<Label x={540} y={1130} text="5 минут" k={pop(f, 8)} />
 		</g>
 	)},
-	{t: 8.32, C: ({f}) => <Finger x={540} y={820} s={1.25} wr={kk(f, 4, 40)} />},
-	{t: 9.8, C: ({f}) => (
+	{t: 8.32, C: ({f, g}) => (
 		<g>
-			<Finger x={360} y={860} s={1.0} wr={1} />
-			<Label x={630} y={760} text="=" />
-			<g transform={`translate(840,720) scale(${pop(f)})`}>
-				<Raisin x={0} y={0} s={1.2} />
+			<Finger x={440} y={820} s={1.2} wr={kk(f, 4, 40)} />
+			<Txt x={440} y={1230} text="морщины!" c={RED} k={pop(f, 24)} />
+			<Hero {...mini} t={g} pose={{hand: [100, -470], handB: [-100, -470]}} face={{eyes: 'big', mouth: 'scream', brows: 'up'}} facing={-1} />
+		</g>
+	)},
+	{t: 9.8, C: ({f, g}) => (
+		<g>
+			<Finger x={300} y={820} s={0.95} wr={1} />
+			<Label x={540} y={720} text="=" />
+			<g transform={`translate(780,660) scale(${pop(f)})`}>
+				<Raisin x={0} y={0} s={1.3} />
 			</g>
+			<Txt x={780} y={880} text="изюм" k={pop(f, 6)} />
+			<Hero x={780} y={1250} s={0.5} t={g} pose={{hand: [90, -200], handB: [-90, -200]}} face={{eyes: 'happy', mouth: 'laugh', blush: true}} />
 		</g>
 	)},
 	{t: 10.76, C: ({f}) => (
@@ -233,47 +310,86 @@ const BEATS: Beat[] = [
 			</g>
 			<Check x={330} y={1080} k={kk(f, 6, 14)} />
 			<Check x={780} y={1080} k={kk(f, 16, 24)} />
+			<Txt x={540} y={1240} text="только руки и ноги" k={pop(f, 12)} />
 		</g>
 	)},
 	{t: 12.24, C: ({f, g}) => (
 		<g>
-			<Hero t={g} s={1.15} y={1260} pose={{hand: [50, -230], handB: [-120, -200]}} face={{mouth: 'flat', brows: 'up', look: [0.2, 0.6]}} />
-			{f > 20 ? <Cross x={700} y={880} r={60} k={kk(f, 20, 28)} /> : null}
+			<Hero t={g} s={1.15} y={1260} pose={{hand: [40, -230], handB: [-120, -200]}} face={{eyes: 'side', mouth: 'wavy', brows: 'one', look: [0.2, 0.6]}} />
+			<Txt x={760} y={760} text="живот?" k={pop(f, 6)} />
+			{f > 20 ? <Cross x={760} y={900} r={60} k={kk(f, 20, 28)} /> : null}
 		</g>
 	)},
 	{t: 14.24, C: ({f, g}) => (
 		<g>
-			<Hero t={g} pose={{hand: [40, -360], handB: [-70, -180], head: 8}} face={{mouth: 'flat', brows: 'worried', look: [0.6, -0.6]}} />
+			<Hero t={g} pose={{hand: [30, -330], handB: [-60, -230], head: 8}} face={{eyes: 'side', mouth: 'flat', brows: 'one', look: [0.6, -0.6]}} />
 			<g transform={`translate(800,560) scale(${pop(f)})`}>
 				<Q x={0} y={0} s={1.3} c={RED} />
 			</g>
 		</g>
 	)},
 	{t: 15.3, C: ({f}) => {
-		const k = kk(f, 4, 24);
+		const k = kk(f, 4, 26);
 		return (
 			<g>
-				<Brain x={540} y={450} s={1.4} />
-				<path d="M540,600 C520,760 600,860 560,1000 L560,1160" {...SW} stroke="#f2a12c" strokeWidth={12} fill="none" />
-				<Bolt x={540 + Math.sin(k * 3) * 20} y={620 + 520 * k} s={1.1} />
-				<g transform="translate(560,1200) rotate(180) scale(0.55)">
-					<Finger x={0} y={0} />
+				<Brain x={540} y={400} s={1.3} />
+				<Txt x={790} y={400} text="мозг" />
+				<path d="M540,540 C500,700 600,800 560,960" {...SW} stroke="#f2a12c" strokeWidth={12} fill="none" />
+				<Txt x={760} y={760} text="нерв" c="#d88a10" />
+				<Bolt x={540 + Math.sin(k * 3) * 20} y={560 + 400 * k} s={1.1} />
+				<g transform="translate(560,1180) scale(0.85)">
+					<Hand x={0} y={0} />
 				</g>
+				{f > 26 ? <Txt x={300} y={980} text="сжать!" c={RED} k={pop(f, 26)} /> : null}
 			</g>
 		);
 	}},
-	{t: 17.1, C: ({f}) => (
+	{t: 17.1, C: ({f}) => {
+		const k = kk(f, 8, 40);
+		return (
+			<g>
+				<Finger x={250} y={980} s={0.7} />
+				<Zoom cx={610} cy={640} r={300} fx={250} fy={860} id="z1">
+					<rect x={300} y={300} width={720} height={700} fill={SKIN} />
+					{[540, 700].map((y, i) => (
+						<g key={i}>
+							<path d={`M300,${y} Q660,${y + (i ? -30 : 30)} 1020,${y}`} stroke="#9a2420" strokeWidth={76 - 52 * k} fill="none" />
+							<path d={`M300,${y} Q660,${y + (i ? -30 : 30)} 1020,${y}`} stroke={RED} strokeWidth={60 - 42 * k} fill="none" />
+						</g>
+					))}
+					<Arrow x0={660} y0={400} x1={660} y1={490} k={kk(f, 10, 18)} />
+					<Arrow x0={660} y0={860} x1={660} y1={760} k={kk(f, 10, 18)} />
+				</Zoom>
+				<Txt x={560} y={1080} text="сосуды сжимаются" c={RED} k={pop(f, 12)} />
+			</g>
+		);
+	}},
+	{t: 18.9, C: ({f}) => (
 		<g>
-			<Section k={kk(f, 8, 40)} fold={0} />
-			<Arrow x0={1000} y0={920} x1={880} y1={920} k={kk(f, 12, 20)} c={RED} />
-			<Arrow x0={80} y0={920} x1={200} y1={920} k={kk(f, 12, 20)} c={RED} />
+			<Finger x={330} y={820} s={1.1 - 0.15 * kk(f, 0, 30)} />
+			<g transform="translate(760,640) scale(1.5) translate(-760,-640)"><Balloon x={760} y={640} k={kk(f, 0, 30)} /></g>
+			<Txt x={540} y={1230} text="подушечка сдувается" k={pop(f, 8)} />
 		</g>
 	)},
-	{t: 18.9, C: ({f}) => <Finger x={540} y={820} s={1.25 - 0.18 * kk(f, 0, 30)} />},
-	{t: 20.58, C: ({f}) => <Section k={1} fold={kk(f, 0, 24)} />},
+	{t: 20.58, C: ({f}) => {
+		const fold = kk(f, 0, 24);
+		const top = (x: number) => 480 + Math.sin(x / 34) * 34 * fold;
+		return (
+			<g>
+				<Finger x={250} y={980} s={0.7} wr={fold} />
+				<Zoom cx={610} cy={640} r={300} fx={250} fy={860} id="z2">
+					<path d={`M300,${top(300)} ${Array.from({length: 73}).map((_, i) => `L${300 + i * 10},${top(300 + i * 10)}`).join(' ')} L1020,1000 L300,1000 Z`} fill={SKIN} {...SW} />
+					{[640, 780].map((y, i) => (
+						<path key={i} d={`M300,${y} Q660,${y + (i ? -30 : 30)} 1020,${y}`} stroke={RED} strokeWidth={18} fill="none" />
+					))}
+				</Zoom>
+				<Txt x={560} y={1080} text="кожа в складки" k={pop(f, 10)} />
+			</g>
+		);
+	}},
 	{t: 22.58, C: ({f, g}) => (
 		<g>
-			<Hero t={g} x={420} pose={{hand: [170, -340], handB: [-70, -150]}} face={{mouth: 'o', brows: 'up', look: [0.8, -0.2]}} />
+			<Hero t={g} x={420} pose={{hand: [170, -340], handB: [-70, -150]}} face={{eyes: 'big', mouth: 'o', brows: 'up', look: [0.8, -0.2]}} />
 			<g transform={`translate(${420 + 170 * 1.05 + 50},${1180 - 340 * 1.05 - 30}) scale(${pop(f)})`} {...SW}>
 				<circle r={70} fill="#e6f4ff" />
 				<path d="M50,50 L130,130" strokeWidth={22} />
@@ -283,44 +399,75 @@ const BEATS: Beat[] = [
 	{t: 24.14, C: ({f, g}) => (
 		<g>
 			<Label x={540} y={430} text="1930-е" k={pop(f)} c={RED} />
-			<Doodle x={340} y={1220} s={0.95} look="doctor" t={g} pose={{hand: [140, -300], handB: [-70, -150]}} face={{mouth: 'smile', brows: 'up', look: [0.8, 0]}} />
-			<Doodle x={760} y={1220} s={0.95} look="tuft" t={g + 20} facing={-1} pose={{hand: [100, -260], handB: [-70, -150]}} face={{mouth: 'o', brows: 'worried', look: [0.8, 0]}} />
+			<Doodle x={330} y={1220} s={0.95} look="doctor" t={g} pose={{hand: [150, -300], handB: [-70, -150]}} face={{mouth: 'talk', brows: 'up', look: [0.8, 0], talk: Math.abs(Math.sin(g / 4)) * 0.6}} />
+			<Doodle x={770} y={1220} s={0.95} look="tuft" t={g + 20} facing={-1} pose={{hand: [100, -280], handB: [-70, -150]}} face={{eyes: 'big', mouth: 'wavy', brows: 'worried', sweat: true}} />
+			<rect x={770 - 100 * 0.95 - 20} y={1220 - 280 * 0.95 - 20} width={40} height={40} rx={8} fill="#fff" {...SW} strokeWidth={6} />
+			<Txt x={540} y={560} text="врачи" k={pop(f, 8)} />
 		</g>
 	)},
-	{t: 26.52, C: ({f}) => <Finger x={540} y={720} s={1.2} broken={f > 18} />},
+	{t: 26.52, C: ({f}) => (
+		<g>
+			<Finger x={540} y={720} s={1.2} broken={f > 14} />
+			{f > 14 ? <Txt x={540} y={1180} text="нерв повреждён" c={RED} k={pop(f, 14)} /> : null}
+		</g>
+	)},
 	{t: 28.76, C: ({f, g}) => (
 		<g>
 			<Water y={1000} t={g} />
-			<Finger x={340} y={720} s={0.95} wr={kk(f, 4, 30)} broken={false} />
-			<Finger x={740} y={720} s={0.95} wr={0} broken />
-			{f > 30 ? <Check x={340} y={420} k={kk(f, 30, 38)} /> : null}
+			<Finger x={330} y={720} s={0.95} wr={kk(f, 4, 30)} broken={false} />
+			<Finger x={750} y={720} s={0.95} wr={0} broken />
+			<Txt x={330} y={1320} text="нерв цел" s={0.8} />
+			<Txt x={750} y={1320} text="повреждён" s={0.8} c={RED} />
+			{f > 30 ? <Check x={330} y={420} k={kk(f, 30, 38)} /> : null}
 		</g>
 	)},
 	{t: 30.34, C: ({f, g}) => (
 		<g>
 			<Water y={1000} t={g} />
-			<Finger x={540} y={720} s={1.1} wr={0} broken />
-			<Cross x={540} y={560} r={150} k={kk(f, 0, 10)} />
+			<Finger x={440} y={720} s={1.05} wr={0} broken />
+			<Cross x={440} y={560} r={150} k={kk(f, 0, 10)} />
+			<Hero {...mini} t={g} pose={{hand: [100, -470], handB: [-100, -470]}} face={{eyes: 'big', mouth: 'scream', brows: 'up'}} facing={-1} />
 		</g>
 	)},
 	{t: 31.26, C: ({f}) => (
 		<g {...SW}>
-			<rect x={240} y={330} width={600} height={800} rx={20} fill="#fff" />
-			<rect x={420} y={300} width={240} height={70} rx={14} fill="#bbb" />
-			<text x={540} y={480} textAnchor="middle" fontFamily="Rubik" fontWeight={900} fontSize={64} fill={INK} stroke="none">
+			<rect x={190} y={300} width={700} height={880} rx={20} fill="#fff" />
+			<rect x={420} y={270} width={240} height={70} rx={14} fill="#bbb" />
+			<text x={540} y={440} textAnchor="middle" fontFamily="Rubik" fontWeight={900} fontSize={72} fill={INK} stroke="none">
 				ТЕСТ
 			</text>
-			<text x={300} y={640} fontFamily="Rubik" fontWeight={800} fontSize={48} fill={INK} stroke="none">
-				морщится?
+			<g transform="translate(320,700) scale(0.42)">
+				<Finger x={0} y={0} wr={1} />
+			</g>
+			<text x={420} y={660} fontFamily="Rubik" fontWeight={800} fontSize={50} fill={INK} stroke="none">
+				морщится
 			</text>
-			<Check x={720} y={640} k={kk(f, 20, 30)} />
-			<text x={300} y={800} fontFamily="Rubik" fontWeight={800} fontSize={48} fill={INK} stroke="none">
-				нерв работает
+			<text x={420} y={720} fontFamily="Rubik" fontWeight={800} fontSize={44} fill="#2fae4f" stroke="none">
+				нерв в порядке
 			</text>
-			{f > 40 ? <Check x={720} y={960} k={kk(f, 40, 50)} /> : null}
+			<Check x={800} y={680} k={kk(f, 16, 26)} />
+			{f > 34 ? (
+				<g>
+					<g transform="translate(320,1000) scale(0.42)">
+						<Finger x={0} y={0} />
+					</g>
+					<text x={420} y={960} fontFamily="Rubik" fontWeight={800} fontSize={50} fill={INK} stroke="none">
+						гладкий
+					</text>
+					<text x={420} y={1020} fontFamily="Rubik" fontWeight={800} fontSize={44} fill={RED} stroke="none">
+						нерв повреждён
+					</text>
+					<Cross x={800} y={980} r={34} k={kk(f, 40, 48)} />
+				</g>
+			) : null}
 		</g>
 	)},
-	{t: 35.2, C: ({g}) => <Hero t={g} pose={{hand: [130, -190], handB: [-130, -190]}} face={{mouth: 'flat', brows: 'up', look: [0, -0.3]}} />},
+	{t: 35.2, C: ({f, g}) => (
+		<g>
+			<Hero t={g} pose={{hand: [130, -190], handB: [-130, -190]}} face={{eyes: 'side', mouth: 'wavy', brows: 'one', look: [0, -0.3]}} />
+			<Txt x={540} y={300} text="зачем?" c={RED} s={1.4} k={pop(f, 4)} />
+		</g>
+	)},
 	{t: 36.84, C: ({f}) => (
 		<g transform={`translate(${-600 * (1 - Math.min(1, pop(f)))},0)`}>
 			<Car x={540} y={820} s={1.3} />
@@ -328,57 +475,53 @@ const BEATS: Beat[] = [
 	)},
 	{t: 38.52, C: ({f}) => (
 		<g>
-			<Tread x={540} y={760} f={f} s={1.1} />
+			<Tread x={540} y={720} f={f} s={1.0} />
+			<Txt x={540} y={1180} text="протектор" c={RED} k={pop(f, 6)} />
 		</g>
 	)},
-	{t: 41.42, C: ({f}) => (
+	{t: 41.42, C: ({f, g}) => (
 		<g>
-			<g transform="translate(300,760) scale(0.6)">
+			<g transform="translate(270,700) scale(0.55)">
 				<Tread x={0} y={0} f={f} />
 			</g>
-			<Label x={540} y={800} text="=" />
-			<Finger x={780} y={840} s={0.9} wr={1} />
+			<Label x={520} y={740} text="=" />
+			<Finger x={760} y={780} s={0.85} wr={1} />
+			<Hero x={540} y={1300} s={0.5} t={g} pose={{hand: [40, -470], handB: [-70, -150]}} face={{eyes: 'closed', mouth: 'smirk', brows: 'up'}} />
 		</g>
 	)},
 	{t: 43.16, C: ({f, g}) => (
 		<g>
 			<Label x={540} y={430} text="2013" k={pop(f)} c={RED} />
-			<Doodle x={540} y={1220} s={1.05} look="tuft" t={g} pose={{hand: [140, -300], handB: [-70, -150]}} face={{mouth: 'smile', brows: 'up'}} />
+			<Doodle x={430} y={1220} s={1.0} look="tuft" t={g} pose={{hand: [150, -300], handB: [-70, -150]}} face={{mouth: 'smile', brows: 'up', look: [0.8, 0]}} />
+			<Stopwatch x={740} y={830} f={f} s={1.1} />
+			<Txt x={540} y={560} text="эксперимент" k={pop(f, 8)} />
 		</g>
 	)},
-	{t: 45.94, C: ({f}) => {
-		const n = Math.min(8, Math.floor(f / 6));
-		const m = Math.min(8, Math.floor(f / 9));
-		return (
-			<g>
-				<text x={540} y={380} textAnchor="middle" fontFamily="Rubik" fontWeight={900} fontSize={60} fill={INK}>
-					морщинистые
-				</text>
-				<Bowl x={300} y={560} n={8 - n} wet />
-				<Arrow x0={450} y0={540} x1={620} y1={540} k={1} />
-				<Bowl x={780} y={560} n={n} wet />
-				<text x={540} y={860} textAnchor="middle" fontFamily="Rubik" fontWeight={900} fontSize={60} fill={INK}>
-					гладкие
-				</text>
-				<Bowl x={300} y={1040} n={8 - m} wet />
-				<Arrow x0={450} y0={1020} x1={620} y1={1020} k={1} />
-				<Bowl x={780} y={1040} n={m} wet />
-				{n >= 8 ? <Check x={980} y={520} /> : null}
-			</g>
-		);
-	}},
+	{t: 45.94, C: ({f}) => (
+		<g>
+			<Txt x={540} y={330} text="морщинистые пальцы" s={0.9} />
+			<Bowl x={250} y={620} n={6} wet />
+			<Bowl x={830} y={620} n={Math.min(8, Math.floor(f / 14))} wet />
+			<Carry x0={250} x1={830} y={560} f={f} p={14} wr />
+			<Txt x={540} y={790} text="гладкие пальцы" s={0.9} />
+			<Bowl x={250} y={1080} n={6} wet />
+			<Bowl x={830} y={1080} n={Math.min(8, Math.floor(f / 24))} wet />
+			<Carry x0={250} x1={830} y={1020} f={f} p={24} />
+			{f > 60 ? <Trophy x={540} y={600} k={pop(f, 60)} /> : null}
+			{f > 60 ? <Txt x={540} y={720} text="быстрее!" c="#2fae4f" k={pop(f, 62)} /> : null}
+		</g>
+	)},
 	{t: 49.88, C: ({f}) => {
 		const n = Math.min(8, Math.floor(f / 7));
 		return (
 			<g>
-				<text x={540} y={380} textAnchor="middle" fontFamily="Rubik" fontWeight={900} fontSize={60} fill={INK}>
-					сухие шарики
-				</text>
+				<Txt x={540} y={360} text="сухие шарики" />
 				<Bowl x={300} y={620} n={8 - n} />
 				<Bowl x={780} y={620} n={n} />
 				<Bowl x={300} y={1000} n={8 - n} />
 				<Bowl x={780} y={1000} n={n} />
-				<Label x={540} y={1260} text="=" s={1.5} k={pop(f, 30)} rot={0} />
+				<Label x={540} y={1250} text="=" s={1.5} k={pop(f, 30)} rot={0} />
+				<Txt x={540} y={1340} text="без разницы" k={pop(f, 34)} />
 			</g>
 		);
 	}},
@@ -387,15 +530,14 @@ const BEATS: Beat[] = [
 			{Array.from({length: 14}).map((_, i) => (
 				<path key={i} d={`M${100 + ((i * 137) % 880)},${200 + ((g * 14 + i * 90) % 700)} l-14,40`} {...SW} stroke={BLUE} strokeWidth={8} />
 			))}
-			<g transform={`scale(${0.9 + 0.1 * pop(f)}) translate(${540 * (1 - 1)},0)`}>
-				<Hand x={540} y={880} s={1.5} wr />
-			</g>
-			<Label x={540} y={1240} text="протектор" k={pop(f, 20)} c={RED} />
+			<Hand x={420} y={860} s={1.3} wr />
+			<Txt x={420} y={1200} text="протектор" c={RED} k={pop(f, 20)} />
+			<Hero x={860} y={1250} s={0.55} t={g} pose={{hand: [60, -470], handB: [-70, -150]}} face={{eyes: 'star', mouth: 'grin'}} facing={-1} />
 		</g>
 	)},
 	{t: 55.66, C: ({g}) => (
 		<g>
-			<Hero t={g} pose={{hand: [110, -480 + Math.sin(g / 3) * 30], handB: [-70, -150]}} face={{mouth: 'grin', brows: 'up'}} />
+			<Hero t={g} pose={{hand: [110, -480 + Math.sin(g / 3) * 30], handB: [-70, -150]}} face={{eyes: 'happy', mouth: 'grin'}} />
 			<Arrow x0={900} y0={1100} x1={900} y1={700} k={kk(g % 40, 0, 20)} />
 		</g>
 	)},
