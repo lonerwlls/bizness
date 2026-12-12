@@ -1,0 +1,80 @@
+{
+ "title": "The Man Who Sold the Eiffel Tower",
+ "duration_target_s": 20,
+ "voices": {
+  "narrator": {
+   "id": "JBFqnCBsd6RMkjVDRZzb",
+   "name": "George - warm British storyteller (premade)"
+  }
+ },
+ "lines": [
+  {
+   "id": "n1",
+   "who": "narrator",
+   "text": "In Paris, there is a tower made of seven thousand tons of iron.",
+   "gap_after": 0.25,
+   "tempo": 1.12
+  },
+  {
+   "id": "n2",
+   "who": "narrator",
+   "text": "Millions of people visit it.",
+   "gap_after": 0.2,
+   "tempo": 1.1
+  },
+  {
+   "id": "n3",
+   "who": "narrator",
+   "text": "Only one man ever sold it.",
+   "gap_after": 0.4,
+   "tempo": 1.1
+  },
+  {
+   "id": "n4",
+   "who": "narrator",
+   "text": "His name was Victor Lustig.",
+   "gap_after": 0.3,
+   "tempo": 1.06
+  },
+  {
+   "id": "n5",
+   "who": "narrator",
+   "text": "He did not own the tower.",
+   "gap_after": 0.2,
+   "tempo": 1.12
+  },
+  {
+   "id": "n6",
+   "who": "narrator",
+   "text": "He just had very good stationery.",
+   "gap_after": 0.8,
+   "tempo": 1.08
+  },
+  {
+   "id": "n7",
+   "who": "narrator",
+   "text": "So how does a man sell a tower?",
+   "gap_after": 0.3,
+   "tempo": 1.12
+  },
+  {
+   "id": "n8",
+   "who": "narrator",
+   "text": "To answer that, we have to leave Paris.",
+   "gap_after": 0.0,
+   "tempo": 1.1
+  },
+  {
+   "id": "tail",
+   "who": "card",
+   "text": "",
+   "hold": 1.0
+  }
+ ],
+ "facts": [
+  "Victor Lustig (1890-1947), born in Hostinne, Bohemia (Austria-Hungary).",
+  "In 1925 in Paris he posed as a government official (deputy director-general of the Ministry of Posts and Telegraphs), used forged government stationery, invited scrap-metal dealers to the Hotel de Crillon, and 'sold' the Eiffel Tower for scrap to Andre Poisson. He later attempted a second sale.",
+  "The Eiffel Tower's iron structure weighs about 7,300 tonnes; it receives millions of visitors per year.",
+  "The tower was owned by the City of Paris (concession), not by any private individual."
+ ]
+}

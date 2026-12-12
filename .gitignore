@@ -6,3 +6,5 @@ out/
 .claude/skills/cartoon-3d-short/references/frames/
 .claude/skills/cartoon-3d-short/references/sheets/
 __pycache__/
+# кадры чужого канала (Rover Explains) — только для изучения, в репозиторий не кладём
+kits/rover/references/

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="gl" width="1920" height="1080"></canvas>
+<script type="module">
+import { drawPerson, drawLustig } from './b_char.js';
+const ctx = document.getElementById('gl').getContext('2d');
+const q = new URLSearchParams(location.search), mode = q.get('m') || 'crowd', lf = +(q.get('lf') || 0);
+ctx.fillStyle = '#CDBFA6'; ctx.fillRect(0, 0, 1920, 1080); ctx.fillStyle = '#9AB7D5'; ctx.fillRect(0, 0, 1920, 380);
+if (mode === 'crowd') {
+  const moods = ['neutral', 'happy', 'surprised', 'awe', 'smug', 'neutral'];
+  const arms = ['down', 'down', 'point', 'camera', 'wave', 'down', 'down'];
+  const facings = ['front', 'front', 'left', 'right', 'front', 'back', 'front'];
+  for (let i = 0; i < 9; i++) drawPerson(ctx, 110 + i * 212, 470, 190, { seed: i + 1, lf, mood: moods[i % 6], arm: arms[i % 7], facing: facings[i % 7], child: i === 4 ? true : undefined });
+  for (let i = 0; i < 8; i++) drawPerson(ctx, 140 + i * 235, 1040, 300 * (i === 3 ? 0.7 : 1), { seed: i + 20, lf, mood: moods[(i + 2) % 6], arm: arms[(i + 3) % 7], facing: facings[(i + 1) % 7], child: i === 3, walk: i === 6 ? lf / 14 : undefined });
+} else if (mode === 'lustig') {
+  drawLustig(ctx, 260, 1000, 560, { lf, arm: 'tip', facing: 'right' });
+  drawLustig(ctx, 640, 1000, 560, { lf, arm: 'chin', hat: 'none', gaze: { x: 0.3, y: -0.8 }, mood: 'neutral' });
+  drawLustig(ctx, 1000, 1000, 560, { lf, arm: 'hold', mood: 'happy', hat: 'none' });
+  drawLustig(ctx, 1500, 2300, 2000, { lf, arm: 'down', hat: 'none' });
+}
+window.done = true;
+</script></body></html>
