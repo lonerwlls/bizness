@@ -103,3 +103,40 @@ export function studyWall(c) {
 }
 
 export { W, H, FPS };
+
+// ---- ambient life ----
+import { flatCloud } from './props.js';
+// slow drifting clouds (screen-wide, wraps). y0..y1 band
+export function driftClouds(ctx, lf, { seed = 3, n = 4, y0 = 90, y1 = 300, speed = 14, col = '#FFFFFF', s0 = 0.6, s1 = 1.2 } = {}) {
+  const r = mulberry32(seed), t = lf / FPS;
+  for (let i = 0; i < n; i++) { const x0 = r() * (W + 600), y = y0 + r() * (y1 - y0), s = s0 + r() * (s1 - s0), sp = speed * (0.6 + r() * 0.8);
+    const x = ((x0 + sp * t) % (W + 600)) - 300; flatCloud(ctx, x, y, s, col); }
+}
+// a few birds flapping across (24 fps wings on 2s)
+export function birds(ctx, lf, { seed = 5, n = 3, y = 220, speed = 90, col = '#3A3A48', dir = 1 } = {}) {
+  const r = mulberry32(seed), t = lf / FPS, flap = Math.floor(lf / 3) % 2;
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let i = 0; i < n; i++) { const x0 = r() * W, yy = y + r() * 80 + Math.sin(t * 2 + i) * 6, s = 0.7 + r() * 0.5;
+    let x = ((x0 + dir * speed * t) % (W + 200) + W + 200) % (W + 200) - 100;
+    ctx.beginPath(); ctx.moveTo(x - 16 * s, yy - (flap ? 8 : -4) * s); ctx.quadraticCurveTo(x - 6 * s, yy - 2 * s, x, yy); ctx.quadraticCurveTo(x + 6 * s, yy - 2 * s, x + 16 * s, yy - (flap ? 8 : -4) * s); ctx.stroke(); }
+  ctx.restore();
+}
+// Canadian flag on a pole, waving. origin = pole base
+export function canadaFlag(ctx, x, y, h, lf) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = '#C9CDD4'; ctx.fillRect(-5, -h, 10, h); circle(ctx, 0, -h, 9, '#E8C25A');
+  const fw = h * 0.42, fh = fw * 0.5, N = 24, t = lf / FPS;
+  for (let i = 0; i < N; i++) {
+    const u = i / N, x0 = 5 + u * fw, wv = Math.sin(u * 6 - t * 6) * 10 * u, wv2 = Math.sin((u + 1 / N) * 6 - t * 6) * 10 * (u + 1 / N);
+    const col = u < 0.25 || u >= 0.75 ? '#D52B1E' : '#F7F4EE';
+    const shadeK = 0.92 + 0.08 * Math.cos(u * 6 - t * 6);
+    ctx.fillStyle = shade(col, shadeK - 1);
+    ctx.beginPath(); ctx.moveTo(x0, -h + 6 + wv); ctx.lineTo(x0 + fw / N + 1, -h + 6 + wv2); ctx.lineTo(x0 + fw / N + 1, -h + 6 + fh + wv2); ctx.lineTo(x0, -h + 6 + fh + wv); ctx.closePath(); ctx.fill();
+  }
+  // maple leaf (simplified) in the middle band
+  const cx = 5 + fw * 0.5, cy = -h + 6 + fh * 0.5 + Math.sin(0.5 * 6 - t * 6) * 5, k = fh * 0.017;
+  ctx.fillStyle = '#D52B1E'; ctx.beginPath();
+  const L = [[0, -20], [4, -12], [9, -14], [7, -4], [15, -8], [13, -2], [18, 0], [10, 6], [11, 10], [2, 8], [2, 18], [-2, 18], [-2, 8], [-11, 10], [-10, 6], [-18, 0], [-13, -2], [-15, -8], [-7, -4], [-9, -14], [-4, -12]];
+  L.forEach(([a, b], i) => (i ? ctx.lineTo(cx + a * k, cy + b * k) : ctx.moveTo(cx + a * k, cy + b * k))); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}

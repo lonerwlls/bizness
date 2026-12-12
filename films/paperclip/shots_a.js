@@ -3,7 +3,7 @@ import { W, H, FPS, framePlate, drawFramePlate, plate, circle, ellipse, poly, rr
 import { drawPerson, drawHand } from '../../kits/rover/engine/engine/b_char.js';
 import { glint, glintField } from '../../kits/rover/engine/engine/c_docs.js';
 import { drawGlobe, spaceSky, spaceNebula, spaceProps, PLACES } from './globe.js';
-import { cam, KYLE, drawKyle, inHand, blinkAt, pop, puff, callout, mapPin, apartment, studyWall } from './common.js';
+import { cam, KYLE, drawKyle, inHand, blinkAt, pop, puff, callout, mapPin, apartment, studyWall, driftClouds, birds, canadaFlag } from './common.js';
 import { paperclip, farmhouse, prairieSky, flatCloud, fields, treeBlob, woodTop, wallet, calendar, laptop, fishPen, RED, skyline } from './props.js';
 
 const U = (lf, S) => lf / Math.max(1, S.dur - 1);
@@ -41,7 +41,9 @@ const s02_house = {
   draw(ctx, lf, S) {
     const u = U(lf, S);
     ctx.save(); cam(ctx, 1.02 + 0.02 * u, 30 - 40 * u, 0, 0.6); drawFramePlate(ctx, framePlate('p_prairie', prairiePlate)); ctx.restore();
+    ctx.save(); cam(ctx, 1.01 + 0.02 * u, 30 - 40 * u, 0, 0.6); driftClouds(ctx, lf, { seed: 2, n: 3, y0: 60, y1: 230, speed: 22 }); birds(ctx, lf, { seed: 2, y: 260 }); ctx.restore();
     ctx.save(); cam(ctx, 1.0 + 0.05 * u, 30 - 60 * u, 0);
+    canadaFlag(ctx, 1500, 900, 520, lf);
     farmhouse(ctx, 960, 900, 760);
     // little fence
     ctx.fillStyle = '#F2EDE6'; for (let x = 200; x < 1760; x += 60) { if (x > 640 && x < 1280) continue; ctx.fillRect(x, 870, 12, 70); } ctx.fillRect(200, 890, 440, 10); ctx.fillRect(1280, 890, 480, 10);
@@ -178,26 +180,23 @@ const s10_flat = {
     drawFramePlate(ctx, framePlate('p_flat_day', (c) => apartment(c)));
     // mattress on the floor
     contactShadow(ctx, 1500, 880, 330, 30, 0.25); rrect(ctx, 1180, 800, 640, 80, 18, '#E8E0D0'); rrect(ctx, 1200, 770, 170, 50, 16, '#F7F2EA'); rrect(ctx, 1380, 790, 420, 40, 10, '#6E8FCB');
-    drawKyle(ctx, 820, 900, 560, { lf, mood: sad ? 'sad' : 'neutral', gaze: sad ? { x: 0, y: 0.4 } : { x: 0.3, y: 0 }, arm: sad ? 'down' : 'down', blink: blinkAt(lf, [20]), shadow: true, headTilt: sad ? 0.05 : 0 });
+    const wu = Math.min(1, lf / 28), walking = lf < 28;
+    drawKyle(ctx, 820 - 380 * (1 - wu), 900, 560, { lf, facing: walking ? 'right' : 'front', walk: walking ? (lf / 12) % 1 : null, mood: sad ? 'sad' : 'neutral', gaze: sad ? { x: 0, y: 0.4 } : { x: 0.3, y: 0 }, arm: sad ? 'down' : 'down', blink: blinkAt(lf, [20]), shadow: true, headTilt: sad ? 0.05 : 0 });
     ctx.restore();
   },
 };
 
-// ---------------- s11: the hand with the paperclip ----------------
+// ---------------- s11: Kyle shows his red paperclip (medium close-up) ----------------
 const s11_hand = {
   vignette: 'standard',
   draw(ctx, lf, S) {
-    const u = U(lf, S), k = 1 + 0.04 * u;
-    ctx.save(); cam(ctx, 1.08, 0, 0, 1); drawFramePlate(ctx, framePlate('p_flat_day_blur2', (c) => apartment(c), { blur: 6 })); ctx.restore();
-    ctx.save(); cam(ctx, k, 0, 0);
-    // forearm (sleeve) from bottom right + hand pinching the clip
-    ctx.fillStyle = '#3E6E96'; ctx.beginPath(); ctx.moveTo(1460, 1200); ctx.lineTo(1220, 740); ctx.lineTo(1380, 670); ctx.lineTo(1760, 1200); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#E8E0D0'; ctx.beginPath(); ctx.moveTo(1210, 750); ctx.lineTo(1385, 670); ctx.lineTo(1410, 720); ctx.lineTo(1235, 795); ctx.closePath(); ctx.fill();
-    paperclip(ctx, 1010, 430, 430, -0.5);
-    drawHand(ctx, 1240, 690, 420, -2.3, '#E6BA96', { side: 1, kind: 'hold', px: 1 });
+    const u = U(lf, S);
+    ctx.save(); cam(ctx, 1.06 + 0.02 * u, 0, 0, 0.6); drawFramePlate(ctx, framePlate('p_flat_day_blur2', (c) => apartment(c), { blur: 5 })); ctx.restore();
+    ctx.save(); cam(ctx, 1.0 + 0.04 * u, -10 * u, 0);
+    drawKyle(ctx, 880, 1500, 1500, { lf, mood: 'happy', armR: 'hold', gaze: { x: 0.45, y: 0.5 }, headTilt: -0.04, blink: blinkAt(lf, [36]), prop: inHand((c) => paperclip(c, 50, -80, 210, 0.35)) });
     ctx.restore();
     const d = lf - (S.cue.clip ?? 29);
-    if (d >= 0 && d < 12) glint(ctx, 900, 260, 56 * Math.sin(Math.PI * d / 12), 1);
+    if (d >= 0 && d < 12) glint(ctx, 1130, 400, 50 * Math.sin(Math.PI * d / 12), 1);
   },
 };
 
@@ -230,6 +229,7 @@ const s12_laptop = {
     laptop(ctx, 960, 900, 1100, (c, w, h) => screenPage(c, w, h, st));
     mugSmall(ctx, 1620, 880);
     ctx.restore();
+    ctx.save(); cam(ctx, 1.0 + 0.08 * u, -40 * u, 0, 1.25); drawKyle(ctx, 250, 1700, 1500, { lf, facing: 'back' }); ctx.restore();
   },
 };
 function mugSmall(ctx, x, y) { contactShadow(ctx, x, y, 70, 10, 0.25); rrect(ctx, x - 55, y - 120, 110, 120, 14, '#E23A2E'); ctx.strokeStyle = '#E23A2E'; ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(x + 58, y - 62, 28, -1.2, 1.2); ctx.stroke(); ellipse(ctx, x, y - 120, 55, 10, '#5A3424'); }
@@ -249,7 +249,7 @@ const s13_women = {
   vignette: 'bright',
   draw(ctx, lf, S) {
     const u = U(lf, S), gave = S.cue.gave ?? 22, has = lf >= gave + 8;
-    ctx.save(); cam(ctx, 1.0 + 0.04 * u, -20 * u, 0); drawFramePlate(ctx, framePlate('p_street', streetPlate));
+    ctx.save(); cam(ctx, 1.0 + 0.04 * u, -20 * u, 0); drawFramePlate(ctx, framePlate('p_street', streetPlate)); driftClouds(ctx, lf, { seed: 13, n: 3, y0: 40, y1: 200, speed: 18 }); birds(ctx, lf, { seed: 13, y: 120 });
     const pen = (c) => fishPen(c, 20, -10, 150, -0.2);
     drawKyle(ctx, 620, 960, 600, { lf, mood: has ? 'happy' : 'neutral', facing: 'right', gaze: { x: 0.5, y: 0 }, armR: has ? 'hold' : 'down', shadow: true, prop: has ? inHand(pen) : null });
     drawPerson(ctx, 1180, 960, 560, { seed: 41, lf, hairStyle: 'long', hair: '#C9A15A', outfit: 'dress', top: '#9A5A6E', facing: 'left', gaze: { x: -0.5, y: 0 }, mood: 'happy', armL: !has ? 'hold' : 'down', shadow: true, prop: !has ? inHand(pen, -1) : null });

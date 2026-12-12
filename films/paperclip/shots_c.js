@@ -3,7 +3,7 @@ import { W, H, FPS, framePlate, drawFramePlate, circle, ellipse, poly, rrect, sh
 import { drawPerson } from '../../kits/rover/engine/engine/b_char.js';
 import { glint, glintField, redEllipse, inkLines, goldBorder } from '../../kits/rover/engine/engine/c_docs.js';
 import { drawGlobe, spaceSky, spaceNebula, spaceProps, PLACES } from './globe.js';
-import { cam, drawKyle, inHand, blinkAt, puff, callout, mapPin, travelArc, studyWall } from './common.js';
+import { cam, drawKyle, inHand, blinkAt, puff, callout, mapPin, travelArc, studyWall, driftClouds, birds } from './common.js';
 import { paperclip, farmhouse, prairieSky, flatCloud, fields, treeBlob, fishPen, faceKnob, campStove, generator, keg, neonSign, snowmobile, cubeVan, paperSheet, houseKey, snowGlobe, clapper, backstagePass, stampBox, townSign, calendar, RED } from './props.js';
 
 const U = (lf, S) => lf / Math.max(1, S.dur - 1);
@@ -31,7 +31,7 @@ const s25_crowd = {
   vignette: 'bright',
   draw(ctx, lf, S) {
     const u = U(lf, S), bad = S.cue.bad ?? 32;
-    ctx.save(); cam(ctx, 1.0 + 0.04 * u, -20 * u, 0); drawFramePlate(ctx, framePlate('c_town', townPlate));
+    ctx.save(); cam(ctx, 1.0 + 0.04 * u, -20 * u, 0); drawFramePlate(ctx, framePlate('c_town', townPlate)); driftClouds(ctx, lf, { seed: 25, n: 3, y0: 40, y1: 220 }); birds(ctx, lf, { seed: 25, y: 150 });
     drawKyle(ctx, 480, 940, 580, { lf, facing: 'right', mood: 'happy', armR: 'hold', gaze: { x: 0.5, y: 0 }, shadow: true, prop: inHand((c) => snowGlobe(c, 30, 30, 140, lf)) });
     for (const p of FOLK) {
       const d = lf - bad - (p.seed % 3) * 2, shake = d >= 0 && d < 18 ? (Math.floor(d / 4) % 2 ? 0.07 : -0.07) : 0;
@@ -108,7 +108,7 @@ const s29_town = {
   vignette: 'bright',
   draw(ctx, lf, S) {
     const u = U(lf, S), want = S.cue.wanted ?? 50;
-    ctx.save(); cam(ctx, 1.0 + 0.05 * u, 20 * u, 0); drawFramePlate(ctx, framePlate('c_town', townPlate));
+    ctx.save(); cam(ctx, 1.0 + 0.05 * u, 20 * u, 0); drawFramePlate(ctx, framePlate('c_town', townPlate)); driftClouds(ctx, lf, { seed: 29, n: 3, y0: 40, y1: 220 }); birds(ctx, lf, { seed: 29, y: 140, dir: -1 });
     townSign(ctx, 360, 900, 420, 'КИПЛИНГ', 'САСКАЧЕВАН, КАНАДА');
     const folk = [{ seed: 21, x: 820, h: 520, hairStyle: 'short', outfit: 'suit', top: '#3B3F4A', tie: '#7A2230', hat: 'none' }, { seed: 22, x: 1030, h: 500, hairStyle: 'long', outfit: 'dress', top: '#3E7A4E' }, { seed: 23, x: 1230, h: 350, child: true, hairStyle: 'curly', outfit: 'tunic', top: '#C24A3A' }, { seed: 24, x: 1420, h: 530, hairStyle: 'bald', beard: true, outfit: 'jacket', top: '#B86A3A' }, { seed: 25, x: 1640, h: 510, hairStyle: 'bob', outfit: 'shirt', top: '#4E7E86' }];
     for (const p of folk) {
@@ -125,6 +125,7 @@ const s30_house = {
   draw(ctx, lf, S) {
     const u = U(lf, S), hs = S.cue.house ?? 32;
     ctx.save(); cam(ctx, 1.0 + 0.05 * u, 0, 0, 0.6); drawFramePlate(ctx, framePlate('c_prairie', (c) => { prairieSky(c); flatCloud(c, 300, 180, 1.1); flatCloud(c, 1600, 140, 1.3); fields(c, 760); })); ctx.restore();
+    ctx.save(); cam(ctx, 1.0 + 0.05 * u, 0, 0, 0.6); driftClouds(ctx, lf, { seed: 30, n: 3, y0: 60, y1: 240 }); birds(ctx, lf, { seed: 30, y: 200 }); ctx.restore();
     ctx.save(); cam(ctx, 1.0 + 0.05 * u, 0, 0);
     farmhouse(ctx, 1240, 860, 640);
     const k = popOvershootScale(lf - hs, 1.25), has = lf >= hs;
@@ -207,7 +208,7 @@ const s34_end = {
     if (lf >= 26) travelArc(ctx, [a[0], a[1]], [b[0], b[1]], p, { lift: 0.35, dot: 5, gap: 18 });
     if (p >= 1) { mapPin(ctx, b[0], b[1], 1.3, lf - 56); }
     ctx.restore();
-    if (lf >= 60) { const s = 1.0 + 0.04 * u; callout(ctx, 'киплинг', (b[0] - 960) * s + 960 - 330, (b[1] - 540) * s + 540 - 10, null, { xh: 46 }); }
+    if (lf >= 60) { const s = 1.0 + 0.04 * u; callout(ctx, 'киплинг', (b[0] - 960) * s + 960 - 400, (b[1] - 540) * s + 540 - 10, null, { xh: 46 }); }
     if (lf < 24) {
       const src = framePlate('c_pull34', (c) => { duskPlate(c); farmhouse(c, 1150, 880, 760, { dusk: true, lit: true }); drawKyle(c, 640, 980, 600, { lf: 0, light: 'warm', mood: 'smug', armL: 'hips', armR: 'hips', shadow: true }); });
       const k = dollyScale(lf, 1);
@@ -215,7 +216,7 @@ const s34_end = {
       ctx.translate(lerp(960, 820, clamp01(lf / 18)), lerp(540, 520, clamp01(lf / 18))); ctx.scale(k, k); ctx.translate(-960, -540); ctx.drawImage(src, -64, -64); ctx.restore();
     }
     // fade to black at the very end
-    const fe = S.dur - lf; if (fe < 14) { ctx.fillStyle = `rgba(0,0,0,${(1 - fe / 14).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+    const fe = S.dur - lf; if (fe < 14) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(0,0,0,${(1 - fe / 14).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
   },
 };
 

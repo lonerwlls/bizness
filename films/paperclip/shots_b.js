@@ -3,14 +3,14 @@ import { W, H, FPS, framePlate, drawFramePlate, circle, ellipse, poly, rrect, sh
 import { drawPerson } from '../../kits/rover/engine/engine/b_char.js';
 import { glint, rosette, goldBorder, inkLines } from '../../kits/rover/engine/engine/c_docs.js';
 import { drawGlobe, spaceSky, spaceNebula, spaceProps, PLACES } from './globe.js';
-import { cam, drawKyle, inHand, blinkAt, pop, puff, callout, mapPin, travelArc, studyWall } from './common.js';
+import { cam, drawKyle, inHand, blinkAt, pop, puff, callout, mapPin, travelArc, studyWall, driftClouds, birds } from './common.js';
 import { paperclip, fishPen, faceKnob, campStove, generator, keg, neonSign, snowmobile, cubeVan, paperSheet, houseKey, snowGlobe, backstagePass, guitar, stampBox, prairieSky, flatCloud, treeBlob, woodTop, skyline, RED } from './props.js';
 
 const U = (lf, S) => lf / Math.max(1, S.dur - 1);
 const scaled = (k, fn) => (c) => { c.save(); c.scale(k, k); fn(c); c.restore(); };
 
 // generic trade shot: Kyle holds the old item; at `swap` a puff and the new item pops (held or on the ground)
-function trade({ plate, vignette = 'standard', kx = 760, fy = 930, kh = 600, oldHeld, newHeld, ground, moodAfter = 'happy', light = 'day', extraBack, extraFront, z1 = 0.05, pan = -30, facing = 'front' }) {
+function trade({ plate, vignette = 'standard', kx: kx0 = 760, fy = 930, kh = 600, oldHeld, newHeld, ground, moodAfter = 'happy', light = 'day', extraBack, extraFront, z1 = 0.05, pan = -30, facing = 'front', sky = null, walkFrom = -1 }) {
   return {
     vignette,
     draw(ctx, lf, S) {
@@ -19,13 +19,16 @@ function trade({ plate, vignette = 'standard', kx = 760, fy = 930, kh = 600, old
       ctx.save(); cam(ctx, 1.0 + z1 * u, pan * u + sh.dx, sh.dy);
       drawFramePlate(ctx, framePlate('t_' + S.id, plate));
       extraBack && extraBack(ctx, lf, S);
+      const WALK = 20, wu = Math.min(1, lf / WALK), walking = lf < WALK;
+      const kx = kx0 + walkFrom * 360 * (1 - wu);
+      sky && sky(ctx, lf);
       const k = popOvershootScale(lf - sw, 1.25);
       let held = null;
       if (!after && oldHeld) held = oldHeld; else if (after && newHeld) held = scaled(k, newHeld);
       const hx0 = kx + kh * 0.12, hy0 = fy - kh * 0.45;
       puff(ctx, ground && !newHeld ? ground.px ?? hx0 + 300 : hx0, ground && !newHeld ? ground.py ?? hy0 : hy0, 70, lf - sw);
       if (ground && after) ground(ctx, lf, k);
-      drawKyle(ctx, kx, fy, kh, { lf, light, facing, mood: after ? moodAfter : 'neutral', armR: held ? 'hold' : 'down', gaze: held ? { x: 0.4, y: 0.45 } : (ground ? { x: 0.5, y: 0.2 } : { x: 0, y: 0 }), blink: blinkAt(lf, [Math.max(20, S.dur - 16)]), shadow: true, prop: held ? inHand(held) : null });
+      drawKyle(ctx, kx, fy, kh, { lf, light, facing: walking ? (walkFrom < 0 ? 'right' : 'left') : facing, walk: walking ? (lf / 12) % 1 : null, mood: after ? moodAfter : 'neutral', armR: held ? 'hold' : 'down', gaze: held ? { x: 0.4, y: 0.45 } : (ground ? { x: 0.5, y: 0.2 } : { x: 0, y: 0 }), blink: blinkAt(lf, [Math.max(20, S.dur - 16)]), shadow: true, prop: held ? inHand(held) : null });
       extraFront && extraFront(ctx, lf, S);
       ctx.restore();
     },
@@ -129,7 +132,7 @@ function spots(ctx, lf) {
 
 // ---------- shots ----------
 const s14_knob = trade({ plate: doorPlate, vignette: 'standard', kx: 760, oldHeld: (c) => fishPen(c, 20, -10, 150, -0.2), newHeld: (c) => faceKnob(c, 60, 20, 100) });
-const s15_stove = trade({ plate: campPlate, vignette: 'standard', light: 'warm', kx: 700, oldHeld: (c) => faceKnob(c, 60, 20, 100),
+const s15_stove = trade({ plate: campPlate, vignette: 'standard', light: 'warm', kx: 700, walkFrom: 1, oldHeld: (c) => faceKnob(c, 60, 20, 100),
   ground: Object.assign((ctx, lf, k) => { ctx.save(); ctx.translate(1080, 930); ctx.scale(k, k); campStove(ctx, 0, 0, 230, lf); ctx.restore(); }, { px: 1080, py: 840 }),
   extraFront: (ctx, lf) => { const r = mulberry32(3); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(1080, 830, 0, 1080, 830, 260); g.addColorStop(0, 'rgba(120,180,255,0.18)'); g.addColorStop(1, 'rgba(120,180,255,0)'); ctx.fillStyle = g; ctx.fillRect(800, 560, 560, 560); ctx.restore(); } });
 const s16_gen = trade({ plate: garagePlate, vignette: 'standard', kx: 640, oldHeld: (c) => campStove(c, 0, 20, 150, 0, { flame: false }),
@@ -151,7 +154,7 @@ const s17_keg = {
     ctx.restore();
   },
 };
-const s18_snow = trade({ plate: snowPlate, vignette: 'bright', kx: 560, oldHeld: null, moodAfter: 'awe',
+const s18_snow = trade({ plate: snowPlate, vignette: 'bright', kx: 560, oldHeld: null, moodAfter: 'awe', sky: (ctx, lf) => { driftClouds(ctx, lf, { seed: 18, n: 3, y0: 100, y1: 260, col: '#F4F8FC' }); birds(ctx, lf, { seed: 18, y: 200 }); },
   ground: Object.assign((ctx, lf, k) => { const d = clamp01((lf - 18) / 10); ctx.save(); ctx.translate(1180 + (1 - easeOutCubic(d)) * 500, 960); ctx.scale(k, k); snowmobile(ctx, 0, 0, 640); ctx.restore(); }, { px: 1180, py: 800 }) });
 // s19 — "a trip": globe with an arc Montreal -> Yahk (BC) and a little plane
 const G19 = { cx: 960, cy: 640, R: 470, lon0: -95, lat0: 42 };
@@ -174,7 +177,7 @@ const s19_trip = {
     ctx.restore();
   },
 };
-const s20_van = trade({ plate: roadPlate, vignette: 'bright', kx: 540, fy: 940, oldHeld: null,
+const s20_van = trade({ plate: roadPlate, vignette: 'bright', kx: 540, fy: 940, oldHeld: null, sky: (ctx, lf) => { driftClouds(ctx, lf, { seed: 20, n: 3, y0: 80, y1: 240 }); birds(ctx, lf, { seed: 21, y: 180, dir: -1 }); },
   ground: Object.assign((ctx, lf, k) => { const d = clamp01((lf - 18) / 14); ctx.save(); ctx.translate(1250 - (1 - easeOutCubic(d)) * 1600, 990); cubeVan(ctx, 0, 0, 760, lf * (1 - d)); ctx.restore(); }, { px: 1250, py: 800 }) });
 // s21 — recording contract document
 const s21_contract = {
@@ -206,7 +209,7 @@ const s21_contract = {
     ctx.restore();
   },
 };
-const s22_rent = trade({ plate: desertPlate, vignette: 'bright', kx: 700, fy: 960, light: 'warm', moodAfter: 'happy',
+const s22_rent = trade({ plate: desertPlate, vignette: 'bright', kx: 700, fy: 960, light: 'warm', moodAfter: 'happy', walkFrom: 1, sky: (ctx, lf) => birds(ctx, lf, { seed: 22, y: 160, col: '#6E3A3A' }),
   oldHeld: (c) => { c.save(); c.translate(60, 70); c.rotate(-0.15); paperSheet(c, -50, -140, 100, 130); c.fillStyle = '#3A3440'; c.font = '900 14px Montserrat'; c.textAlign = 'center'; c.fillText('КОНТРАКТ', 0, -110); c.restore(); },
   newHeld: (c) => houseKey(c, 30, 20, 170, -0.2),
   extraFront: (ctx, lf, S) => { const ph = S.cue.phoenix ?? 66; if (lf >= ph) { callout(ctx, 'феникс', 1320, 300, { x: 1420, y: 440 }, { xh: 56, color: '#FFFFFF' }); } } });
