@@ -442,10 +442,10 @@ const BEATS: Beat[] = [
 			<text x={420} y={660} fontFamily="Rubik" fontWeight={800} fontSize={50} fill={INK} stroke="none">
 				морщится
 			</text>
-			<text x={420} y={720} fontFamily="Rubik" fontWeight={800} fontSize={44} fill="#2fae4f" stroke="none">
+			<text x={420} y={720} fontFamily="Rubik" fontWeight={800} fontSize={40} fill="#2fae4f" stroke="none">
 				нерв в порядке
 			</text>
-			<Check x={800} y={680} k={kk(f, 16, 26)} />
+			<Check x={820} y={760} s={0.8} k={kk(f, 16, 26)} />
 			{f > 34 ? (
 				<g>
 					<g transform="translate(320,1000) scale(0.42)">
@@ -454,10 +454,10 @@ const BEATS: Beat[] = [
 					<text x={420} y={960} fontFamily="Rubik" fontWeight={800} fontSize={50} fill={INK} stroke="none">
 						гладкий
 					</text>
-					<text x={420} y={1020} fontFamily="Rubik" fontWeight={800} fontSize={44} fill={RED} stroke="none">
+					<text x={420} y={1020} fontFamily="Rubik" fontWeight={800} fontSize={40} fill={RED} stroke="none">
 						нерв повреждён
 					</text>
-					<Cross x={800} y={980} r={34} k={kk(f, 40, 48)} />
+					<Cross x={820} y={1070} r={30} k={kk(f, 40, 48)} />
 				</g>
 			) : null}
 		</g>
@@ -518,10 +518,10 @@ const BEATS: Beat[] = [
 				<Txt x={540} y={360} text="сухие шарики" />
 				<Bowl x={300} y={620} n={8 - n} />
 				<Bowl x={780} y={620} n={n} />
-				<Bowl x={300} y={1000} n={8 - n} />
-				<Bowl x={780} y={1000} n={n} />
-				<Label x={540} y={1250} text="=" s={1.5} k={pop(f, 30)} rot={0} />
-				<Txt x={540} y={1340} text="без разницы" k={pop(f, 34)} />
+				<Bowl x={300} y={960} n={8 - n} />
+				<Bowl x={780} y={960} n={n} />
+				<Label x={540} y={1180} text="=" s={1.2} k={pop(f, 30)} rot={0} />
+				<Txt x={540} y={1250} text="без разницы" k={pop(f, 34)} />
 			</g>
 		);
 	}},
