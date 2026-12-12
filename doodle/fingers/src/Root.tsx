@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Composition, continueRender, delayRender, staticFile} from 'remotion';
 import {CharSheet} from './Sheet';
 import {Emotions} from './Emotions';
+import {ArtTest} from './ArtTest';
 import {DUR, Short} from './Short';
 
 const css = document.createElement('style');
@@ -47,6 +48,7 @@ export const Root: React.FC = () => {
 		<>
 			<Composition id="Short" component={Short} durationInFrames={DUR} fps={30} width={1080} height={1920} />
 			<Composition id="Board" component={Board} durationInFrames={1} fps={30} width={1920} height={1920} defaultProps={{frames: [0]}} />
+			<Composition id="ArtTest" component={ArtTest} durationInFrames={1} fps={30} width={1920} height={1080} />
 			<Composition id="Emotions" component={Emotions} durationInFrames={1} fps={30} width={1920} height={1080} />
 			<Composition id="CharSheet" component={CharSheet} durationInFrames={1} fps={30} width={1920} height={1080} />
 		</>
