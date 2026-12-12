@@ -2,9 +2,6 @@ import React from 'react';
 import {AbsoluteFill, continueRender, delayRender, staticFile} from 'remotion';
 import {Doodle, DFace, DPose, Look, Wobble} from './Doodle';
 
-const fontCss = document.createElement('style');
-fontCss.textContent = `@font-face{font-family:'Rubik';src:url('${staticFile('fonts/Rubik.ttf')}');font-weight:300 900}`;
-document.head.appendChild(fontCss);
 
 const LOOKS: [Look, string][] = [
 	['tuft', 'А — хохолок и очки'],
