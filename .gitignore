@@ -8,3 +8,5 @@ out/
 __pycache__/
 portfolio/src/
 portfolio/build/
+portfolio/dist/
+portfolio/site.zip
