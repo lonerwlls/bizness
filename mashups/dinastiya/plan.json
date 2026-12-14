@@ -1,0 +1,168 @@
+{
+ "inst": "/tmp/claude-0/s/356981728178/scratchpad/mash/sep/htdemucs/song/no_vocals.wav",
+ "vocals": "/tmp/claude-0/s/356981728178/scratchpad/mash/sep/htdemucs/song/vocals.wav",
+ "t0": 58.25,
+ "t1": 88.6,
+ "bpm": 152,
+ "beat0": 58.28,
+ "entries": [
+  {
+   "t": 58.62,
+   "orig": 1,
+   "a": 58.62,
+   "b": 60.7,
+   "cap": "ДИНАСТИЯ",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7378780104513588500.mp4",
+   "va": 0.3,
+   "cy0": 0.17
+  },
+  {
+   "t": 60.7,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mell.slicing_7653915417777311007.mp4",
+   "a": 1.6,
+   "b": 4.35,
+   "cap": "Откуда у тебя 300 миллионов?!",
+   "crop_top": 0.32
+  },
+  {
+   "t": 63.35,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mell.slicing_7659772515270544670.mp4",
+   "a": 0.0,
+   "b": 0.9,
+   "cap": "Есть!",
+   "crop_top": 0.3
+  },
+  {
+   "t": 64.15,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mell.slicing_7659772515270544670.mp4",
+   "a": 2.9,
+   "b": 3.95,
+   "cap": "Есть!",
+   "crop_top": 0.3
+  },
+  {
+   "t": 65.0,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7368871586855767317.mp4",
+   "a": 0.0,
+   "b": 2.0,
+   "cap": "Что за бизнес, сука?"
+  },
+  {
+   "t": 66.85,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7367196302351863047.mp4",
+   "a": 3.5,
+   "b": 5.2,
+   "cap": "Поехали!"
+  },
+  {
+   "t": 68.4,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7371105867489381653.mp4",
+   "a": 3.45,
+   "b": 5.0,
+   "cap": "Мадам! Мадам! Мадам!"
+  },
+  {
+   "t": 69.6,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7366832460769922322.mp4",
+   "a": 9.95,
+   "b": 11.85,
+   "cap": "Сломай себя!"
+  },
+  {
+   "t": 71.2,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7377702692900080917.mp4",
+   "a": 0.0,
+   "b": 2.4,
+   "cap": "Чё ты лысый? Плаки-плаки?"
+  },
+  {
+   "t": 72.9,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7375156150796340500.mp4",
+   "a": 1.0,
+   "b": 2.8,
+   "cap": "Иди нахуй, долбоёб!",
+   "cy0": 0.03
+  },
+  {
+   "t": 74.5,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7368033667689549076.mp4",
+   "a": 0.0,
+   "b": 0.9,
+   "cap": "Восемь!"
+  },
+  {
+   "t": 75.2,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7375792780880203028.mp4",
+   "a": 0.0,
+   "b": 0.9,
+   "cap": "Восемь!"
+  },
+  {
+   "t": 75.95,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7372103567919959317.mp4",
+   "a": 0.0,
+   "b": 1.3,
+   "cap": "Ха-ха-ха-ха!"
+  },
+  {
+   "t": 77.4,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7368113797090823431.mp4",
+   "a": 1.5,
+   "b": 3.5,
+   "cap": "Может, его уволим нахуй?"
+  },
+  {
+   "t": 79.1,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7371621985031359765.mp4",
+   "a": 0.0,
+   "b": 0.6,
+   "cap": "Алло!"
+  },
+  {
+   "t": 79.7,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7371621985031359765.mp4",
+   "a": 3.45,
+   "b": 4.5,
+   "cap": "Слышно или нет?"
+  },
+  {
+   "t": 80.5,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7367705951563959572.mp4",
+   "a": 0.0,
+   "b": 1.65,
+   "cap": "Ох! Пойдёт сейчас возня!"
+  },
+  {
+   "t": 82.0,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7372198481848585493.mp4",
+   "a": 1.9,
+   "b": 3.35,
+   "cap": "Я могу быть нищим?!",
+   "sim": 0.12
+  },
+  {
+   "t": 83.5,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7377702692900080917.mp4",
+   "a": 0.0,
+   "b": 2.4,
+   "cap": "Чё ты лысый? Плаки-плаки?"
+  },
+  {
+   "t": 85.1,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7375156150796340500.mp4",
+   "a": 1.0,
+   "b": 2.8,
+   "cap": "Иди нахуй, долбоёб!",
+   "cy0": 0.03
+  },
+  {
+   "t": 87.0,
+   "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7377702692900080917.mp4",
+   "a": 5.0,
+   "b": 5.6,
+   "cap": "Всё!",
+   "hold": 0.75
+  }
+ ],
+ "vdb": -6
+}
