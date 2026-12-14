@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Портфолио монтажа шортсов</title>
+<meta name="claude:search" content="Портфолио монтажёра вертикальных роликов: шоурил под музыку и тринадцать работ — эксперты, графика и анимация, кино-истории, обзоры техники. Ролики играют прямо в плитках, по нажатию открываются со звуком на весь экран. Тёмная страница с малиновым акцентом, в конце цена и кнопка написать в Telegram. Похоже на showreel или портфолио видеомонтажёра для Reels, TikTok и Shorts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f0e12;--card:#1b1920;--line:#2c2933;--ink:#f4f1ec;--mute:#a29eaa;--acc:#ff2e7e;--acc2:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.band{padding:clamp(36px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+
+/* первый экран */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:center;min-height:min(100svh,980px)}
+.hero h1{font-size:clamp(32px,4.3vw,58px);font-weight:800;letter-spacing:-.01em}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:34ch;margin:22px 0 30px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0;padding:0;list-style:none}
+.facts b{display:block;font:800 clamp(28px,3vw,40px)/1 Unbounded,sans-serif;color:var(--ink)}
+.facts li{color:var(--mute);font-size:14px}
+.go{display:inline-flex;align-items:center;gap:10px;margin-top:34px;padding:16px 26px;border-radius:999px;background:var(--acc);color:#fff;font-weight:800;text-decoration:none;min-height:52px}
+.go:hover{filter:brightness(1.08)}
+.reel{position:relative;justify-self:center;width:min(100%,430px,calc((100svh - 190px)*9/16));aspect-ratio:9/16;border-radius:30px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 40px 120px -30px rgba(255,46,126,.45)}
+.reel video{width:100%;height:100%;object-fit:cover;display:block}
+.snd{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);border:0;border-radius:999px;padding:12px 20px;min-height:46px;background:rgba(15,14,18,.78);backdrop-filter:blur(8px);font-weight:800;white-space:nowrap}
+.snd[aria-pressed=true]{background:var(--acc)}
+.tag{position:absolute;left:16px;top:16px;font-size:13px;font-weight:800;background:var(--acc2);color:#111;padding:5px 11px;border-radius:999px}
+
+/* работы */
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px;margin-bottom:28px}
+.head h2{font-size:clamp(32px,4.4vw,52px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:10px 16px;min-height:44px;font-weight:600;color:var(--mute)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,230px),1fr));gap:clamp(10px,1.6vw,20px)}
+.card{position:relative;display:block;width:100%;padding:0;border:0;background:var(--card);border-radius:20px;overflow:hidden;aspect-ratio:9/16;text-align:left}
+.card[hidden]{display:none}
+.card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card video{opacity:0;transition:opacity .3s}
+.card.on video{opacity:1}
+.card .cap{position:absolute;inset:auto 0 0 0;padding:42px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.card h3{font:800 clamp(14px,1.3vw,17px)/1.15 Manrope,sans-serif}
+.card small{display:block;margin-top:4px;color:#d8d3dd;font-size:13px}
+.card .len{position:absolute;right:10px;top:10px;font-size:13px;font-weight:800;background:rgba(0,0,0,.6);padding:3px 9px;border-radius:999px}
+.card:hover{outline:2px solid var(--acc);outline-offset:0}
+
+/* как работаем и цена */
+.deal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:stretch}
+.price{background:var(--acc);color:#fff;border-radius:28px;padding:clamp(26px,4vw,48px)}
+.price p{margin:0;font-weight:600}
+.price strong{display:block;font:800 clamp(30px,5vw,60px)/1.05 Unbounded,sans-serif;margin:14px 0 16px;letter-spacing:-.02em}
+.price ul{margin:22px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.price li{background:rgba(255,255,255,.18);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start;background:var(--card);border-radius:22px;padding:20px}
+.steps i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);font:800 17px Unbounded,sans-serif;font-style:normal}
+.steps b{display:block;font-size:18px}
+.steps span{color:var(--mute)}
+
+/* контакты */
+.end{text-align:center;background:var(--ink);color:var(--bg)}
+.end p{margin:0;font-weight:600;color:#55505c}
+.end h2{font-size:clamp(46px,9vw,120px);font-weight:800;margin:10px 0 6px;letter-spacing:-.02em}
+.end .go{font-size:18px;padding:18px 30px;margin-top:28px}
+.end .nick{display:block;margin-top:14px;font-weight:800}
+
+/* просмотр */
+.view{position:fixed;inset:0;z-index:9;background:rgba(5,5,7,.96);display:grid;place-items:center;padding:56px 12px 20px}
+.view[hidden]{display:none}
+.view video{max-height:100%;max-width:100%;aspect-ratio:9/16;height:calc(100svh - 90px);border-radius:18px;background:#000}
+.vb{position:absolute;border:0;border-radius:999px;background:rgba(255,255,255,.12);width:48px;height:48px;font-size:22px;font-weight:800;display:grid;place-items:center}
+.x{top:10px;right:12px}
+.pv{left:max(12px,calc(50% - 320px));top:50%}
+.nx{right:max(12px,calc(50% - 320px));top:50%}
+.vt{position:absolute;top:18px;left:16px;right:72px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media(max-width:820px){
+ .hero{grid-template-columns:minmax(0,1fr);min-height:0}
+ .reel{width:min(100%,400px)}
+ .hero h1{font-size:clamp(32px,9vw,46px)}
+ .deal{grid-template-columns:minmax(0,1fr)}
+ .pv,.nx{top:auto;bottom:24px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card video{display:none}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1>Монтаж шортсов, которые досматривают</h1>
+    <p class="lead">Цепляющее начало, ритм под музыку, титры по словам, графика и анимация. Сначала шоурил на 30 секунд, потом работы целиком.</p>
+    <ul class="facts">
+      <li><b>13</b>работ</li>
+      <li><b>4</b>направления</li>
+      <li><b>9:16</b>Reels, TikTok, Shorts</li>
+    </ul>
+    <a class="go" href="#works">Смотреть работы ↓</a>
+  </div>
+  <div class="reel">
+    <video id="reel" src="reel.mp4" poster="p/reel.jpg" autoplay muted loop playsinline preload="auto"></video>
+    <span class="tag">Шоурил</span>
+    <button class="snd" id="snd" type="button" aria-pressed="false">Включить звук</button>
+  </div>
+</div></section>
+
+<section class="band" id="works"><div class="wrap">
+  <div class="head">
+    <h2>Работы</h2>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band"><div class="wrap deal">
+  <div class="price">
+    <p>Один шортс под ключ</p>
+    <strong>5&nbsp;000–10&nbsp;000&nbsp;₸</strong>
+    <p>Цена зависит от сложности: сколько графики, анимации и вставок. Точную сумму обсуждаем заранее, до начала работы.</p>
+    <ul><li>титры по словам</li><li>музыка и звуки</li><li>цвет</li><li>графика и анимация</li><li>вставки и перебивки</li></ul>
+  </div>
+  <ol class="steps">
+    <li><i>1</i><div><b>Присылаешь исходники</b><span>Видео, идею и пример того, что нравится.</span></div></li>
+    <li><i>2</i><div><b>Договариваемся</b><span>Стиль, длина, срок и цена — всё заранее.</span></div></li>
+    <li><i>3</i><div><b>Монтирую</b><span>Цепляющее начало, ритм, титры, графика.</span></div></li>
+    <li><i>4</i><div><b>Вношу правки</b><span>Пока ролик не станет таким, как нужно.</span></div></li>
+  </ol>
+</div></section>
+
+<section class="band end"><div class="wrap">
+  <p>Монтажёр шортсов</p>
+  <h2>Артур</h2>
+  <p>Напиши — обсудим твой ролик</p>
+  <a class="go" href="https://t.me/dikaaallll">Написать в Telegram</a>
+  <span class="nick">@dikaaallll</span>
+</div></section>
+
+<div class="view" id="view" hidden role="dialog" aria-modal="true" aria-label="Просмотр работы">
+  <div class="vt" id="vt"></div>
+  <video id="vv" controls playsinline></video>
+  <button class="vb x" id="vx" type="button" aria-label="Закрыть">✕</button>
+  <button class="vb pv" id="vp" type="button" aria-label="Предыдущая">‹</button>
+  <button class="vb nx" id="vn" type="button" aria-label="Следующая">›</button>
+</div>
+
+<script>
+{
+const W=[
+ ['w1','Не покупай этот iPhone','Техника',58],
+ ['w6','Начать делать','Кино',41],
+ ['w7','3 эффекта в CapCut','Графика',29],
+ ['w2','Год чищу зубы наоборот','Графика',45],
+ ['w5','Тренд: рубрики в рилс','Эксперты',73],
+ ['w10','Black Magic Camera','Техника',33],
+ ['w3','Первый закон Ньютона','Графика',55],
+ ['w13','Ошибайся и продолжай','Эксперты',29],
+ ['w9','Тип парня по хвату руля','Кино',32],
+ ['w12','Четыре победы каждый день','Эксперты',43],
+ ['w8','Как монтировать быстрее','Графика',26],
+ ['w11','Формат блога slow-life','Эксперты',35],
+ ['w4','Музыка для говорящей головы','Эксперты',19]
+];
+const F=[['Все',''],['Эксперты','Эксперты'],['Графика и анимация','Графика'],['Кино и истории','Кино'],['Техника','Техника']];
+const $=id=>document.getElementById(id);
+const grid=$('grid'),chips=$('chips'),view=$('view'),vv=$('vv');
+const mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+grid.innerHTML=W.map(([id,t,c,s],i)=>`<button class="card" type="button" data-i="${i}" data-c="${c}">
+ <img src="p/${id}.jpg" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="v/${id}.mp4"></video>
+ <span class="len">${mm(s)}</span><span class="cap"><h3>${t}</h3><small>${c}</small></span></button>`).join('');
+chips.innerHTML=F.map(([n,c],i)=>`<button type="button" data-c="${c}" aria-pressed="${i==0}">${n}</button>`).join('');
+
+chips.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ for(const x of chips.children)x.setAttribute('aria-pressed',x==b);
+ for(const k of grid.children)k.hidden=!!b.dataset.c&&k.dataset.c!==b.dataset.c;
+});
+
+// превью в плитках играют без звука, только когда видны
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io=new IntersectionObserver(es=>{for(const e of es){
+ const v=e.target.querySelector('video');
+ if(e.isIntersecting&&!calm&&view.hidden){if(!v.src)v.src=v.dataset.src;v.play().then(()=>e.target.classList.add('on')).catch(()=>{})}
+ else{v.pause()}
+}},{threshold:.6});
+for(const k of grid.children)io.observe(k);
+
+// шоурил: звук
+const reel=$('reel'),snd=$('snd');
+snd.addEventListener('click',()=>{
+ reel.muted=!reel.muted;snd.setAttribute('aria-pressed',!reel.muted);
+ snd.textContent=reel.muted?'Включить звук':'Выключить звук';
+ if(!reel.muted){reel.currentTime=0;reel.play().catch(()=>{})}
+});
+
+// просмотр со звуком
+let cur=0;
+const vis=()=>[...grid.children].filter(k=>!k.hidden).map(k=>+k.dataset.i);
+function open(i){
+ cur=i;const [id,t]=W[i];
+ $('vt').textContent=t;vv.src='v/'+id+'.mp4';view.hidden=false;
+ reel.pause();for(const v of grid.querySelectorAll('video'))v.pause();
+ vv.play().catch(()=>{});document.body.style.overflow='hidden';
+}
+function close(){vv.pause();view.hidden=true;document.body.style.overflow='';if(reel.muted)reel.play().catch(()=>{})}
+function step(d){const l=vis(),p=l.indexOf(cur);open(l[(p+d+l.length)%l.length])}
+grid.addEventListener('click',e=>{const k=e.target.closest('.card');if(k)open(+k.dataset.i)});
+$('vx').addEventListener('click',close);
+$('vp').addEventListener('click',()=>step(-1));
+$('vn').addEventListener('click',()=>step(1));
+view.addEventListener('click',e=>{if(e.target==view)close()});
+vv.addEventListener('ended',()=>step(1));
+addEventListener('keydown',e=>{if(view.hidden)return;
+ if(e.key=='Escape')close();if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
+let tx=null;
+view.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+view.addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>60)step(d<0?1:-1)});
+}
+</script>
+</body>
+</html>
