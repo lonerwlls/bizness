@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Портфолио монтажа шортсов</title>
-<meta name="claude:search" content="Портфолио монтажёра вертикальных роликов: шоурил под музыку и тринадцать работ — эксперты, графика и анимация, кино-истории, обзоры техники. Ролики играют прямо в плитках, по нажатию открываются со звуком на весь экран. Тёмная страница с малиновым акцентом, в конце цена и кнопка написать в Telegram. Похоже на showreel или портфолио видеомонтажёра для Reels, TikTok и Shorts.">
+<meta name="claude:search" content="Портфолио монтажёра вертикальных роликов: шоурил под музыку и лучшие работы — эксперты, графика и анимация, кино-истории, обзоры техники. Ролики играют прямо в плитках, по нажатию открываются со звуком на весь экран. Тёмная страница с синим акцентом, в конце цена и кнопка написать в Telegram. Похоже на showreel или портфолио видеомонтажёра для Reels, TikTok и Shorts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0f0e12;--card:#1b1920;--line:#2c2933;--ink:#f4f1ec;--mute:#a29eaa;--acc:#ff2e7e;--acc2:#ffd23f}
+:root{color-scheme:dark;--bg:#0f0e12;--card:#1b1920;--line:#2c2933;--ink:#f4f1ec;--mute:#a29eaa;--acc:#2f6bff;--acc2:#ffd23f}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -24,12 +24,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:center;min-height:min(100svh,980px)}
 .hero h1{font-size:clamp(32px,4.3vw,58px);font-weight:800;letter-spacing:-.01em}
 .lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:34ch;margin:22px 0 30px}
-.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0;padding:0;list-style:none}
-.facts b{display:block;font:800 clamp(28px,3vw,40px)/1 Unbounded,sans-serif;color:var(--ink)}
-.facts li{color:var(--mute);font-size:14px}
+.where{margin:0;font-weight:800;color:var(--ink)}
 .go{display:inline-flex;align-items:center;gap:10px;margin-top:34px;padding:16px 26px;border-radius:999px;background:var(--acc);color:#fff;font-weight:800;text-decoration:none;min-height:52px}
 .go:hover{filter:brightness(1.08)}
-.reel{position:relative;justify-self:center;width:min(100%,430px,calc((100svh - 190px)*9/16));aspect-ratio:9/16;border-radius:30px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 40px 120px -30px rgba(255,46,126,.45)}
+.reel{position:relative;justify-self:center;width:min(100%,430px,calc((100svh - 190px)*9/16));aspect-ratio:9/16;border-radius:30px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 40px 120px -30px rgba(47,107,255,.5)}
 .reel video{width:100%;height:100%;object-fit:cover;display:block}
 .snd{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);border:0;border-radius:999px;padding:12px 20px;min-height:46px;background:rgba(15,14,18,.78);backdrop-filter:blur(8px);font-weight:800;white-space:nowrap}
 .snd[aria-pressed=true]{background:var(--acc)}
@@ -99,11 +97,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
   <div>
     <h1>Монтаж шортсов, которые досматривают</h1>
     <p class="lead">Цепляющее начало, ритм под музыку, титры по словам, графика и анимация. Сначала шоурил на 30 секунд, потом работы целиком.</p>
-    <ul class="facts">
-      <li><b>13</b>работ</li>
-      <li><b>4</b>направления</li>
-      <li><b>9:16</b>Reels, TikTok, Shorts</li>
-    </ul>
+    <p class="where">Reels · TikTok · YouTube Shorts</p>
     <a class="go" href="#works">Смотреть работы ↓</a>
   </div>
   <div class="reel">
@@ -115,7 +109,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 
 <section class="band" id="works"><div class="wrap">
   <div class="head">
-    <h2>Работы</h2>
+    <h2>Лучшие работы</h2>
     <div class="chips" id="chips"></div>
   </div>
   <div class="grid" id="grid"></div>
