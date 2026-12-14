@@ -12,7 +12,10 @@ import face_track as F, fx
 from sub_anim import make_frames
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 S = json.load(open(sys.argv[1])); D = os.path.dirname(os.path.abspath(sys.argv[1]))
-src, parts = S['src'], S['parts']; FPS = 30
+src, parts = S['src'], S['parts']; FPS = S.get('fps', 60)  # 14.12: 60 к/с (пользователь: на 30 подлагивает; трансляции 60 к/с)
+M = FPS / 30  # во сколько раз кадров больше, чем при 30 к/с (для эффектов, рассчитанных в кадрах)
+def stretch(v):  # кривую эффекта по кадрам 30 к/с растянуть на FPS
+    n = max(1, int(round(len(v) * M))); return list(np.interp(np.linspace(0, len(v) - 1, n), np.arange(len(v)), v))
 CAM = S.get('cam')  # [x,y,w,h] — маленькая вебка: берём окно целиком, по ширине 1080 (без слежения)
 def speech_end(src, b, lim=1.2):
     """Где на самом деле заканчивается фраза после b: громкость падает и держится низкой ≥0,18 с. Возвращает секунду в src."""
@@ -65,6 +68,9 @@ if S.get('aspect') and not CAM:
 outs, starts, chins = [], [], []; t = 0.0
 for a, b in parts:
     path, q = F.track(src, a, b - a)
+    if FPS != 30:  # путь камеры считаем на 30 к/с, для 60 к/с — плавно интерполируем
+        path = np.asarray(path, float); tn = np.arange(int(round(len(path) * M))) / M
+        path = np.stack([np.interp(tn, np.arange(len(path)), path[:, j]) for j in range(3)], 1)
     if S.get('cx'):  # ручной центр окна по горизонтали (число или список по кускам) — если слежение цепляется не за то лицо
         cxs = S['cx'] if isinstance(S['cx'], list) else [S['cx']] * len(parts); fx_ = cxs[len(starts)]
         path = [(fx_, cy, sz) for cx, cy, sz in path]
@@ -72,7 +78,7 @@ for a, b in parts:
     fr = []
     class Sink:
         def write(self, buf): fr.append(np.frombuffer(buf, np.uint8).reshape(OH, OW, 3)[..., ::-1].copy())
-    F.pipe_frames(src, a, b - a, OW, OH, wins, Sink(), hq=S.get("hq", False))
+    F.pipe_frames(src, a, b - a, OW, OH, wins, Sink(), fps=FPS, hq=S.get("hq", False))
     for (cx, cy, s), (x, y, w, h) in zip(path, wins): chins.append((cy + 0.62 * s - y) * OH / h)  # подбородок в окне
     starts.append(len(outs)); outs += fr; print('part', a, b, 'face', round(q, 2), flush=True)
 N = len(outs); L = N / FPS
@@ -86,13 +92,13 @@ for k, kind in S.get('trans', {}).items():
     if kind == 'whip':  # 10.12: пользователь убрал «рывок вбок» — вместо него белая вспышка
         kind = 'flash'
     if kind == 'flash':
-        up, down = fx.transition_curve('exposure')
+        up, down = map(stretch, fx.transition_curve('exposure'))
         for j, v in enumerate(up): outs[c - len(up) + j] = B(fx.flash_exposure(U(outs[c - len(up) + j]), v))
         for j, v in enumerate(down): outs[c + j] = B(fx.flash_exposure(U(outs[c + j]), v))
     elif kind == 'burn':
-        n = 9
-        for j in range(n): outs[c - n + j] = B(fx.film_burn(U(outs[c - n + j]), min(1, (j + 1) / 5), j / (n - 1)))
-        for j, v in enumerate([1, 0.7, 0.4, 0.15]): outs[c + j] = B(fx.film_burn(U(outs[c + j]), v, 1.0))
+        n = int(9 * M)
+        for j in range(n): outs[c - n + j] = B(fx.film_burn(U(outs[c - n + j]), min(1, (j + 1) / (5 * M)), j / (n - 1)))
+        for j, v in enumerate(stretch([1, 0.7, 0.4, 0.15])): outs[c + j] = B(fx.film_burn(U(outs[c + j]), v, 1.0))
     elif kind == 'whip':
         n = 6
         for j in range(n):
@@ -102,7 +108,7 @@ for k, kind in S.get('trans', {}).items():
             p = (n + j + 1) / (2 * n + 1)
             outs[c + j] = B(fx.whip(U(outs[max(c - 1, 0)]), U(outs[c + j]), p))
 if S.get('dust'):
-    for i in range(N): outs[i] = B(fx.dust(U(outs[i]), i, S['dust'], 5))
+    for i in range(N): outs[i] = B(fx.dust(U(outs[i]), int(i / M), S['dust'], 5))
 raw = f'{D}/_v.mkv'
 p = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-',
                       '-c:v', 'libx264', '-qp', '0', '-preset', 'ultrafast', raw], stdin=subprocess.PIPE)
@@ -122,7 +128,7 @@ for i, c in enumerate(ch):
     c['end'] = ch[i + 1]['lines'][0][0][2] if i + 1 < len(ch) else L
 sd = f'{D}/_subs'; subprocess.run(['rm', '-rf', sd])
 OUTW = S.get('out_w', 1080); OUTH = OUTW * 16 // 9; K = OUTW / 1080  # для TikTok — ровно 1080×1920 (их родной размер)
-make_frames(ch, L, sd, W=OUTW, H=int(400 * K), size=int(S.get('sub_size', 42) * K))  # субтитры рисуем сразу в итоговом размере
+make_frames(ch, L, sd, W=OUTW, H=int(400 * K), size=int(S.get('sub_size', 42) * K), fps=FPS)  # субтитры рисуем сразу в итоговом размере
 BY = (1920 - OH) // 2; chin = S['chin_frac'] * OH if S.get('chin_frac') else float(np.median(chins)); sub_y = int(BY + chin - 70 + S.get('sub_dy', 0))
 sub_y = min(sub_y, BY + OH - S.get('sub_max', 200))  # sub_max меньше — можно ниже (закрыть вшитые субтитры)
 # --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
@@ -155,10 +161,16 @@ if mus:
     af.append("[vo]aformat=channel_layouts=stereo[vo2];[vo2][mud]amix=inputs=2:normalize=0,alimiter=limit=0.89[aout]")
 else:
     af[0] = af[0].replace(',asplit[vo][key]', '[aout]')
+ti = []
+if S.get('title'):  # заголовок-хук в верхней полосе на весь ролик (14.12)
+    import title as TT
+    th = int(BY * K); TT.render(S['title'], f'{D}/_title.png', W=OUTW, H=th, size=int(S.get('title_size', 62) * K), bottom_pad=int(S.get('title_pad', 34) * K))
+    tidx = 5 + na + (1 if mi else 0); ti = ['-loop', '1', '-framerate', str(FPS), '-i', f'{D}/_title.png']
+    vf = vf.replace(",format=yuv420p[v]", f"[vs];[{tidx}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1[tt];[vs][tt]overlay=0:0,format=yuv420p[v]")
 cmd = (['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-f', 'lavfi', '-i', 'anullsrc', '-loop', '1', '-i', leak,
         '-framerate', str(FPS), '-i', f'{sd}/s_%05d.png', '-f', 'lavfi', '-i', f'color=c=black:s=1080x1920:r={FPS}']
-       + ain + mi + ['-filter_complex', vf + ';' + ';'.join(af), '-map', '[v]', '-map', '[aout]', '-t', f'{L:.3f}',
-                     '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2', '-crf', '15', '-maxrate', '14M', '-bufsize', '28M', '-preset', 'slow', '-tune', 'film', '-g', '60',
+       + ain + mi + ti + ['-filter_complex', vf + ';' + ';'.join(af), '-map', '[v]', '-map', '[aout]', '-t', f'{L:.3f}',
+                     '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2', '-crf', '15', '-maxrate', '20M', '-bufsize', '40M', '-preset', 'slow', '-tune', 'film', '-g', str(2 * FPS),
                      '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', S['out']])
 subprocess.run(cmd, check=True)
 os.remove(raw); subprocess.run(['rm', '-rf', sd])
