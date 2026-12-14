@@ -64,6 +64,8 @@ WIN = None
 if S.get('aspect') and not CAM:
     aw, ah = map(float, S['aspect'].split(':')); OH = int(round(1080 * ah / aw / 2) * 2)
     if OH > H: WIN = (int(round(H * aw / ah / 2) * 2), H)  # выше трансляции — берём всю высоту, лёгкое увеличение
+# game: [x,y,w,h] — область игры в трансляции (14.12): кадр «вебка сверху + игра снизу» (игра вписывается в 1080×game_h)
+GAME = S.get('game'); GH = int(S.get('game_h', 900)) if GAME else 0; CH = OH
 # --- 1) кадры: по каждому куску — слежение за головой, окно 1:1
 outs, starts, chins = [], [], []; t = 0.0
 for a, b in parts:
@@ -79,9 +81,16 @@ for a, b in parts:
     class Sink:
         def write(self, buf): fr.append(np.frombuffer(buf, np.uint8).reshape(OH, OW, 3)[..., ::-1].copy())
     F.pipe_frames(src, a, b - a, OW, OH, wins, Sink(), fps=FPS, hq=S.get("hq", False))
+    if GAME:
+        gx, gy, gw, gh = GAME
+        for j, gf in enumerate(F._read(src, a, b - a, W, H, FPS)):
+            if j >= len(fr): break
+            g = cv2.resize(gf[gy:gy + gh, gx:gx + gw], (OW, GH), interpolation=cv2.INTER_AREA if gw > OW else cv2.INTER_LANCZOS4)
+            fr[j] = np.vstack([fr[j], g[..., ::-1]])
+        fr = [f_ if f_.shape[0] == CH + GH else np.vstack([f_, np.zeros((GH, OW, 3), np.uint8)]) for f_ in fr]
     for (cx, cy, s), (x, y, w, h) in zip(path, wins): chins.append((cy + 0.62 * s - y) * OH / h)  # подбородок в окне
     starts.append(len(outs)); outs += fr; print('part', a, b, 'face', round(q, 2), flush=True)
-N = len(outs); L = N / FPS
+N = len(outs); L = N / FPS; OH = CH + GH
 U = lambda f: f.astype(np.float32) / 255; B = lambda f: (np.clip(f, 0, 1) * 255).astype(np.uint8)
 # --- 2) эффекты
 for t_out, z in S.get('punch', []):  # наезд: резко ближе с момента t_out до следующей склейки
@@ -129,12 +138,14 @@ for i, c in enumerate(ch):
 sd = f'{D}/_subs'; subprocess.run(['rm', '-rf', sd])
 OUTW = S.get('out_w', 1080); OUTH = OUTW * 16 // 9; K = OUTW / 1080  # для TikTok — ровно 1080×1920 (их родной размер)
 make_frames(ch, L, sd, W=OUTW, H=int(400 * K), size=int(S.get('sub_size', 42) * K), fps=FPS)  # субтитры рисуем сразу в итоговом размере
-BY = (1920 - OH) // 2; chin = S['chin_frac'] * OH if S.get('chin_frac') else float(np.median(chins)); sub_y = int(BY + chin - 70 + S.get('sub_dy', 0))
+BY = (1920 - OH) // 2; chin = S['chin_frac'] * CH if S.get('chin_frac') else float(np.median(chins)); sub_y = int(BY + chin - 70 + S.get('sub_dy', 0))
 sub_y = min(sub_y, BY + OH - S.get('sub_max', 200))  # sub_max меньше — можно ниже (закрыть вшитые субтитры)
 # --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
 BL = "split[a][b];[b]format=gray,curves=all='0/0 0.82/0 1/1',gblur=sigma=14,format=rgb24[h];[a][h]blend=all_mode=screen:all_opacity"
 G2 = (f"cas=0.45,curves=all='0/0.02 0.3/0.2 0.7/0.7 1/0.97',eq=saturation=0.88:contrast=1.06,"
       f"colorbalance=rs=.04:bs=.02:rh=-.02:bh=.03,{BL}=0.4,rgbashift=rh=-2:bh=2,vignette=PI/4.5")
+if S.get('gamma'):  # тёмный исходник (влог, ночь): сначала осветлить, потом «ночной» цветокор (14.12)
+    G2 = f"eq=gamma={S['gamma']}:contrast=1.04:saturation=1.08," + G2
 leak = f'{ROOT}/shorts/viral/assets/leak.png'
 vf = (f"[0:v]format=rgb24,{G2}[g];[2:v]scale={OW}:{OH},format=rgba,colorchannelmixer=aa=0.5[l];"
       f"[g][l]overlay=x='-45+45*sin(t*0.7)':y='-30+30*cos(t*0.5)':shortest=1,noise=alls=1:allf=t[blk];"
