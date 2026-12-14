@@ -5,8 +5,12 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 FONT = os.path.join(os.path.dirname(__file__), '..', '..', 'shorts', 'fonts', 'Uncage.ttf')
 YEL = (255, 225, 77, 255); WHT = (255, 255, 255, 255)
 
-def render(lines, path, W=1080, H=420, size=64, bottom_pad=36, track=0.06):
-    f = ImageFont.truetype(FONT, size); sp = int(size * track)
+def render(lines, path, W=1080, H=420, size=64, bottom_pad=36, track=0.06, margin=40):
+    while True:  # авто-уменьшение: самая длинная строка должна влезать по ширине (с полями)
+        f = ImageFont.truetype(FONT, size); sp = int(size * track)
+        mw = max(sum(f.getlength(c) + sp for c in ln.replace('*', '')) for ln in lines)
+        if mw <= W - 2 * margin or size <= 30: break
+        size -= 2
     def words(ln):
         out = []
         for w in ln.split():
