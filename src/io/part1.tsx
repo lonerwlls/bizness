@@ -492,7 +492,7 @@ const ShotR: React.FC<{ f: number }> = ({ f }) => {
       <IoSurface near={SPOT} shadows />
       <Rocks center={SPOT} R={40} n={140} seed={11} />
       <Rocks center={SPOT} R={9} n={260} seed={61} r0={0.6} sz={0.12} />
-      <Cam pos={p.clone().lerp(V(hold.x - 0.55, g0 + 0.75, hold.z + 0.75), sm(2.3, 5.5, t))} look={look0.clone().lerp(V(hold.x - 0.12, g0, hold.z), ip(f, [F.R + 30, F.R + 60], [0, 0.85]))} fov={52} />
+      <Cam pos={p.clone().lerp(V(hold.x - 0.45, g0 + 1.15, hold.z + 0.8), sm(2.3, 5.5, t))} look={look0.clone().lerp(V(hold.x - 0.12, g0, hold.z), ip(f, [F.R + 30, F.R + 60], [0, 0.85]))} fov={52} />
       <Gloves f={f} l={V(-0.45, -0.55, -0.95)} gl={0.3} r={V(0.3, -0.42 + lift, -1.0)} gr={open} />
       <Stone pos={t < rel ? hold : V(hold.x, g0 + 0.1 + yIo, hold.z)} s={0.08} />
       <Stone pos={V(gs.x, g0 + 0.1 + (t < rel ? h : yE), gs.z)} ghost s={0.08} />
