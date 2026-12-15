@@ -1,0 +1,129 @@
+{
+ "inst": "/tmp/claude-0/s/356981728178/scratchpad/mash/sep/htdemucs/song/no_vocals.wav",
+ "vocals": "/tmp/claude-0/s/356981728178/scratchpad/mash/sep/htdemucs/song/vocals.wav",
+ "t0": 61.9,
+ "t1": 71.45,
+ "bpm": 155.1,
+ "beat0": 58.28,
+ "entries": [
+  {
+   "t": 61.9,
+   "kind": "orig",
+   "cap": "Я первый…",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7378780104513588500.mp4",
+   "va": 1.2,
+   "cy0": 0.17
+  },
+  {
+   "t": 62.46,
+   "kind": "mell",
+   "cap": "Есть!",
+   "pieces": [
+    {
+     "t": 62.46,
+     "end": 63.5,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mell.slicing_7659772515270544670.mp4",
+     "a": 0.0,
+     "b": 0.85,
+     "sing": {
+      "contour": [
+       4,
+       7
+      ],
+      "vib": 0.3,
+      "k": 4
+     }
+    }
+   ],
+   "crop_top": 0.3
+  },
+  {
+   "t": 63.5,
+   "kind": "orig",
+   "cap": "Им не стянуло кожу ртом",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7373911507358289173.mp4",
+   "va": 2.6
+  },
+  {
+   "t": 65.4,
+   "kind": "mell",
+   "cap": "Что за бизнес, сука?",
+   "pieces": [
+    {
+     "t": 65.4,
+     "end": 66.95,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7368871586855767317.mp4",
+     "a": 0.0,
+     "b": 2.0,
+     "maxt": 1.35,
+     "tune": false
+    }
+   ]
+  },
+  {
+   "t": 66.95,
+   "kind": "orig",
+   "cap": "Мы с ними на…",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7378780104513588500.mp4",
+   "va": 2.0,
+   "cy0": 0.17
+  },
+  {
+   "t": 67.66,
+   "kind": "mell",
+   "cap": "Алло!",
+   "pieces": [
+    {
+     "t": 67.66,
+     "end": 68.2,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7371621985031359765.mp4",
+     "a": 0.0,
+     "b": 0.6,
+     "sing": {
+      "contour": [
+       4,
+       0
+      ],
+      "vib": 0.3,
+      "k": 4
+     }
+    }
+   ]
+  },
+  {
+   "t": 68.2,
+   "kind": "orig",
+   "cap": "Концерты из Москвы, мы пишем это на…",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7378055161010343184.mp4",
+   "va": 0.5
+  },
+  {
+   "t": 70.26,
+   "kind": "mell",
+   "cap": "Мадам! Мадам!",
+   "pieces": [
+    {
+     "t": 70.26,
+     "end": 71.3,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7371105867489381653.mp4",
+     "a": 3.5,
+     "b": 4.25,
+     "maxt": 1.45,
+     "sing": {
+      "contour": [
+       4,
+       0,
+       7,
+       4
+      ],
+      "vib": 0.25,
+      "k": 4
+     }
+    }
+   ]
+  }
+ ],
+ "mell_boost": 6.0,
+ "song_gain": 0.75,
+ "duck_db": 4
+}

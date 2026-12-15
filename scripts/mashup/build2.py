@@ -51,6 +51,39 @@ venv = np.ones(n)  # где вокал исполнителя остаётся
 mell = np.zeros((n, 2), np.float32)
 starts = [e['t'] - T0 for e in E] + [DUR]
 segs = []
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_chroma = None
+def top_pcs(t0, t1, k=3):
+    """Какие ноты (классы) сильнее всего звучат в музыке на отрезке [t0, t1] (сек от T0)."""
+    global _chroma
+    import librosa
+    if _chroma is None:
+        _chroma = librosa.feature.chroma_cqt(y=librosa.resample(inst.mean(1), orig_sr=SR, target_sr=22050), sr=22050, hop_length=512)
+    fr = 22050 / 512
+    c = _chroma[:, int(t0 * fr):max(int(t0 * fr) + 1, int(t1 * fr))].mean(1)
+    return list(np.argsort(-c)[:k])  # 0 = C
+
+def sing_piece(x, slot, abs_t, cfg):
+    from sing import sing, sing_psola
+    reps = cfg.get('reps', 1); contour = cfg.get('contour', [4, 2, 0, -1])
+    sub = slot / reps; out = []
+    for r in range(reps):
+        def notes_fn(j, a, b, src_midi, r=r):
+            base = 45 + 12 * round((src_midi + 3 - 45) / 12) + cfg.get('oct', 0) * 12   # «ля» в его регистре
+            want = base + contour[(r * cfg.get('step', 1) + j) % len(contour)]
+            pcs = top_pcs(abs_t + r * sub + a, abs_t + r * sub + b, cfg.get('k', 3))
+            scale = plan.get('scale', [9, 11, 1, 2, 4, 6, 8]); pcs = [c for c in pcs if c in scale] or scale
+            cands = [m for m in range(int(want) - 6, int(want) + 7) if m % 12 in pcs]
+            r_ = min(cands, key=lambda m: abs(m - want)) if cands else want
+            lo, hi = plan.get('note_range', [45, 64])
+            while r_ > hi: r_ -= 12
+            while r_ < lo: r_ += 12
+            return r_
+        eng = sing_psola if cfg.get('engine', 'psola') == 'psola' else sing
+        y, ns = eng(x.mean(1), SR, sub * cfg.get('fill', 0.95), notes_fn, vib=cfg.get('vib', 0.0))
+        y = np.pad(y, (0, max(0, int(sub * SR) - len(y))))[:int(sub * SR)]
+        out.append(y)
+    return np.concatenate(out)
 for i, e in enumerate(E):
     st = starts[i]; nx = starts[i + 1]
     s = dict(e, st=st, slot=nx - st)
@@ -63,14 +96,26 @@ for i, e in enumerate(E):
             s0 = max(0, idx[0] - int(0.02 * SR)); s1 = min(len(x), idx[-1] + int(0.05 * SR))
             src_a = pc['a'] + s0 / SR; src_len = (s1 - s0) / SR
             tempo = min(pc.get('maxt', 1.4), max(1.0, src_len / slot))
+            if pc.get('sing'):
+                y = sing_piece(x[s0:s1], slot, ps, pc['sing'])
+                tmp = os.path.join(work, f's{i}_{pc["t"]}.wav')
+                q = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-',
+                                      '-af', 'highpass=f=120,equalizer=f=280:t=q:w=1:g=-3,equalizer=f=3200:t=q:w=1.2:g=5,'
+                                             'acompressor=threshold=0.12:ratio=4:attack=3:release=60',
+                                      '-ac', '2', '-ar', str(SR), tmp], stdin=subprocess.PIPE)
+                q.communicate(y.astype(np.float32).tobytes())
+                tempo, semis = slot and src_len / slot, 0
+            else:
+                tmp = None
             ref = voc[int(ps * SR):int(pe * SR)]
             semis = 0
-            if pc.get('tune', True):
+            if pc.get('tune', True) and not pc.get('sing'):
                 ft = f0_median(ref); fs = f0_median(x[s0:s1])
                 if ft is not None and fs is not None:
                     d = ft - fs; semis = int(np.clip(round(d - 12 * round(d / 12)), -plan.get('max_semis', 3), plan.get('max_semis', 3)))
-            tmp = os.path.join(work, f'a{i}_{pc["t"]}.wav')
-            run('ffmpeg', '-v', 'error', '-y', '-ss', f'{src_a:.3f}', '-t', f'{src_len:.3f}', '-i', pc['clip'],
+            if tmp is None:
+              tmp = os.path.join(work, f'a{i}_{pc["t"]}.wav')
+              run('ffmpeg', '-v', 'error', '-y', '-ss', f'{src_a:.3f}', '-t', f'{src_len:.3f}', '-i', pc['clip'],
                 '-af', f'rubberband=tempo={tempo:.4f}:pitch={2 ** (semis / 12):.5f}:formant=preserved,'
                        f'highpass=f=110,acompressor=threshold=0.15:ratio=3:attack=5:release=80',
                 '-ac', '2', '-ar', str(SR), tmp)
@@ -91,7 +136,12 @@ for i, e in enumerate(E):
 if plan.get('mute_after'): venv[int((plan['mute_after'] - T0) * SR):] = 0
 k = int(0.025 * SR); venv = np.convolve(venv, np.ones(k) / k, 'same')
 voc_kept = voc * venv[:, None]
-mix = inst + voc_kept * plan.get('voc_gain', 1.0) + mell
+# музыка «приседает», когда говорит стример
+me = np.abs(mell).max(1); kk = int(0.03 * SR)
+duck = np.convolve((me > 0.01).astype(float), np.ones(kk) / kk, 'same')
+duck = 1 - (1 - 10 ** (-plan.get('duck_db', 0) / 20)) * np.clip(duck * 1.5, 0, 1)
+g = plan.get('song_gain', 1.0)
+mix = (inst * duck[:, None] + voc_kept * plan.get('voc_gain', 1.0)) * g + mell
 fo = int(1.5 * SR); mix[-fo:] *= np.linspace(1, 0, fo)[:, None]
 fi = int(0.03 * SR); mix[:fi] *= np.linspace(0, 1, fi)[:, None]
 wav = os.path.join(work, 'mix.wav')
