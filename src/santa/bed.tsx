@@ -137,14 +137,18 @@ export const BedShort: React.FC = () => {
       </>
     );
   } else if (sec < 3.3) {
-    // 2) прыгает прямо на камеру, руки вверх (камера смотрит снизу)
+    // 2) вид сбоку: бежит по полу за кроватью, у двери — разгоняется
     bg = "santa/bed2.jpg";
-    z = 1.45;
-    ox = "50% 15%";
-    const k = cl(sec, 2.4, 3.3, 0, 1, Easing.in(Easing.quad));
-    const s = 0.55 + k * 1.6;
-    scene = <Put x={540} y={1700 - k * 900} s={s} pose={JUMP} />;
-    shake = k * 8;
+    const k = cl(sec, 2.4, 3.3, 0, 1, Easing.linear);
+    const x = 980 - k * 1000;
+    const fy = 1238;
+    const s = 0.3;
+    scene = (
+      <>
+        <Shadow x={x} y={fy + 6} rx={120 * s} />
+        <Put x={x} y={fy - 540 * s} s={s} pose={walk(sec * 16, 1)} rot={-8} />
+      </>
+    );
   } else if (sec < 4.5) {
     // 3) вид сбоку: летит над кроватью и плюхается на неё
     bg = "santa/bed2.jpg";
@@ -159,14 +163,21 @@ export const BedShort: React.FC = () => {
     );
     shake = fl.landed ? 14 * Math.exp(-fl.after * 8) : 0;
   } else if (sec < 5.35) {
-    // 4) снова прыжок на камеру — над кроватью, у изголовья
+    // 4) у изголовья: стоит на кровати и прыгает на ней, как на батуте
     bg = "santa/bed4.jpg";
-    z = 1.5;
-    ox = "50% 30%";
-    const k = cl(sec, 4.5, 5.35, 0, 1, Easing.in(Easing.quad));
-    const s = 0.5 + k * 1.7;
-    scene = <Put x={540 + k * 40} y={1750 - k * 950} s={s} pose={JUMP} />;
-    shake = k * 8;
+    const t = sec - 4.5;
+    const hop = Math.abs(Math.sin(t * Math.PI * 2.35));
+    const s = 0.42;
+    const fy = 1330; // ступни на одеяле
+    const top = hop > 0.6 ? (hop - 0.6) / 0.4 : 0;
+    const pose = mixPose(walk(0, 0), JUMP, Math.min(1, hop * 1.4));
+    const squash = hop < 0.12 ? 0.92 : 1;
+    scene = (
+      <>
+        <Shadow x={540} y={fy + 8} rx={150 * s * (1 - hop * 0.5)} o={0.35 * (1 - hop * 0.5)} />
+        <Put x={540} y={fy - 540 * s - hop * 260} s={s} pose={{ ...pose, face: HAPPY }} sy={squash} rot={top * 6} />
+      </>
+    );
   } else if (sec < 6.35) {
     // 5) общий план с окном: влетает слева и падает на кровать
     bg = "santa/bed3.jpg";
