@@ -68,7 +68,10 @@ def sing_piece(x, slot, abs_t, cfg):
     reps = cfg.get('reps', 1); contour = cfg.get('contour', [4, 2, 0, -1])
     sub = slot / reps; out = []
     for r in range(reps):
+        memo = {}
         def notes_fn(j, a, b, src_midi, r=r):
+            if cfg.get('mono') and 'n' in memo: return memo['n']
+            if cfg.get('mono'): a, b = 0, sub   # одна нота на всю фразу, по музыке всего отрезка
             base = 45 + 12 * round((src_midi + 3 - 45) / 12) + cfg.get('oct', 0) * 12   # «ля» в его регистре
             want = base + contour[(r * cfg.get('step', 1) + j) % len(contour)]
             pcs = top_pcs(abs_t + r * sub + a, abs_t + r * sub + b, cfg.get('k', 3))
@@ -78,6 +81,7 @@ def sing_piece(x, slot, abs_t, cfg):
             lo, hi = plan.get('note_range', [45, 64])
             while r_ > hi: r_ -= 12
             while r_ < lo: r_ += 12
+            memo['n'] = r_
             return r_
         eng = sing_psola if cfg.get('engine', 'psola') == 'psola' else sing
         y, ns = eng(x.mean(1), SR, sub * cfg.get('fill', 0.95), notes_fn, vib=cfg.get('vib', 0.0))

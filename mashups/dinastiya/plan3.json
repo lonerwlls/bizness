@@ -1,0 +1,396 @@
+{
+ "inst": "/tmp/claude-0/s/356981728178/scratchpad/mash/sep/htdemucs/song/no_vocals.wav",
+ "vocals": "/tmp/claude-0/s/356981728178/scratchpad/mash/sep/htdemucs/song/vocals.wav",
+ "t0": 54.4,
+ "t1": 88.8,
+ "bpm": 155.1,
+ "beat0": 58.28,
+ "mute_after": 87.05,
+ "entries": [
+  {
+   "t": 54.4,
+   "kind": "orig",
+   "cap": "Ты всё ещё тут, но там не я",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7373911507358289173.mp4",
+   "va": 0.0
+  },
+  {
+   "t": 56.1,
+   "kind": "orig",
+   "cap": "Мы делаем много, но, честно, я знаю, что буду непонят",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7367471179491282197.mp4",
+   "va": 0.0
+  },
+  {
+   "t": 59.3,
+   "kind": "orig",
+   "cap": "ДИНАСТИЯ!",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7378780104513588500.mp4",
+   "va": 0.3,
+   "cy0": 0.17
+  },
+  {
+   "t": 60.6,
+   "kind": "mell",
+   "cap": "300 миллионов?!",
+   "pieces": [
+    {
+     "t": 60.6,
+     "end": 62.2,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mell.slicing_7653915417777311007.mp4",
+     "a": 2.8,
+     "b": 4.3,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ],
+   "crop_top": 0.32
+  },
+  {
+   "t": 62.2,
+   "kind": "orig",
+   "cap": "Я…",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7373911507358289173.mp4",
+   "va": 2.0
+  },
+  {
+   "t": 62.46,
+   "kind": "mell",
+   "cap": "Есть!",
+   "pieces": [
+    {
+     "t": 62.46,
+     "end": 63.5,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mell.slicing_7659772515270544670.mp4",
+     "a": 0.0,
+     "b": 0.85,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ],
+   "crop_top": 0.3
+  },
+  {
+   "t": 63.46,
+   "kind": "orig",
+   "cap": "Им не стянуло кожу ртом",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7373911507358289173.mp4",
+   "va": 2.6
+  },
+  {
+   "t": 65.14,
+   "kind": "mell",
+   "cap": "Что за бизнес, сука?",
+   "pieces": [
+    {
+     "t": 65.14,
+     "end": 66.95,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7368871586855767317.mp4",
+     "a": 0.0,
+     "b": 2.0,
+     "maxt": 1.35,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ]
+  },
+  {
+   "t": 66.95,
+   "kind": "orig",
+   "cap": "Мы с ними на…",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7378780104513588500.mp4",
+   "va": 2.0,
+   "cy0": 0.17
+  },
+  {
+   "t": 67.66,
+   "kind": "mell",
+   "cap": "Алло!",
+   "pieces": [
+    {
+     "t": 67.66,
+     "end": 68.2,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7371621985031359765.mp4",
+     "a": 0.0,
+     "b": 0.6,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ]
+  },
+  {
+   "t": 68.2,
+   "kind": "orig",
+   "cap": "Концерты из Москвы, мы пишем это на…",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7378055161010343184.mp4",
+   "va": 0.5
+  },
+  {
+   "t": 70.26,
+   "kind": "mell",
+   "cap": "Мадам! Мадам!",
+   "pieces": [
+    {
+     "t": 70.26,
+     "end": 71.3,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7371105867489381653.mp4",
+     "a": 3.5,
+     "b": 4.25,
+     "maxt": 1.45,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ]
+  },
+  {
+   "t": 71.3,
+   "kind": "orig",
+   "cap": "Я помню, мама говорила: выкинь нахуй…",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7373911507358289173.mp4",
+   "va": 0.2
+  },
+  {
+   "t": 73.66,
+   "kind": "mell",
+   "cap": "Долбоёб!",
+   "pieces": [
+    {
+     "t": 73.66,
+     "end": 74.5,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7375156150796340500.mp4",
+     "a": 2.05,
+     "b": 2.8,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ],
+   "cy0": 0.03
+  },
+  {
+   "t": 74.64,
+   "kind": "mell",
+   "cap": "Восемь!",
+   "pieces": [
+    {
+     "t": 74.64,
+     "end": 75.86,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7375792780880203028.mp4",
+     "a": 0.0,
+     "b": 0.9,
+     "maxt": 1.4,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ]
+  },
+  {
+   "t": 75.86,
+   "kind": "orig",
+   "cap": "Им не стянуло…",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7373911507358289173.mp4",
+   "va": 3.0
+  },
+  {
+   "t": 76.74,
+   "kind": "mell",
+   "cap": "Ха-ха-ха!",
+   "pieces": [
+    {
+     "t": 76.74,
+     "end": 77.55,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7372103567919959317.mp4",
+     "a": 0.0,
+     "b": 1.1,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ]
+  },
+  {
+   "t": 77.52,
+   "kind": "mell",
+   "cap": "Может, его уволим нахуй?",
+   "pieces": [
+    {
+     "t": 77.52,
+     "end": 79.35,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7368113797090823431.mp4",
+     "a": 1.5,
+     "b": 3.5,
+     "maxt": 1.35,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ]
+  },
+  {
+   "t": 79.35,
+   "kind": "orig",
+   "cap": "Мы с ними на…",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7367471179491282197.mp4",
+   "va": 2.5
+  },
+  {
+   "t": 80.04,
+   "kind": "mell",
+   "cap": "Алло!",
+   "pieces": [
+    {
+     "t": 80.04,
+     "end": 80.58,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7371621985031359765.mp4",
+     "a": 0.0,
+     "b": 0.6,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ]
+  },
+  {
+   "t": 80.58,
+   "kind": "orig",
+   "cap": "Концерты из Москвы",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7378055161010343184.mp4",
+   "va": 4.0
+  },
+  {
+   "t": 82.15,
+   "kind": "mell",
+   "cap": "Я могу быть нищим?!",
+   "pieces": [
+    {
+     "t": 82.15,
+     "end": 83.55,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7372198481848585493.mp4",
+     "a": 1.9,
+     "b": 3.35,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ],
+   "sim": 0.12
+  },
+  {
+   "t": 83.6,
+   "kind": "orig",
+   "cap": "Я помню, мама говорила:",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7373911507358289173.mp4",
+   "va": 1.0
+  },
+  {
+   "t": 85.3,
+   "kind": "mell",
+   "cap": "Иди нахуй, долбоёб!",
+   "pieces": [
+    {
+     "t": 85.3,
+     "end": 87.0,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7375156150796340500.mp4",
+     "a": 1.0,
+     "b": 2.8,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ],
+   "cy0": 0.03
+  },
+  {
+   "t": 87.05,
+   "kind": "mell",
+   "cap": "Всё!",
+   "pieces": [
+    {
+     "t": 87.05,
+     "end": 87.8,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7377702692900080917.mp4",
+     "a": 5.0,
+     "b": 5.6,
+     "sing": {
+      "contour": [
+       0
+      ],
+      "vib": 0.3,
+      "k": 4,
+      "mono": true
+     }
+    }
+   ],
+   "hold": 0.75
+  }
+ ],
+ "mell_boost": 6.0,
+ "song_gain": 0.75,
+ "duck_db": 4
+}
