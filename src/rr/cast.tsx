@@ -47,17 +47,28 @@ export type Look = {
   hat?: "beanie" | "capBack" | "none"; hatC?: string;
   glasses?: "round" | "square"; glassC?: string;
   beard?: "mustache" | "stubble"; phones?: string;
-  mouth?: "grin" | "open" | "smile"; eyes?: "dot" | "happy";
+  mouth?: "grin" | "open" | "smile" | "o" | "flat"; eyes?: "dot" | "happy" | "closed" | "wide";
+  gaze?: [number, number]; // куда смотрят зрачки при eyes="wide" (-1..1)
 };
 
-const Eye: React.FC<{ x: number; kind: "dot" | "happy" }> = ({ x, kind }) =>
-  kind === "dot" ? (
+const Eye: React.FC<{ x: number; kind: "dot" | "happy" | "closed" | "wide"; gaze?: [number, number] }> = ({ x, kind, gaze = [0, 0] }) =>
+  kind === "wide" ? (
+    <group position={[x, 0.06, 0]}>
+      <mesh position={[0, 0, 0.29]} scale={[1, 1.25, 0.35]}><sphereGeometry args={[0.068, 20, 14]} /><M c="#f7f4ee" r={0.35} /></mesh>
+      <mesh position={[gaze[0] * 0.03, gaze[1] * 0.04, 0.312]} scale={[1, 1.2, 0.5]}><sphereGeometry args={[0.032, 16, 12]} /><M c="#14131a" r={0.2} /></mesh>
+      <mesh position={[gaze[0] * 0.03 + 0.012, gaze[1] * 0.04 + 0.016, 0.322]}><sphereGeometry args={[0.009, 8, 6]} /><meshBasicMaterial color="#ffffff" /></mesh>
+    </group>
+  ) : kind === "closed" ? (
+    <mesh position={[x, 0.035, 0.305]} rotation={[0, 0, Math.PI]}><torusGeometry args={[0.045, 0.012, 8, 20, Math.PI]} /><M c="#1b1a22" /></mesh>
+  ) : kind === "dot" ? (
     <mesh position={[x, 0.06, 0.3]} scale={[1, 1.35, 0.5]}><sphereGeometry args={[0.042, 16, 12]} /><M c="#1b1a22" r={0.3} /></mesh>
   ) : (
     <mesh position={[x, 0.05, 0.305]} rotation={[0, 0, 0]}><torusGeometry args={[0.045, 0.013, 8, 20, Math.PI]} /><M c="#1b1a22" /></mesh>
   );
 
-const Mouth: React.FC<{ kind: "grin" | "open" | "smile" }> = ({ kind }) => {
+const Mouth: React.FC<{ kind: "grin" | "open" | "smile" | "o" | "flat" }> = ({ kind }) => {
+  if (kind === "o") return <mesh position={[0, -0.11, 0.302]} scale={[0.8, 1.1, 1]}><circleGeometry args={[0.045, 20]} /><M c="#3a1c24" r={0.5} /></mesh>;
+  if (kind === "flat") return <mesh position={[0, -0.1, 0.305]} geometry={rbox(0.1, 0.022, 0.02, 0.01)}><M c="#1b1a22" /></mesh>;
   if (kind === "smile") return <mesh position={[0, -0.1, 0.3]} rotation={[0, 0, Math.PI]}><torusGeometry args={[0.09, 0.015, 8, 24, Math.PI]} /><M c="#1b1a22" /></mesh>;
   // открытая улыбка: полукруг тёмный + язык
   const shape = useMemo(() => { const s = new THREE.Shape(); s.moveTo(-0.12, 0); s.lineTo(0.12, 0); s.absarc(0, 0, 0.12, 0, -Math.PI, true); return s; }, []);
@@ -163,9 +174,9 @@ export const Head: React.FC<{ L: Look }> = ({ L }) => (
     <mesh position={[0, -0.01, 0.31]} scale={[1, 1.1, 0.8]}><sphereGeometry args={[0.04, 12, 10]} /><M c={shade(L.skin, -0.05)} /></mesh>
     {/* щёки */}
     {[-1, 1].map((s) => <mesh key={s} position={[s * 0.2, -0.05, 0.285]} scale={[1, 0.6, 0.3]}><sphereGeometry args={[0.05, 12, 10]} /><meshStandardMaterial color="#ff7d7d" transparent opacity={0.35} /></mesh>)}
-    <Eye x={-0.12} kind={L.eyes ?? "dot"} /><Eye x={0.12} kind={L.eyes ?? "dot"} />
-    {/* брови */}
-    {[-1, 1].map((s) => <mesh key={s} position={[s * 0.12, 0.16, 0.3]} rotation={[0, 0, s * -0.12]} geometry={rbox(0.11, 0.028, 0.02, 0.01)}><M c={shade(L.hair, -0.25)} /></mesh>)}
+    <Eye x={-0.12} kind={L.eyes ?? "dot"} gaze={L.gaze} /><Eye x={0.12} kind={L.eyes ?? "dot"} gaze={L.gaze} />
+    {/* брови (при испуге — выше и «домиком») */}
+    {[-1, 1].map((s) => <mesh key={s} position={[s * 0.12, L.eyes === "wide" ? 0.2 : 0.16, 0.3]} rotation={[0, 0, L.eyes === "wide" ? s * 0.28 : s * -0.12]} geometry={rbox(0.11, 0.028, 0.02, 0.01)}><M c={shade(L.hair, -0.25)} /></mesh>)}
     <Mouth kind={L.mouth ?? "grin"} />
     <Beard L={L} />
     <Hair L={L} />
@@ -244,8 +255,8 @@ export type Pose = {
   headTilt?: number; headTurn?: number;
 };
 
-export const Avatar: React.FC<{ L: Look; P: Pose; t: number; ph?: number }> = ({ L, P, t, ph = 0 }) => {
-  const bob = Math.sin((t + ph) * 0.09) * 0.03;
+export const Avatar: React.FC<{ L: Look; P: Pose; t: number; ph?: number; still?: boolean }> = ({ L, P, t, ph = 0, still }) => {
+  const bob = still ? 0 : Math.sin((t + ph) * 0.09) * 0.03;
   return (
     <group position={[0, bob, 0]}>
       <Top L={L} />
