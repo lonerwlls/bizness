@@ -90,3 +90,12 @@ export const softDot = () => mk("dot", 64, 64, (x) => {
   const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)");
   x.fillStyle = g; x.fillRect(0, 0, 64, 64);
 });
+
+// размытый силуэт человека (тень на стене)
+export const silhouette = () => mk("sil", 256, 512, (x) => {
+  x.filter = "blur(10px)"; x.fillStyle = "#000";
+  x.beginPath(); x.ellipse(128, 90, 40, 52, 0, 0, 7); x.fill();
+  x.beginPath(); x.moveTo(50, 512); x.lineTo(56, 220); x.quadraticCurveTo(70, 160, 128, 152); x.quadraticCurveTo(186, 160, 200, 220); x.lineTo(206, 512); x.closePath(); x.fill();
+  // длинные руки вдоль тела
+  x.fillRect(30, 220, 24, 230); x.fillRect(202, 220, 24, 230);
+});
