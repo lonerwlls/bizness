@@ -110,6 +110,9 @@ const Mouth: React.FC<{ type: number; x: number; y: number }> = ({ type, x, y })
         <path d={`M${x - 16} ${y + 2} Q${x} ${y + 16} ${x + 16} ${y}`} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />
       </g>
     );
+  if (type === 5)
+    // широкая радостная улыбка с открытым ртом
+    return <path d={`M${x - 46} ${y - 12} Q${x} ${y - 4} ${x + 46} ${y - 12} Q${x + 30} ${y + 46} ${x} ${y + 46} Q${x - 30} ${y + 46} ${x - 46} ${y - 12} Z`} fill="#3a1f1f" stroke={INK} strokeWidth={6} strokeLinejoin="round" />;
   if (type === 4)
     // губы трубочкой (держит палочку)
     return <ellipse cx={x} cy={y} rx={17} ry={11} fill="#c98f8f" stroke={INK} strokeWidth={5} />;
