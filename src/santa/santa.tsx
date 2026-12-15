@@ -49,29 +49,6 @@ const CAP_L = "#dc7a3e";
 const CAP_D = "#8a3c16";
 const LW = 9; // контур
 
-// ---------- кромка одеяла на фоне (из фото, пересчитано в 1080×1920) ----------
-const K = 1080 / 756;
-const EDGE: P[] = [
-  [0, 1320], [25, 1300], [50, 1275], [75, 1252], [100, 1243], [150, 1244], [185, 1238], [200, 1223], [225, 1215],
-  [245, 1222], [260, 1243], [290, 1255], [300, 1252], [330, 1248], [345, 1243], [370, 1247], [390, 1254], [410, 1255],
-  [440, 1245], [470, 1232], [500, 1218], [530, 1205], [555, 1190], [575, 1176], [590, 1172], [625, 1174], [650, 1192],
-  [680, 1210], [710, 1228], [740, 1240], [756, 1250],
-].map(([x, y]) => [x * K, y * K] as P);
-const EDGE_PATH = "M" + EDGE.map((p) => p.join(" ")).join(" L") + " L1080 1920 L0 1920 Z";
-const edgeY = (x: number) => {
-  for (let i = 0; i < EDGE.length - 1; i++)
-    if (x >= EDGE[i][0] && x <= EDGE[i + 1][0]) {
-      const k = (x - EDGE[i][0]) / (EDGE[i + 1][0] - EDGE[i][0]);
-      return EDGE[i][1] + (EDGE[i + 1][1] - EDGE[i][1]) * k;
-    }
-  return 1790;
-};
-
-// насколько одеяло поднимается в точке x (горб вокруг персонажа)
-const gLift = (x: number) => Math.exp(-(((x - 540) / 310) ** 2));
-const SW = 6;
-const STRIPS = Array.from({ length: 1080 / SW }, (_, i) => i * SW);
-
 // ---------- части тела ----------
 const Limb: React.FC<{ a: P; b: P; c: P; w?: number }> = ({ a, b, c, w = 15 }) => (
   <path d={`M${a[0]} ${a[1]} Q${b[0]} ${b[1]} ${c[0]} ${c[1]}`} stroke={INK} strokeWidth={w} strokeLinecap="round" fill="none" />
@@ -182,65 +159,68 @@ const Head: React.FC<{ p: ReturnType<typeof pose>; blink: number }> = ({ p, blin
 };
 
 // ---------- человечек: сидит за одеялом, нижняя часть тела под одеялом ----------
-const HX = 540, HY = 690; // центр головы
-const Guy: React.FC<{ sec: number; pull: number }> = ({ sec, pull }) => {
+// ---------- человечек: сидит по-турецки НА одеяле, повторяет позу девушки ----------
+// единицы: (0,0) — таз; голова R=300; весь персонаж масштабируется S
+const S = 0.6;
+const BX = 540, BY = 1775; // где таз на экране (на одеяле)
+const Guy: React.FC<{ sec: number }> = ({ sec }) => {
   const p = pose(sec);
-  const sway = Math.sin(sec * 2 * Math.PI * 0.45) * 6;
+  const sway = Math.sin(sec * 2 * Math.PI * 0.45) * 8;
   const breath = Math.sin(sec * 2 * Math.PI * 0.3) * 6;
   const bl = [2.0, 5.3, 9.9, 13.9].map((b) => Math.max(0, 1 - Math.abs(sec - b) / 0.09)).reduce((a, b) => Math.max(a, b), 0);
   const blink = p.lid < 0.6 ? bl : 0;
 
-  // туловище: короткое, сужается кверху, верх уходит прямо в голову (без отдельной шеи)
-  const topY = HY + 200 - breath;
-  const hipY = 1900;
-  const sh: P = [HX + sway * 0.4, HY + R + 60 - breath]; // уровень плеч
-  const shL: P = [sh[0] - 100, sh[1] + 40];
-  const shR: P = [sh[0] + 100, sh[1] + 40];
+  const HY = -600 - breath; // центр головы
+  const topY = -380 - breath; // верх туловища спрятан в голове — шеи нет
+  const shY = -250 - breath;
+  const shL: P = [-80 + sway * 0.3, shY];
+  const shR: P = [80 + sway * 0.3, shY];
 
-  // фазы рук: 0–0.9 с правая тянется к камере, левая держит край одеяла;
-  // 0.9–1.6 обе тянут одеяло на себя; 1.7–2.3 поднимаются в «мудру»
-  const toBlanket = cl(sec, 0.75, 1.0, 0, 1);
-  const lift = cl(sec, 1.7, 2.3, 0, 1);
-  const hb = Math.sin(sec * 2 * Math.PI * 0.45 + 1) * 8;
-  const gripL: P = [330, edgeY(330) - pull * gLift(330) - 8];
-  const gripR: P = [760, edgeY(760) - pull * gLift(760) - 8];
-  const reachR: P = [880, 1240];
-  const mudL: P = [95, 1000 + hb];
-  const mudR: P = [985, 1000 - hb];
-  let hL: P = mix(gripL, mudL, lift);
-  let hR: P = mix(mix(reachR, gripR, toBlanket), mudR, lift);
-  // локти: в «мудре» опущены вниз-в стороны, когда держит одеяло — согнуты над ним
-  const eL = mix(mix([250, 1500], [250, 1500], toBlanket), [205, 1440], lift);
-  const eR = mix(mix([840, 1420], [830, 1500], toBlanket), [875, 1440], lift);
+  // руки: до 0.7 с правая тянется к камере (ставит телефон), левая на колене; 0.7–1.4 — поднимаются в «мудру»
+  const lift = cl(sec, 0.7, 1.4, 0, 1);
+  const hb = Math.sin(sec * 2 * Math.PI * 0.45 + 1) * 10;
+  const hL = mix([-300, 30], [-450, -400 + hb], lift);
+  const hR = mix([330, -330], [450, -400 - hb], lift);
+  const eL = mix([-230, -90], [-340, -130], lift);
+  const eR = mix([300, -150], [340, -130], lift);
 
   return (
-    <g>
-      {/* мягкая тень на диване/подушке за спиной — персонаж касается спинки */}
-      <ellipse cx={HX + 60} cy={1500} rx={230} ry={300} fill="#000" opacity={0.22} filter="url(#blur40)" />
-      {/* туловище */}
+    <g transform={`translate(${BX} ${BY}) scale(${S})`}>
+      {/* тень на одеяле под ногами и тень на диване за спиной */}
+      <ellipse cx={0} cy={110} rx={420} ry={70} fill="#2a1010" opacity={0.3} filter="url(#blur18)" />
+      <ellipse cx={60} cy={-300} rx={260} ry={380} fill="#000" opacity={0.16} filter="url(#blur40)" />
+      {/* ноги по-турецки: бедро к колену в сторону, голень назад к центру, ступни перекрещены */}
+      <path d="M-70 -10 Q-200 10 -320 60 Q-200 110 70 105" stroke={INK} strokeWidth={17} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M70 -10 Q200 10 320 60 Q200 112 -70 112" stroke={INK} strokeWidth={17} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <ellipse cx={92} cy={104} rx={38} ry={20} fill={INK} transform="rotate(-6 92 104)" />
+      <ellipse cx={-92} cy={112} rx={38} ry={20} fill={INK} transform="rotate(6 -92 112)" />
+      {/* туловище: короткое, книзу шире */}
       <path
-        d={`M${sh[0] - 105} ${topY} C${sh[0] - 130} ${topY + 260} ${sh[0] - 175} ${hipY - 330} ${sh[0] - 180} ${hipY}
-            L${sh[0] + 180} ${hipY} C${sh[0] + 175} ${hipY - 330} ${sh[0] + 130} ${topY + 260} ${sh[0] + 105} ${topY} Z`}
+        d={`M${-95 + sway * 0.3} ${topY} C-120 ${topY + 200} -150 -120 -150 0 Q0 30 150 0 C150 -120 120 ${topY + 200} ${95 + sway * 0.3} ${topY} Z`}
         fill="url(#body)"
         stroke={INK}
         strokeWidth={LW}
       />
       {/* руки */}
-      <Limb a={shL} b={eL} c={hL} />
-      <Limb a={shR} b={eR} c={hR} />
+      <Limb a={shL} b={eL} c={hL} w={17} />
+      <Limb a={shR} b={eR} c={hR} w={17} />
       {lift > 0.5 ? (
         <>
-          <Mudra p={hL} flip />
-          <Mudra p={hR} />
+          <g transform={`translate(${hL[0]} ${hL[1]}) scale(1.6) translate(${-hL[0]} ${-hL[1]})`}>
+            <Mudra p={hL} flip />
+          </g>
+          <g transform={`translate(${hR[0]} ${hR[1]}) scale(1.6) translate(${-hR[0]} ${-hR[1]})`}>
+            <Mudra p={hR} />
+          </g>
         </>
       ) : (
         <>
-          <Fist p={hL} r={26} rot={-20} />
-          <Fist p={hR} r={26} rot={20} />
+          <Fist p={hL} r={38} rot={-20} />
+          <Fist p={hR} r={44} rot={20} />
         </>
       )}
-      {/* голова поверх туловища — шея спрятана в голове */}
-      <g transform={`translate(${HX + sway} ${HY - breath - p.back * 14}) rotate(${p.tilt})`}>
+      {/* голова */}
+      <g transform={`translate(${sway} ${HY - p.back * 14}) rotate(${p.tilt})`}>
         <Head p={p} blink={blink} />
       </g>
     </g>
@@ -250,8 +230,6 @@ const Guy: React.FC<{ sec: number; pull: number }> = ({ sec, pull }) => {
 export const SantaShort: React.FC = () => {
   const f = useCurrentFrame();
   const sec = f / FPS;
-  // одеяло подтягивается на себя (0.9–1.6 с) — с небольшими рывками
-  const pull = cl(sec, 0.9, 1.6, 0, 270) + (sec > 0.9 && sec < 1.6 ? Math.sin((sec - 0.9) * 28) * 10 : 0);
   // начало: телефон близко → отъезд
   const zoom = interpolate(sec, [0, 1.1], [1.6, 1], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
   const shake = sec < 1.1 ? Math.sin(sec * 40) * 6 * (1 - sec / 1.1) : 0;
@@ -278,50 +256,15 @@ export const SantaShort: React.FC = () => {
               <stop offset="0.6" stopColor="#dededc" />
               <stop offset="1" stopColor="#a6a6aa" />
             </linearGradient>
-            {STRIPS.map((x0) => (
-              <clipPath key={x0} id={`st${x0}`}>
-                <rect x={x0 - 0.5} y={0} width={SW + 1} height={1920} />
-              </clipPath>
-            ))}
-            <clipPath id="blanketClip">
-              <path d={EDGE_PATH} />
-            </clipPath>
           </defs>
-          <Guy sec={sec} pull={pull} />
-          <g clipPath="url(#blanketClip)">
-            <image href={bgImg} x={0} y={0} width={1080} height={1920} preserveAspectRatio="xMidYMid slice" />
-          </g>
-          {/* одеяло из фото поверх персонажа: натянуто на него до груди (горб вокруг него, края лежат как лежали) */}
-          {STRIPS.map((x0) => {
-            const lift = pull * gLift(x0 + SW / 2);
-            const e = edgeY(x0 + SW / 2);
-            const k = (1920 - e + lift) / (1920 - e); // ткань растягивается вверх, снизу без дыр
-            return (
-              <g key={x0} clipPath={`url(#st${x0})`}>
-                <g transform={`translate(0 ${e - lift}) scale(1 ${k}) translate(0 ${-e})`}>
-                  <g clipPath="url(#blanketClip)">
-                    <image href={bgImg} x={0} y={0} width={1080} height={1920} preserveAspectRatio="xMidYMid slice" />
-                  </g>
-                </g>
-              </g>
-            );
-          })}
-          {/* тень от одеяла на теле и мягкая кромка */}
-          <path d={"M" + STRIPS.map((x) => `${x + SW / 2} ${edgeY(x + SW / 2) - pull * gLift(x + SW / 2)}`).join(" L")} stroke="#5a3030" strokeWidth={14} fill="none" opacity={0.22} filter="url(#blur6)" transform="translate(0 -6)" />
-          {/* кулаки, держащие одеяло, — поверх ткани */}
-          {sec < 2.0 ? (
-            <g opacity={cl(sec, 1.7, 2.0, 1, 0, Easing.linear)}>
-              <Fist p={[330, edgeY(330) - pull * gLift(330) - 8]} r={26} rot={-20} />
-              {sec > 0.75 ? <Fist p={[760, edgeY(760) - pull * gLift(760) - 8]} r={26} rot={20} /> : null}
-            </g>
-          ) : null}
+          <Guy sec={sec} />
         </svg>
         <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 55%, rgba(40,20,10,0.28) 100%)" }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center" }}>
         <div
           style={{
-            marginTop: 1015,
+            marginTop: 790,
             width: 720,
             textAlign: "center",
             fontFamily: "Inter, 'DejaVu Sans', sans-serif",
