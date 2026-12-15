@@ -153,8 +153,6 @@ const Apartment: React.FC<{ t: number; L: Look; phoneOnStand: boolean; phoneInHa
       <B p={[1.97, 1.5, -4.85]} s={[0.1, 3, 5.3]} c="#7f8696" />
       <B p={[1.35, 3.0, -4.85]} s={[1.3, 0.1, 5.3]} c="#3c3a38" />
       {/* вешалка с маминым пальто: её нет дома, но вещи на месте */}
-      <B p={[0.82, 1.9, -3.6]} s={[0.04, 0.04, 0.9]} c="#3a2a1e" />
-      <mesh position={[0.95, 1.4, -3.45]} geometry={rbox(0.22, 0.95, 0.45, 0.1)}><M c="#6b3b3b" r={0.95} /></mesh>
       {/* кухня в конце коридора */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1.35, 0.002, -9]} receiveShadow><planeGeometry args={[4.2, 3.2]} /><M c="#ffffff" map={T.tile([4, 3])} r={0.5} /></mesh>
       <B p={[1.35, 1.5, -10.6]} s={[4.2, 3, 0.1]} c="#a7b59a" />
@@ -528,8 +526,8 @@ const YardShot: React.FC<{ t: number }> = ({ t }) => {
   const { width, height } = useVideoConfig();
   const t0 = at("тимуру"), t1 = at("этаже");
   const keys: Key[] = [
-    { t: t0, p: [-14, 2.2, 30], l: [-2, 10, 0], fov: 55 },
-    { t: at("один"), p: [-6, 8, 24], l: [WIN.x, WIN.y - 4, 0], fov: 50 },
+    { t: t0, p: [-12, 3.5, 52], l: [0, 13, 0], fov: 55 },
+    { t: at("один"), p: [-5, 10, 36], l: [WIN.x, WIN.y - 3, 0], fov: 50 },
     { t: at("девятом"), p: [WIN.x - 2, WIN.y - 1.5, 15], l: [WIN.x, WIN.y, 0], fov: 40 },
     { t: t1 + 0.9, p: [WIN.x - 0.4, WIN.y - 0.2, 10], l: [WIN.x, WIN.y, 0], fov: 32 },
   ];
