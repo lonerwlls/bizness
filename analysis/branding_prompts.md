@@ -32,3 +32,12 @@ Text in the top left corner, very large, bold condensed sans-serif font (like An
 A thick hand-drawn bright yellow arrow with a rough brush edge starts under the text and points exactly at the snapped end of the steel cable.
 In the bottom right corner a small dark rounded rectangle with a thin yellow border, like a stopwatch display: small white caps word "ÜBERLEBT" on top and below it large yellow digits "12:30:00".
 No other text, no logos, no watermark, no extra letters. Clean composition, readable at small size.
+
+## Обложка (Io), 16:9 — всё одним промптом (для ИИ, который сам пишет текст)
+YouTube thumbnail, 16:9, 1280x720. Highly detailed black and white charcoal and ink illustration, etching style, dramatic high contrast, deep black background, heavy film grain. Scene: first-person view standing on the surface of Jupiter's moon Io. In the foreground at the bottom, two astronaut gloves: the right glove holds a small rugged radiation dosimeter with a glowing screen, the left glove is raised beside it, fingers spread. Behind, a flat rocky plain with jagged cliffs, and in the distance a gigantic umbrella-shaped volcanic plume shooting hundreds of kilometers up into the black sky. Hanging above everything, filling a third of the sky, the enormous striped planet Jupiter. Thin streaks of radiation rain down diagonally through the whole image like needles. Huge scale, alien, ominous, cinematic lighting. The whole image is monochrome black and white; the ONLY color is bright yellow #FFD60A, used for: the dosimeter screen, the words "NICHT DIE LAVA", the arrow and the timer.
+Text in the top left corner, very large, bold condensed sans-serif font (like Anton), all caps, two lines, slightly tilted, with a thick black outline and a strong drop shadow: first line "NICHT DIE" in pure white, second line "LAVA.." in bright yellow #FFD60A. The text must be spelled exactly "NICHT DIE LAVA.." with two dots. Text takes about one third of the image width.
+A thick hand-drawn bright yellow arrow with a rough brush edge starts under the text and points exactly at the glowing dosimeter screen.
+In the bottom right corner a small dark rounded rectangle with a thin yellow border, like a stopwatch display: small white caps word "ÜBERLEBT" on top and below it large yellow digits "04:00:00".
+No other text, no logos, no watermark, no extra letters. Clean composition, readable at small size.
+
+Запасные надписи: «UNSICHTBARER TOD..», «4 STUNDEN..».
