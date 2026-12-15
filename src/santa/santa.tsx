@@ -28,7 +28,7 @@ const KEYS: K[] = [
   { t: 14.3, up: 0, lid: 0.6, tilt: -2, back: 0, mouth: 1, side: 0 },
   { t: 15.2, up: 0, lid: 0.65, tilt: -3, back: 0, mouth: 3, side: 0 },
 ];
-const ease = Easing.inOut(Easing.cubic);
+export const ease = Easing.inOut(Easing.cubic);
 function pose(sec: number) {
   let i = 0;
   while (i < KEYS.length - 2 && KEYS[i + 1].t <= sec) i++;
@@ -37,25 +37,25 @@ function pose(sec: number) {
   const m = (k: keyof K) => (a[k] as number) + ((b[k] as number) - (a[k] as number)) * p;
   return { up: m("up"), lid: m("lid"), tilt: m("tilt"), back: m("back"), side: m("side"), mouth: p < 0.5 ? a.mouth : b.mouth };
 }
-const cl = (v: number, a: number, b: number, from: number, to: number, e = ease) =>
+export const cl = (v: number, a: number, b: number, from: number, to: number, e = ease) =>
   interpolate(v, [a, b], [from, to], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: e });
-type P = [number, number];
-const mix = (a: P, b: P, k: number): P => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+export type P = [number, number];
+export const mix = (a: P, b: P, k: number): P => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 
 // ---------- палитра персонажа (как в примере: серо-белая кожа с мягкой тенью, рыжая кепка) ----------
-const INK = "#161616";
+export const INK = "#161616";
 const CAP = "#c4622b";
 const CAP_L = "#dc7a3e";
 const CAP_D = "#8a3c16";
-const LW = 9; // контур
+export const LW = 9; // контур
 
 // ---------- части тела ----------
-const Limb: React.FC<{ a: P; b: P; c: P; w?: number }> = ({ a, b, c, w = 15 }) => (
+export const Limb: React.FC<{ a: P; b: P; c: P; w?: number }> = ({ a, b, c, w = 15 }) => (
   <path d={`M${a[0]} ${a[1]} Q${b[0]} ${b[1]} ${c[0]} ${c[1]}`} stroke={INK} strokeWidth={w} strokeLinecap="round" fill="none" />
 );
 
 // кисть-«варежка» (как в примере — маленькая чёрная капля)
-const Fist: React.FC<{ p: P; r?: number; rot?: number }> = ({ p, r = 22, rot = 0 }) => (
+export const Fist: React.FC<{ p: P; r?: number; rot?: number }> = ({ p, r = 22, rot = 0 }) => (
   <ellipse cx={p[0]} cy={p[1]} rx={r} ry={r * 0.8} fill={INK} transform={`rotate(${rot} ${p[0]} ${p[1]})`} />
 );
 
@@ -110,13 +110,33 @@ const Mouth: React.FC<{ type: number; x: number; y: number }> = ({ type, x, y })
         <path d={`M${x - 16} ${y + 2} Q${x} ${y + 16} ${x + 16} ${y}`} stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />
       </g>
     );
+  if (type === 4)
+    // губы трубочкой (держит палочку)
+    return <ellipse cx={x} cy={y} rx={17} ry={11} fill="#c98f8f" stroke={INK} strokeWidth={5} />;
   if (type === 3) return <path d={`M${x - 28} ${y - 4} Q${x + 2} ${y + 14} ${x + 30} ${y - 10}`} stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" />;
   return <path d={`M${x - 22} ${y + 3} Q${x} ${y - 5} ${x + 22} ${y + 3}`} stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" />;
 };
 
+// чёрные очки-«капли» с бликами; brow — бровь поднята (1) / нахмурена (-1)
+const Shades: React.FC<{ brow: number }> = ({ brow }) => (
+  <g>
+    <path d={`M-160 ${-70 - brow * 14} Q-95 ${-92 - brow * 18} -40 -72`} stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" />
+    <path d={`M40 -72 Q95 ${-92 + brow * 6} 160 ${-70 + brow * 4}`} stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" />
+    <path d="M-200 -30 Q-120 -52 -20 -34 Q-12 20 -50 58 Q-130 78 -175 40 Q-205 10 -200 -30 Z" fill="#0d0d0f" stroke={INK} strokeWidth={7} />
+    <path d="M200 -30 Q120 -52 20 -34 Q12 20 50 58 Q130 78 175 40 Q205 10 200 -30 Z" fill="#0d0d0f" stroke={INK} strokeWidth={7} />
+    <path d="M-22 -32 Q0 -42 22 -32" stroke={INK} strokeWidth={9} fill="none" />
+    <path d="M-200 -28 L-262 -36" stroke={INK} strokeWidth={9} strokeLinecap="round" />
+    <path d="M200 -28 L262 -36" stroke={INK} strokeWidth={9} strokeLinecap="round" />
+    <path d="M-170 -22 L-120 -38" stroke="#fff" strokeWidth={9} opacity={0.75} strokeLinecap="round" />
+    <path d="M-160 2 L-140 -6" stroke="#fff" strokeWidth={6} opacity={0.5} strokeLinecap="round" />
+    <path d="M60 -26 L110 -40" stroke="#fff" strokeWidth={9} opacity={0.75} strokeLinecap="round" />
+    <path d="M70 0 L90 -8" stroke="#fff" strokeWidth={6} opacity={0.5} strokeLinecap="round" />
+  </g>
+);
+
 // голова R=300, центр в (0,0); кепка сидит на голове, козырёк вперёд-влево
-const R = 300;
-const Head: React.FC<{ p: ReturnType<typeof pose>; blink: number }> = ({ p, blink }) => {
+export const R = 300;
+export const Head: React.FC<{ p: ReturnType<typeof pose>; blink: number; glasses?: boolean; brow?: number; children?: React.ReactNode }> = ({ p, blink, glasses, brow = 0, children }) => {
   const fy = -p.back * 40;
   const lid = Math.max(p.lid, blink);
   return (
@@ -142,6 +162,8 @@ const Head: React.FC<{ p: ReturnType<typeof pose>; blink: number }> = ({ p, blin
         <Eye cx={92} cy={0} up={p.up} lid={lid} side={p.side} id="eR" flip />
         <path d="M2 50 q-10 22 6 28" stroke={INK} strokeWidth={5} fill="none" opacity={0.55} />
         <Mouth type={p.mouth} x={6} y={128} />
+        {glasses ? <Shades brow={brow} /> : null}
+        {children}
       </g>
       {/* кепка: сидит на макушке, тулья выше головы, козырёк вперёд-влево */}
       <g transform={`rotate(-10) translate(0 ${p.back * 22})`}>
