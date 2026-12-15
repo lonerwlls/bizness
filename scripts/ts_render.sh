@@ -13,7 +13,7 @@ for ((s=0; s<N; s+=CH)); do
   npx remotion render ${ENTRY:-src/tiefsee/index.tsx} $ID $out.tmp.mp4 --frames=$s-$e --muted --gl=swangle --concurrency=4 --timeout=240000 --log=error --crf=17
   mv $out.tmp.mp4 $out; echo "done $s-$e"
 done
-ls $DIR/c*.mp4 | sed 's/^/file ..\/..\/..\//' > $DIR/list.txt
+for c in $DIR/c*.mp4; do echo "file $(realpath $c)"; done > $DIR/list.txt
 ffmpeg -y -v error -f concat -safe 0 -i $DIR/list.txt -c copy $DIR/video.mp4
 npx remotion render ${ENTRY:-src/tiefsee/index.tsx} $ID $DIR/audio.wav --codec=wav --props='{"audioOnly":true}' --gl=swangle --log=error --timeout=240000
 ffmpeg -y -v error -i $DIR/video.mp4 -i $DIR/audio.wav -map 0:v -map 1:a -c:v libx264 -crf 20 -af loudnorm=I=-15:TP=-1.5:LRA=11 -c:a aac -b:a 160k $OUTV/$NAME.mp4

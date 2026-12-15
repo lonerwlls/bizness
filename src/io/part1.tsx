@@ -343,14 +343,14 @@ const ShotK: React.FC<{ f: number }> = ({ f }) => {
   const camA = V(lerp(0.9, 1.2, t / 3), 0.25, lerp(4.0, 3.4, t / 3));
   const u = Math.max(0, t - 3.2);
   const lon = 40 + u * 9, lat = 5 + Math.sin(u * 0.5) * 6;
-  const camB = onSphere(lat, lon, 1.75), lookB = onSphere(lat - 8, lon + 22, 1.0);
+  const camB = onSphere(lat, lon, 2.05), lookB = onSphere(lat - 10, lon + 30, 1.0);
   const pos = camA.clone().lerp(camB, fly), look = V(0.6, 0, 0).lerp(lookB, fly);
   const pz = ip(f, [F.K, F.K + 15], [0, 1]) * (1 - sm(2.6, 3.2, t));
   return (
     <>
       <color attach="background" args={["#000"]} />
       <StarSky r={4000} k={0.55} />
-      <directionalLight position={[-3, 3, 8]} intensity={3} color="#fff7ea" />
+      <directionalLight position={V(-3, 3, 8).lerp(camB.clone().multiplyScalar(6).add(V(0, 2.5, 0)), fly).toArray()} intensity={lerp(3, 1.7, fly)} color="#fff7ea" />
       <ambientLight intensity={0.12} />
       <Planet map="io.jpg" r={1} spin={0} />
       {pz > 0.001 && <Pizza pos={V(2.35 + (1 - pz) * 0.6, 0, 0.2)} rot={t * 0.25} s={0.95 * pz + 1e-4} />}
@@ -475,7 +475,7 @@ const dropY = (t: number, g: number, h: number) => { if (t <= 0) return h; const
 const ShotR: React.FC<{ f: number }> = ({ f }) => {
   const t = (f - F.R) / 30;
   const g0 = ioH(SPOT.x, SPOT.z);
-  const p = V(SPOT.x - 0.1 + t * 0.03, g0 + 1.62, SPOT.z + 1.25);
+  const p = V(SPOT.x - 0.1, g0 + 1.62, SPOT.z + 1.25);
   const look0 = V(SPOT.x, g0 + 0.55, SPOT.z - 1.4);
   const look = look0;
   const rel = 0.9;
@@ -492,7 +492,7 @@ const ShotR: React.FC<{ f: number }> = ({ f }) => {
       <IoSurface near={SPOT} shadows />
       <Rocks center={SPOT} R={40} n={140} seed={11} />
       <Rocks center={SPOT} R={9} n={260} seed={61} r0={0.6} sz={0.12} />
-      <Cam pos={p} look={look0.clone().lerp(V(hold.x - 0.12, g0, hold.z), ip(f, [F.R + 30, F.R + 60], [0, 0.85]))} fov={52} />
+      <Cam pos={p.clone().lerp(V(hold.x - 0.55, g0 + 0.75, hold.z + 0.75), sm(2.3, 5.5, t))} look={look0.clone().lerp(V(hold.x - 0.12, g0, hold.z), ip(f, [F.R + 30, F.R + 60], [0, 0.85]))} fov={52} />
       <Gloves f={f} l={V(-0.45, -0.55, -0.95)} gl={0.3} r={V(0.3, -0.42 + lift, -1.0)} gr={open} />
       <Stone pos={t < rel ? hold : V(hold.x, g0 + 0.1 + yIo, hold.z)} s={0.08} />
       <Stone pos={V(gs.x, g0 + 0.1 + (t < rel ? h : yE), gs.z)} ghost s={0.08} />
@@ -535,7 +535,7 @@ const ShotT: React.FC<{ f: number }> = ({ f }) => {
   let h = v0 * tt - 0.9 * tt * tt; if (h < 0) h = 0;
   const crouch = t < t0 ? -0.25 * Math.sin((t / t0) * Math.PI / 2) : 0;
   const p = V(JP.x, g0 + 1.7 + h + crouch, JP.z - t * 0.6);
-  const look = p.clone().add(V(0.1, lerp(-0.55, -1.25, c01(h / 2.8)), -1));
+  const look = p.clone().add(V(0.1, lerp(-0.42, -0.95, c01(h / 2.8)), -1));
   return (
     <>
       <IoSurface near={JP} />
@@ -573,21 +573,32 @@ const phoneDraw = (f: number, mode: "net" | "map" | "weather") => (ctx: CanvasRe
     scr.text(ctx, "Schwefelschnee", W / 2, 420, 38, "#FFD60A", 900);
   }
 };
+const PHONE_CFG = {
+  net: { c: V(34, 0, 36), yaw: (t: number) => 0.1 + t * 0.05, pitch: () => -0.32, seed: 19 },
+  map: { c: V(-70, 0, 90), yaw: (t: number) => 1.1 + Math.sin(t * 0.9) * 0.45, pitch: (t: number) => -0.28 + Math.sin(t * 0.7) * 0.05, seed: 23 },
+  weather: { c: V(110, 0, -60), yaw: (t: number) => Math.atan2(-JUP_DIR.x, -JUP_DIR.z) + 0.25 - t * 0.04, pitch: (t: number) => ip(t, [0, 0.8, 2.2], [-0.3, -0.3, 0.05]), seed: 29 },
+};
 const PhoneShot: React.FC<{ f: number; mode: "net" | "map" | "weather"; t0: number; snow?: number }> = ({ f, mode, t0, snow = 0 }) => {
   const t = (f - t0) / 30;
-  const c = V(34, 0, 36);
-  const p = eye(c.x, c.z);
-  const look = p.clone().add(V(Math.sin(t * 0.3) * 0.08, -0.32 + Math.sin(t * 0.5) * 0.02, -1));
+  const cfg = PHONE_CFG[mode];
+  const yaw = cfg.yaw(t), dir = V(-Math.sin(yaw), 0, -Math.cos(yaw)), side = V(Math.cos(yaw), 0, -Math.sin(yaw));
+  const walk = t * 0.75;
+  const gx = cfg.c.x + dir.x * walk + side.x * Math.sin(t * 2.1) * 0.03, gz = cfg.c.z + dir.z * walk + side.z * Math.sin(t * 2.1) * 0.03;
+  const p = eye(gx, gz, 1.7 + Math.abs(Math.sin(t * 2.1)) * 0.045);
+  const pt = cfg.pitch(t);
+  const look = p.clone().add(V(dir.x, Math.tan(pt) + Math.sin(t * 4.2) * 0.012, dir.z));
   const lift = ip(f, [t0, t0 + 10], [0.15, 0]);
+  const bob = Math.sin(t * 4.2) * 0.012;
   return (
     <>
-      <IoSurface near={c} />
-      <Rocks center={c} R={50} n={170} seed={19} />
-      <Cam pos={p} look={look} fov={50} />
-      <Gloves f={f} phone={phoneDraw(f, mode)} r={V(0.12, -0.42 - lift, -0.95)} rr={[0.12, -0.15, -0.06]} l={V(-0.17, -0.47 - lift, -0.93)} lr={[0.35, 0.5, 0.75]} gl={0.45} />
+      <IoSurface near={cfg.c} />
+      <Rocks center={cfg.c} R={50} n={170} seed={cfg.seed} />
+      <Rocks center={cfg.c} R={12} n={220} seed={cfg.seed + 50} r0={0.6} sz={0.12} />
+      <Cam pos={p} look={look} fov={50} roll={Math.sin(t * 2.1) * 0.012} />
+      <Gloves f={f} phone={phoneDraw(f, mode)} r={V(0.1, -0.43 - lift + bob, -0.95)} rr={[0.12, -0.15, -0.06]} l={V(-0.36, -0.5 - lift + bob, -0.92)} lr={[0.5, 0.3, 0.4]} gl={0.25 + Math.sin(t * 1.5) * 0.1} />
       {snow > 0 && Array.from({ length: 160 }, (_, i) => {
         const L = 90 + rnd(i, 1) * 60, ph = ((f + rnd(i, 2) * L) % L) / L;
-        const q = p.clone().add(V((rnd(i, 3) - 0.5) * 6, 2.2 - ph * 4.4, -1.2 - rnd(i, 4) * 5)).add(V(Math.sin(f / 30 + i) * 0.1, 0, 0));
+        const q = camPoint(p, look, V((rnd(i, 3) - 0.5) * 6, 2.2 - ph * 4.4, -1.2 - rnd(i, 4) * 5)).add(V(Math.sin(f / 30 + i) * 0.1, 0, 0));
         return <mesh key={i} position={q}><sphereGeometry args={[0.012 + rnd(i, 5) * 0.01, 5, 4]} /><meshBasicMaterial color="#f6f6ff" transparent opacity={snow * Math.sin(ph * Math.PI)} /></mesh>;
       })}
     </>

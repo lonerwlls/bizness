@@ -71,7 +71,7 @@ export const Planet: React.FC<{ map: string; pos?: THREE.Vector3; r?: number; sp
   <group position={pos}>
     <mesh rotation={[tilt, spin, 0]} scale={r}>
       <sphereGeometry args={[1, seg, seg / 2]} />
-      <meshStandardMaterial map={tx(map)} roughness={0.95} metalness={0} emissiveMap={tx(map)} emissive="#ffffff" emissiveIntensity={emissive} transparent={opacity < 1} opacity={opacity} depthWrite={opacity > 0.5} fog={false} />
+      <meshStandardMaterial key={opacity < 1 ? "t" : "o"} map={tx(map)} roughness={0.95} metalness={0} emissiveMap={tx(map)} emissive="#ffffff" emissiveIntensity={emissive} transparent={opacity < 1} opacity={opacity} depthWrite={opacity > 0.5} fog={false} />
     </mesh>
     {glow && <mesh scale={r * 1.035} material={glow === "j" ? ATM_J : ATM_E}><sphereGeometry args={[1, 64, 32]} /></mesh>}
   </group>
