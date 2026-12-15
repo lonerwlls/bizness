@@ -41,3 +41,19 @@ In the bottom right corner a small dark rounded rectangle with a thin yellow bor
 No other text, no logos, no watermark, no extra letters. Clean composition, readable at small size.
 
 Запасные надписи: «UNSICHTBARER TOD..», «4 STUNDEN..».
+
+## Io — 3 обложки для теста (YouTube Studio → «Тест и сравнение»)
+A — чёрно-белая «NICHT DIE LAVA..» — промпт выше.
+
+### B — ЦВЕТНАЯ «400 KM HOCH..»
+YouTube thumbnail, 16:9, 1280x720. Hyper-detailed cinematic 3D render, vivid saturated colors, high contrast, sharp focus. Scene: first-person view standing on the surface of Jupiter's moon Io. In the foreground at the bottom, two white astronaut gloves, both hands raised in shock, fingers spread. The ground is bright sulfur yellow and orange with red and black lava patches and cracks glowing orange. In the middle distance a gigantic umbrella-shaped volcanic plume of bright blue-white gas and sulfur shoots hundreds of kilometers up into the pitch-black sky. Above it, filling a third of the sky, the enormous striped orange-cream planet Jupiter. Huge scale, epic, dramatic, colorful.
+Text in the top left corner, very large, bold condensed sans-serif font (like Anton), all caps, two lines, slightly tilted, with a thick black outline and a strong drop shadow: first line "400 KM" in bright yellow #FFD60A, second line "HOCH.." in pure white. The text must be spelled exactly "400 KM HOCH.." with two dots. Text takes about one third of the image width.
+A thick hand-drawn bright yellow arrow with a rough brush edge starts under the text and points exactly at the top of the volcanic plume.
+In the bottom right corner a small dark rounded rectangle with a thin yellow border, like a stopwatch display: small white caps word "ÜBERLEBT" on top and below it large yellow digits "04:00:00".
+No other text, no logos, no watermark, no extra letters. Clean composition, readable at small size.
+
+### C — чёрно-белая «4 STUNDEN..» (ты против зонда)
+YouTube thumbnail, 16:9, 1280x720. Highly detailed black and white charcoal and ink illustration, etching style, dramatic high contrast, deep black background, heavy film grain. The image is split vertically in two halves by a jagged bright yellow line. Left half: an astronaut in a spacesuit standing on the rocky surface of Jupiter's moon Io, seen from behind, small and alone, the huge striped planet Jupiter above him. Right half: the space probe Juno with three long solar panels, its central body wrapped in a thick armored metal vault, flying past Jupiter. Thin streaks of radiation rain down diagonally through both halves like needles. Ominous, cinematic. The whole image is monochrome black and white; the ONLY color is bright yellow #FFD60A, used for: the split line, the text and the timer.
+Text in the top left corner, very large, bold condensed sans-serif font (like Anton), all caps, two lines, slightly tilted, with a thick black outline and a strong drop shadow: first line "4" in bright yellow #FFD60A, second line "STUNDEN.." in pure white. The text must be spelled exactly "4 STUNDEN.." with two dots. Text takes about one third of the image width.
+In the bottom right corner a small dark rounded rectangle with a thin yellow border, like a stopwatch display: small white caps word "ÜBERLEBT" on top and below it large yellow digits "04:00:00".
+No other text, no logos, no watermark, no extra letters. Clean composition, readable at small size.
