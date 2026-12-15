@@ -74,8 +74,8 @@ const ShotAB: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ---------- C: масштаб — Эверест, самолёт, 400 км ----------
-const IR = 1821; // радиус Io, км
-const everestGeo = (() => {
+export const IR = 1821; // радиус Io, км
+export const everestGeo = (() => {
   let g: THREE.BufferGeometry | null = null;
   return () => {
     if (g) return g;
@@ -93,10 +93,10 @@ const everestGeo = (() => {
     return g;
   };
 })();
-const Everest: React.FC<{ pos: THREE.Vector3 }> = ({ pos }) => (
+export const Everest: React.FC<{ pos: THREE.Vector3 }> = ({ pos }) => (
   <mesh position={pos} geometry={everestGeo()}><meshStandardMaterial vertexColors roughness={0.9} flatShading /></mesh>
 );
-const Plane: React.FC<{ pos: THREE.Vector3; s: number }> = ({ pos, s }) => (
+export const Plane: React.FC<{ pos: THREE.Vector3; s: number }> = ({ pos, s }) => (
   <group position={pos} scale={s} rotation={[0, 0.6, 0]}>
     <mesh rotation={[0, 0, Math.PI / 2]}><capsuleGeometry args={[0.06, 0.6, 6, 12]} /><meshStandardMaterial color="#f4f6f8" roughness={0.4} /></mesh>
     <mesh><boxGeometry args={[0.18, 0.012, 0.75]} /><meshStandardMaterial color="#dfe3e8" /></mesh>
