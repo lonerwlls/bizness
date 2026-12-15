@@ -12,22 +12,22 @@ import { fbm } from "../venus10/kit3d";
 import { Boots, Cam, Fissure, Gloves, IoGround, IoLight, Kick, Label3D, Lander, OnCam, Planet, Plume, Ready, Rocks, Scale, Ship, StarSky, SunDisc, V, c01, glowTex, ioH, lerp, onSphere, rnd, sm, tx , camPoint } from "./kit";
 
 const AUDIO_ONLY = !!(getInputProps() as { audioOnly?: boolean }).audioOnly;
-const LEAD = 6;
+export const LEAD = 6;
 export const P1_END = 93.2; // сек озвучки, где кончается часть 1
 export const P1_FRAMES = Math.round((P1_END + 1.0) * 30) + LEAD;
-const s2f = (s: number) => Math.round(s * 30) + LEAD;
-const ip = (f: number, a: number[], b: number[]) => interpolate(f, a, b, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (t) => t * t * (3 - 2 * t) });
-const lin = (f: number, a: number[], b: number[]) => interpolate(f, a, b, { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+export const s2f = (s: number) => Math.round(s * 30) + LEAD;
+export const ip = (f: number, a: number[], b: number[]) => interpolate(f, a, b, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (t) => t * t * (3 - 2 * t) });
+export const lin = (f: number, a: number[], b: number[]) => interpolate(f, a, b, { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 void VOICE;
 
 // ---------- монтажные точки (сек) ----------
 const S = { A: 0, B: 2.5, C: 9.1, D: 15.4, E: 20.5, F: 25.6, G: 29.8, H: 31.9, I: 34.7, J: 39.3, K: 41.8, L: 48.3, M: 49.9, N: 51.5, O: 56.0, P: 57.8, Q: 61.8, R: 64.1, Sx: 69.7, T: 73.3, U: 76.9, Vv: 79.4, W: 83.1, X: 87.9, Y: 90.8 };
 const F = Object.fromEntries(Object.entries(S).map(([k, v]) => [k, s2f(v)])) as Record<keyof typeof S, number>;
 const STEP = s2f(62.6); // первый шаг: таймер «ÜBERLEBT» стартует
-const JUP_DIR = V(0.35, 0.5, -0.8).normalize();
+export const JUP_DIR = V(0.35, 0.5, -0.8).normalize();
 
 // ---------- общие куски сцены ----------
-const IoSurface: React.FC<{ near: THREE.Vector3; jupK?: number; shadows?: boolean }> = ({ near, jupK = 1, shadows }) => (
+export const IoSurface: React.FC<{ near: THREE.Vector3; jupK?: number; shadows?: boolean }> = ({ near, jupK = 1, shadows }) => (
   <>
     <IoLight center={near} shadows={shadows} jup={jupK} />
     <StarSky center={near} />
@@ -36,7 +36,7 @@ const IoSurface: React.FC<{ near: THREE.Vector3; jupK?: number; shadows?: boolea
     <IoGround near={near} />
   </>
 );
-const eye = (x: number, z: number, h = 1.7) => V(x, ioH(x, z) + h, z);
+export const eye = (x: number, z: number, h = 1.7) => V(x, ioH(x, z) + h, z);
 
 // ---------- A–B: земля трясётся, трещина, извержение ----------
 const VENT = V(0, 0, -150);
@@ -151,7 +151,7 @@ const ShotD: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ---------- E: невидимая опасность — дозиметр на руке ----------
-const Dosimeter: React.FC<{ v: number; f: number }> = ({ v, f }) => {
+export const Dosimeter: React.FC<{ v: number; f: number }> = ({ v, f }) => {
   const { c, t } = React.useMemo(() => { const c = document.createElement("canvas"); c.width = 320; c.height = 200; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, t }; }, []);
   const g = c.getContext("2d")!;
   g.fillStyle = "#0e1410"; g.fillRect(0, 0, 320, 200);
@@ -168,7 +168,7 @@ const Dosimeter: React.FC<{ v: number; f: number }> = ({ v, f }) => {
     </group>
   );
 };
-const Streaks: React.FC<{ f: number; c: THREE.Vector3; n?: number; k: number }> = ({ f, c, n = 70, k }) => (
+export const Streaks: React.FC<{ f: number; c: THREE.Vector3; n?: number; k: number }> = ({ f, c, n = 70, k }) => (
   <>
     {Array.from({ length: n }, (_, i) => {
       const L = 22 + rnd(i, 1) * 18, ph = ((f + rnd(i, 2) * L) % L) / L;
@@ -201,7 +201,7 @@ const ShotE: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ---------- F–G: Io из космоса, название; перемотка назад ----------
-const IoOrbit: React.FC<{ f: number; time: number; ang: number; d: number; plumes?: number; hot?: number; psize?: number }> = ({ f, time, ang, d, plumes = 1, hot = 0, psize = 0.09 }) => {
+export const IoOrbit: React.FC<{ f: number; time: number; ang: number; d: number; plumes?: number; hot?: number; psize?: number }> = ({ f, time, ang, d, plumes = 1, hot = 0, psize = 0.09 }) => {
   const limb = onSphere(8, 95);
   const vents = [limb, onSphere(-30, 60), onSphere(35, 130), onSphere(-12, 175), onSphere(50, 80), onSphere(-45, 110)].slice(0, plumes);
   return (
@@ -468,10 +468,10 @@ const ShotQ: React.FC<{ f: number }> = ({ f }) => {
 
 // ---------- R: камень падает медленно (Io) рядом с «земным» камнем ----------
 const SPOT = V(52, 0, 30);
-const Stone: React.FC<{ pos: THREE.Vector3; ghost?: boolean; s?: number }> = ({ pos, ghost, s = 0.09 }) => (
+export const Stone: React.FC<{ pos: THREE.Vector3; ghost?: boolean; s?: number }> = ({ pos, ghost, s = 0.09 }) => (
   <mesh position={pos} scale={s}><dodecahedronGeometry args={[1, 0]} />{ghost ? <meshBasicMaterial color="#7cc8f2" transparent opacity={0.45} wireframe /> : <meshStandardMaterial color="#6a5236" roughness={0.9} flatShading />}</mesh>
 );
-const dropY = (t: number, g: number, h: number) => { if (t <= 0) return h; const tf = Math.sqrt(2 * h / g); if (t < tf) return h - 0.5 * g * t * t; const v = g * tf * 0.3, t2 = t - tf; const y = v * t2 - 0.5 * g * t2 * t2; return Math.max(0, y); };
+export const dropY = (t: number, g: number, h: number) => { if (t <= 0) return h; const tf = Math.sqrt(2 * h / g); if (t < tf) return h - 0.5 * g * t * t; const v = g * tf * 0.3, t2 = t - tf; const y = v * t2 - 0.5 * g * t2 * t2; return Math.max(0, y); };
 const ShotR: React.FC<{ f: number }> = ({ f }) => {
   const t = (f - F.R) / 30;
   const g0 = ioH(SPOT.x, SPOT.z);
@@ -636,7 +636,7 @@ const ShotVW: React.FC<{ f: number }> = ({ f }) => {
     </>
   );
 };
-const BIG: React.CSSProperties = { position: "absolute", left: 960, transform: "translateX(-50%)", fontFamily: "IceMont", fontWeight: 900, color: "white", textShadow: "0 8px 0 rgba(0,0,0,0.45), 0 0 30px rgba(0,0,0,0.5)", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", textAlign: "center" };
+export const BIG: React.CSSProperties = { position: "absolute", left: 960, transform: "translateX(-50%)", fontFamily: "IceMont", fontWeight: 900, color: "white", textShadow: "0 8px 0 rgba(0,0,0,0.45), 0 0 30px rgba(0,0,0,0.5)", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", textAlign: "center" };
 
 // ---------- сцены и оболочка ----------
 const SHOTS: { from: number; r: (f: number) => React.ReactNode; visor?: boolean }[] = [

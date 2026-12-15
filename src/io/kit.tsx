@@ -354,12 +354,15 @@ export const Scale: React.FC<{ pos: THREE.Vector3; yaw: number; kg: number; f: n
 // текст в 3D, всегда лицом к камере и одного размера на экране
 export const Label3D: React.FC<{ pos: THREE.Vector3; text: string; o?: number; h?: number; color?: string; sub?: string }> = ({ pos, text, o = 1, h = 0.05, color = "#ffffff", sub }) => {
   const t = useMemo(() => {
-    const c = document.createElement("canvas"); c.width = 1024; c.height = sub ? 280 : 180; const g = c.getContext("2d")!;
-    g.font = "900 120px IceMont, sans-serif"; g.textAlign = "center"; g.lineWidth = 16; g.strokeStyle = "rgba(0,0,0,0.75)"; g.strokeText(text, 512, 130); g.fillStyle = color; g.fillText(text, 512, 130);
-    if (sub) { g.font = "800 70px IceMont, sans-serif"; g.lineWidth = 10; g.strokeText(sub, 512, 240); g.fillStyle = "#ffffff"; g.fillText(sub, 512, 240); }
+    const c = document.createElement("canvas"); const g0 = c.getContext("2d")!;
+    g0.font = "900 120px IceMont, sans-serif"; let W = g0.measureText(text).width + 60;
+    if (sub) { g0.font = "800 70px IceMont, sans-serif"; W = Math.max(W, g0.measureText(sub).width + 60); }
+    c.width = Math.max(1024, Math.ceil(W)); c.height = sub ? 280 : 180; const g = c.getContext("2d")!; const cx = c.width / 2;
+    g.font = "900 120px IceMont, sans-serif"; g.textAlign = "center"; g.lineWidth = 16; g.strokeStyle = "rgba(0,0,0,0.75)"; g.strokeText(text, cx, 130); g.fillStyle = color; g.fillText(text, cx, 130);
+    if (sub) { g.font = "800 70px IceMont, sans-serif"; g.lineWidth = 10; g.strokeText(sub, cx, 240); g.fillStyle = "#ffffff"; g.fillText(sub, cx, 240); }
     const tt = new THREE.CanvasTexture(c); tt.colorSpace = THREE.SRGBColorSpace; return tt;
   }, [text, color, sub]);
   if (o <= 0.001) return null;
-  const asp = sub ? 1024 / 280 : 1024 / 180;
+  const asp = (t.image as HTMLCanvasElement).width / (sub ? 280 : 180);
   return <sprite position={pos} scale={[h * asp, h, 1]} renderOrder={20}><spriteMaterial map={t} transparent opacity={o} depthTest={false} depthWrite={false} sizeAttenuation={false} fog={false} /></sprite>;
 };
