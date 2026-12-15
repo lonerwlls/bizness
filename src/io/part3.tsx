@@ -39,7 +39,7 @@ const lavaMat = () => new THREE.ShaderMaterial({
     }`,
 });
 let LAVA: THREE.ShaderMaterial | null = null;
-const LavaLake: React.FC<{ c: THREE.Vector3; r: number; t: number; sc?: number; crack?: number }> = ({ c, r, t, sc = 0.02, crack = 1 }) => {
+export const LavaLake: React.FC<{ c: THREE.Vector3; r: number; t: number; sc?: number; crack?: number }> = ({ c, r, t, sc = 0.02, crack = 1 }) => {
   if (!LAVA) LAVA = lavaMat();
   LAVA.uniforms.time.value = t; LAVA.uniforms.sc.value = sc; LAVA.uniforms.crack.value = crack;
   return (
@@ -50,8 +50,8 @@ const LavaLake: React.FC<{ c: THREE.Vector3; r: number; t: number; sc?: number; 
     </>
   );
 };
-const LK = V(0, 0, -420), LKR = 280;
-const lakeY = () => ioH(LK.x, LK.z) + 4;
+export const LK = V(0, 0, -420), LKR = 280;
+export const lakeY = () => ioH(LK.x, LK.z) + 4;
 
 // ---------- 1: большие медленные прыжки ----------
 const ShotHop: React.FC<{ f: number; t: number }> = ({ f, t }) => {
