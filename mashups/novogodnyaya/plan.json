@@ -1,0 +1,223 @@
+{
+ "inst": "/tmp/claude-0/s/356981728178/scratchpad/ny/sep/htdemucs/song/no_vocals.wav",
+ "vocals": "/tmp/claude-0/s/356981728178/scratchpad/ny/sep/htdemucs/song/vocals.wav",
+ "t0": 30.2,
+ "t1": 68.3,
+ "bpm": 136.0,
+ "beat0": 31.669,
+ "mute_after": 65.95,
+ "scale": [
+  7,
+  9,
+  10,
+  0,
+  2,
+  3,
+  5
+ ],
+ "note_range": [
+  45,
+  64
+ ],
+ "song_gain": 0.75,
+ "duck_db": 4,
+ "mell_boost": 6.0,
+ "entries": [
+  {
+   "t": 30.2,
+   "kind": "orig",
+   "cap": "Новый год к нам мчится",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7378780104513588500.mp4",
+   "va": 0.3,
+   "cy0": 0.17,
+   "hold": 2.5
+  },
+  {
+   "t": 33.85,
+   "kind": "mell",
+   "cap": "Раз, два, три — поехали!",
+   "pieces": [
+    {
+     "t": 33.85,
+     "end": 35.5,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mell.slicing_7653829780214746398.mp4",
+     "a": 0.0,
+     "b": 1.6,
+     "sing": {
+      "contour": [
+       4,
+       2,
+       0
+      ],
+      "vib": 0.3,
+      "k": 4
+     }
+    },
+    {
+     "t": 35.5,
+     "end": 37.35,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7367196302351863047.mp4",
+     "a": 3.62,
+     "b": 5.2,
+     "sing": {
+      "contour": [
+       4,
+       7,
+       4
+      ],
+      "vib": 0.3,
+      "k": 4
+     }
+    }
+   ]
+  },
+  {
+   "t": 37.4,
+   "kind": "orig",
+   "cap": "Сбудется, что снится",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7373911507358289173.mp4",
+   "va": 0.5
+  },
+  {
+   "t": 40.8,
+   "kind": "mell",
+   "cap": "На вашем счёте недостаточно средств",
+   "pieces": [
+    {
+     "t": 40.8,
+     "end": 44.5,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/narezsski_7596715456522718465.mp4",
+     "a": 0.0,
+     "b": 3.65,
+     "sing": {
+      "contour": [
+       4,
+       0,
+       7,
+       4
+      ],
+      "vib": 0.3,
+      "k": 4
+     }
+    }
+   ],
+   "crop_top": 0.5
+  },
+  {
+   "t": 44.6,
+   "kind": "orig",
+   "cap": "Ждать уже недолго",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7367471179491282197.mp4",
+   "va": 0.0
+  },
+  {
+   "t": 48.15,
+   "kind": "mell",
+   "cap": "Блять! Да наконец-то нахуй!",
+   "pieces": [
+    {
+     "t": 48.15,
+     "end": 51.75,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mell.slicing_7664635374815399198.mp4",
+     "a": 1.1,
+     "b": 4.8,
+     "sing": {
+      "contour": [
+       7,
+       4,
+       0,
+       4
+      ],
+      "vib": 0.3,
+      "k": 4
+     }
+    }
+   ],
+   "crop_top": 0.5
+  },
+  {
+   "t": 51.85,
+   "kind": "orig",
+   "cap": "Только мало толка",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7378055161010343184.mp4",
+   "va": 0.5
+  },
+  {
+   "t": 55.0,
+   "kind": "mell",
+   "cap": "Алло, ты пёс ёбаный!",
+   "pieces": [
+    {
+     "t": 55.0,
+     "end": 57.6,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7371621985031359765.mp4",
+     "a": 0.0,
+     "b": 2.3,
+     "sing": {
+      "contour": [
+       4,
+       0,
+       7,
+       4
+      ],
+      "vib": 0.3,
+      "k": 4
+     }
+    }
+   ]
+  },
+  {
+   "t": 57.75,
+   "kind": "orig",
+   "cap": "С Новым годом!",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7367471179491282197.mp4",
+   "va": 3.0
+  },
+  {
+   "t": 60.75,
+   "kind": "mell",
+   "cap": "Семь, восемь… десять!",
+   "pieces": [
+    {
+     "t": 60.75,
+     "end": 63.85,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mell.slicing_7653829780214746398.mp4",
+     "a": 3.3,
+     "b": 6.3,
+     "sing": {
+      "contour": [
+       0,
+       4,
+       7
+      ],
+      "vib": 0.3,
+      "k": 4
+     }
+    }
+   ]
+  },
+  {
+   "t": 63.85,
+   "kind": "orig",
+   "cap": "…ожидать чего угодно",
+   "vclip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7373911507358289173.mp4",
+   "va": 3.5
+  },
+  {
+   "t": 65.95,
+   "kind": "mell",
+   "cap": "Да будет свет!",
+   "pieces": [
+    {
+     "t": 65.95,
+     "end": 67.55,
+     "clip": "/tmp/claude-0/s/356981728178/scratchpad/clips/mels_tro_7370721414640422151.mp4",
+     "a": 4.8,
+     "b": 6.25,
+     "tune": false
+    }
+   ],
+   "hold": 1.5
+  }
+ ]
+}
