@@ -498,5 +498,14 @@
    ]
   }
  ],
- "out": "/home/user/bizness/shorts/viral/mokri_silver/mokri_silver.mp4"
+ "out": "/home/user/bizness/shorts/viral/mokri_silver/mokri_silver.mp4",
+ "cx": [
+  1080,
+  1020,
+  900,
+  960,
+  960,
+  900,
+  1060
+ ]
 }
