@@ -441,7 +441,7 @@ const Apartment: React.FC<{ w: World }> = ({ w }) => {
       {/* свет: лампа в коридоре (вечер/утро), ночью почти темно */}
       <mesh position={[0, 2.82, -2.2]}><sphereGeometry args={[0.07, 12, 8]} /><meshBasicMaterial color="#fff0c8" transparent opacity={1 - night} /></mesh>
       <pointLight position={[0, 2.6, -2.2]} color="#ffc27a" intensity={5 * (1 - night) + 0.6 * morning} distance={6} decay={1.5} castShadow={night < 0.5} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
-      {night > 0 && <pointLight position={[0.3, 1.6, -1.0]} color="#5a6f9a" intensity={1.4 * night} distance={5} decay={1.4} />}
+      {night > 0 && <pointLight position={[0.3, 1.6, -1.0]} color="#5a6f9a" intensity={3 * night} distance={5} decay={1.4} />}
       {/* свет свечей из-под запертой двери */}
       {(w.under ?? 0) > 0 && <>
         <mesh position={[LD.x + 0.08, 0.004, LD.z0 + LD.w / 2]} rotation={[-Math.PI / 2, 0, 0]} userData={{ noShadow: true }}><planeGeometry args={[0.3, 0.95]} /><meshBasicMaterial map={T.softDot()} color="#ffae5c" transparent opacity={(w.under ?? 0) * (0.4 + Math.sin(t * 13) * 0.05)} depthWrite={false} toneMapped={false} /></mesh>
@@ -606,7 +606,7 @@ const Subs: React.FC<{ t: number }> = ({ t }) => {
   if (!ph) return null;
   const words = W.slice(ph.i0, ph.i1 + 1);
   return (
-    <div style={{ position: "absolute", left: 60, right: 60, top: 1250, textAlign: "center", fontFamily: "Montserrat", fontWeight: 900, fontSize: 84, lineHeight: 1.08, textTransform: "uppercase", letterSpacing: -1 }}>
+    <div style={{ position: "absolute", left: 60, right: 60, top: t >= at("в", 5) - 0.1 && t < at("утром") - 0.1 ? 1690 : 1250, textAlign: "center", fontFamily: "Montserrat", fontWeight: 900, fontSize: 84, lineHeight: 1.08, textTransform: "uppercase", letterSpacing: -1 }}>
       {words.map((w, i) => {
         const a = cl(t, w.t - 0.04, w.t + 0.08, 0, 1);
         return <span key={i} style={{ display: "inline-block", marginRight: 22, opacity: a, transform: `translateY(${(1 - a) * 18}px) scale(${0.9 + 0.1 * a})`, color: KEY.has(norm(w.w)) ? MINT : "#ffffff", textShadow: "0 6px 0 rgba(0,0,0,0.55), 0 0 26px rgba(0,0,0,0.85)" }}>{w.w}</span>;
@@ -704,7 +704,7 @@ export const Komnata: React.FC<{ end?: number }> = ({ end = KOMNATA_END }) => {
   add(x.night, x.face, "НОЧЬ · КОРИДОР", hm(0, 12), (tt) => {
     const k = ease(cl(tt, x.night - 0.1, at("двери") + 0.4, 0, 1));
     return <Scene bright={1.4} w={{ t: tt, night: 1, under: 1, timur: { p: lerp3([0.5, 0.92, -0.8], [-0.2, 0.92, -2.0], k), ry: lerp(Math.PI, Math.PI + 0.67, k), L: TIM({ eyes: "wide", gaze: [0, -0.2], mouth: "flat" }), P: P_REST } }} keys={[
-      { t: x.night - 0.1, p: [0.35, 1.55, -3.9], l: [0.3, 1.3, -0.8], fov: 44 },
+      { t: x.night - 0.1, p: [0.85, 1.6, -0.9], l: [-0.6, 0.9, -3.0], fov: 46 },
       { t: at("двери"), p: [0.7, 1.45, -1.3], l: [-0.85, 0.7, -3.0], fov: 44 },
       { t: at("шепчет"), p: [0.55, 0.55, -2.3], l: [-1.0, 0.2, -3.0], fov: 46 },
       { t: x.face + 0.2, p: [0.35, 0.45, -2.5], l: [-1.0, 0.15, -3.0], fov: 42 },
@@ -760,15 +760,15 @@ export const Komnata: React.FC<{ end?: number }> = ({ end = KOMNATA_END }) => {
   add(x.mom, x.post, "УТРО · ЗАПЕРТАЯ КОМНАТА", hm(8, 9), (tt) => {
     const turn = ease(cl(tt, x.mom, at("мамы") + 0.3, 0, 1));
     const cry = tt > at("исчез") - 0.2;
-    return <Scene w={{ t: tt, morning: 1, lockDoor: 1, key: { in: true, turn: 1 }, roomCake: true, night: 0,
+    return <Scene w={{ t: tt, morning: 1, lockDoor: 1, key: { in: true, turn: 1 }, roomCake: true, night: tt > at("отец") ? 0.6 : 0,
       timur: { p: [-2.4, 0.92, -3.2], ry: lerp(-Math.PI / 2, Math.PI / 2 - 0.2, turn), L: TIM({ eyes: "wide", gaze: [0, 0], mouth: tt > at("брат") ? "o" : "flat" }), P: P_REST },
       mom: { p: [-0.65, 0.92, -3.0], ry: -Math.PI / 2 - 0.15, L: MOMx({ mouth: cry ? "flat" : talk(tt, at("это") - 0.1, at("исчез") + 0.3), eyes: cry ? "closed" : "dot" }), P: { lh: [-0.35, 0.1, 0.35], rh: [0.2, 0.42, 0.5], lp: "rest", rp: "rest", headTilt: cry ? 0.15 : 0 } } }} keys={[
       { t: x.mom - 0.2, p: [-3.2, 1.85, -4.2], l: [-0.65, 1.45, -3.0], fov: 46 },
       { t: at("брат"), p: [-2.35, 1.75, -3.95], l: [-0.65, 1.55, -3.0], fov: 40 },
       { t: at("когда"), p: [-2.1, 1.72, -3.85], l: [-0.65, 1.55, -3.0], fov: 38 },
       { t: at("отец") - 0.25, p: [-1.9, 1.7, -3.8], l: [-0.65, 1.55, -3.0], fov: 36 },
-      { t: at("отец") + 0.2, p: [-1.15, 1.72, -3.75], l: [-2.4, 1.55, -3.2], fov: 50 },
-      { t: x.post + 0.2, p: [-1.3, 1.7, -3.65], l: [-2.4, 1.56, -3.2], fov: 46 },
+      { t: at("отец") + 0.2, p: [-1.12, 1.92, -3.95], l: [-2.4, 1.5, -3.2], fov: 46 },
+      { t: x.post + 0.2, p: [-1.15, 1.9, -3.85], l: [-2.4, 1.5, -3.2], fov: 42 },
     ]} />;
   });
   // 12. той же ночью: публикация «Ищу брата»
