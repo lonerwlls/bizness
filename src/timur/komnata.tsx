@@ -294,7 +294,7 @@ const drawMsg = (x: CanvasRenderingContext2D, t: number, tBan: number, mode: "ba
   x.fillStyle = MINT; x.font = `22px ${FONT}`; x.fillText("в сети", 140, 144);
   const k = cl(t, msgAt - 0.05, msgAt + 0.25, 0, 1);
   if (k > 0) {
-    x.globalAlpha = k; const y = 880 - ease(k) * 40;
+    x.globalAlpha = k; const y = 470 - ease(k) * 40;
     rr(x, 24, y, 400, 120, 24); x.fillStyle = "#23272f"; x.fill();
     if (hi > 0) { x.strokeStyle = `rgba(111,240,200,${hi})`; x.lineWidth = 4; rr(x, 20, y - 4, 408, 128, 27); x.stroke(); }
     x.fillStyle = "#eef1f5"; x.font = `30px ${FONT}`; x.fillText("Привет.", 46, y + 48); x.fillText("Я тоже тебя ищу", 46, y + 90);
@@ -570,7 +570,7 @@ const TwinShot: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => {
   const u = t - t0;
   const P: Pose = { lh: [-0.2, 0.42, 0.5], rh: [0.2, 0.38, 0.52], lp: "rest", rp: "thumb" };
   return (
-    <AbsoluteFill style={{ filter: "brightness(1.2)" }}>
+    <AbsoluteFill>
       <ThreeCanvas width={width} height={height} shadows gl={{ antialias: true }} camera={{ fov: 40, near: 0.05, far: 60 }}>
         <Cam keys={[{ t: 0, p: [0.5, 1.5, 2.6], l: [0, 1.4, 0], fov: 40 }, { t: 3, p: [0.15, 1.55, 1.5], l: [0, 1.5, 0], fov: 34 }]} t={u} />
         <color attach="background" args={["#05070c"]} />
@@ -584,8 +584,9 @@ const TwinShot: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => {
             <mesh position={[0, 0, 0.014]}><planeGeometry args={[0.18, 0.37]} /><meshBasicMaterial color="#b8d0ff" toneMapped={false} /></mesh>
           </group>
         </group>
-        <pointLight position={[0, 1.25, 0.75]} color="#a8c4ff" intensity={3.2} distance={2.2} />
-        <pointLight position={[-1.5, 2, 1]} color="#ffb066" intensity={0.6} distance={5} />
+        <pointLight position={[0, 1.2, 0.8]} color="#c8d8ff" intensity={0.9} distance={2.2} />
+        <pointLight position={[-1.2, 2.0, 1.4]} color="#ffb066" intensity={2.2} distance={5} />
+        <directionalLight position={[1.5, 2, 2]} color="#ffcf9a" intensity={0.8} />
       </ThreeCanvas>
     </AbsoluteFill>
   );
@@ -703,14 +704,14 @@ export const Komnata: React.FC<{ end?: number }> = ({ end = KOMNATA_END }) => {
   add(x.night, x.face, "НОЧЬ · КОРИДОР", hm(0, 12), (tt) => {
     const k = ease(cl(tt, x.night - 0.1, at("двери") + 0.4, 0, 1));
     return <Scene bright={1.4} w={{ t: tt, night: 1, under: 1, timur: { p: lerp3([0.5, 0.92, -0.8], [-0.2, 0.92, -2.0], k), ry: lerp(Math.PI, Math.PI + 0.67, k), L: TIM({ eyes: "wide", gaze: [0, -0.2], mouth: "flat" }), P: P_REST } }} keys={[
-      { t: x.night - 0.1, p: [-0.45, 1.6, 1.2], l: [-0.5, 1.0, -2.8], fov: 50 },
+      { t: x.night - 0.1, p: [0.35, 1.55, -3.9], l: [0.3, 1.3, -0.8], fov: 44 },
       { t: at("двери"), p: [0.7, 1.45, -1.3], l: [-0.85, 0.7, -3.0], fov: 44 },
       { t: at("шепчет"), p: [0.55, 0.55, -2.3], l: [-1.0, 0.2, -3.0], fov: 46 },
       { t: x.face + 0.2, p: [0.35, 0.45, -2.5], l: [-1.0, 0.15, -3.0], fov: 42 },
     ]} />;
   });
   // 6. лицо Тимура в свете из-под двери
-  add(x.face, x.album, "НОЧЬ · КОРИДОР", hm(0, 12) + 7, (tt) => <Scene bright={1.4} w={{ t: tt, night: 1, under: 1, timur: { p: [-0.2, 0.92, -2.0], ry: Math.PI + 0.67, L: TIM({ eyes: "wide", gaze: [0, 0], mouth: "o" }), P: P_REST } }} keys={[
+  add(x.face, x.album, "НОЧЬ · КОРИДОР", hm(0, 12) + 7, (tt) => <Scene bright={1.75} w={{ t: tt, night: 1, under: 1, timur: { p: [-0.2, 0.92, -2.0], ry: Math.PI + 0.67, L: TIM({ eyes: "wide", gaze: [0, 0], mouth: "o" }), P: P_REST } }} keys={[
     { t: x.face - 0.2, p: [-0.82, 1.35, -2.95], l: [-0.2, 1.55, -2.0], fov: 46 },
     { t: x.album + 0.2, p: [-0.75, 1.45, -2.75], l: [-0.2, 1.57, -2.0], fov: 38 },
   ]} />);
@@ -725,7 +726,7 @@ export const Komnata: React.FC<{ end?: number }> = ({ end = KOMNATA_END }) => {
   add(x.tags, x.morning, "НОЧЬ · КОМНАТА ТИМУРА", hm(1, 34), (tt) => {
     const second = at("второй");
     return <CanvasShot t={tt} cw={1024} ch={720} size={[1.6, 1.125]} lift={1} push={tt < second ? lerp(0.2, 0.7, ease(cl(tt, x.tags, second, 0, 1))) : lerp(0.6, 0.85, ease(cl(tt, second, at("как"), 0, 1)))}
-      look={tt < second ? [0, 0.3, 0] : [0.15, -0.05, 0]} draw={(c) => drawTags(c, cl(tt, at("марта"), at("марта") + 0.3, 0, 1), cl(tt, at("его", 2), at("его", 2) + 0.3, 0, 1))} bg={<BedroomBg t={tt} screen={0.3} />} />;
+      look={tt < second ? [0, 0.3, 0] : [-0.2, -0.05, 0]} draw={(c) => drawTags(c, cl(tt, at("марта"), at("марта") + 0.3, 0, 1), cl(tt, at("его", 2), at("его", 2) + 0.3, 0, 1))} bg={<BedroomBg t={tt} screen={0.3} />} />;
   });
   // 9. утро: мама уходит, ключ остался в двери
   add(x.morning, x.inside, "УТРО · КОРИДОР", hm(8, 5), (tt) => {
@@ -765,7 +766,8 @@ export const Komnata: React.FC<{ end?: number }> = ({ end = KOMNATA_END }) => {
       { t: x.mom - 0.2, p: [-3.2, 1.85, -4.2], l: [-0.65, 1.45, -3.0], fov: 46 },
       { t: at("брат"), p: [-2.35, 1.75, -3.95], l: [-0.65, 1.55, -3.0], fov: 40 },
       { t: at("когда"), p: [-2.1, 1.72, -3.85], l: [-0.65, 1.55, -3.0], fov: 38 },
-      { t: at("исчез") - 0.4, p: [-1.15, 1.72, -3.75], l: [-2.4, 1.55, -3.2], fov: 50 },
+      { t: at("отец") - 0.25, p: [-1.9, 1.7, -3.8], l: [-0.65, 1.55, -3.0], fov: 36 },
+      { t: at("отец") + 0.2, p: [-1.15, 1.72, -3.75], l: [-2.4, 1.55, -3.2], fov: 50 },
       { t: x.post + 0.2, p: [-1.3, 1.7, -3.65], l: [-2.4, 1.56, -3.2], fov: 46 },
     ]} />;
   });
@@ -783,7 +785,7 @@ export const Komnata: React.FC<{ end?: number }> = ({ end = KOMNATA_END }) => {
       draw={(c) => drawMsg(c, tt, ban, mode, 999, 0)} bg={<BedroomBg t={tt} />} />;
   });
   // 14. «Привет. Я тоже тебя ищу»
-  add(x.hello, x.twin, "НОЧЬ · КОМНАТА ТИМУРА", hm(0, 14) + 9, (tt) => <CanvasShot t={tt} cw={540} ch={1170} phone size={[0.72, 1.56]} lift={1} push={cl(tt, x.hello, x.twin, 0.5, 0.8)} look={[0, -0.2, 0]} glow="#b8d0ff"
+  add(x.hello, x.twin, "НОЧЬ · КОМНАТА ТИМУРА", hm(0, 14) + 9, (tt) => <CanvasShot t={tt} cw={540} ch={1170} phone size={[0.72, 1.56]} lift={1} push={cl(tt, x.hello, x.twin, 0.5, 0.8)} look={[0, 0.15, 0]} glow="#b8d0ff"
     draw={(c) => drawMsg(c, tt, 0, "chat", x.hello - 0.1, cl(tt, at("тоже"), at("тоже") + 0.2, 0, 1))} bg={<BedroomBg t={tt} />} />);
   // 15. где-то в другом городе брат смотрит на его фото
   add(x.twin, end, "ДРУГОЙ ГОРОД", hm(0, 14) + 12, (tt) => <TwinShot t={tt} t0={x.twin - 0.2} />);
