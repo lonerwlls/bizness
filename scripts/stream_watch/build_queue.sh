@@ -1,8 +1,12 @@
 #!/bin/bash
-# Собирает по очереди spec.json из /home/user/stream_watch/queue.txt (готовые пропускает).
+# Собирает по очереди spec.json (и строки cmd:<команда>) из /home/user/stream_watch/queue.txt (готовые пропускает).
 R=$(cd "$(dirname "$0")/../.." && pwd); W=/home/user/stream_watch; cd "$R"
 while read -r s; do
   [ -z "$s" ] && continue
+  if [ "${s#cmd:}" != "$s" ]; then   # строка "cmd:<команда>" — тяжёлая задача (whisper и т.п.), выполняется один раз
+    k=$(echo "$s" | md5sum | cut -c1-12); [ -f $W/.done_$k ] && continue
+    echo "$(date -u +%F_%T) run ${s#cmd:}"; bash -c "${s#cmd:}" >> $W/queue_cmd.log 2>&1 && touch $W/.done_$k; continue
+  fi
   o=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['out'])" "$s")
   [ -s "$o" ] && [ "$o" -nt "$s" ] && continue
   while [ $(df --output=avail -k / | tail -1) -lt 3000000 ]; do sleep 120; done   # ждём ≥3 ГБ свободного места
