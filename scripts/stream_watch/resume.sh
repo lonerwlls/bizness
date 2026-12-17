@@ -6,7 +6,7 @@
 # готовые (есть итоговый .mp4 новее spec.json) пропускаются.
 R=$(cd "$(dirname "$0")/../.." && pwd); W=/home/user/stream_watch; cd "$R"
 [ -n "$(ls $W/live/*/*.ts 2>/dev/null)" ] && ! pgrep -f "clean_live_loop" >/dev/null && (setsid nohup bash -c 'exec -a clean_live_loop bash -c "while true; do find /home/user/stream_watch/live -name \"*.ts\" -mmin +20 -delete; sleep 120; done"' >/dev/null 2>&1 &)
-if ! pgrep -f "build_queue_loop" >/dev/null && [ -s $W/queue.txt ]; then
+if ! pgrep -f "build_queue" >/dev/null && [ -s $W/queue.txt ]; then
   setsid nohup bash -c 'exec -a build_queue_loop bash '"$R"'/scripts/stream_watch/build_queue.sh' >> $W/queue.log 2>&1 &
 fi
 # Идущая запись эфира: /home/user/stream_watch/live_rec.txt — строка "канал папка" (удалить файл, когда эфир кончился).
