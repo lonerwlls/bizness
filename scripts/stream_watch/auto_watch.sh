@@ -4,7 +4,7 @@
 # чат (chat.py). Всё лежит в /home/user/stream_watch/live/<канал>/. Видео хранится KEEP мин (диск),
 # расшифровка, кадры и чат — весь эфир. После конца эфира (10 мин офлайн) всё останавливает.
 #   setsid nohup bash scripts/stream_watch/auto_watch.sh >> /home/user/stream_watch/auto.log 2>&1 &
-H=$(cd "$(dirname "$0")" && pwd); W=/home/user/stream_watch/live; KEEP=${KEEP:-45}; mkdir -p $W
+H=$(cd "$(dirname "$0")" && pwd); W=/home/user/stream_watch/live; KEEP=${KEEP:-20}; mkdir -p $W
 declare -A OFF
 while true; do
   for c in zloyn mokrivskyi mellstroy evelone2004 leva2k; do
