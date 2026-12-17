@@ -1,7 +1,7 @@
 # Анонимно читает чат Twitch и пишет его в chat.jsonl
 import asyncio, json, time, sys, random, websockets
 CH = sys.argv[1] if len(sys.argv) > 1 else "typicalgamer"
-OUT = "/home/user/stream_watch/chat.jsonl"
+OUT = sys.argv[2] if len(sys.argv) > 2 else "/home/user/stream_watch/chat.jsonl"
 async def run():
     while True:
         try:

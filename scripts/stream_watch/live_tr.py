@@ -18,6 +18,8 @@ while True:
         b = subprocess.run(['ffmpeg', '-v', 'error', '-i', s, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout
         a = np.frombuffer(b, np.int16).astype(np.float32) / 32768
         name = os.path.basename(s); done.add(name)
+        th = os.path.join(d, 'thumbs'); os.makedirs(th, exist_ok=True)  # кадр каждые 15 с — чтобы потом просмотреть весь эфир
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', s, '-vf', 'fps=1/15,scale=320:-2', '-q:v', '6', os.path.join(th, name[:-3] + '_%d.jpg')])
         if len(a) < 16000: continue
         r, _ = m.transcribe(a, language='ru', condition_on_previous_text=False, vad_filter=True, beam_size=1)
         with open(out, 'a') as f:
