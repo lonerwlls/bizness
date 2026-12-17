@@ -7,6 +7,7 @@ while read -r s; do
     k=$(echo "$s" | md5sum | cut -c1-12); [ -f $W/.done_$k ] && continue
     echo "$(date -u +%F_%T) run ${s#cmd:}"; bash -c "${s#cmd:}" >> $W/queue_cmd.log 2>&1 && touch $W/.done_$k; continue
   fi
+  while pgrep -f "make_zcut.py $s" >/dev/null; do sleep 30; done   # уже собирается (после перезапуска очереди) — ждём
   o=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['out'])" "$s")
   [ -s "$o" ] && [ "$o" -nt "$s" ] && continue
   while [ $(df --output=avail -k / | tail -1) -lt 3000000 ]; do sleep 120; done   # ждём ≥3 ГБ свободного места
