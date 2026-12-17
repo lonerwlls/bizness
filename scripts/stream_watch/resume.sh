@@ -9,4 +9,10 @@ R=$(cd "$(dirname "$0")/../.." && pwd); W=/home/user/stream_watch; cd "$R"
 if ! pgrep -f "build_queue_loop" >/dev/null && [ -s $W/queue.txt ]; then
   setsid nohup bash -c 'exec -a build_queue_loop bash '"$R"'/scripts/stream_watch/build_queue.sh' >> $W/queue.log 2>&1 &
 fi
-pgrep -af "auto_watch|clean_live_loop|build_queue_loop|make_zcut" | cut -c1-100
+# Идущая запись эфира: /home/user/stream_watch/live_rec.txt — строка "канал папка" (удалить файл, когда эфир кончился).
+if [ -s $W/live_rec.txt ]; then
+  read CH D < $W/live_rec.txt
+  pgrep -f "record.sh $CH" >/dev/null || (setsid nohup bash "$R"/scripts/stream_watch/record.sh $CH $D >/dev/null 2>&1 &)
+  pgrep -f "live_tr.py $D" >/dev/null || (setsid nohup python3 "$R"/scripts/stream_watch/live_tr.py $D 30 >> $W/live_tr.log 2>&1 &)
+fi
+pgrep -af "record.sh|live_tr|auto_watch|clean_live_loop|build_queue_loop|make_zcut" | cut -c1-100
