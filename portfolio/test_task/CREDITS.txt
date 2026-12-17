@@ -1,0 +1,4 @@
+Тестовое задание (freelancehunt): ролик о конкуре, 44.8 с, 1080x1920, 30 к/с.
+Исходники: папка клиента «All Materials» (Dropbox), в git не кладём.
+Музыка: «AugustUltraAmbience» (hyper ultra racing), OpenGameArt.org, лицензия CC0.
+Сборка: portfolio/test_task/build_edit.py (ffmpeg, склейки по битам трека).
