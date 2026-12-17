@@ -1,5 +1,5 @@
 #!/bin/bash
-# Автослежка за всеми нашими стримерами. Раз в 4 мин проверяет, кто в эфире.
+# Автослежка за всеми нашими стримерами. Раз в 30 мин проверяет, кто в эфире.
 # Для каждого нового эфира запускает: запись кусками (record.sh), расшифровку + кадры каждые 15 с (live_tr.py),
 # чат (chat.py). Всё лежит в /home/user/stream_watch/live/<канал>/. Видео хранится KEEP мин (диск),
 # расшифровка, кадры и чат — весь эфир. После конца эфира (10 мин офлайн) всё останавливает.
@@ -19,12 +19,12 @@ while true; do
       fi
     elif pgrep -f "record.sh $c " >/dev/null; then
       OFF[$c]=$(( ${OFF[$c]:-0} + 1 ))
-      if (( OFF[$c] >= 3 )); then
+      if (( OFF[$c] >= 1 )); then
         echo "$(date -u +%F' '%T) $c OFFLINE" | tee -a $D/events.txt
         pkill -f "record.sh $c "; pkill -f "twitch.tv/$c"; pkill -f "chat.py $c "
         sleep 150; pkill -f "live_tr.py $D "   # даём дорасшифровать хвост
       fi
     fi
   done
-  sleep 240
+  sleep 1800
 done
