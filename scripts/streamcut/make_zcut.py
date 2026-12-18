@@ -10,6 +10,26 @@ import sys, os, json, subprocess, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(__file__))
 import face_track as F, fx
 from sub_anim import make_frames
+
+
+class DiskFrames:
+    """18.12: кадры храним на диске (memmap), а не в памяти — длинные 9:16 60 к/с ролики не влезали в 15 ГБ."""
+    def __init__(s, path):
+        s.path, s.n, s.shape, s.mm = path, 0, None, None; open(path, 'wb').close()
+    def __len__(s): return s.n
+    def __iadd__(s, frames):
+        with open(s.path, 'ab') as f:
+            for fr in frames:
+                if s.shape is None: s.shape = fr.shape
+                f.write(np.ascontiguousarray(fr, np.uint8).tobytes()); s.n += 1
+        s.mm = None; return s
+    def _m(s):
+        if s.mm is None: s.mm = np.memmap(s.path, np.uint8, 'r+', shape=(s.n,) + s.shape)
+        return s.mm
+    def __getitem__(s, i): return np.array(s._m()[i])
+    def __setitem__(s, i, v): s._m()[i] = v
+    def __iter__(s):
+        for i in range(s.n): yield s[i]
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 S = json.load(open(sys.argv[1])); D = os.path.dirname(os.path.abspath(sys.argv[1]))
 src, parts = S['src'], S['parts']; FPS = S.get('fps', 60)  # 14.12: 60 к/с (пользователь: на 30 подлагивает; трансляции 60 к/с)
@@ -68,7 +88,7 @@ if S.get('aspect') and not CAM:
 # game: [x,y,w,h] — область игры в трансляции (14.12): кадр «вебка сверху + игра снизу» (игра вписывается в 1080×game_h)
 GAME = S.get('game'); GH = int(S.get('game_h', 1920 - OH)) if GAME else 0; CH = OH  # 18.12: игра по умолчанию до низа кадра (без полос); область game брать в пропорции 1080:game_h
 # --- 1) кадры: по каждому куску — слежение за головой, окно 1:1
-outs, starts, chins = [], [], []; t = 0.0
+outs = DiskFrames(S['out'] + '.frames.raw'); starts, chins = [], []; t = 0.0
 for a, b in parts:
     path, q = F.track(src, a, b - a)
     if FPS != 30:  # путь камеры считаем на 30 к/с, для 60 к/с — плавно интерполируем
@@ -90,7 +110,7 @@ for a, b in parts:
             fr[j] = np.vstack([fr[j], g[..., ::-1]])
         fr = [f_ if f_.shape[0] == CH + GH else np.vstack([f_, np.zeros((GH, OW, 3), np.uint8)]) for f_ in fr]
     for (cx, cy, s), (x, y, w, h) in zip(path, wins): chins.append((cy + 0.62 * s - y) * OH / h)  # подбородок в окне
-    starts.append(len(outs)); outs += fr; print('part', a, b, 'face', round(q, 2), flush=True)
+    starts.append(len(outs)); outs += fr; fr = None; print('part', a, b, 'face', round(q, 2), flush=True)
 N = len(outs); L = N / FPS; OH = CH + GH
 U = lambda f: f.astype(np.float32) / 255; B = lambda f: (np.clip(f, 0, 1) * 255).astype(np.uint8)
 # --- 2) эффекты
@@ -123,7 +143,7 @@ raw = f'{D}/_v.mkv'
 p = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-',
                       '-c:v', 'libx264', '-qp', '0', '-preset', 'ultrafast', raw], stdin=subprocess.PIPE)
 for f in outs: p.stdin.write(f.tobytes())
-p.stdin.close(); p.wait(); del outs
+p.stdin.close(); p.wait(); outs.mm = None; os.remove(outs.path); del outs
 # --- 3) субтитры: время исходника → время ролика
 def to_out(ts):
     for (a, b), s in zip(parts, starts):
