@@ -61,11 +61,12 @@ OW = 1080; OH = int(round(1080 * CAM[3] / CAM[2] / 2) * 2) if CAM else 1080
 W, H = F.probe(src)
 # aspect: "1:1" (по умолчанию), "4:5", "3:4", "16:9", "9:16" — форма окна для уникализации (правило 10.12 (3))
 WIN = None
+if not CAM and not S.get('aspect'): S['aspect'] = '9:16'  # 18.12: по умолчанию картинка на весь экран 9:16, без чёрных полос
 if S.get('aspect') and not CAM:
     aw, ah = map(float, S['aspect'].split(':')); OH = int(round(1080 * ah / aw / 2) * 2)
     if OH > H: WIN = (int(round(H * aw / ah / 2) * 2), H)  # выше трансляции — берём всю высоту, лёгкое увеличение
 # game: [x,y,w,h] — область игры в трансляции (14.12): кадр «вебка сверху + игра снизу» (игра вписывается в 1080×game_h)
-GAME = S.get('game'); GH = int(S.get('game_h', 900)) if GAME else 0; CH = OH
+GAME = S.get('game'); GH = int(S.get('game_h', 1920 - OH)) if GAME else 0; CH = OH  # 18.12: игра по умолчанию до низа кадра (без полос); область game брать в пропорции 1080:game_h
 # --- 1) кадры: по каждому куску — слежение за головой, окно 1:1
 outs, starts, chins = [], [], []; t = 0.0
 for a, b in parts:
@@ -187,7 +188,7 @@ else:
 ti = []
 if S.get('title'):  # заголовок-хук в верхней полосе на весь ролик (14.12)
     import title as TT
-    th = int(BY * K); TT.render(S['title'], f'{D}/_title.png', W=OUTW, H=th, size=int(S.get('title_size', 62) * K), bottom_pad=int(S.get('title_pad', 34) * K))
+    th = max(int(BY * K), int(330 * K)); TT.render  # 18.12: без полос заголовок лежит поверх картинки (прозрачный фон с тенью)(S['title'], f'{D}/_title.png', W=OUTW, H=th, size=int(S.get('title_size', 62) * K), bottom_pad=int(S.get('title_pad', 34) * K))
     tidx = 5 + na + (1 if mi else 0); ti = ['-loop', '1', '-framerate', str(FPS), '-i', f'{D}/_title.png']
     vf = vf.replace(",format=yuv420p[v]", f"[vs];[{tidx}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1[tt];[vs][tt]overlay=0:0,format=yuv420p[v]")
 cmd = (['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-f', 'lavfi', '-i', 'anullsrc', '-loop', '1', '-i', leak,
