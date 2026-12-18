@@ -20,6 +20,8 @@ export type Pose = {
   armL?: [number, number];  // [плечо, локоть] в радианах, 0 = рука вниз, + = вперёд/вверх
   armR?: [number, number];
   lean?: number; bob?: number; tilt?: number; sit?: boolean; crouch?: number;
+  fs?: number;               // сидит на полу, ноги вперёд (0..1), для «лёжа → сел» вращать снаружи вокруг бедра
+  handL?: [number, number]; handR?: [number, number]; // цель кисти (локальные коорд.) — руки тянутся сами
 };
 
 const H = { head: 62, neck: -192, hip: -112, thigh: 56, shin: 56, upper: 46, fore: 44 };
@@ -33,6 +35,16 @@ const Wobble: React.FC<{ f: number }> = ({ f }) => (
 export const CaveDefs: React.FC<{ f: number }> = ({ f }) => <defs><Wobble f={f} /></defs>;
 export const wobId = (f: number) => `url(#wob${Math.floor(f / 4) % 3})`;
 
+// две кости руки к цели: локоть смотрит вниз
+export const ikArm = (sx: number, sy: number, tx: number, ty: number, l1 = 46, l2 = 44): [number, number] => {
+  const dx = tx - sx, dy = ty - sy; const d = Math.min(l1 + l2 - 0.5, Math.max(8, Math.hypot(dx, dy)));
+  const phi = Math.atan2(dx, dy);
+  const al = Math.acos(Math.min(1, Math.max(-1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
+  const inner = Math.acos(Math.min(1, Math.max(-1, (l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2))));
+  const sgn = dx >= 0 ? 1 : -1;
+  return [phi - al * sgn, (Math.PI - inner) * sgn];
+};
+export const hipLocal = (fs = 0, crouch = 0) => lerp(-112 + crouch * 48, -10, fs);
 const limb = (x0: number, y0: number, a1: number, l1: number, a2: number, l2: number) => {
   const x1 = x0 + Math.sin(a1) * l1, y1 = y0 + Math.cos(a1) * l1;
   const x2 = x1 + Math.sin(a1 + a2) * l2, y2 = y1 + Math.cos(a1 + a2) * l2;
@@ -138,13 +150,15 @@ export const Caveman: React.FC<{
   const st = w !== undefined ? (pose.stride ?? 1) : 0;
   const bob = (w !== undefined ? -Math.abs(Math.cos(w)) * 7 * st : 0) + (pose.bob ?? 0) + breath * 0.5;
   const sit = !!pose.sit, cr = pose.crouch ?? 0;
-  const hipY = (sit ? -62 : H.hip + cr * 40) + bob;
+  const fsk = pose.fs ?? 0;
+  const hipY = (sit ? -62 : lerp(H.hip + cr * 48, -10, fsk)) + bob;
   // ноги
   const leg = (side: number) => {
     let a1: number, a2: number;
     if (sit) { a1 = 1.5; a2 = -1.5; }
     else if (w !== undefined) { const p = w + (side > 0 ? Math.PI : 0); a1 = Math.sin(p) * 0.45 * st + side * 0.06 * (1 - st); a2 = -Math.max(0, Math.cos(p + 0.6)) * 0.7 * st; }
-    else { a1 = side * 0.06 - cr * 0.6; a2 = cr * 1.2; }
+    else { a1 = side * 0.06 + cr * (1.1 + side * 0.12); a2 = -cr * 1.9; }
+    if (fsk > 0) { a1 = lerp(a1, 1.5 + side * 0.04, fsk); a2 = lerp(a2, 0, fsk); }
     // a1>0 — нога вперёд (вправо по x)
     const L = limb(side * 10, hipY, a1, H.thigh, a2, H.shin);
     return <g key={side}>
@@ -159,6 +173,8 @@ export const Caveman: React.FC<{
     const i1 = 0.12 + Math.sin(f / 18 + side) * 0.03, i2 = 0.15;
     if (w !== undefined) { const p = w + (side > 0 ? 0 : Math.PI); a1 = lerp(i1, Math.sin(p) * 0.5, st); a2 = lerp(i2, 0.35, st); } else { a1 = i1; a2 = i2; }
     if (ang) { a1 = ang[0]; a2 = ang[1]; }
+    const tgt = side > 0 ? pose.handR : pose.handL;
+    if (tgt) { const ik = ikArm(side * 22, sh.y, tgt[0], tgt[1]); a1 = ik[0]; a2 = ik[1]; }
     const L = limb(side * 22, sh.y, a1, H.upper, a2, H.fore);
     return <g key={side}>
       <path d={`M ${side * 22} ${sh.y} L ${L.x1} ${L.y1} L ${L.x2} ${L.y2}`} stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" strokeLinejoin="round" />
