@@ -144,9 +144,9 @@ sub_y = min(sub_y, BY + OH - S.get('sub_max', 200))  # sub_max меньше — 
 BL = "split[a][b];[b]format=gray,curves=all='0/0 0.82/0 1/1',gblur=sigma=14,format=rgb24[h];[a][h]blend=all_mode=screen:all_opacity"
 # 18.12: пользователь — «слишком тёмные»: холодные оттенки и светлее (вариант «холодный светлый»)
 # 18.12 (3): выбран пользователем — вариант 2 без красноты: чуть темнее, контраст, мягкие света, холодные тени, живая кожа, резкость
-# 18.12 (4): «убери холодные тени, синевато — ярко и светло»: нейтральные цвета, светлее, краснота кожи приглушена
-G2 = ("eq=contrast=1.1:brightness=0.03:gamma=1.06:saturation=1.0,vibrance=intensity=0.12,curves=all='0/0 0.25/0.25 0.8/0.84 1/0.97',"
-      "huesaturation=saturation=-0.2:colors=r:strength=1,cas=0.6,unsharp=5:5:0.8")
+# 18.12 (5): вариант «2 без красноты», но БЕЗ холодных теней (светлее не делать — пользователь вернул)
+G2 = ("eq=contrast=1.15:brightness=-0.05:saturation=0.92,vibrance=intensity=0.15,curves=all='0/0 0.2/0.16 0.8/0.82 1/0.95',"
+      "colorbalance=rm=-.06:gm=.015:bm=.01:rh=.01:bh=-.02,cas=0.6,unsharp=5:5:0.8")
 if S.get('look') == 'itsnarezko':  # пробный «как канал-образец» (не понравился — «дешёвый фильтр»)
     G2 = (f"unsharp=13:13:0.8,cas=0.6,curves=all='0/0 0.16/0.09 0.5/0.54 0.85/0.92 1/1',eq=gamma=1.1:contrast=1.06:saturation=0.8,"
           f"colorbalance=rs=-.09:gs=.01:bs=.09:rm=-.03:bm=.02:rh=.01,{BL}=0.25,vignette=PI/5")
