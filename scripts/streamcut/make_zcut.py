@@ -143,8 +143,12 @@ sub_y = min(sub_y, BY + OH - S.get('sub_max', 200))  # sub_max меньше — 
 # --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
 BL = "split[a][b];[b]format=gray,curves=all='0/0 0.82/0 1/1',gblur=sigma=14,format=rgb24[h];[a][h]blend=all_mode=screen:all_opacity"
 # 18.12: пользователь — «слишком тёмные»: холодные оттенки и светлее (вариант «холодный светлый»)
-G2 = (f"cas=0.6,eq=gamma=1.15:contrast=1.14:saturation=1.05,"
-      f"colorbalance=rs=-.1:bs=.12:rm=-.08:gm=-.02:bm=.1:rh=-.04:bh=.06,{BL}=0.3,vignette=PI/6")
+# 18.12 (2): как на канале-образце itsnarezko — чёткость (unsharp+cas), глубокий чёрный, холодные тени, приглушённые цвета
+G2 = (f"unsharp=13:13:0.8,cas=0.6,curves=all='0/0 0.16/0.09 0.5/0.54 0.85/0.92 1/1',eq=gamma=1.1:contrast=1.06:saturation=0.8,"
+      f"colorbalance=rs=-.09:gs=.01:bs=.09:rm=-.03:bm=.02:rh=.01,{BL}=0.25,vignette=PI/5")
+if S.get('look') == 'cold':  # «холодный светлый» (18.12, первый вариант)
+    G2 = (f"cas=0.6,eq=gamma=1.15:contrast=1.14:saturation=1.05,"
+          f"colorbalance=rs=-.1:bs=.12:rm=-.08:gm=-.02:bm=.1:rh=-.04:bh=.06,{BL}=0.3,vignette=PI/6")
 if S.get('look') == 'night':  # старый «ночной» цветокор
     G2 = (f"cas=0.45,curves=all='0/0.02 0.3/0.2 0.7/0.7 1/0.97',eq=saturation=0.88:contrast=1.06,"
           f"colorbalance=rs=.04:bs=.02:rh=-.02:bh=.03,{BL}=0.4,rgbashift=rh=-2:bh=2,vignette=PI/4.5")
