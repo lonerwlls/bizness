@@ -1,6 +1,7 @@
 // Пещерные люди в стиле «рисунок от руки»: большая белая голова, глаза-точки, ручки-палочки, шкура.
 // Начало координат — точка между ступнями на земле. Рост ≈ 330 px при s=1.
 import React from "react";
+import { FaceP, FACES, blinkAt, noise, lerp, ss } from "./anim";
 
 export const INK = "#1d1b1a";
 export type Expr = "neutral" | "happy" | "laugh" | "shock" | "scared" | "sad" | "sleep" | "angry" | "tired" | "think" | "chew";
@@ -15,6 +16,7 @@ export const KID: Look = { hair: "#3c2a1c", hair2: "#241810", style: "bun", fur:
 
 export type Pose = {
   walk?: number;            // фаза шага (рад), undefined = стоит
+  stride?: number;          // сила шага 0..1 (плавный старт/остановка)
   armL?: [number, number];  // [плечо, локоть] в радианах, 0 = рука вниз, + = вперёд/вверх
   armR?: [number, number];
   lean?: number; bob?: number; tilt?: number; sit?: boolean; crouch?: number;
@@ -37,40 +39,40 @@ const limb = (x0: number, y0: number, a1: number, l1: number, a2: number, l2: nu
   return { x1, y1, x2, y2 };
 };
 
-const Face: React.FC<{ expr: Expr; blink: boolean; gaze: number; f: number }> = ({ expr, blink, gaze, f }) => {
-  const ey = -6, ex = 22, gx = gaze * 6;
-  const sw = 5.5;
-  const eyes = () => {
-    if (expr === "sleep" || (blink && expr !== "shock" && expr !== "scared")) return [-1, 1].map(s => <path key={s} d={`M ${s * ex - 10} ${ey} Q ${s * ex} ${ey + 7} ${s * ex + 10} ${ey}`} stroke={INK} strokeWidth={sw} fill="none" strokeLinecap="round" />);
-    if (expr === "laugh") return [-1, 1].map(s => <path key={s} d={`M ${s * ex - 10} ${ey + 3} Q ${s * ex} ${ey - 9} ${s * ex + 10} ${ey + 3}`} stroke={INK} strokeWidth={sw} fill="none" strokeLinecap="round" />);
-    if (expr === "shock" || expr === "scared") return [-1, 1].map(s => <g key={s}><circle cx={s * ex} cy={ey} r={13} fill="#fff" stroke={INK} strokeWidth={4.5} /><circle cx={s * ex + gx} cy={ey + 1} r={4.5} fill={INK} /></g>);
-    if (expr === "tired") return [-1, 1].map(s => <g key={s}><circle cx={s * ex + gx} cy={ey + 3} r={6} fill={INK} /><path d={`M ${s * ex - 11} ${ey - 1} L ${s * ex + 11} ${ey - 1}`} stroke={INK} strokeWidth={sw} strokeLinecap="round" /></g>);
-    return [-1, 1].map(s => <ellipse key={s} cx={s * ex + gx} cy={ey} rx={6.5} ry={8} fill={INK} />);
-  };
-  const brows = () => {
-    const by = ey - 22;
-    if (expr === "angry") return [-1, 1].map(s => <path key={s} d={`M ${s * (ex + 12)} ${by - 6} L ${s * (ex - 8)} ${by + 4}`} stroke={INK} strokeWidth={sw} strokeLinecap="round" />);
-    if (expr === "sad" || expr === "scared" || expr === "think") return [-1, 1].map(s => <path key={s} d={`M ${s * (ex + 12)} ${by + (expr === "think" && s > 0 ? -8 : 4)} L ${s * (ex - 8)} ${by - 5}`} stroke={INK} strokeWidth={sw} strokeLinecap="round" />);
-    if (expr === "shock") return [-1, 1].map(s => <path key={s} d={`M ${s * (ex - 10)} ${by - 12} Q ${s * ex} ${by - 18} ${s * (ex + 10)} ${by - 12}`} stroke={INK} strokeWidth={sw} fill="none" strokeLinecap="round" />);
-    return null;
-  };
-  const my = 26;
-  const mouth = () => {
-    switch (expr) {
-      case "happy": return <path d={`M -16 ${my - 4} Q 0 ${my + 12} 16 ${my - 4}`} stroke={INK} strokeWidth={sw} fill="none" strokeLinecap="round" />;
-      case "laugh": return <path d={`M -20 ${my - 6} Q 0 ${my + 26} 20 ${my - 6} Z`} fill="#6b2420" stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />;
-      case "shock": return <ellipse cx={0} cy={my + 4} rx={9} ry={13} fill="#6b2420" stroke={INK} strokeWidth={4.5} />;
-      case "scared": return <path d={`M -16 ${my + 4} q 5 -7 10 0 t 10 0 t 10 0`} stroke={INK} strokeWidth={4.5} fill="none" strokeLinecap="round" />;
-      case "sad": return <path d={`M -14 ${my + 6} Q 0 ${my - 6} 14 ${my + 6}`} stroke={INK} strokeWidth={sw} fill="none" strokeLinecap="round" />;
-      case "angry": return <path d={`M -14 ${my + 4} L 14 ${my + 2}`} stroke={INK} strokeWidth={sw} strokeLinecap="round" />;
-      case "sleep": return <circle cx={4} cy={my + 2} r={5} fill="none" stroke={INK} strokeWidth={4} />;
-      case "think": return <path d={`M -6 ${my + 2} L 14 ${my - 2}`} stroke={INK} strokeWidth={sw} strokeLinecap="round" />;
-      case "tired": return <path d={`M -12 ${my + 3} Q 0 ${my} 12 ${my + 3}`} stroke={INK} strokeWidth={sw} fill="none" strokeLinecap="round" />;
-      case "chew": { const o = Math.abs(Math.sin(f * 0.5)); return <ellipse cx={0} cy={my + 2} rx={12 - o * 3} ry={3 + o * 6} fill="#6b2420" stroke={INK} strokeWidth={4} />; }
-      default: return <path d={`M -10 ${my} Q 0 ${my + 5} 10 ${my}`} stroke={INK} strokeWidth={sw} fill="none" strokeLinecap="round" />;
-    }
-  };
-  return <g>{brows()}{eyes()}{mouth()}{(expr === "sleep") && <text x={46} y={-60 - (f % 60) * 0.4} fontFamily="Montserrat" fontWeight={900} fontSize={30} fill={INK} opacity={Math.sin((f % 60) / 60 * Math.PI)}>z</text>}</g>;
+const Face: React.FC<{ p: FaceP; blink: number; gaze: number; gy: number }> = ({ p, blink, gaze, gy }) => {
+  const ey = 0, ex = 22, sw = 5.5;
+  const open = Math.max(0, p.open * (1 - blink));
+  const gx = gaze * 6, gyy = gy * 4;
+  const eyes = [-1, 1].map(s => {
+    const cx = s * ex;
+    const dotA = (1 - p.arc) * (1 - p.big);
+    const r = lerp(8, 13, p.big);
+    return <g key={s}>
+      {/* большие белые глаза */}
+      {p.big > 0.01 && <g opacity={p.big}><ellipse cx={cx} cy={ey} rx={r} ry={r * Math.max(0.08, open)} fill="#fff" stroke={INK} strokeWidth={4.5} /><ellipse cx={cx + gx} cy={ey + 1 + gyy} rx={4.5} ry={4.5 * Math.min(1, open * 1.2)} fill={INK} /></g>}
+      {/* глаза-точки */}
+      {dotA > 0.01 && <ellipse cx={cx + gx} cy={ey + gyy + (1 - Math.min(1, open)) * 3} rx={6.5} ry={Math.max(1.6, 8 * Math.min(1.1, open))} fill={INK} opacity={dotA} />}
+      {/* веко-линия, когда глаз прикрыт */}
+      {open < 0.55 && p.arc < 0.5 && <path d={`M ${cx - 10} ${ey - 1} Q ${cx} ${ey + 5 - open * 6} ${cx + 10} ${ey - 1}`} stroke={INK} strokeWidth={sw} fill="none" strokeLinecap="round" opacity={ss((0.55 - open) / 0.3)} />}
+      {/* глаза-дуги ^^ */}
+      {p.arc > 0.01 && <path d={`M ${cx - 10} ${ey + 3} Q ${cx} ${ey - 9 * p.arc} ${cx + 10} ${ey + 3}`} stroke={INK} strokeWidth={sw} fill="none" strokeLinecap="round" opacity={p.arc} />}
+    </g>;
+  });
+  const by = ey - 21 - p.browY * 8;
+  const bl = Math.min(1, p.browV * 1.15); // длина брови вместо прозрачности — без «серых» бровей
+  const brows = bl < 0.06 ? [] : [-1, 1].map(s => {
+    const mid = s * (ex + 1), half = 10 * bl;
+    const xi = mid - s * half, xo = mid + s * half;
+    const yi = by + p.browA * 6 * bl, yo = by - p.browA * 5 * bl;
+    return <path key={s} d={`M ${xo} ${yo} Q ${mid} ${Math.min(yi, yo) - 3 - Math.max(0, p.browY) * 3} ${xi} ${yi}`} stroke={INK} strokeWidth={sw} fill="none" strokeLinecap="round" />;
+  });
+  const my = 26, w = p.mW, c = p.curve * 9, o = p.mOpen;
+  const wv = p.wavy;
+  const top = `M ${-w} ${my - c * 0.5} Q ${-w / 2} ${my + c * 0.6 - wv * 5} 0 ${my + c * 0.7} Q ${w / 2} ${my + c * 0.6 + wv * 5} ${w} ${my - c * 0.5}`;
+  const mouth = o > 0.04
+    ? <path d={`${top} Q 0 ${my + c * 0.7 + o * 30} ${-w} ${my - c * 0.5} Z`} fill="#6b2420" stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
+    : <path d={top} stroke={INK} strokeWidth={sw} fill="none" strokeLinecap="round" />;
+  return <g>{brows}{eyes}{mouth}</g>;
 };
 
 const Hair: React.FC<{ look: Look; r: number }> = ({ look, r }) => {
@@ -87,7 +89,7 @@ const Hair: React.FC<{ look: Look; r: number }> = ({ look, r }) => {
     const rr = r * (i % 2 ? 1.2 : 1.04) + ((i * 7) % 3) * 3;
     outer.push(`${(Math.cos(a) * rr).toFixed(1)} ${(Math.sin(a) * rr - 2).toFixed(1)}`);
   }
-  const fr = [[0.98, 0.05], [0.8, -0.3], [0.62, -0.12], [0.42, -0.42], [0.2, -0.22], [0.0, -0.46], [-0.2, -0.26], [-0.4, -0.48], [-0.6, -0.2], [-0.78, -0.4], [-0.98, 0.05]];
+  const fr = [[0.98, 0.0], [0.86, -0.42], [0.7, -0.3], [0.5, -0.66], [0.26, -0.54], [0.04, -0.72], [-0.2, -0.56], [-0.42, -0.74], [-0.62, -0.5], [-0.8, -0.62], [-0.98, 0.0]];
   const fringe = fr.map(([x, y]) => `${(x * r).toFixed(1)} ${(y * r).toFixed(1)}`).join(" L ");
   const front = `M ${outer.join(" L ")} L ${fringe} Z`;
   return <g>
@@ -98,21 +100,50 @@ const Hair: React.FC<{ look: Look; r: number }> = ({ look, r }) => {
   </g>;
 };
 
+// Борода: пушистая, зубчатая, как волосы; начинается у висков, рот остаётся открытым
+const beardPath = (r: number) => {
+  const pts: string[] = [];
+  const n = 12;
+  for (let i = 0; i <= n; i++) {
+    const a = Math.PI * (0.06 + 0.88 * i / n); // от правого виска вниз к левому
+    const rr = r * (i % 2 ? 1.18 : 1.04) + (i === n / 2 ? 14 : 0);
+    pts.push(`${(Math.cos(a) * rr).toFixed(1)} ${(Math.sin(a) * rr * 1.05 + 4).toFixed(1)}`);
+  }
+  // верхний край бороды: под ртом и вокруг
+  return `M ${pts.join(" L ")} L ${-r * 0.72} ${r * 0.05} Q ${-r * 0.55} ${r * 0.66} 0 ${r * 0.7} Q ${r * 0.55} ${r * 0.66} ${r * 0.72} ${r * 0.05} Z`;
+};
+const BeardBack: React.FC<{ look: Look; r: number }> = () => null;
+const Beard: React.FC<{ look: Look; r: number }> = ({ look, r }) => <g>
+  <path d={beardPath(r)} fill={look.hair} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+  <path d={`M ${-r * 0.45} ${r * 0.9} q 5 9 0 16 M ${r * 0.1} ${r * 1.0} q 5 9 0 16 M ${r * 0.55} ${r * 0.78} q 4 8 0 14`} stroke={look.hair2} strokeWidth={4} fill="none" strokeLinecap="round" />
+  {/* усы */}
+  <path d={`M -3 ${r * 0.2} Q -18 ${r * 0.14} -30 ${r * 0.3} Q -14 ${r * 0.33} -3 ${r * 0.27} Z M 3 ${r * 0.2} Q 18 ${r * 0.14} 30 ${r * 0.3} Q 14 ${r * 0.33} 3 ${r * 0.27} Z`} fill={look.hair} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+</g>;
+
 export const Caveman: React.FC<{
   x: number; y: number; s?: number; f: number; look: Look; expr?: Expr; pose?: Pose; gaze?: number; flip?: boolean;
-  holdR?: React.ReactNode; holdL?: React.ReactNode; blinkOff?: number; shadow?: boolean;
-}> = ({ x, y, s = 1, f, look, expr = "neutral", pose = {}, gaze = 0, flip, holdR, holdL, blinkOff = 0, shadow = true }) => {
+  holdR?: React.ReactNode; holdL?: React.ReactNode; blinkOff?: number; shadow?: boolean; face?: FaceP; chew?: number; still?: boolean;
+}> = ({ x, y, s = 1, f, look, expr = "neutral", pose = {}, gaze = 0, flip, holdR, holdL, blinkOff = 0, shadow = true, face, chew = 0, still }) => {
+  const seed = blinkOff;
+  // живые мелочи: взгляд блуждает, голова чуть покачивается, вес переносится с ноги на ногу
+  const t = f / 30;
+  const idle = still ? 0 : 1;
+  const gazeN = gaze + noise(t * 0.6, seed) * 0.35 * idle;
+  const gyN = noise(t * 0.5, seed + 9) * 0.3 * idle;
+  const tiltN = noise(t * 0.4, seed + 4) * 0.035 * idle;
+  const swayX = noise(t * 0.3, seed + 2) * 3 * idle;
   const k = look.kid ? 0.72 : 1;
   const w = pose.walk;
   const breath = Math.sin(f / 18) * 2;
-  const bob = (w !== undefined ? -Math.abs(Math.cos(w)) * 7 : 0) + (pose.bob ?? 0) + breath * 0.5;
+  const st = w !== undefined ? (pose.stride ?? 1) : 0;
+  const bob = (w !== undefined ? -Math.abs(Math.cos(w)) * 7 * st : 0) + (pose.bob ?? 0) + breath * 0.5;
   const sit = !!pose.sit, cr = pose.crouch ?? 0;
   const hipY = (sit ? -62 : H.hip + cr * 40) + bob;
   // ноги
   const leg = (side: number) => {
     let a1: number, a2: number;
     if (sit) { a1 = 1.5; a2 = -1.5; }
-    else if (w !== undefined) { const p = w + (side > 0 ? Math.PI : 0); a1 = Math.sin(p) * 0.45; a2 = -Math.max(0, Math.cos(p + 0.6)) * 0.7; }
+    else if (w !== undefined) { const p = w + (side > 0 ? Math.PI : 0); a1 = Math.sin(p) * 0.45 * st + side * 0.06 * (1 - st); a2 = -Math.max(0, Math.cos(p + 0.6)) * 0.7 * st; }
     else { a1 = side * 0.06 - cr * 0.6; a2 = cr * 1.2; }
     // a1>0 — нога вперёд (вправо по x)
     const L = limb(side * 10, hipY, a1, H.thigh, a2, H.shin);
@@ -125,9 +156,9 @@ export const Caveman: React.FC<{
   const sh = { y: neckY + 8 };
   const arm = (side: number, ang?: [number, number], hold?: React.ReactNode) => {
     let a1: number, a2: number;
-    if (ang) [a1, a2] = ang;
-    else if (w !== undefined) { const p = w + (side > 0 ? 0 : Math.PI); a1 = Math.sin(p) * 0.5; a2 = 0.35; }
-    else { a1 = 0.12 + Math.sin(f / 18 + side) * 0.03; a2 = 0.15; }
+    const i1 = 0.12 + Math.sin(f / 18 + side) * 0.03, i2 = 0.15;
+    if (w !== undefined) { const p = w + (side > 0 ? 0 : Math.PI); a1 = lerp(i1, Math.sin(p) * 0.5, st); a2 = lerp(i2, 0.35, st); } else { a1 = i1; a2 = i2; }
+    if (ang) { a1 = ang[0]; a2 = ang[1]; }
     const L = limb(side * 22, sh.y, a1, H.upper, a2, H.fore);
     return <g key={side}>
       <path d={`M ${side * 22} ${sh.y} L ${L.x1} ${L.y1} L ${L.x2} ${L.y2}`} stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -142,22 +173,25 @@ export const Caveman: React.FC<{
   const tunic = `M -30 ${top + 14} Q -6 ${top - 4} 26 ${top - 4} L 34 ${top + 6} Q 40 ${(top + bot) / 2} 36 ${bot} L ${hem.join(" L ")} L -36 ${bot} Q -40 ${(top + bot) / 2} -30 ${top + 14} Z`;
   const r = H.head;
   const headY = neckY - r + 6;
-  const blink = ((f + blinkOff) % 105) < 5;
+  const fp0 = face ?? FACES[expr];
+  const fp = chew ? { ...fp0, mOpen: fp0.mOpen * (1 - chew) + chew * (0.08 + 0.32 * (0.5 + 0.5 * Math.sin(f * 0.45))) , mW: fp0.mW - chew * 2 * Math.sin(f * 0.45) } : fp0;
+  const blink = (fp.open < 0.2 ? 0 : blinkAt(f, seed));
   return (
     <g transform={`translate(${x} ${y}) scale(${(flip ? -1 : 1) * s * k} ${s * k})`}>
       {shadow && <ellipse cx={0} cy={2} rx={58} ry={10} fill="#000" opacity={0.16} />}
-      <g filter={wobId(f)} transform={`rotate(${(pose.lean ?? 0) * 57.3} 0 ${hipY})`}>
+      <g filter={wobId(f)} transform={`translate(${swayX} 0) rotate(${(pose.lean ?? 0) * 57.3} 0 ${hipY})`}>
         {arm(-1, pose.armL, holdL)}
         {leg(-1)}{leg(1)}
         <path d={`M 0 ${hipY} L 0 ${neckY}`} stroke={INK} strokeWidth={7} />
         <path d={tunic} fill={look.fur} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
         <path d={`M -14 ${top + 24} q 5 8 0 16 M 10 ${top + 30} q 5 8 0 16 M -4 ${bot - 22} q 5 8 0 14 M 22 ${bot - 30} q 4 7 0 13`} stroke={look.fur2} strokeWidth={4} fill="none" strokeLinecap="round" />
-        <g transform={`rotate(${(pose.tilt ?? 0) * 57.3} 0 ${neckY}) translate(0 ${headY})`}>
+        <g transform={`rotate(${((pose.tilt ?? 0) + tiltN) * 57.3} 0 ${neckY}) translate(0 ${headY})`}>
           {look.style === "long" && <Hair look={{ ...look, style: "long" }} r={r} />}
           <circle cx={0} cy={0} r={r} fill={look.skin ?? "#fbfaf6"} stroke={INK} strokeWidth={6} />
-          <Face expr={expr} blink={blink} gaze={gaze} f={f} />
-          {look.beard && <path d={`M -40 18 Q -46 70 0 84 Q 46 70 40 18 Q 20 40 0 38 Q -20 40 -40 18 Z`} fill={look.hair} stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />}
-          {look.beard && <path d={`M -12 30 Q 0 36 12 30`} stroke={INK} strokeWidth={4.5} fill="none" strokeLinecap="round" />}
+          {look.beard && <BeardBack look={look} r={r} />}
+          <Face p={fp} blink={blink} gaze={gazeN} gy={gyN} />
+          {fp.open < 0.1 && fp.mOpen > 0.15 && <text x={46} y={-60 - (f % 70) * 0.5} fontFamily="Montserrat" fontWeight={900} fontSize={30} fill={INK} opacity={Math.sin((f % 70) / 70 * Math.PI) * 0.8}>z</text>}
+          {look.beard && <Beard look={look} r={r} />}
           {look.style !== "long" && <Hair look={look} r={r} />}
           {look.style === "long" && <Hair look={{ ...look, style: "messy" }} r={r * 0.98} />}
         </g>
