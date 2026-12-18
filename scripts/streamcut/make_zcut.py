@@ -80,7 +80,7 @@ for a, b in parts:
     fr = []
     class Sink:
         def write(self, buf): fr.append(np.frombuffer(buf, np.uint8).reshape(OH, OW, 3)[..., ::-1].copy())
-    F.pipe_frames(src, a, b - a, OW, OH, wins, Sink(), fps=FPS, hq=S.get("hq", True))
+    F.pipe_frames(src, a, b - a, OW, OH, wins, Sink(), fps=FPS, hq=S.get("hq", False))
     if GAME:
         gx, gy, gw, gh = GAME
         for j, gf in enumerate(F._read(src, a, b - a, W, H, FPS)):
@@ -143,9 +143,12 @@ sub_y = min(sub_y, BY + OH - S.get('sub_max', 200))  # sub_max меньше — 
 # --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
 BL = "split[a][b];[b]format=gray,curves=all='0/0 0.82/0 1/1',gblur=sigma=14,format=rgb24[h];[a][h]blend=all_mode=screen:all_opacity"
 # 18.12: пользователь — «слишком тёмные»: холодные оттенки и светлее (вариант «холодный светлый»)
-# 18.12 (2): как на канале-образце itsnarezko — чёткость (unsharp+cas), глубокий чёрный, холодные тени, приглушённые цвета
-G2 = (f"unsharp=13:13:0.8,cas=0.6,curves=all='0/0 0.16/0.09 0.5/0.54 0.85/0.92 1/1',eq=gamma=1.1:contrast=1.06:saturation=0.8,"
-      f"colorbalance=rs=-.09:gs=.01:bs=.09:rm=-.03:bm=.02:rh=.01,{BL}=0.25,vignette=PI/5")
+# 18.12 (3): выбран пользователем — вариант 2 без красноты: чуть темнее, контраст, мягкие света, холодные тени, живая кожа, резкость
+G2 = ("eq=contrast=1.15:brightness=-0.05:saturation=0.92,vibrance=intensity=0.15,curves=all='0/0 0.2/0.16 0.8/0.82 1/0.95',"
+      "colorbalance=rs=-.07:bs=.08:rm=-.06:gm=.015:bm=.01:rh=.01:bh=-.02,cas=0.6,unsharp=5:5:0.8")
+if S.get('look') == 'itsnarezko':  # пробный «как канал-образец» (не понравился — «дешёвый фильтр»)
+    G2 = (f"unsharp=13:13:0.8,cas=0.6,curves=all='0/0 0.16/0.09 0.5/0.54 0.85/0.92 1/1',eq=gamma=1.1:contrast=1.06:saturation=0.8,"
+          f"colorbalance=rs=-.09:gs=.01:bs=.09:rm=-.03:bm=.02:rh=.01,{BL}=0.25,vignette=PI/5")
 if S.get('look') == 'cold':  # «холодный светлый» (18.12, первый вариант)
     G2 = (f"cas=0.6,eq=gamma=1.15:contrast=1.14:saturation=1.05,"
           f"colorbalance=rs=-.1:bs=.12:rm=-.08:gm=-.02:bm=.1:rh=-.04:bh=.06,{BL}=0.3,vignette=PI/6")
