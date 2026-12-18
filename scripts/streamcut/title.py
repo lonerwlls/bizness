@@ -14,7 +14,7 @@ def render(lines, path, W=1080, H=420, size=64, bottom_pad=36, track=0.06, margi
     def words(ln):
         out = []
         for w in ln.split():
-            y = w.startswith('*') or w.endswith('*'); out.append((w.strip('*'), YEL if y else WHT))
+            y = '*' in w; out.append((w.replace('*', ''), YEL if y else WHT))  # «*СЛОВО*,» тоже жёлтым, без звёздочек
         return out
     def wlen(t): return sum(f.getlength(c) + sp for c in t) - sp
     gap = f.getlength(' ') + sp; lh = int(size * 1.18)
