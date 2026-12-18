@@ -80,7 +80,7 @@ for a, b in parts:
     fr = []
     class Sink:
         def write(self, buf): fr.append(np.frombuffer(buf, np.uint8).reshape(OH, OW, 3)[..., ::-1].copy())
-    F.pipe_frames(src, a, b - a, OW, OH, wins, Sink(), fps=FPS, hq=S.get("hq", False))
+    F.pipe_frames(src, a, b - a, OW, OH, wins, Sink(), fps=FPS, hq=S.get("hq", True))
     if GAME:
         gx, gy, gw, gh = GAME
         for j, gf in enumerate(F._read(src, a, b - a, W, H, FPS)):
@@ -116,7 +116,7 @@ for k, kind in S.get('trans', {}).items():
         for j in range(n):
             p = (n + j + 1) / (2 * n + 1)
             outs[c + j] = B(fx.whip(U(outs[max(c - 1, 0)]), U(outs[c + j]), p))
-if S.get('dust'):
+if S.get('dust') and S.get('dust_force'):  # 18.12: пользователь убрал «белые мерцающие кружки» (пыль) — не ставим
     for i in range(N): outs[i] = B(fx.dust(U(outs[i]), int(i / M), S['dust'], 5))
 raw = f'{D}/_v.mkv'
 p = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-',
@@ -142,8 +142,12 @@ BY = (1920 - OH) // 2; chin = S['chin_frac'] * CH if S.get('chin_frac') else flo
 sub_y = min(sub_y, BY + OH - S.get('sub_max', 200))  # sub_max меньше — можно ниже (закрыть вшитые субтитры)
 # --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
 BL = "split[a][b];[b]format=gray,curves=all='0/0 0.82/0 1/1',gblur=sigma=14,format=rgb24[h];[a][h]blend=all_mode=screen:all_opacity"
-G2 = (f"cas=0.45,curves=all='0/0.02 0.3/0.2 0.7/0.7 1/0.97',eq=saturation=0.88:contrast=1.06,"
-      f"colorbalance=rs=.04:bs=.02:rh=-.02:bh=.03,{BL}=0.4,rgbashift=rh=-2:bh=2,vignette=PI/4.5")
+# 18.12: пользователь — «слишком тёмные»: холодные оттенки и светлее (вариант «холодный светлый»)
+G2 = (f"cas=0.6,eq=gamma=1.15:contrast=1.14:saturation=1.05,"
+      f"colorbalance=rs=-.1:bs=.12:rm=-.08:gm=-.02:bm=.1:rh=-.04:bh=.06,{BL}=0.3,vignette=PI/6")
+if S.get('look') == 'night':  # старый «ночной» цветокор
+    G2 = (f"cas=0.45,curves=all='0/0.02 0.3/0.2 0.7/0.7 1/0.97',eq=saturation=0.88:contrast=1.06,"
+          f"colorbalance=rs=.04:bs=.02:rh=-.02:bh=.03,{BL}=0.4,rgbashift=rh=-2:bh=2,vignette=PI/4.5")
 if S.get('gamma'):  # тёмный исходник (влог, ночь): сначала осветлить, потом «ночной» цветокор (14.12)
     G2 = f"eq=gamma={S['gamma']}:contrast=1.04:saturation=1.08," + G2
 leak = f'{ROOT}/shorts/viral/assets/leak.png'
