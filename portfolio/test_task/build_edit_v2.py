@@ -34,10 +34,24 @@ SHOTS = [
     ('13', 16.5, 4), ('24', 44.0, 0),
 ]
 
-GRADE = ("format=gbrp16le,"
-         "colorlevels=rimin=0.055:gimin=0.055:bimin=0.06:rimax=0.9:gimax=0.9:bimax=0.89,"
-         "curves=all='0/0 0.25/0.22 0.5/0.5 0.75/0.79 1/1',"
-         "colorbalance=rh=-0.02:bh=0.01:rm=-0.01,format=yuv444p10le,eq=saturation=1.08,cas=strength=0.5")
+LUT = f"{S}/edit2/match2.cube"
+VIG = f"{S}/edit2/vig4k.png"
+GRADE = (f"format=gbrp16le,lut3d={LUT}:interp=tetrahedral,"
+         "huesaturation=colors=y:saturation=-0.10:intensity=0.08:strength=1,"
+         "format=yuv444p10le,cas=strength=0.45")
+
+def shot_gamma(c, s, D):
+    """measure the graded shot's mean luma, nudge it halfway toward the reference level"""
+    import numpy as np
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-user_agent', 'Mozilla/5.0', '-ss', f'{s + D / 2:.3f}',
+                          '-i', URL[c], '-frames:v', '1', '-vf', f'scale=216:384,{GRADE.replace("cas=strength=0.45", "null")},format=gray',
+                          '-f', 'rawvideo', '-'], capture_output=True).stdout
+    y = np.frombuffer(raw, np.uint8).astype(float).mean() / 255
+    target = 0.50
+    want = y + (target - y) * 0.5
+    g = np.log(max(want, 1e-3)) / np.log(max(y, 1e-3))      # y**(1/gamma) = want  -> eq gamma
+    gamma = float(np.clip(1 / g, 0.97, 1.25))
+    return y, gamma
 
 def cut_times():
     k = I0; t = [0.0]
@@ -56,11 +70,13 @@ def render(i, c, s, nfr):
     if os.path.exists(out) and str(i) not in os.environ.get('REDO', '').split(','):
         return
     D = nfr / FPS
-    vf = (f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},"
-          f"{GRADE},trim=end_frame={nfr},tpad=stop_mode=clone:stop_duration=1,trim=end_frame={nfr},"
-          f"format=yuv420p")
+    y, gm = shot_gamma(c, s, D)
+    print(f'shot {i:02d} clip {c} luma {y:.3f} gamma {gm:.3f}', flush=True)
+    vf = (f"[0:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},"
+          f"{GRADE},eq=gamma={gm:.3f}[g];[1:v]format=rgba[v1];[g][v1]overlay=format=auto,"
+          f"trim=end_frame={nfr},tpad=stop_mode=clone:stop_duration=1,trim=end_frame={nfr},format=yuv420p[o]")
     ff(['-user_agent', 'Mozilla/5.0', '-reconnect', '1', '-reconnect_delay_max', '10',
-        '-ss', f'{s:.3f}', '-t', f'{D + 0.3:.3f}', '-i', URL[c], '-vf', vf, '-frames:v', str(nfr),
+        '-ss', f'{s:.3f}', '-t', f'{D + 0.3:.3f}', '-i', URL[c], '-loop', '1', '-i', VIG, '-filter_complex', vf, '-map', '[o]', '-frames:v', str(nfr),
         '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-an', out])
 
 def main():
@@ -82,8 +98,8 @@ def main():
         f"loudnorm=I=-13:TP=-1.2:LRA=9[o]", '-map', '[o]', '-ar', '48000', f'{S}/edit2/music.wav'])
     if os.environ.get('NOFINAL'): return
     ff(['-i', f'{S}/edit2/video.mp4', '-i', f'{S}/edit2/music.wav', '-map', '0:v', '-map', '1:a',
-        '-vf', f"fade=out:st={TOTAL - 0.8}:d=0.8", '-c:v', 'libx265', '-preset', 'medium', '-crf', '17',
-        '-x265-params', 'log-level=error', '-tag:v', 'hvc1', '-pix_fmt', 'yuv420p',
+        '-vf', f"fade=out:st={TOTAL - 0.8}:d=0.8", '-c:v', 'libx265', '-preset', 'medium', '-crf', '20',
+        '-x265-params', 'log-level=error:vbv-maxrate=42000:vbv-bufsize=84000', '-tag:v', 'hvc1', '-pix_fmt', 'yuv420p',
         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
         '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', f'{S}/edit2/final_4k.mp4'])
     print('done', flush=True)
