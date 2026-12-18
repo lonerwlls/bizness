@@ -2,6 +2,7 @@
 import { Composition, registerRoot } from "remotion";
 import { CharSheet, ExprSheet } from "./sheet";
 import { Utro, UTRO_FRAMES } from "./utro";
+import { ToonSheet, ToonFaces } from "./toonsheet";
 import { Utro2, UTRO2_FRAMES } from "./utro2";
 registerRoot(() => (
   <>
@@ -9,5 +10,7 @@ registerRoot(() => (
     <Composition id="ANC-expr" component={ExprSheet} durationInFrames={363} fps={30} width={1920} height={1080} />
     <Composition id="ANC-utro" component={Utro} durationInFrames={UTRO_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="ANC-utro2" component={Utro2} durationInFrames={UTRO2_FRAMES} fps={30} width={1920} height={1080} />
+    <Composition id="ANC-toon" component={ToonSheet} durationInFrames={270} fps={30} width={1920} height={1080} />
+    <Composition id="ANC-toonfaces" component={ToonFaces} durationInFrames={30} fps={30} width={1920} height={1080} />
   </>
 ));

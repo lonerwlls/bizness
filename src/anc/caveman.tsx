@@ -8,6 +8,7 @@ export type Expr = "neutral" | "happy" | "laugh" | "shock" | "scared" | "sad" | 
 export type Look = {
   hair: string; hair2: string; style: "messy" | "long" | "bun" | "bald";
   fur: string; fur2: string; skin?: string; beard?: boolean; kid?: boolean; dress?: boolean;
+  eye?: string; brow?: string; lashes?: boolean;
 };
 export const HERO: Look = { hair: "#5b3a22", hair2: "#3e2716", style: "messy", fur: "#a8743f", fur2: "#7d5129" };
 export const WOMAN: Look = { hair: "#7a4a26", hair2: "#53311a", style: "long", fur: "#c79a5c", fur2: "#946c3a", dress: true };
