@@ -103,12 +103,32 @@ def windows_native(path, W, H, out_w, out_h, win=None):
         res.append((x, y, ww, wh))
     return res
 
+def enhance_full(crop, out_w, out_h, mix=0.5):
+    """19.12 (выбрано пользователем, вариант 3): нейросеть по кадру в ПОЛНОМ размере окна (без уменьшения —
+    поэтому кожа не восковая), ×4 → в размер кадра, смесь 50/50 с обычным увеличением. Возвращает (кадр, слой деталей)."""
+    import torch
+    net = _esrgan()
+    t = torch.from_numpy(crop[..., ::-1].copy()).permute(2, 0, 1)[None].float() / 255
+    e = (net(t).clamp(0, 1)[0].permute(1, 2, 0).numpy()[..., ::-1] * 255).astype(np.float32)
+    e = cv2.resize(e, (out_w, out_h), interpolation=cv2.INTER_AREA)
+    l = cv2.resize(crop, (out_w, out_h), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
+    d = (e - l) * mix
+    return np.clip(l + d, 0, 255).astype(np.uint8), d
+
 def pipe_frames(src, start, dur, out_w, out_h, wins, stdin, fps=30, hq=False):
-    W, H = probe(src)
+    W, H = probe(src); det = None
     for i, fr in enumerate(_read(src, start, dur, W, H, fps)):
         x, y, w, h = wins[min(i, len(wins) - 1)]
         # субпиксельный кроп через аффинное преобразование — камера плывёт без ступенек
-        if hq:  # вырезаем окно в исходном разрешении (субпиксельно), затем увеличиваем нейросетью
+        if hq == 'full':  # нейросеть на каждом 2-м кадре, на остальных — тот же слой деталей поверх обычного увеличения
+            cw, ch = int(round(w)), int(round(h))
+            M = np.array([[1, 0, -x], [0, 1, -y]], np.float32)
+            crop = cv2.warpAffine(fr, M, (cw, ch), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+            if i % 2 == 0 or det is None: o, det = enhance_full(crop, out_w, out_h)
+            else:
+                l = cv2.resize(crop, (out_w, out_h), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
+                o = np.clip(l + det, 0, 255).astype(np.uint8)
+        elif hq:  # вырезаем окно в исходном разрешении (субпиксельно), затем увеличиваем нейросетью
             cw, ch = int(round(w)), int(round(h))
             M = np.array([[1, 0, -x], [0, 1, -y]], np.float32)
             crop = cv2.warpAffine(fr, M, (cw, ch), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)

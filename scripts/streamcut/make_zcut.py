@@ -177,6 +177,9 @@ if S.get('look') == 'cold':  # «холодный светлый» (18.12, пе�
 if S.get('look') == 'night':  # старый «ночной» цветокор
     G2 = (f"cas=0.45,curves=all='0/0.02 0.3/0.2 0.7/0.7 1/0.97',eq=saturation=0.88:contrast=1.06,"
           f"colorbalance=rs=.04:bs=.02:rh=-.02:bh=.03,{BL}=0.4,rgbashift=rh=-2:bh=2,vignette=PI/4.5")
+if S.get('look') == 'neutral':  # 19.12, выбран пользователем для тёплых комнат (Злой): без желтизны/оранжевого, мягче
+    G2 = ("colortemperature=temperature=7600:mix=0.7,selectivecolor=reds=0 0.03 0.08 0:yellows=0 0 0.12 0,"
+          "eq=contrast=1.1:brightness=-0.02:saturation=0.9,curves=all='0/0 0.2/0.17 0.8/0.83 1/0.97',cas=0.3,noise=alls=2:allf=t")
 if S.get('gamma'):  # тёмный исходник (влог, ночь): сначала осветлить, потом «ночной» цветокор (14.12)
     G2 = f"eq=gamma={S['gamma']}:contrast=1.04:saturation=1.08," + G2
 leak = f'{ROOT}/shorts/viral/assets/leak.png'
