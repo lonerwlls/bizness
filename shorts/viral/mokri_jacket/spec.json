@@ -3,7 +3,33 @@
  "parts": [
   [
    7.4,
-   29.05
+   9.0,
+   "hard"
+  ],
+  [
+   9.0,
+   14.0,
+   "hard"
+  ],
+  [
+   14.0,
+   15.0,
+   "hard"
+  ],
+  [
+   15.0,
+   21.0,
+   "hard"
+  ],
+  [
+   21.0,
+   26.0,
+   "hard"
+  ],
+  [
+   26.0,
+   29.05,
+   "hard"
   ],
   [
    39.8,
@@ -12,7 +38,7 @@
   ]
  ],
  "trans": {
-  "1": "flash"
+  "6": "flash"
  },
  "punch": [
   [
@@ -653,5 +679,14 @@
    ]
   }
  ],
- "out": "shorts/viral/mokri_jacket/mokri_jacket.mp4"
+ "out": "shorts/viral/mokri_jacket/mokri_jacket.mp4",
+ "cx": [
+  900,
+  700,
+  520,
+  600,
+  360,
+  580,
+  590
+ ]
 }
