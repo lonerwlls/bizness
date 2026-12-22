@@ -1,7 +1,7 @@
 // «Погибший брат зовёт тебя из леса», глава 1. Камера статичная, приближение только в тревожные моменты.
 import React from "react";
 import { AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
-import { Guy, GuyProps, EMO, Face, emoAt, walkState } from "../kepka/guy";
+import { Guy, GuyProps, EMO, emoAt, walkState } from "../kepka/guy";
 import { Ember, Staff } from "../kepka/props";
 import { valAt } from "../anc/anim";
 import { VOICE } from "./voice";
@@ -16,7 +16,7 @@ const CUTS = GAPS.map((g) => ({ i: idx(g.after, g.n), sec: g.sec })).sort((a, b)
 const shift = (i: number) => CUTS.reduce((a, c) => a + (i > c.i ? c.sec : 0), 0);
 const at = (w: string, n = 1) => { const i = idx(w, n); return Math.round((WORDS[i].t + shift(i)) * FPS); };
 const endOf = (w: string, n = 1) => { const i = idx(w, n); return Math.round((WORDS[i].e + shift(i)) * FPS); };
-export const TOTAL = Math.round((VOICE.dur + shift(WORDS.length)) * FPS) + 75;
+export const TOTAL = Math.round((VOICE.dur + shift(WORDS.length)) * FPS) + 42;
 const talkAt = (f: number, a: number, b: number) => { // рот открывается на словах говорящего
   if (f < a || f > b) return 0; let v = 0;
   WORDS.forEach((w, i) => { const s = (w.t + shift(i)) * FPS, e = (w.e + shift(i)) * FPS; if (f >= s && f <= e) v = Math.abs(Math.sin((f - s) / (e - s) * Math.PI * Math.max(1, Math.round(w.w.length / 2.6)))) * 0.75; }); return v;
@@ -105,11 +105,13 @@ const HeroClose: S = ({ f, g, len }) => { // слышит зов: резко п�
   return <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 46%" }}><Bg n="forest" blur={7} z={1.25} /><Svg>
     <Man id="hc" x={980} y={1590} s={1.36} f={g} side={1} k={0.62 + flick(f) * 0.25} sh={0} cool={1.1} turn={tn} tilt={valAt(g, [[0, 5], [c + 4, -7]], 7)} face={emoAt(g, [[0, "sad"], [c + 2, "scared"], [c + 40, "alert"]], 7)} /></Svg></AbsoluteFill>;
 };
+const EyesClose: S = ({ f, g, len }) => <AbsoluteFill style={{ transform: `scale(${1 + g / len * 0.07})` }}><Bg n="forest" blur={12} z={1.7} /><Svg>
+  <Man id="ec" x={1000} y={620 + 968 * 2.35} s={2.35} f={g + 12} sh={0} k={0.6 + flick(f) * 0.25} turn={valAt(g, [[0, -1], [16, 0.5], [30, -1], [48, 0.9], [64, -0.9]], 7)} tilt={valAt(g, [[0, -5], [16, 2], [30, -6], [48, 4], [64, -4]], 8)} face={emoAt(g, [[0, "alert"], [16, "scared"], [32, "alert"], [48, "scared"], [66, "alert"]], 6)} /></Svg></AbsoluteFill>;
 const Shape: React.FC<{ x: number; s: number; f: number; o: number }> = ({ x, s, f, o }) => { const w = walkState(f, { t0: -14, T: 13, n: 8, from: x / s, to: (x - 330) / s }); return <g opacity={o} filter="url(#shf)"><filter id="shf" colorInterpolationFilters="sRGB" filterUnits="userSpaceOnUse" x={0} y={0} width={1920} height={1080}><feColorMatrix values=".02 0 0 0 .012 0 .02 0 0 .018 0 0 .02 0 .03 0 0 0 1 0" /><feGaussianBlur stdDeviation={1.6} /></filter><Guy outfit="ancient" look="brother" id="shp" shadow={false} x={w.x * s} y={714} s={s} f={f} walk={w.walk} feet={w.feet} swing={w.swing} bob={w.bob} /></g>; };
-const Forest: S = ({ g }) => <AbsoluteFill><Bg n="forest" /><Svg><Shape x={1290} s={0.19} f={g} o={0.92} /></Svg><Fg n="forest" /><Mist f={g} /></AbsoluteFill>;
+const Forest: S = ({ g, len }) => <AbsoluteFill><AbsoluteFill style={{ transform: `scale(${1.45 + (g / len) * 0.22})`, transformOrigin: "61% 60%" }}><Bg n="forest" /><Svg><Shape x={1290} s={0.19} f={g} o={0.92} /></Svg><Fg n="forest" /></AbsoluteFill><Mist f={g * 6} o={1.7} /><Drift g={g + 30} n={22} /></AbsoluteFill>;
 const Mist: React.FC<{ f: number; o?: number }> = ({ f, o = 1 }) => <Svg>{[0, 1, 2].map((i) => <g key={i} opacity={0.17 * o}><defs><radialGradient id={"ms" + i}><stop offset="0" stopColor="#93aecb" /><stop offset="1" stopColor="#93aecb" stopOpacity={0} /></radialGradient></defs><ellipse cx={400 + i * 620 + f * (0.7 + i * 0.25)} cy={610 + i * 34} rx={760} ry={92} fill={`url(#ms${i})`} /></g>)}</Svg>;
 const Listen: S = ({ f, g }) => <AbsoluteFill><Bg n="edge" dim={undefined} /><Svg>
-  <Man id="ls" x={1180} y={1010} s={0.72} f={g} side={1} k={0.6 + flick(f) * 0.25} turn={-0.9} tilt={valAt(g, [[0, 0], [10, -9]], 10)} face={EMO.alert} handL={[lerpA(-168, -300, ss((g - 6) / 12)), lerpA(588, 70, ss((g - 6) / 12))]} /></Svg><Mist f={g} o={0.7} /></AbsoluteFill>;
+  <Man id="ls" x={1180} y={1010} s={0.72} f={g} side={1} k={0.6 + flick(f) * 0.25} turn={-0.9} tilt={valAt(g, [[0, 0], [10, -9], [27, -2], [40, -11]], 9)} face={EMO.alert} handL={[lerpA(-168, -300, ss((g - 6) / 12)), lerpA(588, 70, ss((g - 6) / 12))]} /></Svg><Mist f={g * 5} o={1} /><Drift g={g + 25} n={18} /></AbsoluteFill>;
 const lerpA = (a: number, b: number, t: number) => a + (b - a) * t;
 const callMouth = (q: number) => (q >= 0 && q < 11) || (q >= 19 && q < 30) || (q >= 40 && q < 84); // два коротких, один длинный
 const Chase: S = ({ g }) => { // братья носятся по поляне
@@ -121,30 +123,44 @@ const Chase: S = ({ g }) => { // братья носятся по поляне
 const Leaves: React.FC<{ g: number; a: number; b: number }> = ({ g, a, b }) => <Svg>{Array.from({ length: 70 }, (_, i) => { // порыв ветра несёт листья
   const r = (k: number) => { const v = Math.sin((i + 1) * 12.99 + k * 78.2) * 43758.5; return v - Math.floor(v); }, t0 = a + r(1) * (b - a), T = 26 + r(2) * 20, u = (g - t0) / T; if (u < 0 || u > 1) return null;
   const x = -80 + u * 2100, y = 180 + r(3) * 720 + Math.sin(u * 7 + i) * 46 + u * 60, z = 0.6 + r(4) * 1.5; return <path key={i} d="M -11 0 Q 0 -8 12 0 Q 0 7 -11 0 Z" fill={r(5) > 0.5 ? "#7d8f86" : "#a08a62"} transform={`translate(${x} ${y}) rotate(${g * (9 + r(6) * 12) + i * 40}) scale(${z} ${z * (0.35 + 0.65 * Math.abs(Math.sin(g * 0.3 + i)))})`} />; })}</Svg>;
-const Kids: S = ({ g }) => { // братья придумывают сигнал
-  const q = g - (CALL2 - T.sign), on = callMouth(q) ? 1 : 0, cup = valAt(g, [[0, 0], [CALL2 - T.sign - 26, 1], [CALL2 - T.sign + 92, 0]], 10);
-  const fc = (a: Face): Face => on ? { ...EMO.shout, browY: 10, browA: 0 } : a;
-  return <AbsoluteFill><Bg n="day" /><Svg>
-    <Day id="kh" look="kidHero" x={1230} y={985} s={0.5} f={g + 20} turn={-0.9} face={emoAt(g, [[0, "happy"], [CALL2 - T.sign - 8, "calm"], [CALL2 - T.sign + 86, "happy"]])} tilt={valAt(g, [[0, -3], [30, 4], [60, -2], [CALL2 - T.sign + 88, 6]], 10)} />
-    <Day id="kb" look="kidBro" x={720} y={990} s={0.57} f={g} flip turn={-0.7} face={fc(cup > 0.4 ? EMO.calm : EMO.happy)} tilt={cup * (on ? -8 : -2)} handL={cup > 0.01 ? [lerpA(-168, -176, cup), lerpA(588, 158, cup)] : undefined} handR={cup > 0.01 ? [lerpA(168, 60, cup), lerpA(588, 196, cup)] : undefined} /></Svg></AbsoluteFill>;
+const Drift: React.FC<{ g: number; n?: number; day?: boolean }> = ({ g, n = 9, day }) => <Svg>{Array.from({ length: n }, (_, i) => { // редкие листья на ветру
+  const r = (k: number) => { const v = Math.sin((i + 3) * 27.1 + k * 51.7) * 43758.5; return v - Math.floor(v); }, T = 110 + r(1) * 70, u = ((g + r(2) * T) % T) / T;
+  return <path key={i} d="M -11 0 Q 0 -8 12 0 Q 0 7 -11 0 Z" fill={day ? "#b98a3c" : "#76877f"} transform={`translate(${-60 + u * 2040} ${120 + r(3) * 620 + u * 190 + Math.sin(u * 11 + i) * 40}) rotate(${g * (4 + r(4) * 6) + i * 50}) scale(${0.7 + r(5) * 0.8} ${(0.7 + r(5) * 0.8) * (0.3 + 0.7 * Math.abs(Math.sin(g * 0.16 + i)))})`} opacity={0.9} />; })}</Svg>;
+const Kids: S = ({ g, len }) => { // старший брат показывает сигнал
+  const cup = ss((g - len + 24) / 14);
+  return <AbsoluteFill><Bg n="day" /><Drift g={g} n={7} day /><Svg>
+    <Day id="kh" look="kidHero" x={1230} y={985 - Math.max(0, Math.sin(g * 0.35)) * 26 * (1 - cup)} s={0.5} f={g + 20} turn={-0.9} face={EMO.happy} tilt={Math.sin(g * 0.17) * 5} handL={[-215, 380 + Math.sin(g * 0.35) * 60]} handR={[215, 380 - Math.sin(g * 0.35) * 60]} />
+    <Day id="kb" look="kidBro" x={720} y={990} s={0.57} f={g} flip turn={-0.7} face={cup > 0.5 ? EMO.calm : EMO.happy} tilt={valAt(g, [[0, 5], [18, -3], [40, 3]], 10)} handL={[lerpA(-250, -176, cup), lerpA(330 + Math.sin(g * 0.3) * 40, 158, cup)]} handR={[lerpA(168, 60, cup), lerpA(588, 196, cup)]} /></Svg></AbsoluteFill>;
 };
+const KidCall: S = ({ g }) => { // два коротких — крупно
+  const on = callMouth(g + T.kidcall - CALL2) ? 1 : 0;
+  return <AbsoluteFill><Bg n="day" blur={6} z={1.5} ox={22} oy={60} /><Drift g={g + 60} n={6} day /><Svg>
+    <Day id="kc" look="kidBro" x={900} y={1420} s={1.12} f={g + 33} flip sh={0} turn={-0.75} face={on ? { ...EMO.shout, browY: 10, browA: 0 } : EMO.calm} tilt={on ? -9 : -2} handL={[-186, 158 + on * -8]} handR={[62, 200]} /></Svg></AbsoluteFill>;
+};
+const Birds: S = ({ g, len }) => <AbsoluteFill><Bg n="day" z={1.25} ox={88} oy={20} /><Svg>{Array.from({ length: 24 }, (_, i) => { // длинный зов: с дерева срываются птицы
+  const r = (k: number) => { const v = Math.sin((i + 1) * 17.3 + k * 63.1) * 43758.5; return v - Math.floor(v); }, u = Math.max(0, g - 4 - r(1) * 16), x = 1500 + r(2) * 330 - u * (13 + r(3) * 11), y = 330 + r(4) * 300 - u * (5 + r(5) * 5) + Math.sin(u * 0.2 + i) * 14, w = Math.sin(g * (0.9 + r(6) * 0.3) + i * 2), k = 0.75 + r(7) * 0.8;
+  return u > 0 ? <g key={i} transform={`translate(${x} ${y}) scale(${k})`} opacity={cl(u / 4)}><path d={`M -30 ${-w * 20 - 4} Q -14 ${-w * 6 - 9} 0 0 Q 14 ${-w * 6 - 9} 30 ${-w * 20 - 4} Q 15 ${-w * 3} 4 7 L -9 6 Q -16 ${-w * 3} -30 ${-w * 20 - 4} Z`} fill="#1c1814" /></g> : null; })}
+  <Day id="bk" look="kidBro" x={430} y={1110} s={0.6} f={g + 8} flip turn={-0.8} face={g < len - 34 ? { ...EMO.shout, browY: 10, browA: 0 } : EMO.happy} tilt={-8} handL={[-176, 158]} handR={[60, 196]} />
+  <Day id="bh" look="kidHero" x={940} y={1100} s={0.52} f={g + 50} flip={g > 10} turn={-0.8} face={emoAt(g, [[0, "alert"], [16, "happy"]])} tilt={-5} handR={[lerpA(168, 262, ss((g - 12) / 9)), lerpA(588, 110, ss((g - 12) / 9))]} /></Svg></AbsoluteFill>;
 const Lost: S = ({ g, len }) => { // потерялся — и брат выбегает на зов
-  const s = 0.6, w = walkState(g, { t0: 26, T: 10, n: 8, from: 2230 / s, to: 1240 / s }), seen = 44;
-  return <AbsoluteFill><Bg n="day" flip z={1.3} ox={20} oy={78} /><Svg>
+  const s = 0.6, w = walkState(g, { t0: 14, T: 8, n: 8, from: 2230 / s, to: 1180 / s }), seen = 34;
+  return <AbsoluteFill><Bg n="day" flip z={1.3} ox={20} oy={78} /><Drift g={g + 30} n={7} day /><Svg>
     <Day id="lh" look="kidHero" x={640} y={1010} s={0.54} f={g} flip={g >= seen} turn={g < seen ? valAt(g, [[0, -0.9], [16, 0.9]], 9) : -0.8} face={emoAt(g, [[0, "sad"], [seen - 4, "alert"], [seen + 14, "happy"]])} tilt={g < seen ? 3 : -3} handR={g > seen + 34 ? [lerpA(168, 270, ss((g - seen - 34) / 9)), lerpA(588, 90 + Math.sin(g * 0.45) * 26, ss((g - seen - 34) / 9))] : undefined} />
     <Day id="lb" look="kidBro" x={w.x * s} y={1015} s={s} f={g} walk={w.walk} feet={w.feet} swing={w.swing} bob={w.bob} face={EMO.happy} turn={-0.6} /></Svg></AbsoluteFill>;
 };
 const Grab: S = ({ f, g }) => { // старейшина удерживает героя
-  const t = T.grab, gr = ss((g - 4) / 9), far = at("вода") - t, sad = at("его", 2) - t;
+  const gr = ss((g - 4) / 9), far = 999, sad = 999;
   const hx = 660, ex = 1205, S1 = 0.73, S2 = 0.75, wx: [number, number] = [936, 632];
   const toL = (x: number, s: number, p: [number, number]): [number, number] => [(p[0] - x) / s, (p[1] - 1030) / s + 968];
   const jerk = valAt(g, [[0, 0], [13, 1], [26, 0]], 6) * 16, grip: [number, number] = [wx[0] + jerk, wx[1]], pt = ss((g - far) / 12);
   const eh = toL(ex, S2, grip), hh = toL(hx, S1, [grip[0] + 16, grip[1] + 14]);
   return <AbsoluteFill><Bg n="edge" z={1.12} oy={70} /><Svg>
     <Man id="gh" x={hx + jerk * 0.4} y={1030} s={S1} f={g} side={1} k={0.65 + flick(f) * 0.25} turn={valAt(g, [[0, -1], [14, 0.95], [far + 6, -0.9]], 7)} tilt={valAt(g, [[0, -4], [14, 4], [far + 6, -2]], 8)} face={emoAt(g, [[0, "alert"], [12, "scared"], [32, "alert"], [far + 4, "sad"]], 7)} handR={[lerpA(190, hh[0], gr), lerpA(560, hh[1], gr)]} />
-    <Man id="ge" look="elder" x={ex} y={1030} s={S2} f={g + 9} side={1} k={0.75 + flick(f) * 0.25} turn={-0.8} tilt={valAt(g, [[0, -5], [14, 0], [sad, -3]], 9)} face={emoAt(g, [[0, "alert"], [sad, "sad"]])} talk={talkAt(f, at("его", 2), endOf("нет")) || talkAt(f, at("вода"), endOf("его", 3))}
+    <Man id="ge" look="elder" x={ex} y={1030} s={S2} f={g + 9} side={1} k={0.75 + flick(f) * 0.25} turn={-0.8} tilt={valAt(g, [[0, -5], [14, 0], [sad, -3]], 9)} face={emoAt(g, [[0, "alert"], [sad, "sad"]])} 
       handL={[lerpA(-150, eh[0], gr), lerpA(590, eh[1], gr)]} handR={[215 + pt * 0, 560]} holdR={<Staff />} /></Svg></AbsoluteFill>;
 };
+const ElderClose: S = ({ f, g }) => <AbsoluteFill><Bg n="camp" blur={8} z={1.6} ox={82} oy={62} dim={1 - flick(f)}><Flame x={1560} y={862} h={262} f={f} /></Bg><Svg>
+  <Man id="el" look="elder" x={820} y={1440} s={1.14} f={g + 9} sh={0} k={0.85 + flick(f) * 0.15} turn={-0.5 + Math.sin(g * 0.2) * 0.45 * (1 - ss((g - 34) / 10))} tilt={valAt(g, [[0, -3], [22, 4], [42, 8]], 11)} face={emoAt(g, [[0, "sad"]])} talk={talkAt(f, at("er", 2), endOf("fort"))} handR={[lerpA(215, 60, ss((g - 6) / 16)), lerpA(560, 430, ss((g - 6) / 16))]} /></Svg><Sparks x={1500} y={900} f={f} h={620} w={120} n={12} /></AbsoluteFill>;
 const Carried: S = ({ g }) => { // по реке уплывает копьё брата
   const d = 6 + g * 0.045, X = riv(d) - 0.5 + Math.sin(g * 0.04) * 0.15, a = proj(d - 0.1, X - 0.62), b = proj(d + 0.35, X + 0.62), y = Math.sin(g * 0.15) * 4;
   return <AbsoluteFill style={{ transform: "scaleX(-1) scale(1.35)", transformOrigin: "50% 88%" }}><Bg n="river" /><Water f={g + 20} /><Svg><g transform={`translate(0 ${y})`} strokeLinecap="round">
@@ -152,9 +168,11 @@ const Carried: S = ({ g }) => { // по реке уплывает копьё б�
     <path d={`M ${b.x} ${b.y - b.k * 0.05} L ${b.x + b.k * 0.2} ${b.y - b.k * 0.05} L ${b.x} ${b.y + b.k * 0.05} Z`} fill="#8e9aa6" stroke="#0b0c0f" strokeWidth={b.k * 0.018} strokeLinejoin="round" /></g>
     <Foam x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 + 5} r={a.k * 0.55} f={g} o={0.7} /></Svg></AbsoluteFill>;
 };
-const Eyes: S = ({ g }) => { // чужой зверь: глаза в темноте
-  const t = at("чужой") - T.beast, o = ss((g - t) / 16), b = Math.max(0, 1 - Math.abs(g - t - 40) / 4), h = 6.5 * o * (1 - b);
-  return <AbsoluteFill><Bg n="forest" z={1.7} ox={86} oy={66} /><Svg blend><g style={{ filter: "drop-shadow(0 0 9px rgba(220,190,60,.9))" }} opacity={o}><ellipse cx={1172} cy={640} rx={12} ry={h} fill="#e8d468" transform="rotate(10 1172 640)" /><ellipse cx={1232} cy={642} rx={12} ry={h} fill="#e8d468" transform="rotate(-10 1232 642)" /></g></Svg><Mist f={g + 90} o={1.3} /><Leaves g={g} a={-28} b={t - 26} /></AbsoluteFill>;
+const Wind: S = ({ g, len }) => <AbsoluteFill><Bg n="forest" z={1.35} ox={60} oy={60} /><Mist f={g * 6 + 90} o={1.9} /><Drift g={g + 60} n={26} /><Leaves g={g} a={-34} b={len - 6} /></AbsoluteFill>;
+const Eyes: S = ({ g }) => { // чужой зверь крадётся в темноте
+  const o = ss((g - 3) / 12), b = Math.max(0, 1 - Math.abs(g - 27) / 3.5), h = 11 * o * (1 - b), dx = -g * 3.1, dy = Math.sin(g * 0.16) * 7;
+  return <AbsoluteFill><Bg n="forest" z={2.5} ox={99} oy={74} /><Svg><g transform={`translate(${dx} ${dy})`} opacity={o * 0.8} style={{ filter: "blur(16px)" }}><ellipse cx={1290} cy={650} rx={330} ry={120} fill="#04070b" /><ellipse cx={1010} cy={610} rx={120} ry={98} fill="#04070b" /><path d="M 930 560 L 944 478 L 996 538 Z M 1030 536 L 1076 474 L 1092 560 Z" fill="#04070b" /></g></Svg>
+    <Svg blend><g transform={`translate(${dx} ${dy})`} style={{ filter: "drop-shadow(0 0 14px rgba(230,200,70,.9))" }} opacity={o}><ellipse cx={968} cy={604} rx={20} ry={h} fill="#eeda6c" transform="rotate(12 968 604)" /><ellipse cx={1046} cy={606} rx={20} ry={h} fill="#eeda6c" transform="rotate(-12 1046 606)" /></g></Svg><Mist f={g * 5 + 40} o={1.6} /><Drift g={g + 20} n={20} /></AbsoluteFill>;
 };
 const Knows: S = ({ f, g }) => <AbsoluteFill><Bg n="camp" blur={8} z={1.5} ox={78} oy={60} dim={1 - flick(f)}><Flame x={1560} y={862} h={262} f={f} /><Flame x={1546} y={862} h={190} f={f} k={31} /></Bg><Svg>
   <Man id="kn" x={840} y={1500} s={1.22} f={g} sh={0} k={0.8 + flick(f) * 0.2} turn={valAt(g, [[0, 0.3], [12, -0.9]], 9)} tilt={-3} face={emoAt(g, [[0, "sad"], [16, "brave"]], 9)} /></Svg></AbsoluteFill>;
@@ -165,34 +183,50 @@ const Light: S = ({ f, g, len }) => { // глазами героя: двумя �
     <Svg><g transform={`translate(${hx} ${hy}) rotate(${rot})`} strokeLinecap="round"><path d="M 6 190 Q -8 -120 0 -380" stroke="#100d0b" strokeWidth={50} fill="none" /><path d="M 6 190 Q -8 -120 0 -380" stroke="#7a4a28" strokeWidth={30} fill="none" /><path d="M -38 -330 q 38 22 76 0 l 12 -128 q -50 -30 -100 0 Z" fill="#2e1d12" stroke="#100d0b" strokeWidth={12} strokeLinejoin="round" /><path d="M -40 -372 q 42 22 82 2 M -44 -416 q 44 22 92 2" stroke="#8a5a34" strokeWidth={10} fill="none" /></g>{arm(420, hx + Math.sin(-r) * 110 + 10, hy + 100)}{arm(1160, hx + Math.sin(r) * 60, hy - 50)}</Svg>
     <Glow x={tx} y={ty} r={620} f={f} k={2} o={0.8 * on} /><Flame x={tx} y={ty + 50} h={470} f={f} k={17} rot={-rot * 0.2} o={on} /></AbsoluteFill>;
 };
-const Leave: S = ({ f, g }) => { // уходит, слышит шаги, его догоняет младший
-  const s = 0.66, stop = at("шаги") - T.leave, n = Math.max(5, Math.round((stop + 8) / 14)), w = walkState(g, { t0: -14, T: 14, n, from: (640 + n * 168) / s, to: 640 / s }), hx = w.x * s;
-  const s2 = 0.56, t2 = at("догоняет") - T.leave - 6, w2 = walkState(g, { t0: t2, T: 10, n: 8, from: 2150 / s2, to: 1230 / s2 }), tx = w2.x * s2, turned = g > stop + 12;
-  const hand: [number, number] = [-250, 300], th: [number, number] = [-215, 330];
-  return <AbsoluteFill><Bg n="edge" flip /><Svg>
-    <Man id="lt" look="teen" x={tx} y={1000} s={s2} f={g} side={-1} k={0.7 + flick(f, 3) * 0.3} walk={w2.walk} feet={w2.feet} swing={w2.swing} bob={w2.bob} face={EMO.alert} turn={-0.6} handL={th} holdL={<Ember />} />
-    <Man id="lv" x={hx} y={1015} s={s} f={g} side={turned ? 1 : -1} flip={turned} k={0.75 + flick(f) * 0.25} walk={w.walk} feet={w.feet} swing={w.swing} bob={w.bob} turn={turned ? -0.7 : -0.8} face={emoAt(g, [[0, "brave"], [stop + 4, "alert"]])} handL={hand} holdL={<TorchStick rot={-8} />} /></Svg>
-    <TorchFire x={tx} y={1000} s={s2} h={th} rot={0} len={172} f={f} k={3} ember glow={0.5} /><TorchFire x={hx} y={1015} s={s} h={hand} rot={-8} f={f} flip={turned} /><Mist f={g} o={0.6} /></AbsoluteFill>;
+const TH: [number, number] = [-250, 300], EH: [number, number] = [-215, 330];
+const Leave: S = ({ f, g }) => { // уходит в темноту с факелом
+  const s = 0.66, w = walkState(g, { t0: -30, T: 13, n: 14, from: 1840 / s, to: -200 / s }), x = w.x * s;
+  return <AbsoluteFill><Bg n="edge" flip /><Drift g={g} /><Svg><Man id="lv" x={x} y={1015} s={s} f={g} side={-1} k={0.75 + flick(f) * 0.25} walk={w.walk} feet={w.feet} swing={w.swing} bob={w.bob} face={EMO.brave} handL={TH} holdL={<TorchStick rot={-8} />} /></Svg><TorchFire x={x} y={1015} s={s} h={TH} rot={-8} f={f} /><Mist f={g} o={0.6} /></AbsoluteFill>;
+};
+const Feet: S = ({ f, g }) => { // шаги за спиной: крупно бегущие ноги
+  const s = 2.05, w = walkState(g, { t0: -8, T: 8, n: 12, from: 2560 / s, to: -1300 / s });
+  return <AbsoluteFill><Bg n="edge" z={2.3} ox={34} oy={97} blur={2} /><Svg><Man id="ft" look="teen" x={w.x * s} y={985} s={s} f={g} side={-1} k={0.7 + flick(f, 3) * 0.3} walk={w.walk} feet={w.feet} swing={w.swing} bob={w.bob} /></Svg>
+    <Svg>{Array.from({ length: 26 }, (_, i) => { const st = Math.floor(i / 5) * 8 - 2, u = (g - st) / 20, wx = walkState(st + 4, { t0: -8, T: 8, n: 12, from: 2560 / s, to: -1300 / s }).x * s, a = (i % 5) - 2; return u > 0 && u < 1 ? <ellipse key={i} cx={wx + a * 46 * (0.4 + u) + 60} cy={985 - Math.sin(u * Math.PI) * (50 + (i * 31) % 60)} rx={9} ry={5} fill="#2c2620" transform={`rotate(${i * 40 + g * 9} ${wx} 960)`} opacity={1 - u * u} /> : null; })}</Svg><Glow x={w.x * s - 300} y={420} r={900} f={f} k={3} o={0.7} /><Mist f={g} o={0.5} /></AbsoluteFill>;
+};
+const Catch: S = ({ f, g }) => { // догнал
+  const s = 0.72, x = 640, s2 = 0.62, w = walkState(g, { t0: -16, T: 8, n: 7, from: 1980 / s2, to: 1290 / s2 }), tx = w.x * s2, t = g > 9;
+  return <AbsoluteFill><Bg n="edge" flip z={1.15} ox={20} oy={80} /><Drift g={g + 70} /><Svg>
+    <Man id="ct2" look="teen" x={tx} y={1035} s={s2} f={g} side={-1} k={0.7 + flick(f, 3) * 0.3} walk={w.walk} feet={w.feet} swing={w.swing} bob={w.bob} face={EMO.alert} turn={-0.6} handL={EH} holdL={<Ember />} tilt={valAt(g, [[0, -4], [40, 3]], 9)} />
+    <Man id="ch2" x={x} y={1040} s={s} f={g} side={t ? 1 : -1} flip={t} k={0.75 + flick(f) * 0.25} turn={-0.75} face={emoAt(g, [[0, "scared"], [22, "alert"]])} tilt={valAt(g, [[0, 0], [10, -5], [26, 0]], 6)} handL={TH} holdL={<TorchStick rot={-8} />} /></Svg>
+    <TorchFire x={tx} y={1035} s={s2} h={EH} rot={0} len={172} f={f} k={3} ember glow={0.5} /><TorchFire x={x} y={1040} s={s} h={TH} rot={-8} f={f} flip={t} /><Mist f={g} o={0.6} /></AbsoluteFill>;
+};
+const Together: S = ({ f, g }) => { // идут вдвоём
+  const s1 = 0.78, s2 = 0.64, a = walkState(g, { t0: -30, T: 13, n: 12, from: 1560 / s1, to: -60 / s1 }), b = walkState(g, { t0: -24, T: 13, n: 12, from: 2030 / s2, to: 400 / s2 }), x1 = a.x * s1, x2 = b.x * s2;
+  return <AbsoluteFill><Bg n="forest" blur={3} z={1.45} ox={20} oy={85} /><Drift g={g + 15} /><Svg>
+    <Man id="tb" look="teen" x={x2} y={1050} s={s2} f={g + 14} side={-1} k={0.7 + flick(f, 3) * 0.3} walk={b.walk} feet={b.feet} swing={b.swing} bob={b.bob} face={EMO.alert} handL={EH} holdL={<Ember />} />
+    <Man id="ta" x={x1} y={1065} s={s1} f={g + 40} side={-1} k={0.75 + flick(f) * 0.25} walk={a.walk} feet={a.feet} swing={a.swing} bob={a.bob} face={EMO.brave} handL={TH} holdL={<TorchStick rot={-8} />} /></Svg>
+    <TorchFire x={x2} y={1050} s={s2} h={EH} rot={0} len={172} f={f} k={3} ember glow={0.5} /><TorchFire x={x1} y={1065} s={s1} h={TH} rot={-8} f={f} /><Mist f={g} /></AbsoluteFill>;
 };
 const TeenClose: S = ({ f, g }) => { const h: [number, number] = [-262, 330];
-  return <AbsoluteFill><Bg n="edge" flip blur={5} z={1.5} ox={30} oy={70} /><Svg><Man id="tc" look="teen" x={1060} y={1430} s={1.12} f={g} sh={0} side={-1} k={0.8 + flick(f, 3) * 0.2} turn={-0.7} tilt={valAt(g, [[0, -2], [10, 4], [40, -2]], 10)} face={{ ...EMO.brave, browA: -0.7 }} talk={talkAt(f, at("один", 2), endOf("пойдешь"))} handL={h} holdL={<Ember />} /></Svg><TorchFire x={1060} y={1430} s={1.12} h={h} rot={0} len={172} f={f} k={3} ember glow={0.43} /></AbsoluteFill>; };
+  return <AbsoluteFill><Bg n="edge" flip blur={5} z={1.5} ox={30} oy={70} /><Svg><Man id="tc" look="teen" x={1060} y={1430} s={1.12} f={g} sh={0} side={-1} k={0.8 + flick(f, 3) * 0.2} turn={-0.7} tilt={valAt(g, [[0, -2], [10, 4], [40, -2]], 10)} face={{ ...EMO.brave, browA: -0.7 }} talk={talkAt(f, at("allein"), endOf("nicht", 3))} handL={h} holdL={<Ember />} /></Svg><TorchFire x={1060} y={1430} s={1.12} h={h} rot={0} len={172} f={f} k={3} ember glow={0.43} /></AbsoluteFill>; };
 const Silent: S = ({ f, g }) => { const h: [number, number] = [-262, 330], x = 900;
-  return <AbsoluteFill><Bg n="forest" blur={5} z={1.3} /><Svg><Man id="sl" flip x={x} y={1500} s={1.2} f={g} sh={0} side={-1} k={0.8 + flick(f) * 0.2} turn={valAt(g, [[0, -0.7], [34, 0.8]], 10)} tilt={valAt(g, [[0, 0], [12, 7], [22, 0]], 6)} face={emoAt(g, [[0, "alert"], [12, "calm"], [32, "brave"]])} handL={h} holdL={<TorchStick rot={-8} />} /></Svg><TorchFire x={x} y={1500} s={1.2} h={h} rot={-8} f={f} flip size={330} glow={0.6} /></AbsoluteFill>; };
+  return <AbsoluteFill><Bg n="forest" blur={5} z={1.3} /><Svg><Man id="sl" flip x={x} y={1500} s={1.2} f={g} sh={0} side={-1} k={0.8 + flick(f) * 0.2} turn={valAt(g, [[0, -0.7], [24, 0.8]], 8)} tilt={valAt(g, [[0, 0], [12, 7], [22, 0]], 6)} face={emoAt(g, [[0, "alert"], [8, "calm"], [22, "brave"]])} handL={h} holdL={<TorchStick rot={-8} />} /></Svg><TorchFire x={x} y={1500} s={1.2} h={h} rot={-8} f={f} flip size={330} glow={0.6} /><Drift g={g + 44} /></AbsoluteFill>; };
 const Away: S = ({ f, g, len }) => { // два огонька уходят в темноту за деревьями, камера остаётся
   const go = (x0: number, x1: number, t0: number, s: number) => walkState(g, { t0, T: 15, n: Math.max(10, Math.round((len - t0 + 30) / 15)), from: x0 / s, to: x1 / s });
-  const s1 = 0.19, s2 = 0.16, a = go(1520, 660, -20, s1), b = go(1690, 800, -14, s2), dk = fade(g, len - 62, len - 6), h: [number, number] = [-250, 300];
-  return <AbsoluteFill><Bg n="forest" /><Svg>
+  const s1 = 0.19, s2 = 0.16, a = go(1520, 660, -20, s1), b = go(1690, 800, -14, s2), dk = fade(g, len - 34, len - 3), h: [number, number] = [-250, 300];
+  return <AbsoluteFill><AbsoluteFill style={{ transform: "scale(1.42)", transformOrigin: "64% 62%" }}><Bg n="forest" /><Svg>
     <Man id="ab" look="teen" x={b.x * s2} y={712} s={s2} f={g} side={-1} k={0.9} walk={b.walk} feet={b.feet} swing={b.swing} bob={b.bob} handL={h} holdL={<Ember />} face={EMO.alert} />
     <Man id="aa" x={a.x * s1} y={716} s={s1} f={g} side={-1} k={0.9} walk={a.walk} feet={a.feet} swing={a.swing} bob={a.bob} handL={h} holdL={<TorchStick rot={-8} />} face={EMO.brave} /></Svg>
     <TorchFire x={b.x * s2} y={712} s={s2} h={h} rot={0} len={172} f={f} k={3} ember glow={0.79} /><TorchFire x={a.x * s1} y={716} s={s1} h={h} rot={-8} f={f} glow={1.5} />
-    <Fg n="forest" /><Mist f={g} /><AbsoluteFill style={{ background: "#000", opacity: dk }} /></AbsoluteFill>;
+    <Fg n="forest" /><Mist f={g} /><AbsoluteFill style={{ background: "#000", opacity: dk }} /></AbsoluteFill><AbsoluteFill style={{ opacity: 1 - dk }}><Drift g={g + 50} n={18} /></AbsoluteFill></AbsoluteFill>;
 };
 // склейки по словам
-const T = { river: 0, camp: at("так") - 4, hear: at("но") - 5, forest: at("он") - 5, listen: at("это") - 6, kids: at("вы") - 5, sign: at("два") - 22, lost: at("так", 2) - 5, grab: at("старейшина") - 6, carried: at("вода") + 8, beast: at("это", 2) - 5, knows: at("но", 2) - 5, light: at("ты", 3) - 5, leave: at("темноту") - 4, teen: at("один", 2) - 5, silent: at("ты", 5) - 5, away: at("если") - 5 };
-export const CALL1 = endOf("голос") + 9, CALL2 = endOf("длинный") + 6;
-const PLAN: [number, S][] = [[T.river, River], [T.camp, Camp], [T.hear, HeroClose], [T.forest, Forest], [T.listen, Listen], [T.kids, Chase], [T.sign, Kids], [T.lost, Lost], [T.grab, Grab], [T.carried, Carried], [T.beast, Eyes], [T.knows, Knows], [T.light, Light], [T.leave, Leave], [T.teen, TeenClose], [T.silent, Silent], [T.away, Away]];
-export const MARKS = { ...T, CALL1, CALL2, TOTAL, steps: at("шаги"), chase: at("догоняет"), beastEyes: at("чужой"),
-  stepsHero: Array.from({ length: Math.ceil((at("шаги") - T.leave) / 14) }, (_, i) => T.leave + i * 14), stepsTeen: Array.from({ length: 8 }, (_, i) => at("догоняет") - 6 - 10 + i * 10), stepsAway: Array.from({ length: 11 }, (_, i) => T.away + 10 + i * 15) };
+const C1 = endOf("stimme") + 6, C2 = endOf("langer") + 5;
+const T = { river: 0, camp: at("das") - 4, hear: at("aber") - 4, eyes1: C1 + 14, forest: at("er") - 5, listen: at("das", 2) - 5, kids: at("dieses") - 5, sign: at("zwei") - 6, kidcall: C2 - 5, birds: C2 + 36, lost: at("so") - 4, grab: at("der") - 5, elder: at("er", 2) - 5, carried: at("das", 3) - 4, beast: at("das", 4) - 5, eyes: at("oder") + 2, knows: at("du", 2) - 9, light: at("du", 3) - 5, leave: at("gehst") - 3, feet: at("hinter") - 4, chase: at("jüngste") - 9, teen: at("allein") - 5, silent: at("antwortest") - 8, together: at("wenn", 2) - 5, away: at("verlorene") - 4 };
+export const CALL1 = C1, CALL2 = C2;
+const PLAN: [number, S][] = [[T.river, River], [T.camp, Camp], [T.hear, HeroClose], [T.eyes1, EyesClose], [T.forest, Forest], [T.listen, Listen], [T.kids, Chase], [T.sign, Kids], [T.kidcall, KidCall], [T.birds, Birds], [T.lost, Lost], [T.grab, Grab], [T.elder, ElderClose], [T.carried, Carried], [T.beast, Wind], [T.eyes, Eyes], [T.knows, Knows], [T.light, Light], [T.leave, Leave], [T.feet, Feet], [T.chase, Catch], [T.teen, TeenClose], [T.silent, Silent], [T.together, Together], [T.away, Away]];
+const seq = (a: number, b: number, d: number) => Array.from({ length: Math.max(0, Math.ceil((b - a) / d)) }, (_, i) => a + i * d);
+export const MARKS = { ...T, CALL1, CALL2, TOTAL, beastEyes: T.eyes, stepsHero: [...seq(T.leave + 9, T.feet, 13), ...seq(T.together + 9, T.away, 13)], stepsTeen: seq(T.feet, T.chase + 38, 8), stepsAway: seq(T.away + 10, TOTAL - 25, 15) };
 const Voice: React.FC = () => { // озвучка кусками, между ними паузы под зов
   const cuts = CUTS.map((c) => ({ src: WORDS[c.i].e + Math.min(0.12, ((WORDS[c.i + 1]?.t ?? 1e9) - WORDS[c.i].e) / 2), sec: c.sec })); let from = 0, add = 0; const parts = [...cuts, { src: VOICE.dur + 1, sec: 0 }];
   return <>{parts.map((p, i) => { const a = from, b = p.src, off = add; from = b; add += p.sec; return <Sequence key={i} from={Math.round((a + off) * FPS)} durationInFrames={Math.round((b - a) * FPS)}><Audio src={staticFile("anc/brat/voice.mp3")} startFrom={Math.round(a * FPS)} /></Sequence>; })}</>;
