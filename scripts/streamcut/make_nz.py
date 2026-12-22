@@ -104,7 +104,7 @@ def sub(im, t):
             R = im[y0:y1, x0:x1]; R[:] = np.clip(r[..., :3] + R * (1 - r[..., 3:] / 255), 0, 255).astype(np.uint8)
     return im
 def flash(im, n):
-    for c in starts[1:]:
+    for c in [c for i, c in enumerate(starts) if i and i not in S.get('soft', [])]:
         d = (n - c) / FPS
         if 0 <= d < .4: k = 1. if d < .03 else (1 - (d - .03) / .37) ** 1.6; return cv2.addWeighted(im, 1 - k, np.full_like(im, 255), k, 0)
     return im
@@ -175,7 +175,7 @@ if S.get('music'):
     r = np.maximum(rms(mu, 3.), .01); gain = 10 ** (S.get('music_db', -21) / 20) * .16 / r; gf = .16 * 10 ** (S.get('end_db', 1) / 20) / np.maximum(rms(mu, .6), .02)
     k = np.clip((tv - te) / .02, 0, 1); gg = gain * (1 - k) + np.minimum(gf, 3) * k; gg *= np.clip(tv / .3, 0, 1) * np.clip((L - tv) / .25, 0, 1); vo += mu * gg[:, None]
 u = np.maximum(tv - te, 0); boom = np.sin(2 * np.pi * (42 * u + 60 * (1 - np.exp(-u * 14)) / 14)) * np.exp(-u * 3.2) * (tv >= te) * .55; vo += boom[:, None].astype(np.float32)
-for c in starts[1:]:  # тихий «вжух» на вспышке
+for c in [c for i, c in enumerate(starts) if i and i not in S.get('soft', [])]:  # тихий «вжух» на вспышке
     q = tv - c / FPS; nz = np.random.default_rng(1).standard_normal(len(tv)); nz = np.convolve(nz, np.ones(12) / 12, 'same'); vo += (nz * np.exp(-np.maximum(q, 0) * 12) * np.exp(np.minimum(q, 0) * 30) * .05)[:, None].astype(np.float32)
 wav = S['out'] + '.f32'; vo.astype(np.float32).tofile(wav)
 if '--audio' in sys.argv:  # пересобрать только звук готового ролика, картинку не трогать
