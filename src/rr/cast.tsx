@@ -26,11 +26,10 @@ export const rbox = (w: number, h: number, d: number, r: number) => {
   return g;
 };
 // торс: тело вращения (плечи шире, низ уже, снизу ровный срез), слегка сплющен спереди-назад
+const TORSO_PROF: [number, number][] = [[0, -0.62], [0.36, -0.62], [0.4, -0.56], [0.42, -0.3], [0.45, 0.05], [0.5, 0.3], [0.5, 0.42], [0.44, 0.52], [0.3, 0.6], [0.14, 0.63], [0, 0.63]];
+export const torsoPts = new THREE.SplineCurve(TORSO_PROF.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(40);
 const torsoGeo = (() => {
-  const pts: THREE.Vector2[] = [];
-  const prof: [number, number][] = [[0, -0.62], [0.36, -0.62], [0.4, -0.56], [0.42, -0.3], [0.45, 0.05], [0.5, 0.3], [0.5, 0.42], [0.44, 0.52], [0.3, 0.6], [0.14, 0.63], [0, 0.63]];
-  prof.forEach(([x, y]) => pts.push(new THREE.Vector2(x, y)));
-  const g = new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(40), 48);
+  const g = new THREE.LatheGeometry(torsoPts, 48);
   g.scale(1, 1, 0.72);
   return g;
 })();
