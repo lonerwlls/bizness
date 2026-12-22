@@ -6,31 +6,38 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../shorts/fo
 COL = {'white': (255, 255, 255), 'violet': (190, 40, 255), 'red': (255, 35, 45), 'cyan': (40, 235, 225), 'yellow': (255, 225, 20), 'green': (40, 255, 70), 'blue': (50, 120, 255), 'orange': (255, 110, 30)}
 sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
 
+# оттенки: баланс белого, тени/средние/светлые (b,g,r), подкраска чёрного, цвет свечения и полос света
+TONES = {'violet': ((1.12, 1, .94), (1.55, .70, .98), (1.34, .80, 1.02), (1.16, .91, 1.01), (.022, .004, .012), (1.13, .86, 1.06)),
+         'blue': ((1.12, 1.02, .93), (1.75, .86, .50), (1.46, .95, .68), (1.18, 1.0, .88), (.026, .009, .002), (1.22, .98, .74)),
+         'teal': ((1.08, 1.03, .92), (1.18, 1.12, .40), (1.10, 1.10, .66), (1.04, 1.04, .90), (.014, .013, .001), (1.10, 1.12, .70)),
+         'green': ((1.04, 1.04, .93), (.72, 1.26, .55), (.82, 1.16, .74), (.94, 1.05, .92), (.005, .015, .003), (.80, 1.16, .76)),
+         'red': ((1.08, 1.0, .97), (.66, .52, 1.62), (.78, .70, 1.34), (.95, .92, 1.08), (.006, .002, .022), (.76, .66, 1.32)),
+         'gold': ((.98, 1.0, 1.0), (.40, .84, 1.36), (.58, .94, 1.22), (.84, .99, 1.06), (.002, .008, .016), (.56, .94, 1.24))}
 class Look:
     def __init__(s, w, h, P=None):
-        s.w, s.h = w, h; s.P = {'dark': .90, 'sat': .62, 'violet': .68, 'bloom': .55, 'streak': .5, 'vig': .93, 'wb': (1.12, 1.0, .94), 'face': (.5, .40), **(P or {})}
+        s.w, s.h = w, h; s.P = {'dark': .90, 'sat': .62, 'violet': .68, 'tone': 'violet', 'bloom': .55, 'streak': .5, 'vig': .93, 'face': (.5, .40), **(P or {})}
         s.y = (np.arange(h, dtype=np.float32) / h)[:, None]
     def set_face(s, fx, fy):  # свет держится вокруг лица, края уходят в темноту (считаем мелко — быстро и плавно)
         w, h = s.w // 8, s.h // 8; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); yy /= h; xx /= w
         d = ((xx - fx) / .54) ** 2 + ((yy - fy) / (.56 * s.w / s.h * 1.05)) ** 2; v = 1 - s.P['vig'] * sm((d - .10) / 1.15); v *= 1 - .8 * sm((yy - .70) / .32)
         return cv2.resize(v.astype(np.float32), (s.w, s.h), interpolation=cv2.INTER_CUBIC)[..., None]
     def __call__(s, im, t, face=None):
-        P = s.P; f = np.clip(im.astype(np.float32) / 255 * np.float32(P['wb']), 0, 1); b0 = cv2.GaussianBlur(f, (0, 0), 1.8); f = np.clip(f + (f - b0) * 1.0, 0, 1)
+        P = s.P; wb, lo, mi, hi, lift, gl = (np.float32(q) for q in TONES[P['tone']]); f = np.clip(im.astype(np.float32) / 255 * wb, 0, 1); b0 = cv2.GaussianBlur(f, (0, 0), 1.8); f = np.clip(f + (f - b0) * 1.0, 0, 1)
         g = (f @ np.float32([.114, .587, .299]))[..., None]; sml = cv2.resize(g[..., 0], (s.w // 8, s.h // 8), interpolation=cv2.INTER_AREA)
         cl = cv2.resize(cv2.GaussianBlur(sml, (0, 0), 6), (s.w, s.h))[..., None]; f = f + (g - cl) * .16      # локальный контраст
         f = np.clip(f, 0, 1); c = np.interp(f, [0, .10, .25, .45, .65, .85, 1], [0, .006, .055, .23, .50, .78, .99]).astype(np.float32) * P['dark'] / .8
         g = (c @ np.float32([.114, .587, .299]))[..., None]; c = g + (c - g) * P['sat']
-        k = P['violet']; lo, mi, hi = np.float32([1.55, .70, .98]), np.float32([1.34, .80, 1.02]), np.float32([1.16, .91, 1.01])  # b,g,r
+        k = P['violet']
         a = np.clip(g / .30, 0, 1); q = np.clip((g - .30) / .45, 0, 1); T = (lo * (1 - a) + mi * a) * (1 - q) + hi * q
-        c = c * (1 + (T - 1) * k) + np.float32([.022, .004, .012]) * k * np.clip(1 - g * 5, 0, 1)
+        c = c * (1 + (T - 1) * k) + lift * k * np.clip(1 - g * 5, 0, 1)
         # свечение светлого + горизонтальные полосы света
         S = cv2.resize(c, (s.w // 6, s.h // 6), interpolation=cv2.INTER_AREA); L = np.maximum(S - .42, 0)
         bl = cv2.GaussianBlur(L, (0, 0), 5) * .8 + cv2.GaussianBlur(L, (0, 0), 18) * .9
-        c = 1 - (1 - np.clip(c, 0, 1)) * (1 - np.clip(cv2.resize(bl, (s.w, s.h)) * np.float32([1.12, .86, 1.04]) * P['bloom'], 0, 1))
+        c = 1 - (1 - np.clip(c, 0, 1)) * (1 - np.clip(cv2.resize(bl, (s.w, s.h)) * gl * P['bloom'], 0, 1))
         hb = cv2.blur(S, (int(s.w / 6 * .42) | 1, 3)); hb = cv2.resize(hb, (s.w, s.h)); m = np.zeros_like(s.y)
         for y0, wd, sp, am, ph in ((.16, .035, .010, .7, 0.), (.33, .022, -.013, .9, 1.7), (.52, .045, .008, .8, 3.1), (.69, .018, -.010, 1., 4.4), (.60, .010, .016, .7, 5.)):
             y = y0 + .03 * np.sin(t * .5 + ph) + sp * t % .06; e = (s.y - y) / wd; m = np.maximum(m, am * np.exp(-np.abs(e) ** 3) * (.75 + .25 * np.sin(t * 1.7 + ph)))
-        m = (m * P['streak'])[..., None]; c = c * (1 - m * .55) + hb * np.float32([1.15, .85, 1.08]) * m * 1.05
+        m = (m * P['streak'])[..., None]; c = c * (1 - m * .55) + hb * gl * m * 1.05
         c = c * s.set_face(*(face or s.P['face']))
         u = (np.clip(c, 0, 1) * 255).astype(np.uint8)
         z = 1.0035; M = lambda z: np.float32([[z, 0, s.w / 2 * (1 - z)], [0, z, s.h / 2 * (1 - z)]])  # лёгкая цветная кайма по краям
