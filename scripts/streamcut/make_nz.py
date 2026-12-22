@@ -172,12 +172,16 @@ def rms(x, s=.4): k = int(s * SR); c = np.cumsum(np.pad((x ** 2).mean(1), (k // 
 act = rms(vo); act = np.sqrt((act[act > np.percentile(act, 40)] ** 2).mean()); vo *= .16 / act; te = NB / FPS + .2; tv = np.arange(len(vo)) / SR
 if S.get('music'):
     m0 = S['music_from'] if 'music_from' in S else S['drop'] - te; mu = rd(f"{ROOT}/shorts/music/{S['music']}", max(0, m0), L); mu = np.pad(mu, ((int(max(0, -m0) * SR), len(vo)), (0, 0)))[:len(vo)]
-    r = np.maximum(rms(mu, 3.), .01); gain = 10 ** (S.get('music_db', -15) / 20) * .16 / r; gf = .16 * 10 ** (S.get('end_db', 1) / 20) / np.maximum(rms(mu, .6), .02)
+    r = np.maximum(rms(mu, 3.), .01); gain = 10 ** (S.get('music_db', -21) / 20) * .16 / r; gf = .16 * 10 ** (S.get('end_db', 1) / 20) / np.maximum(rms(mu, .6), .02)
     k = np.clip((tv - te) / .02, 0, 1); gg = gain * (1 - k) + np.minimum(gf, 3) * k; gg *= np.clip(tv / .3, 0, 1) * np.clip((L - tv) / .25, 0, 1); vo += mu * gg[:, None]
 u = np.maximum(tv - te, 0); boom = np.sin(2 * np.pi * (42 * u + 60 * (1 - np.exp(-u * 14)) / 14)) * np.exp(-u * 3.2) * (tv >= te) * .55; vo += boom[:, None].astype(np.float32)
 for c in starts[1:]:  # тихий «вжух» на вспышке
     q = tv - c / FPS; nz = np.random.default_rng(1).standard_normal(len(tv)); nz = np.convolve(nz, np.ones(12) / 12, 'same'); vo += (nz * np.exp(-np.maximum(q, 0) * 12) * np.exp(np.minimum(q, 0) * 30) * .05)[:, None].astype(np.float32)
 wav = S['out'] + '.f32'; vo.astype(np.float32).tofile(wav)
+if '--audio' in sys.argv:  # пересобрать только звук готового ролика, картинку не трогать
+    o = S['out'] + '.new.mp4'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', S['out'], '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav, '-filter_complex',
+        f'[1:a]acompressor=threshold=-18dB:ratio=2.5:attack=8:release=160,volume=6dB,alimiter=limit=0.8:level=0,loudnorm=I={S.get("lufs", -11)}:TP=-1:LRA=9,aresample=48000[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', o], check=True)
+    os.replace(o, S['out']); os.remove(wav); os.remove(cache); print('OK звук', S['out']); sys.exit()
 P = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{OW}x{PH}', '-r', str(FPS), '-i', '-', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav,
     '-filter_complex', f'[0:v]pad={OW}:{OHT}:0:{PY}:black,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];[1:a]acompressor=threshold=-18dB:ratio=2.5:attack=8:release=160,volume=6dB,alimiter=limit=0.8:level=0,loudnorm=I={S.get("lufs", -11)}:TP=-1:LRA=9,aresample=48000[a]',
     '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-profile:v', 'high', '-level', '5.2', '-crf', '16', '-maxrate', '22M', '-bufsize', '44M', '-preset', 'medium', '-g', str(2 * FPS), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
