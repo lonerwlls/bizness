@@ -1,6 +1,7 @@
 // Человечек в кепке по скиллу kepka-character. Единицы: радиус головы R = 300, центр головы (0,0), ступни y ≈ 960.
 import React from "react";
 import { lerp, ss } from "../anc/anim";
+import { Fur } from "./fur";
 
 const INK = "#161616", LW = 9;
 type P = [number, number];
@@ -29,6 +30,15 @@ export const EMO: Record<string, Face> = {
   pout: { ...eye, lid: 0.2, up: 0.7, ...M.pout },
   angry: { ...eye, lid: 0.42, browY: -6, browA: -1, ...M.line, kt: -14, kb: -14 },
   sleep: { ...eye, lid: 1, ...M.line },
+  // герой древних историй: живой, внимательный взгляд (без усталых век)
+  calm: { ...eye, lid: 0.04, browY: 2, ...M.line, w: 44, kt: 7, kb: 7, yl: 1, yr: -3 },
+  alert: { ...eye, lid: 0, wide: 0.45, browY: 9, side: -0.9, ...M.line, w: 32 },
+  brave: { ...eye, lid: 0.14, browY: -9, browA: -1.25, ...M.line, w: 50, yl: 2, yr: -5, kt: -7, kb: -7 },
+  scared: { ...eye, lid: 0, wide: 1, browY: 14, browA: 1.1, ...M.o, w: 34, kb: 52 },
+  happy: { ...eye, lid: 0.04, browY: 10, ...M.joy },
+  sad: { ...eye, lid: 0.2, up: -0.5, browY: 3, browA: 1.4, ...M.line, kt: -17, kb: -17 },
+  shout: { ...eye, lid: 0.05, browY: 4, browA: -0.7, ...M.o, w: 48, kt: -40, kb: 66 },
+  rest: { ...eye, lid: 1, ...M.line, kt: 6, kb: 6 },
 };
 export const emoAt = (f: number, keys: [number, keyof typeof EMO][], dur = 9): Face => {
   let cur: any = EMO[keys[0][1]];
@@ -40,26 +50,29 @@ export const emoAt = (f: number, keys: [number, keyof typeof EMO][], dur = 9): F
 };
 const blink = (f: number) => { const c = f % 104; const c2 = c > 60 ? c - 66 : c - 20; return Math.max(0, 1 - Math.abs(c2) / 3); };
 
-const Eye: React.FC<{ s: number; fc: Face; bl: number; turn: number; id: string }> = ({ s, fc, bl, turn, id }) => {
+const Eye: React.FC<{ s: number; fc: Face; bl: number; turn: number; id: string; fresh: boolean }> = ({ s, fc, bl, turn, id, fresh }) => {
+  const pr = fresh ? 22 : 14, k = pr / 14;
   const rx = 52 * (1 - Math.max(0, s * turn) * 0.14) + fc.wide * 4, ry = 44 + fc.wide * 9;
   const lid = Math.max(fc.lid, bl), y = -ry - 4 + lid * (ry * 2 + 4);
   const tilt = 5 * s * (1 - lid * 0.6);
   return <g transform={`translate(${s * 92} 0)`}>
-    <ellipse cx={0} cy={30} rx={rx * 1.02} ry={34} fill="#9a9a9e" opacity={0.45} />
-    <path d={`M ${-rx * 0.72} 56 Q 0 78 ${rx * 0.72} 56`} stroke="#77777c" strokeWidth={4} fill="none" strokeLinecap="round" />
+    {!fresh && <><ellipse cx={0} cy={30} rx={rx * 1.02} ry={34} fill="#9a9a9e" opacity={0.45} />
+    <path d={`M ${-rx * 0.72} 56 Q 0 78 ${rx * 0.72} 56`} stroke="#77777c" strokeWidth={4} fill="none" strokeLinecap="round" /></>}
     <clipPath id={id}><ellipse rx={rx} ry={ry} /></clipPath>
+    <g opacity={fresh ? 1 - ss((lid - 0.82) / 0.18) : 1}>
     <ellipse rx={rx} ry={ry} fill="#fff" />
     <g clipPath={`url(#${id})`}>
-      <circle cx={fc.side * 24 + turn * 16} cy={6 - fc.up * 20} r={14} fill="#111" />
-      <circle cx={fc.side * 24 + turn * 16 - 5} cy={1 - fc.up * 20} r={4.5} fill="#fff" />
+      <circle cx={fc.side * 24 + turn * 16} cy={6 - fc.up * 20} r={pr} fill={fresh ? "#2a1a10" : "#111"} />
+      <circle cx={fc.side * 24 + turn * 16 - 5 * k} cy={6 - 5 * k - fc.up * 20} r={4.5 * k} fill="#fff" />
       <g transform={`rotate(${tilt})`}>
-        <rect x={-80} y={-120} width={160} height={120 + y} fill="#b9b9bd" />
+        <rect x={-80} y={-120} width={160} height={120 + y} fill={fresh ? "#dcdcda" : "#b9b9bd"} />
         <path d={`M -80 ${y} L 80 ${y}`} stroke={INK} strokeWidth={8} />
       </g>
     </g>
     <ellipse rx={rx} ry={ry} fill="none" stroke={INK} strokeWidth={6} />
+    </g>
     <path d={`M ${-rx} 0 A ${rx} ${ry} 0 0 0 ${rx} 0`} stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" opacity={ss((lid - 0.8) / 0.2)} />
-    <path transform={`translate(0 ${-ry - 15 - fc.browY}) rotate(${fc.browA * s * 13})`} d={`M ${-42} 6 Q 0 -9 42 6`} stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" />
+    <path transform={`translate(0 ${-ry - 15 - fc.browY}) rotate(${fc.browA * s * 13})`} d={fresh ? `M -48 6 Q 0 -10 48 6` : `M ${-42} 6 Q 0 -9 42 6`} stroke={fresh ? "#2c1a0e" : INK} strokeWidth={fresh ? 16 : 7} fill="none" strokeLinecap="round" />
   </g>;
 };
 const Mouth: React.FC<{ fc: Face; talk: number; id: string }> = ({ fc, talk, id }) => {
@@ -113,7 +126,8 @@ export type GuyProps = {
   walk?: number; swing?: number; bob?: number;      // walk 0..1 — насколько «в походке» (смотрит влево)
   handL?: P; handR?: P; tilt?: number; back?: number; turn?: number; talk?: number; still?: boolean;
 };
-export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face = EMO.tired, outfit = "kepka", id = "g", feet, walk = 0, swing = 0, bob = 0, handL, handR, tilt = 0, back = 0, turn = 0, talk = 0, still }) => {
+export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit = "kepka", id = "g", feet, walk = 0, swing = 0, bob = 0, handL, handR, tilt = 0, back = 0, turn = 0, talk = 0, still }) => {
+  const face = face0 ?? (outfit === "ancient" ? EMO.calm : EMO.tired);
   const br = still ? 0 : Math.sin(f / 30 * Math.PI * 2 * 0.3) * 5.5;
   const nod = still ? 0 : Math.sin(f / 30 * Math.PI * 2 * 0.22 + 1) * 1.1;
   const by = br + bob, tn = lerp(turn, -0.9, walk);
@@ -141,7 +155,6 @@ export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face = EMO.tired, ou
       <linearGradient id={id + "bd"}><stop offset="0" stopColor="#eeeeec" /><stop offset="0.55" stopColor="#dededc" /><stop offset="1" stopColor="#a6a6aa" /></linearGradient>
       <linearGradient id={id + "cap"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#dc7a3e" /><stop offset="0.5" stopColor="#c4622b" /><stop offset="1" stopColor="#8a3c16" /></linearGradient>
       <linearGradient id={id + "hair"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6b452c" /><stop offset="0.6" stopColor="#4f311e" /><stop offset="1" stopColor="#352012" /></linearGradient>
-      <linearGradient id={id + "fur"}><stop offset="0" stopColor="#b98350" /><stop offset="0.55" stopColor="#a06c3d" /><stop offset="1" stopColor="#6f4522" /></linearGradient>
       <filter id={id + "bl"} x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation={14} /></filter>
       <clipPath id={id + "hc"}><circle r={300} /></clipPath>
       <clipPath id={id + "bc"}><path d={BODY} /></clipPath>
@@ -151,10 +164,7 @@ export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face = EMO.tired, ou
     {leg(-1, F.l)}{leg(1, F.r)}
     <g transform={`translate(0 ${by})`}>
       <path d={BODY} fill={`url(#${id}bd)`} stroke={INK} strokeWidth={LW} />
-      {outfit === "ancient" && <g>
-        <path d="M -112 392 C -60 372 20 330 74 262 L 112 262 C 120 380 146 500 152 640 L 128 716 L 92 668 L 54 730 L 14 676 L -28 734 L -66 672 L -104 722 L -152 640 C -146 540 -124 470 -112 392 Z" fill={`url(#${id}fur)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-        <g fill="#5a3518" opacity={0.75}><ellipse cx={-70} cy={470} rx={20} ry={15} /><ellipse cx={10} cy={430} rx={14} ry={19} /><ellipse cx={72} cy={500} rx={18} ry={24} /><ellipse cx={-20} cy={560} rx={24} ry={17} /><ellipse cx={-98} cy={600} rx={15} ry={20} /><ellipse cx={62} cy={616} rx={21} ry={16} /></g>
-      </g>}
+      {outfit === "ancient" && <Fur id={id} sway={swing * walk * 16 + (still ? 0 : Math.sin(f * 0.07) * 2)} />}
       <g clipPath={`url(#${id}bc)`}><ellipse cx={8} cy={250} rx={170} ry={92} fill="#55555c" opacity={0.3} filter={`url(#${id}bl)`} /></g>
     </g>
     {!handR && arm(1, hr)}{!farL && !handL && arm(-1, hl)}
@@ -162,8 +172,8 @@ export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face = EMO.tired, ou
       <circle r={300} fill={`url(#${id}hd)`} stroke={INK} strokeWidth={LW} />
       <g clipPath={`url(#${id}hc)`}><ellipse cx={0} cy={-190} rx={320} ry={128} fill="#4a4a52" opacity={0.3} filter={`url(#${id}bl)`} transform="rotate(-10)" /></g>
       <g transform={`translate(${tn * 62} ${30 - back * 60})`}>
-        <Eye s={-1} fc={face} bl={still ? 0 : blink(f)} turn={tn} id={id + "e1"} />
-        <Eye s={1} fc={face} bl={still ? 0 : blink(f)} turn={tn} id={id + "e2"} />
+        <Eye s={-1} fc={face} bl={still ? 0 : blink(f)} turn={tn} id={id + "e1"} fresh={outfit === "ancient"} />
+        <Eye s={1} fc={face} bl={still ? 0 : blink(f)} turn={tn} id={id + "e2"} fresh={outfit === "ancient"} />
         <path d={`M ${tn * 14 + 2} 44 Q ${tn * 14 - 20} 78 ${tn * 14 + 8} 80`} stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.55} />
         <g transform={`translate(${tn * 8} 128)`}><Mouth fc={face} talk={talk} id={id + "m"} /></g>
       </g>
