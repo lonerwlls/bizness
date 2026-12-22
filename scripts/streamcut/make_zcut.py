@@ -100,6 +100,8 @@ for a, b in parts:
     if S.get('cx'):  # ручной центр окна по горизонтали (число или список по кускам) — если слежение цепляется не за то лицо
         cxs = S['cx'] if isinstance(S['cx'], list) else [S['cx']] * len(parts); fx_ = cxs[len(starts)]
         if fx_ is not None: path = [(fx_, cy, sz) for cx, cy, sz in path]
+    if S.get('static') and not CAM:  # 22.12: без слежки — камера неподвижна, стоит по среднему положению лица в куске
+        md = np.median(np.asarray(path, float), axis=0); path = [tuple(md)] * len(path)
     if S.get('face_y') and not CAM:  # где по высоте окна центр лица (по умолчанию 0.40); в низком окне 16:9 — 0.5, чтобы не срезать макушку
         path = [(cx, cy - (S['face_y'] - 0.40) * (WIN[1] if WIN else OH), sz) for cx, cy, sz in path]
     wins = [tuple(CAM)] * len(path) if CAM else F.windows_native(path, W, H, OW, OH, WIN)
