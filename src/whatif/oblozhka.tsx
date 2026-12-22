@@ -7,7 +7,7 @@ import { Look } from "../rr/cast";
 
 const shock: Look = { ...HERO, eyes: "wide", mouth: "o" }, panic: Look = { ...GIRL, eyes: "wide", mouth: "o" };
 const hero = (x: number, ry: number): Actor => ({ id: "hero", m: stand([x, 0], ry), L: { ...shock, gaze: [0.5, 0] }, P: { lh: [-0.68, 0.5, 0.42], rh: [0.68, 0.5, 0.42], lr: 0.25, rr: -0.25, lp: "wave", rp: "wave", headTilt: 0.07 } });
-const girl = (x: number, ry: number): Actor => ({ id: "girl", m: stand([x, 0], ry), L: { ...panic, gaze: [-0.6, -0.2] }, P: { lh: [-0.62, 0.95, 0.42], rh: [0.62, 0.95, 0.42], lr: -0.2, rr: 0.2, lp: "wave", rp: "wave", headTilt: -0.08 } });
+const girl = (x: number, ry: number): Actor => ({ id: "girl", m: stand([x, 0], ry), sway: 0.07, L: { ...panic, gaze: [-0.6, 0] }, P: { lh: [-0.11, -0.28, 0.42], rh: [0.09, -0.24, 0.47], lr: Math.PI + 0.45, rr: Math.PI - 0.45, lp: "rest", rp: "rest", headTilt: -0.16, headPitch: 0.1 } }); // «не добегу»: руки прижаты к низу живота
 const run = (id: string, L: Look, x: number): Actor => ({ id, m: stand([x, 0], 0.55), sway: -0.1, L: { ...L, eyes: "wide", mouth: "o" }, P: { ...REST, lh: [-0.55, 0.7, 0.45], rh: [0.6, 1.0, 0.35], lp: "wave", rp: "wave" } });
 export const Refs: React.FC = () => {
   const f = useCurrentFrame();
