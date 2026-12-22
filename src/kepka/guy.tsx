@@ -2,6 +2,7 @@
 import React from "react";
 import { lerp, ss } from "../anc/anim";
 import { Fur } from "./fur";
+import { LOOKS, LookId, HairBack, HairFront, Beard, FaceMarks, Mantle, Ornament } from "./looks";
 
 const INK = "#161616", LW = 9;
 type P = [number, number];
@@ -50,7 +51,7 @@ export const emoAt = (f: number, keys: [number, keyof typeof EMO][], dur = 9): F
 };
 const blink = (f: number) => { const c = f % 104; const c2 = c > 60 ? c - 66 : c - 20; return Math.max(0, 1 - Math.abs(c2) / 3); };
 
-const Eye: React.FC<{ s: number; fc: Face; bl: number; turn: number; id: string; fresh: boolean }> = ({ s, fc, bl, turn, id, fresh }) => {
+const Eye: React.FC<{ s: number; fc: Face; bl: number; turn: number; id: string; fresh: boolean; brow: string; bwd: number }> = ({ s, fc, bl, turn, id, fresh, brow, bwd }) => {
   const pr = fresh ? 22 : 14, k = pr / 14;
   const rx = 52 * (1 - Math.max(0, s * turn) * 0.14) + fc.wide * 4, ry = 44 + fc.wide * 9;
   const lid = Math.max(fc.lid, bl), y = -ry - 4 + lid * (ry * 2 + 4);
@@ -72,7 +73,7 @@ const Eye: React.FC<{ s: number; fc: Face; bl: number; turn: number; id: string;
     <ellipse rx={rx} ry={ry} fill="none" stroke={INK} strokeWidth={6} />
     </g>
     <path d={`M ${-rx} 0 A ${rx} ${ry} 0 0 0 ${rx} 0`} stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" opacity={ss((lid - 0.8) / 0.2)} />
-    <path transform={`translate(0 ${-ry - 15 - fc.browY}) rotate(${fc.browA * s * 13})`} d={fresh ? `M -48 6 Q 0 -10 48 6` : `M ${-42} 6 Q 0 -9 42 6`} stroke={fresh ? "#2c1a0e" : INK} strokeWidth={fresh ? 16 : 7} fill="none" strokeLinecap="round" />
+    <path transform={`translate(0 ${-ry - 15 - fc.browY}) rotate(${fc.browA * s * 13})`} d={fresh ? `M -48 6 Q 0 -10 48 6` : `M ${-42} 6 Q 0 -9 42 6`} stroke={fresh ? brow : INK} strokeWidth={fresh ? bwd : 7} fill="none" strokeLinecap="round" />
   </g>;
 };
 const Mouth: React.FC<{ fc: Face; talk: number; id: string }> = ({ fc, talk, id }) => {
@@ -107,12 +108,6 @@ const Cap: React.FC<{ id: string; back: number }> = ({ id, back }) => <g transfo
     <path d="M 30 -112 C -70 -146 -190 -164 -300 -167 C -350 -168 -395 -164 -424 -154" stroke="#6d2d0f" strokeWidth={5} fill="none" strokeLinecap="round" />
   </g>
 </g>;
-// вариант для древних людей: вместо кепки — лохматые волосы
-const Hair: React.FC<{ id: string }> = ({ id }) => <g>
-  <path d="M -298 0 C -336 -40 -352 -84 -346 -120 C -372 -128 -388 -150 -392 -178 C -366 -170 -346 -178 -334 -196 C -346 -250 -330 -306 -300 -340 C -296 -318 -284 -304 -266 -298 C -226 -374 -140 -430 -40 -440 C -58 -424 -60 -408 -50 -396 C 10 -440 110 -436 176 -398 C 156 -394 146 -384 144 -370 C 220 -350 290 -290 312 -214 C 296 -220 284 -216 276 -206 C 318 -164 336 -90 298 6 C 294 -46 276 -84 248 -110 C 246 -84 232 -58 206 -44 C 208 -82 190 -116 158 -134 C 148 -104 112 -74 62 -62 C 78 -88 76 -112 62 -130 C 10 -84 -70 -58 -160 -62 C -140 -74 -132 -90 -134 -106 C -190 -92 -262 -66 -298 0 Z" fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
-  <g stroke="#7a5136" strokeWidth={8} fill="none" strokeLinecap="round"><path d="M -200 -290 Q -250 -230 -262 -160" /><path d="M -90 -340 Q -140 -260 -150 -180" /><path d="M 30 -345 Q 40 -260 26 -190" /><path d="M 140 -310 Q 180 -240 178 -180" /></g>
-</g>;
-
 // гнущаяся палочка: длина почти постоянная, локоть/колено уходит в сторону bend
 const Stick: React.FC<{ a: P; b: P; L: number; bend: number }> = ({ a, b, L, bend }) => {
   const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.max(1, Math.hypot(dx, dy));
@@ -125,14 +120,16 @@ export type GuyProps = {
   feet?: { l: [number, number, number]; r: [number, number, number] }; // x, подъём, наклон — относительно героя
   walk?: number; swing?: number; bob?: number;      // walk 0..1 — насколько «в походке» (смотрит влево)
   handL?: P; handR?: P; tilt?: number; back?: number; turn?: number; talk?: number; still?: boolean;
+  look?: LookId; necklace?: boolean; holdR?: React.ReactNode; holdL?: React.ReactNode; shadow?: boolean; // предмет в руке рисуется от точки кисти
 };
-export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit = "kepka", id = "g", feet, walk = 0, swing = 0, bob = 0, handL, handR, tilt = 0, back = 0, turn = 0, talk = 0, still }) => {
+export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit = "kepka", id = "g", feet, walk = 0, swing = 0, bob = 0, handL, handR, tilt = 0, back = 0, turn = 0, talk = 0, still, look = "hero", necklace, holdR, holdL, shadow = true }) => {
   const face = face0 ?? (outfit === "ancient" ? EMO.calm : EMO.tired);
+  const old = outfit === "ancient", lk = LOOKS[look], bw = old ? lk.body : 1;
   const br = still ? 0 : Math.sin(f / 30 * Math.PI * 2 * 0.3) * 5.5;
   const nod = still ? 0 : Math.sin(f / 30 * Math.PI * 2 * 0.22 + 1) * 1.1;
   const by = br + bob, tn = lerp(turn, -0.9, walk);
   const F = feet ?? { l: [-76, 0, 0], r: [76, 0, 0] };
-  const rest = (sd: number): P => [lerp(sd * 168, sd * 20 + sd * swing * 175, walk), 588 + by * 0.6 - Math.abs(swing) * walk * 34];
+  const rest = (sd: number): P => [lerp(sd * (168 + (bw - 1) * 130), sd * 20 + sd * swing * 175, walk), 588 + by * 0.6 - Math.abs(swing) * walk * 34];
   const hl = handL ?? rest(-1), hr = handR ?? rest(1);
   const leg = (sd: number, q: [number, number, number]) => {
     const ank: P = [q[0], FLOOR - 24 - q[1]];
@@ -144,40 +141,46 @@ export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit 
   };
   // в походке герой вполоборота влево: плечи сближаются, дальняя рука (экранная левая) уходит за тело
   const arm = (sd: number, h: P) => <g>
-    <Stick a={[lerp(sd * 95, sd * 34, walk), 332 + by]} b={h} L={292} bend={lerp(-sd * 0.62 * Math.max(-1, Math.min(1, (h[1] - 332) / 120)), -0.55, walk)} />
+    {(sd > 0 ? holdR : holdL) && <g transform={`translate(${h[0]} ${h[1]})`}>{sd > 0 ? holdR : holdL}</g>}
+    <Stick a={[lerp(sd * 95, sd * 34, walk) * bw, 332 + by]} b={h} L={292} bend={lerp(-sd * 0.62 * Math.max(-1, Math.min(1, (h[1] - 332) / 120)), -0.55, walk)} />
     <ellipse cx={h[0]} cy={h[1]} rx={30} ry={26} fill={INK} transform={`rotate(${Math.atan2(h[1] - 332, h[0] - sd * 95) * 57.3 * 0.5} ${h[0]} ${h[1]})`} />
   </g>;
   const farL = !!feet && !handL; // герой пришёл сбоку: дальняя рука за телом, поднятые руки — перед головой
   const BODY = "M -100 200 C -104 330 -132 450 -134 585 C -135 655 -92 686 0 686 C 92 686 135 655 134 585 C 132 450 104 330 100 200 Z";
+  const headT = `translate(0 ${by * 1.15}) rotate(${tilt + nod} 0 260)`;
   return <g transform={`translate(${x} ${y}) scale(${s}) translate(0 ${-FLOOR})`}>
     <defs>
       <radialGradient id={id + "hd"} cx={0.38} cy={0.35} r={0.75}><stop offset="0" stopColor="#f4f4f2" /><stop offset="0.6" stopColor="#e3e3e1" /><stop offset="1" stopColor="#a9a9ad" /></radialGradient>
       <linearGradient id={id + "bd"}><stop offset="0" stopColor="#eeeeec" /><stop offset="0.55" stopColor="#dededc" /><stop offset="1" stopColor="#a6a6aa" /></linearGradient>
       <linearGradient id={id + "cap"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#dc7a3e" /><stop offset="0.5" stopColor="#c4622b" /><stop offset="1" stopColor="#8a3c16" /></linearGradient>
-      <linearGradient id={id + "hair"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6b452c" /><stop offset="0.6" stopColor="#4f311e" /><stop offset="1" stopColor="#352012" /></linearGradient>
+      <linearGradient id={id + "hair"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={lk.fill[0]} /><stop offset="0.6" stopColor={lk.fill[1]} /><stop offset="1" stopColor={lk.fill[2]} /></linearGradient>
       <filter id={id + "bl"} x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation={14} /></filter>
       <clipPath id={id + "hc"}><circle r={300} /></clipPath>
       <clipPath id={id + "bc"}><path d={BODY} /></clipPath>
     </defs>
-    <ellipse cx={0} cy={FLOOR + 2} rx={215} ry={28} fill="#1a1a1e" opacity={0.32} filter={`url(#${id}bl)`} />
+    {shadow && <ellipse cx={0} cy={FLOOR + 2} rx={215} ry={28} fill="#1a1a1e" opacity={0.32} filter={`url(#${id}bl)`} />}
+    {old && <g transform={headT}><HairBack look={look} id={id} /></g>}
     {farL && arm(-1, hl)}
     {leg(-1, F.l)}{leg(1, F.r)}
-    <g transform={`translate(0 ${by})`}>
+    <g transform={`translate(0 ${by}) scale(${bw} 1)`}>
       <path d={BODY} fill={`url(#${id}bd)`} stroke={INK} strokeWidth={LW} />
-      {outfit === "ancient" && <Fur id={id} sway={swing * walk * 16 + (still ? 0 : Math.sin(f * 0.07) * 2)} />}
+      {old && <Fur id={id} pal={lk.fur} patch={lk.patch} sway={swing * walk * 16 + (still ? 0 : Math.sin(f * 0.07) * 2)} />}
+      {old && <Mantle look={look} />}{necklace && <Ornament />}
       <g clipPath={`url(#${id}bc)`}><ellipse cx={8} cy={250} rx={170} ry={92} fill="#55555c" opacity={0.3} filter={`url(#${id}bl)`} /></g>
     </g>
     {!handR && arm(1, hr)}{!farL && !handL && arm(-1, hl)}
-    <g transform={`translate(0 ${by * 1.15}) rotate(${tilt + nod} 0 260)`}>
+    <g transform={headT}>
       <circle r={300} fill={`url(#${id}hd)`} stroke={INK} strokeWidth={LW} />
       <g clipPath={`url(#${id}hc)`}><ellipse cx={0} cy={-190} rx={320} ry={128} fill="#4a4a52" opacity={0.3} filter={`url(#${id}bl)`} transform="rotate(-10)" /></g>
+      {old && <Beard look={look} id={id} tn={tn} />}
       <g transform={`translate(${tn * 62} ${30 - back * 60})`}>
-        <Eye s={-1} fc={face} bl={still ? 0 : blink(f)} turn={tn} id={id + "e1"} fresh={outfit === "ancient"} />
-        <Eye s={1} fc={face} bl={still ? 0 : blink(f)} turn={tn} id={id + "e2"} fresh={outfit === "ancient"} />
+        <Eye s={-1} fc={face} bl={still ? 0 : blink(f)} turn={tn} id={id + "e1"} fresh={old} brow={lk.brow} bwd={lk.browW} />
+        <Eye s={1} fc={face} bl={still ? 0 : blink(f)} turn={tn} id={id + "e2"} fresh={old} brow={lk.brow} bwd={lk.browW} />
+        {old && <FaceMarks look={look} />}
         <path d={`M ${tn * 14 + 2} 44 Q ${tn * 14 - 20} 78 ${tn * 14 + 8} 80`} stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.55} />
         <g transform={`translate(${tn * 8} 128)`}><Mouth fc={face} talk={talk} id={id + "m"} /></g>
       </g>
-      {outfit === "kepka" ? <Cap id={id} back={back} /> : <Hair id={id} />}
+      {outfit === "kepka" ? <Cap id={id} back={back} /> : <HairFront look={look} id={id} />}
     </g>
     {handR && arm(1, hr)}{handL && arm(-1, hl)}
   </g>;

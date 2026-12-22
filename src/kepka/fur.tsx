@@ -34,7 +34,7 @@ const HAIRS = Array.from({ length: 370 }, (_, i) => {
   return { x, y, l, w, dark: blot > 0.55, r: rnd(i + 3.3) };
 }).filter((q) => inside(q.x, q.y));
 
-export const Fur: React.FC<{ id: string; sway?: number }> = ({ id, sway = 0 }) => {
+export const Fur: React.FC<{ id: string; sway?: number; pal?: [string, string, string]; patch?: boolean }> = ({ id, sway = 0, pal = ["#a8784a", "#8c5f38", "#573619"], patch = true }) => {
   const d = tufts(NECK, 30, 17, 5, 1, 0, true)
     + " L 114 256" + tufts([[114, 256], [126, 400], [146, 560], [154, 672]], 46, 20, 24, 40, sway, false)
     + tufts([[154, 672], [60, 700], [-30, 698], [-154, 668]], 33, 48, 22, 80, sway, false)
@@ -43,18 +43,20 @@ export const Fur: React.FC<{ id: string; sway?: number }> = ({ id, sway = 0 }) =
   const light = HAIRS.filter((q) => !q.dark && q.r <= 0.45).map((q) => `M ${q.x} ${q.y} q ${q.w * 0.2} ${q.l * 0.6} ${q.w} ${q.l}`).join(" ");
   return <g>
     <defs>
-      <linearGradient id={id + "fur"}><stop offset="0" stopColor="#a8784a" /><stop offset="0.5" stopColor="#8c5f38" /><stop offset="1" stopColor="#573619" /></linearGradient>
+      <linearGradient id={id + "fur"}><stop offset="0" stopColor={pal[0]} /><stop offset="0.5" stopColor={pal[1]} /><stop offset="1" stopColor={pal[2]} /></linearGradient>
       <clipPath id={id + "fc"}><path d={d} /></clipPath>
     </defs>
     <path d={d} fill={`url(#${id}fur)`} stroke={INK} strokeWidth={9} strokeLinejoin="round" />
     <g clipPath={`url(#${id}fc)`} fill="none" strokeLinecap="round">
-      <path d={hair(true)} stroke="#3f2611" strokeWidth={8} opacity={0.72} />
-      <path d={hair(false)} stroke="#6a4323" strokeWidth={5} opacity={0.8} />
-      <path d={light} stroke="#cfa06c" strokeWidth={4.5} opacity={0.7} />
+      <path d={hair(true)} stroke="#24160a" strokeWidth={8} opacity={0.5} />
+      <path d={hair(false)} stroke="#3a2412" strokeWidth={5} opacity={0.42} />
+      <path d={light} stroke="#f0d9b4" strokeWidth={4.5} opacity={0.38} />
     </g>
     {/* заплатка, сшитая жилой крупными стежками */}
+    {patch && <g>
     <path d="M -84 452 L -22 436 L -8 500 L -52 520 L -92 498 Z" fill="#7b5a3e" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
     <path d="M -72 436 L -66 464 M -40 428 L -36 456 M -28 458 L 2 454 M -26 486 L 4 486 M -32 496 L -24 524 M -64 502 L -72 528 M -76 486 L -104 494" stroke="#e2d2ae" strokeWidth={6} strokeLinecap="round" />
+    </g>}
     {/* верёвка-пояс с узлом */}
     <path d="M -142 556 Q 0 592 144 560" stroke={INK} strokeWidth={26} fill="none" />
     <path d="M -142 556 Q 0 592 144 560" stroke="#b79a6a" strokeWidth={13} fill="none" />
