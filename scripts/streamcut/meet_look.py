@@ -8,13 +8,13 @@ sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
 
 class Look:
     def __init__(s, w, h, P=None):
-        s.w, s.h = w, h; s.P = {'dark': .80, 'sat': .62, 'violet': .68, 'bloom': .55, 'streak': .6, 'vig': .93, 'wb': (1.12, 1.0, .94), 'face': (.5, .40), **(P or {})}
-        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); s.y = yy[:, :1] / h
-        s.xx, s.yy = xx / w, yy / h; s.set_face(*s.P['face'])
-    def set_face(s, fx, fy):  # свет держится вокруг лица, края уходят в темноту
-        yy = s.yy * s.h; h = s.h; d = ((s.xx - fx) / .54) ** 2 + ((s.yy - fy) / (.56 * s.w / s.h * 1.05)) ** 2; v = 1 - s.P['vig'] * sm((d - .10) / 1.15)
-        v *= 1 - .8 * sm((yy / h - .70) / .32); s.V = v[..., None].astype(np.float32)
-    def __call__(s, im, t):
+        s.w, s.h = w, h; s.P = {'dark': .90, 'sat': .62, 'violet': .68, 'bloom': .55, 'streak': .5, 'vig': .93, 'wb': (1.12, 1.0, .94), 'face': (.5, .40), **(P or {})}
+        s.y = (np.arange(h, dtype=np.float32) / h)[:, None]
+    def set_face(s, fx, fy):  # свет держится вокруг лица, края уходят в темноту (считаем мелко — быстро и плавно)
+        w, h = s.w // 8, s.h // 8; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); yy /= h; xx /= w
+        d = ((xx - fx) / .54) ** 2 + ((yy - fy) / (.56 * s.w / s.h * 1.05)) ** 2; v = 1 - s.P['vig'] * sm((d - .10) / 1.15); v *= 1 - .8 * sm((yy - .70) / .32)
+        return cv2.resize(v.astype(np.float32), (s.w, s.h), interpolation=cv2.INTER_CUBIC)[..., None]
+    def __call__(s, im, t, face=None):
         P = s.P; f = np.clip(im.astype(np.float32) / 255 * np.float32(P['wb']), 0, 1); b0 = cv2.GaussianBlur(f, (0, 0), 1.8); f = np.clip(f + (f - b0) * 1.0, 0, 1)
         g = (f @ np.float32([.114, .587, .299]))[..., None]; sml = cv2.resize(g[..., 0], (s.w // 8, s.h // 8), interpolation=cv2.INTER_AREA)
         cl = cv2.resize(cv2.GaussianBlur(sml, (0, 0), 6), (s.w, s.h))[..., None]; f = f + (g - cl) * .16      # локальный контраст
@@ -31,7 +31,7 @@ class Look:
         for y0, wd, sp, am, ph in ((.16, .035, .010, .7, 0.), (.33, .022, -.013, .9, 1.7), (.52, .045, .008, .8, 3.1), (.69, .018, -.010, 1., 4.4), (.60, .010, .016, .7, 5.)):
             y = y0 + .03 * np.sin(t * .5 + ph) + sp * t % .06; e = (s.y - y) / wd; m = np.maximum(m, am * np.exp(-np.abs(e) ** 3) * (.75 + .25 * np.sin(t * 1.7 + ph)))
         m = (m * P['streak'])[..., None]; c = c * (1 - m * .55) + hb * np.float32([1.15, .85, 1.08]) * m * 1.05
-        c = c * s.V
+        c = c * s.set_face(*(face or s.P['face']))
         u = (np.clip(c, 0, 1) * 255).astype(np.uint8)
         z = 1.0035; M = lambda z: np.float32([[z, 0, s.w / 2 * (1 - z)], [0, z, s.h / 2 * (1 - z)]])  # лёгкая цветная кайма по краям
         u[..., 2] = cv2.warpAffine(u[..., 2], M(z), (s.w, s.h), borderMode=cv2.BORDER_REPLICATE); u[..., 0] = cv2.warpAffine(u[..., 0], M(2 - z), (s.w, s.h), borderMode=cv2.BORDER_REPLICATE)

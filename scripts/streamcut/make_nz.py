@@ -7,6 +7,7 @@ import sys, os, json, subprocess, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import face_track as F
 from solid_text import phrase
+import meet_look
 ROOT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..')
 S = json.load(open(sys.argv[1])); STILL = [float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 and sys.argv[2] == '--still' else None
 src = S['src']; FPS = S.get('fps', 60); W, H = F.probe(src); OW, OHT = 1440, 2560; PH = S.get('pic_h', 1440); PY = (OHT - PH) // 2
@@ -56,7 +57,9 @@ def smooth_ai(im, x, y, w, h):
 # --- цвет: глубокий чёрный, контраст, мягкое свечение светлого, чёткость, виньетка (мягче, чем у образца)
 xs = np.arange(256) / 255.; lut = np.interp(xs, *zip(*S.get('curve', [[0, 0], [.08, .025], [.25, .19], [.5, .52], [.75, .83], [1, 1]]))); LUT = (lut * 255).astype(np.uint8)
 yy, xx = np.mgrid[0:PH, 0:OW].astype(np.float32); VG = 1 - S.get('vig', .38) * np.clip(((xx / OW - .5) ** 2 + ((yy / PH - .47) * 1.05) ** 2) * 2.1, 0, 1) ** 1.2; VG = cv2.merge([VG] * 3)
-def grade(im):
+MEET = meet_look.Look(OW, PH, S.get('meet')) if S.get('look') == 'meet' else None  # look: meet — картинка как у Meet1x (22.12), склейки через размытие
+def grade(im, n=0, fx=.5):
+    if MEET: return blur(MEET(im, n / FPS, (fx, S.get('eye', .4) + .03)), n)
     im = cv2.LUT(im, LUT); f = im.astype(np.float32)
     sb = cv2.GaussianBlur(im, (0, 0), 1.6).astype(np.float32); f += (f - sb) * S.get('sharp', .9)
     sml = cv2.resize(im, (OW // 8, PH // 8), interpolation=cv2.INTER_AREA).astype(np.float32); cl = cv2.resize(cv2.GaussianBlur(sml, (0, 0), 5), (OW, PH))
@@ -92,7 +95,7 @@ for i, (tx, c, t) in enumerate(subs):
     if s is None: continue
     pe = next(starts[j] / FPS + (parts[j][1] - parts[j][0]) for j in range(len(parts)) if parts[j][0] - .05 <= t < parts[j][1])
     nx = to_out(subs[i + 1][2]) if i + 1 < len(subs) else None
-    q = np.asarray(phrase(tx, S.get('colors', {'orange': 'cyan', 'blue': 'purple'}).get(c, c), S.get('cap', 100), seed=i + 3), np.float32)
+    q = np.asarray(phrase(tx, S.get('colors', {'orange': 'purple', 'blue': 'cyan'}).get(c, c), S.get('cap', 100), seed=i + 3), np.float32)
     if q.shape[1] > 1520: q = cv2.resize(q, None, fx=1520 / q.shape[1], fy=1520 / q.shape[1], interpolation=cv2.INTER_AREA)
     q[..., :3] *= q[..., 3:] / 255; SB.append((s, min(x for x in (nx, pe, s + 1.1) if x), q[..., [2, 1, 0, 3]], tx))
 def sub(im, t):
@@ -103,7 +106,11 @@ def sub(im, t):
             r = cv2.warpAffine(q, np.float32([[z, 0, X - x0 - w * z / 2], [0, z, Y - y0 - h * z / 2]]), (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR)
             R = im[y0:y1, x0:x1]; R[:] = np.clip(r[..., :3] + R * (1 - r[..., 3:] / 255), 0, 255).astype(np.uint8)
     return im
+CUTS = [c for i, c in enumerate(starts) if i and i not in S.get('soft', [])]
+def blur(im, n):
+    d = min((n - c for c in CUTS), key=abs, default=999) / FPS; return meet_look.blur_cut(im, d)
 def flash(im, n):
+    if MEET: return im
     for c in [c for i, c in enumerate(starts) if i and i not in S.get('soft', [])]:
         d = (n - c) / FPS
         if 0 <= d < .4: k = 1. if d < .03 else (1 - (d - .03) / .37) ** 1.6; return cv2.addWeighted(im, 1 - k, np.full_like(im, 255), k, 0)
@@ -141,7 +148,7 @@ def ending(last, bw, j):
         a2 = sm((u - .2) / .25)  # маленький смайлик — поверх полос, чтобы они его не ломали
         if em is not None and a2 > 0: paste(f, .23, a2)
     return np.clip(f, 0, 255).astype(np.uint8)
-def frame_gen(sel=None):
+def frame_gen(sel=None, lazy=False):  # lazy — отдаёт задания, чтобы считать кадры в несколько потоков
     n = 0; last = None
     for (a, b), (cx, cy, z) in zip(parts, cams):
         c = -1; f = None; it = F._read(src, a, b - a, W, H, FPS)
@@ -149,9 +156,12 @@ def frame_gen(sel=None):
             g = next(it, None)
             if g is not None: f = np.asarray(g)
             if sel is None or n in sel or n == NB - 1:
-                im = grade(crop(f, cx[i], cy[i], z[i])); last = im
-                yield n, flash(dust(sub(im.copy(), n / FPS), n), n)
+                w_ = min(W, H / z[i] * OW / PH); x_ = np.clip(cx[i] - w_ / 2, S.get('xmin', 0), S.get('xmax', W) - w_)
+                def job(f=f, i=i, n=n, fx=(cx[i] - x_) / w_, cx=cx, cy=cy, z=z): im = grade(crop(f, cx[i], cy[i], z[i]), n, fx); return n, flash(dust(sub(im.copy(), n / FPS), n), n), im
+                if lazy: yield job
+                else: q = job(); last = q[2]; yield q[:2]
             n += 1
+    if not NE: return
     g = cv2.cvtColor(last, cv2.COLOR_BGR2GRAY).astype(np.float32); g = np.clip((g / 255 - .5) * 1.18 + .53, 0, 1) * 255; bw = np.clip(cv2.merge([g * 1.0, g * .97, g * .99]), 0, 255).astype(np.uint8)
     for j in range(NE):
         if sel is None or NB + j in sel: yield NB + j, dust(ending(last, bw, j), NB + j)
@@ -186,7 +196,17 @@ P = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-
     '-filter_complex', f'[0:v]pad={OW}:{OHT}:0:{PY}:black,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];[1:a]acompressor=threshold=-18dB:ratio=2.5:attack=8:release=160,volume=6dB,alimiter=limit=0.8:level=0,loudnorm=I={S.get("lufs", -11)}:TP=-1:LRA=9,aresample=48000[a]',
     '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-profile:v', 'high', '-level', '5.2', '-crf', '16', '-maxrate', '22M', '-bufsize', '44M', '-preset', 'medium', '-g', str(2 * FPS), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
     '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', S['out']], stdin=subprocess.PIPE)
-for n, im in frame_gen():
+from concurrent.futures import ThreadPoolExecutor
+from collections import deque
+def frames():
+    if NE: yield from frame_gen(); return
+    cv2.setNumThreads(1); q = deque()
+    with ThreadPoolExecutor(4) as ex:
+        for j in frame_gen(lazy=True):
+            q.append(ex.submit(j))
+            if len(q) >= 8: yield q.popleft().result()[:2]
+        while q: yield q.popleft().result()[:2]
+for n, im in frames():
     P.stdin.write(im.tobytes())
     if n % 300 == 0: print(n, '/', N, flush=True)
 P.stdin.close(); assert P.wait() == 0; os.remove(wav); os.remove(cache); print('OK', S['out'], round(L, 1))
