@@ -2,7 +2,7 @@
 import React from "react";
 import { INK, P, cl, ik, lerp, Limb, rn, shape, ss, Kick } from "./rig";
 import { tufts } from "../kepka/fur";
-export type Gait = { T: number; D: number; duty: number; ph: [number, number, number, number]; lift: number }; // порядок: зад-лев, перед-лев, зад-прав, перед-прав
+export type Gait = { T: number; D: number; duty: number; ph: [number, number, number, number]; lift: number; off?: number[] }; // порядок: зад-лев, перед-лев, зад-прав, перед-прав
 export const WALK: Gait = { T: 40, D: 372, duty: 0.64, ph: [0, 0.25, 0.5, 0.75], lift: 78 };
 export const RUN: Gait = { T: 17, D: 900, duty: 0.27, ph: [0, 0.42, 0.13, 0.56], lift: 190 };
 const HX = [262, -212, 262, -212]; // где нога стоит под телом
@@ -10,7 +10,7 @@ const HX = [262, -212, 262, -212]; // где нога стоит под тело
 const hoof = (t: number, i: number, G: Gait, seed: number) => {
   const c = t / G.T + 100 - G.ph[i], k = Math.floor(c), u = c - k, st = G.D * G.duty, run = G.lift > 120;
   const jit = (n: number) => (rn(n * 4 + i, seed) - 0.5) * (run ? 40 : 22); // шаги чуть разные
-  if (u < G.duty) { const q = u / G.duty; return { x: HX[i] - st / 2 + q * st + jit(k), y: 0, pitch: q > 0.8 ? -(q - 0.8) * 150 : q < 0.1 ? (0.1 - q) * 130 : 0, k, u, down: true }; }
+  if (u < G.duty) { const q = u / G.duty; return { x: HX[i] - st / 2 + q * st + jit(k) + (G.off?.[i] ?? 0), y: 0, pitch: q > 0.8 ? -(q - 0.8) * 150 : q < 0.1 ? (0.1 - q) * 130 : 0, k, u, down: true }; }
   const q = (u - G.duty) / (1 - G.duty), e = ss(q);
   return { x: HX[i] + lerp(st / 2 + jit(k), -st / 2 + jit(k + 1), e), y: -G.lift * Math.sin(Math.pow(q, 0.8) * Math.PI) * (i % 2 ? 1 : 0.8), pitch: -Math.sin(Math.pow(q, 0.75) * Math.PI) * (run ? 78 : 58) + (q > 0.85 ? (q - 0.85) * 87 : 0) - (q < 0.15 ? 30 * (1 - q / 0.15) : 0), k, u, down: false };
 };

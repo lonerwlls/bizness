@@ -4,6 +4,7 @@ import { EMO, emoAt } from "../kepka/guy";
 import { Deer, RUN, Tracks, WALK, deerX } from "./deer";
 import { Crawler, Furrow } from "./crawl";
 import { Runa } from "./runa";
+import { PART1 } from "./film";
 import { Snow, cl, rn } from "./rig";
 const Flakes: React.FC<{ f: number }> = ({ f }) => <g>{Array.from({ length: 46 }, (_, i) => { const v = 2 + rn(i, 1) * 3, y = (rn(i, 2) * 1160 + f * v) % 1160 - 40, x = (rn(i, 3) * 2000 + f * (1.5 + rn(i, 4) * 2)) % 2000 - 40; return <circle key={i} cx={x} cy={y} r={2 + rn(i, 5) * 4} fill="#fff" opacity={0.75} />; })}</g>;
 const Runas: React.FC = () => { const f = useCurrentFrame(); const S = [["closed", EMO.calm], ["collar", EMO.smirk], ["open", EMO.happy], ["open", EMO.smirk]] as const;
@@ -15,5 +16,5 @@ const DeerTest: React.FC = () => { const f = useCurrentFrame(), s = 0.84, x0 = 2
 const RunTest: React.FC = () => { const f = useCurrentFrame(); const H = [[2500, 760, 0.42, 5, 0.3], [2900, 800, 0.5, 3, 0], [2350, 900, 0.72, 1, 0.1], [4300, 930, 0.8, 7, 0]]; return <AbsoluteFill><Snow gy={880}>{H.map(([x0, y, s, sd, h], i) => <React.Fragment key={i}><Tracks x0={x0} y={y} s={s} t={f + i * 6} g={RUN} seed={sd} /><Deer id={"g" + i} x={deerX(f + i * 6, x0, s, RUN)} y={y} s={s} t={f + i * 6} g={RUN} seed={sd} head={h} antl={i % 2 ? 0.7 : 1} /></React.Fragment>)}<Flakes f={f} /></Snow></AbsoluteFill>; };
 const CrawlTest: React.FC = () => { const f = useCurrentFrame(), s = 0.95, x0 = 1240; return <AbsoluteFill><Snow gy={900}><Furrow x0={x0} y={930} s={s} t={f} /><Crawler id="c" x0={x0} y={930} s={s} t={f} f={f} face={emoAt(f, [[0, "alert"], [96, "brave"]], 14)} spear /><path d={`M ${-20} 1000 Q 500 ${962} 1000 984 T 1940 972 L 1940 1100 L -20 1100 Z`} fill="#eef3f7" /><Flakes f={f} /></Snow></AbsoluteFill>; };
 const P = { fps: 30, width: 1920, height: 1080 };
-registerRoot(() => <><Composition id="Fin-runa" component={Runas} durationInFrames={2} {...P} /><Composition id="Fin-deer" component={DeerTest} durationInFrames={230} {...P} /><Composition id="Fin-deerrun" component={RunTest} durationInFrames={100} {...P} /><Composition id="Fin-crawl" component={CrawlTest} durationInFrames={190} {...P} /></>);
+registerRoot(() => <><Composition id="Fin-fell1" component={PART1.C} durationInFrames={PART1.total} {...P} defaultProps={{ marks: PART1.marks }} /><Composition id="Fin-runa" component={Runas} durationInFrames={2} {...P} /><Composition id="Fin-deer" component={DeerTest} durationInFrames={230} {...P} /><Composition id="Fin-deerrun" component={RunTest} durationInFrames={100} {...P} /><Composition id="Fin-crawl" component={CrawlTest} durationInFrames={190} {...P} /></>);
 export { WALK, cl };

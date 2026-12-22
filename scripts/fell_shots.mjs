@@ -1,0 +1,9 @@
+// node scripts/fell_shots.mjs <outdir> <scale> <композиция> <имена планов через запятую | all> [сколько кадров на план]
+import { bundle } from "@remotion/bundler"; import { renderStill, selectComposition, openBrowser } from "@remotion/renderer"; import fs from "fs"; import path from "path"; import { execFileSync } from "child_process";
+const [dir, scale, id, names, n = "3"] = process.argv.slice(2); fs.mkdirSync(dir, { recursive: true });
+const serveUrl = await bundle({ entryPoint: path.resolve("src/fell/index.tsx"), publicDir: path.resolve("out/fellpub") }), o = { serveUrl, puppeteerInstance: await openBrowser("chrome", { chromiumOptions: { gl: "swangle" } }), logLevel: "error" }, composition = await selectComposition({ ...o, id });
+const M = composition.props.marks; fs.writeFileSync(`out/${id}_marks.json`, JSON.stringify(M)); const K = Object.entries(M).sort((a, b) => a[1] - b[1]), jobs = [], N = +n;
+K.forEach(([k, t], i) => { if (k === "TOTAL" || (names !== "all" && !names.split(",").includes(k))) return; const L = K[i + 1][1] - t; for (let q = 0; q < N; q++) jobs.push([k, q, Math.min(t + L - 1, t + Math.round(L * (q + 0.5) / N))]); });
+await Promise.all([0, 1, 2, 3].map(async (w) => { for (let i = w; i < jobs.length; i += 4) { const [k, q, frame] = jobs[i]; try { await renderStill({ ...o, composition, frame, scale: +scale, imageFormat: "jpeg", output: `${dir}/${k}_${String(q).padStart(2, "0")}.jpg` }); } catch (e) { console.log("ERR", k, frame, String(e).slice(0, 400)); } } }));
+const files = jobs.map(([k, q]) => `${dir}/${k}_${String(q).padStart(2, "0")}.jpg`).filter((x) => fs.existsSync(x)), per = N === 3 ? 18 : 24; for (let i = 0; i * per < files.length; i++) execFileSync("montage", [...files.slice(i * per, (i + 1) * per), "-geometry", "+3+3", "-tile", N === 3 ? "3x" : "4x", `${dir}/sheet_${i}.jpg`]);
+process.exit(0);

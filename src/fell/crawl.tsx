@@ -61,5 +61,5 @@ export const Crawler: React.FC<{ x0: number; y: number; s: number; t: number; f:
 };
 // борозда в снегу за телом и комья из-под рук и ступней
 export const Furrow: React.FC<{ x0: number; y: number; s: number; t: number }> = ({ x0, y, s, t }) => { const X = crawlX(t, x0, s), c = Math.max(0, t / H), k = Math.floor(c); return <g>
-  <path d={`M ${X + 40 * s} ${y - 18 * s} L ${x0 + 900 * s} ${y - 22 * s} L ${x0 + 900 * s} ${y + 30 * s} L ${X + 40 * s} ${y + 26 * s} Z`} fill="#8fa6ba" /><path d={`M ${X + 40 * s} ${y + 10 * s} L ${x0 + 900 * s} ${y + 8 * s} L ${x0 + 900 * s} ${y + 40 * s} L ${X + 40 * s} ${y + 34 * s} Z`} fill="#d3dee7" />
+  <g style={{ filter: "blur(5px)" }} opacity={0.6}><path d={`M ${X + 40 * s} ${y - 18 * s} L ${x0 + 3400 * s} ${y - 22 * s} L ${x0 + 3400 * s} ${y + 30 * s} L ${X + 40 * s} ${y + 26 * s} Z`} fill="#8fa6ba" /><path d={`M ${X + 40 * s} ${y + 10 * s} L ${x0 + 3400 * s} ${y + 8 * s} L ${x0 + 3400 * s} ${y + 40 * s} L ${X + 40 * s} ${y + 34 * s} Z`} fill="#d3dee7" /></g>
   {[k - 1, k].filter((q) => q >= 0).map((q) => <React.Fragment key={q}><Kick x={X - 215 * s} y={y} t={t - (q + 0.42) * H} dx={1.1} s={s * 1.1} seed={q} /><Kick x={X + 700 * s} y={y} t={t - (q + 0.6) * H} dx={1.4} s={s * 1.2} seed={q + 40} /></React.Fragment>)}</g>; };
