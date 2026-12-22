@@ -11,30 +11,30 @@ import { Box, CAFE_OBST, Cafe, HALL_OBST, Hall, PaperCup, SHOP_OBST, STREET_OBST
 
 export const P1_END = 64.6;
 const W = VOICE.words.filter((w) => w.t < P1_END);
-const nrm = (w: string) => w.toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\d]/gu, "");
+export const nrm = (w: string) => w.toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\d]/gu, "");
 const PI = Math.PI;
 
 // ---------- люди (все взрослые) ----------
-const HERO: Look = { skin: "#e2ad86", hair: "#3a2a20", hairKind: "short", beard: "stubble", top: "#3d6fb8", top2: "#f2efe4", topKind: "hoodie", mouth: "smile", eyes: "dot" };
-const BARISTA: Look = { skin: "#f0c4a0", hair: "#6a3a22", hairKind: "pony", top: "#f1ebe1", top2: "#d9cbb6", topKind: "sweater", mouth: "smile", eyes: "dot" };
-const GIRL: Look = { skin: "#d9a07a", hair: "#1e1a1a", hairKind: "bob", top: "#c75b8a", top2: "#f6d36b", inner: "#ffffff", topKind: "denim", mouth: "flat", eyes: "dot" };
-const MAN: Look = { skin: "#e8b08a", hair: "#7a7470", hairKind: "short", beard: "mustache", top: "#5a6170", top2: "#c9ccd2", topKind: "sweater", mouth: "flat", eyes: "dot" };
-const RED: Look = { skin: "#f6d3b8", hair: "#c8552a", hairKind: "curly", top: "#3f8f7c", top2: "#f4efe6", topKind: "sweater", mouth: "flat", eyes: "dot" };
-const LENA: Look = { skin: "#f3cfae", hair: "#e3b45a", hairKind: "bob", top: "#8a4fa8", top2: "#f2dff5", topKind: "sweater", mouth: "smile", eyes: "dot" };
-const RUNNER: Look = { skin: "#c88b5e", hair: "#2b1d18", hairKind: "pony", top: "#f2663a", top2: "#ffffff", topKind: "bomber", mouth: "flat", eyes: "dot" };
-const UMBR: Look = { skin: "#f0c4a0", hair: "#5a3a6a", hairKind: "bob", top: "#d9b13e", top2: "#fff4d6", topKind: "sweater", glasses: "square", glassC: "#8a3a4a", mouth: "smile", eyes: "dot" };
-const CASH: Look = { skin: "#eab890", hair: "#d8a24a", hairKind: "pony", top: "#d8574a", top2: "#ffffff", topKind: "sweater", mouth: "smile", eyes: "dot" };
-const G2: Look = { skin: "#b57a52", hair: "#1e1a1a", hairKind: "pony", top: "#f0b43a", top2: "#ffffff", topKind: "hoodie", mouth: "flat", eyes: "dot" };
-const talk = (t: number, a: number, b: number, idle: Look["mouth"]): Look["mouth"] => (t > a && t < b ? (Math.floor(t * 7) % 2 ? "o" : "flat") : idle);
-const SCARE: Partial<Look> = { eyes: "wide", mouth: "o", gaze: [0, 0] };
+export const HERO: Look = { skin: "#e2ad86", hair: "#3a2a20", hairKind: "short", beard: "stubble", top: "#3d6fb8", top2: "#f2efe4", topKind: "hoodie", mouth: "smile", eyes: "dot" };
+export const BARISTA: Look = { skin: "#f0c4a0", hair: "#6a3a22", hairKind: "pony", top: "#f1ebe1", top2: "#d9cbb6", topKind: "sweater", mouth: "smile", eyes: "dot" };
+export const GIRL: Look = { skin: "#d9a07a", hair: "#1e1a1a", hairKind: "bob", top: "#c75b8a", top2: "#f6d36b", inner: "#ffffff", topKind: "denim", mouth: "flat", eyes: "dot" };
+export const MAN: Look = { skin: "#e8b08a", hair: "#7a7470", hairKind: "short", beard: "mustache", top: "#5a6170", top2: "#c9ccd2", topKind: "sweater", mouth: "flat", eyes: "dot" };
+export const RED: Look = { skin: "#f6d3b8", hair: "#c8552a", hairKind: "curly", top: "#3f8f7c", top2: "#f4efe6", topKind: "sweater", mouth: "flat", eyes: "dot" };
+export const LENA: Look = { skin: "#f3cfae", hair: "#e3b45a", hairKind: "bob", top: "#8a4fa8", top2: "#f2dff5", topKind: "sweater", mouth: "smile", eyes: "dot" };
+export const RUNNER: Look = { skin: "#c88b5e", hair: "#2b1d18", hairKind: "pony", top: "#f2663a", top2: "#ffffff", topKind: "bomber", mouth: "flat", eyes: "dot" };
+export const UMBR: Look = { skin: "#f0c4a0", hair: "#5a3a6a", hairKind: "bob", top: "#d9b13e", top2: "#fff4d6", topKind: "sweater", glasses: "square", glassC: "#8a3a4a", mouth: "smile", eyes: "dot" };
+export const CASH: Look = { skin: "#eab890", hair: "#d8a24a", hairKind: "pony", top: "#d8574a", top2: "#ffffff", topKind: "sweater", mouth: "smile", eyes: "dot" };
+export const G2: Look = { skin: "#b57a52", hair: "#1e1a1a", hairKind: "pony", top: "#f0b43a", top2: "#ffffff", topKind: "hoodie", mouth: "flat", eyes: "dot" };
+export const talk = (t: number, a: number, b: number, idle: Look["mouth"]): Look["mouth"] => (t > a && t < b ? (Math.floor(t * 7) % 2 ? "o" : "flat") : idle);
+export const SCARE: Partial<Look> = { eyes: "wide", mouth: "o", gaze: [0, 0] };
 // позы
-const HOLD: Pose = { ...REST, rh: [0.4, 0.28, 0.42] };
-const PHONE: Pose = { ...REST, rh: [0.2, 0.3, 0.52] };
-const HUG: Pose = { lh: [-0.17, -0.12, 0.46], rh: [0.17, -0.16, 0.46], lr: -0.5, rr: 0.5, lp: "rest", rp: "rest" };
-const SHRUG: Pose = { lh: [-0.7, 0.42, 0.3], rh: [0.7, 0.42, 0.3], lr: 0.95, rr: -0.95, lp: "wave", rp: "wave", headTilt: 0.16 };
-const HIDE: Pose = { lh: [-0.17, 1.1, 0.54], rh: [0.17, 1.1, 0.54], lr: -0.12, rr: 0.12, lp: "wave", rp: "wave" };
-const shiver = (t: number, a: number, b: number) => Math.sin((t - a) * 15) * 0.011 * E(t, a, a + 0.5) * (1 - E(t, b - 0.3, b)); // мягкая дрожь
-const Smart: React.FC<{ p: V3 }> = ({ p }) => <group position={[p[0], p[1] + 0.12, p[2] + 0.06]} rotation={[-0.5, 0, 0]}><mesh geometry={rbox(0.18, 0.34, 0.03, 0.03)}><M c="#16171b" r={0.3} /></mesh><mesh position={[0, 0, -0.017]} rotation={[0, PI, 0]}><planeGeometry args={[0.15, 0.3]} /><meshBasicMaterial color="#b8d0ff" /></mesh><mesh position={[0, 0, 0.017]}><planeGeometry args={[0.15, 0.3]} /><meshBasicMaterial color="#b8d0ff" /></mesh></group>;
+export const HOLD: Pose = { ...REST, rh: [0.4, 0.28, 0.42] };
+export const PHONE: Pose = { ...REST, rh: [0.2, 0.3, 0.52] };
+export const HUG: Pose = { lh: [-0.17, -0.12, 0.46], rh: [0.17, -0.16, 0.46], lr: -0.5, rr: 0.5, lp: "rest", rp: "rest" };
+export const SHRUG: Pose = { lh: [-0.7, 0.42, 0.3], rh: [0.7, 0.42, 0.3], lr: 0.95, rr: -0.95, lp: "wave", rp: "wave", headTilt: 0.16 };
+export const HIDE: Pose = { lh: [-0.17, 1.1, 0.54], rh: [0.17, 1.1, 0.54], lr: -0.12, rr: 0.12, lp: "wave", rp: "wave" };
+export const shiver = (t: number, a: number, b: number) => Math.sin((t - a) * 15) * 0.011 * E(t, a, a + 0.5) * (1 - E(t, b - 0.3, b)); // мягкая дрожь
+export const Smart: React.FC<{ p: V3 }> = ({ p }) => <group position={[p[0], p[1] + 0.12, p[2] + 0.06]} rotation={[-0.5, 0, 0]}><mesh geometry={rbox(0.18, 0.34, 0.03, 0.03)}><M c="#16171b" r={0.3} /></mesh><mesh position={[0, 0, -0.017]} rotation={[0, PI, 0]}><planeGeometry args={[0.15, 0.3]} /><meshBasicMaterial color="#b8d0ff" /></mesh><mesh position={[0, 0, 0.017]}><planeGeometry args={[0.15, 0.3]} /><meshBasicMaterial color="#b8d0ff" /></mesh></group>;
 const aproneGeo = (y0: number, y1: number, half: number) => { const pts = torsoPts.filter((p) => p.y >= y0 && p.y <= y1).map((p) => new THREE.Vector2(p.x + 0.035, p.y)); const g = new THREE.LatheGeometry(pts, 24, -half, half * 2); g.scale(1, 1, 0.76); return g; };
 const AP1 = aproneGeo(-0.6, 0.02, 1.0), AP2 = aproneGeo(0.0, 0.36, 0.5), AP3 = aproneGeo(-0.04, 0.05, Math.PI);
 const ApronC: React.FC<{ c?: string }> = ({ c = "#7a4b2e" }) => <group>{[AP1, AP2, AP3].map((g, i) => <mesh key={i} geometry={g}><M c={i === 2 ? "#5a3520" : c} two /></mesh>)}{[-1, 1].map((k) => <mesh key={k} position={[k * 0.13, 0.42, 0.27]} rotation={[-0.75, 0, k * -0.2]} geometry={rbox(0.05, 0.24, 0.02, 0.008)}><M c={c} /></mesh>)}</group>;
@@ -116,7 +116,7 @@ const trio = (mode: 0 | 1 | 2) => (t: number): Sc => {
     L: { ...G2, ...(sees ? SCARE : mode === 1 ? { eyes: "happy" as const, mouth: "open" as const } : mode === 0 ? { eyes: "dot" as const, mouth: "flat" as const } : { mouth: "smile" as const }) } };
   return { actors: [hero, g], node: <Street t={t} night={mode === 0}>{draw([hero, g], t)}{mode === 0 && <pointLight position={[-0.45, 0.75, 0.75]} color="#8affc0" intensity={2.2} distance={3} decay={1.6} />}{mode === 0 && <pointLight position={[0.8, 2.3, 1.3]} color="#ffd9a0" intensity={3} distance={4} decay={1.6} />}</Street> };
 };
-const ENV_DAY = { sun: [5, 9, 7] as V3, sunC: "#fff0cf", sunI: 2.3, sky: "#dff0ff", ground: "#a08a70", amb: 1.15, bg: "#9ccbea", fog: ["#dfe6ea", 22, 62] as [string, number, number] };
+export const ENV_DAY = { sun: [5, 9, 7] as V3, sunC: "#fff0cf", sunI: 2.3, sky: "#dff0ff", ground: "#a08a70", amb: 1.15, bg: "#9ccbea", fog: ["#dfe6ea", 22, 62] as [string, number, number] };
 const ENV_NIGHT = { sun: [-4, 8, 6] as V3, sunC: "#7f98d8", sunI: 0.5, sky: "#5a6c9c", ground: "#2a2430", amb: 0.65, bg: "#0b1024", fog: ["#141a34", 14, 48] as [string, number, number] };
 
 // ================= календарь =================
@@ -207,11 +207,11 @@ const shop = (t: number): Sc => {
   const actors = [hero, cash].filter((a) => a.id !== "cash" || t < 63.9);
   return { actors, node: <Shop back={E(t, 62.1, 62.7) * (1 - E(t, 63.6, 64.1))} flip={flip} hour={9 + hrs} dusk={0}>{draw(actors, t)}<pointLight position={[0.3, 2.4, -0.6]} color="#ffffff" intensity={5} distance={6} decay={1.6} /></Shop> };
 };
-const ENV_SHOP = { sun: [-3, 6, 5] as V3, sunC: "#ffffff", sunI: 1.3, sky: "#f4fbff", ground: "#9aa4a8", amb: 1.25, bg: "#dfe7e4" };
-const ENV_HOME = { sun: [-3, 5, 5] as V3, sunC: "#ffdca8", sunI: 1.9, sky: "#fff0dc", ground: "#6a5040", amb: 0.95, bg: "#33444e" };
+export const ENV_SHOP = { sun: [-3, 6, 5] as V3, sunC: "#ffffff", sunI: 1.3, sky: "#f4fbff", ground: "#9aa4a8", amb: 1.25, bg: "#dfe7e4" };
+export const ENV_HOME = { sun: [-3, 5, 5] as V3, sunC: "#ffdca8", sunI: 1.9, sky: "#fff0dc", ground: "#6a5040", amb: 0.95, bg: "#33444e" };
 const ENV_HALL = { sun: [1, 6, 5] as V3, sunC: "#ffffff", sunI: 0.5, sky: "#f0fff8", ground: "#5a6a60", amb: 0.8, bg: "#22302c" };
 
-const hm = (h: number, m: number) => h * 3600 + m * 60;
+export const hm = (h: number, m: number) => h * 3600 + m * 60;
 const CAF = { obst: CAFE_OBST, env: ENV_IN, place: "КОФЕЙНЯ «ЗЁРНЫШКО»", clock: hm(8, 0), world: cafe };
 const ST = { obst: STREET_OBST, env: ENV_DAY };
 export const SHOTS: ShotDef[] = [
@@ -253,13 +253,13 @@ const Subs: React.FC<{ t: number }> = ({ t }) => {
   </div>;
 };
 const FLEE = [10.7, 12.8, 53.7, 62.6];
-const PILL: React.CSSProperties = { background: "rgba(20,16,12,0.78)", borderRadius: 18, fontFamily: "Montserrat", fontWeight: 900, color: "#fff" };
+export const PILL: React.CSSProperties = { background: "rgba(20,16,12,0.78)", borderRadius: 18, fontFamily: "Montserrat", fontWeight: 900, color: "#fff" };
 const Counter: React.FC<{ t: number }> = ({ t }) => {
   const on = (t > 10.5 && t < 19.1) || (t > 36.1 && t < 40) || t > 49.1; if (!on) return null;
   const n = FLEE.filter((x) => t > x).length, bump = Math.max(...FLEE.map((x) => (t > x ? cl(t, x, x + 0.4, 1, 0) : 0)));
   return <div style={{ ...PILL, position: "absolute", right: 56, top: 50, transform: `scale(${1 + bump * 0.2})`, transformOrigin: "right top", border: "3px solid #6ff0c8", padding: "10px 26px", fontSize: 42 }}>СБЕЖАЛО: <span style={{ color: "#6ff0c8" }}>{n}</span></div>;
 };
-const hms = (s: number) => [Math.floor(s / 3600) % 24, Math.floor((s % 3600) / 60), Math.floor(s) % 60].map((v) => String(v).padStart(2, "0")).join(":");
+export const hms = (s: number) => [Math.floor(s / 3600) % 24, Math.floor((s % 3600) / 60), Math.floor(s) % 60].map((v) => String(v).padStart(2, "0")).join(":");
 const Hud: React.FC<{ s: ShotDef; t: number }> = ({ s, t }) => {
   const add = s.world === shop ? ease(cl(t, 63.15, 64.45)) * 3 * 3600 : 0;
   return <div style={{ ...PILL, position: "absolute", left: 56, top: 50, padding: "10px 24px" }}><div style={{ fontSize: 27, letterSpacing: 1, color: "#f0b25e" }}>{s.place}</div><div style={{ fontSize: 40, fontFamily: "'DejaVu Sans Mono', monospace" }}>{hms(s.clock + add + (s.world === cafe ? t : t - s.a))}</div></div>;

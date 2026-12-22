@@ -39,11 +39,11 @@ export const turn = (t: number, a: number, b: number, t0: number, t1: number) =>
 export const face = (from: V2, to: V2) => Math.atan2(to[0] - from[0], to[1] - from[1]);
 
 // ---------- человек ----------
-export type Actor = { id: string; m: Mv; L: Look; P: Pose; sc?: number; sway?: number; kids?: React.ReactNode };
+export type Actor = { id: string; m: Mv; L: Look; P: Pose; sc?: number; sway?: number; y?: number; kids?: React.ReactNode };
 export const REST: Pose = { lh: [-0.52, 0.0, 0.22], rh: [0.52, 0.0, 0.22], lp: "rest", rp: "rest" };
 export const mixP = (a: Pose, b: Pose, k: number): Pose => ({
   lh: lerp3(a.lh, b.lh, k), rh: lerp3(a.rh, b.rh, k), lr: lerp(a.lr ?? 0, b.lr ?? 0, k), rr: lerp(a.rr ?? 0, b.rr ?? 0, k),
-  lp: k > 0.5 ? b.lp : a.lp, rp: k > 0.5 ? b.rp : a.rp, headTilt: lerp(a.headTilt ?? 0, b.headTilt ?? 0, k), headTurn: lerp(a.headTurn ?? 0, b.headTurn ?? 0, k),
+  lp: k > 0.5 ? b.lp : a.lp, rp: k > 0.5 ? b.rp : a.rp, headTilt: lerp(a.headTilt ?? 0, b.headTilt ?? 0, k), headTurn: lerp(a.headTurn ?? 0, b.headTurn ?? 0, k), headPitch: lerp(a.headPitch ?? 0, b.headPitch ?? 0, k),
 });
 export const SC = 0.78, FOOT = 0.62; // низ туловища в координатах фигуры
 // точка из координат фигуры → в мир
@@ -63,7 +63,7 @@ export const Person: React.FC<{ a: Actor; t: number }> = ({ a, t }) => {
   const blink = (t + seed) % 3.4 < 0.12 && a.L.eyes !== "happy" && a.L.eyes !== "wide";
   const P: Pose = { ...a.P, lh: [a.P.lh[0], a.P.lh[1] + br * 0.012, a.P.lh[2] + sw * 0.17], rh: [a.P.rh[0], a.P.rh[1] + br * 0.012, a.P.rh[2] - sw * 0.17] };
   return (
-    <group position={[a.m.p[0], 0, a.m.p[1]]} rotation={[0, a.m.ry, 0]}>
+    <group position={[a.m.p[0], a.y ?? 0, a.m.p[1]]} rotation={[0, a.m.ry, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} userData={{ noShadow: true }}><circleGeometry args={[0.4 * s / SC, 28]} /><meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} /></mesh>
       <group rotation={[amt * 0.05, sw * 0.06, sw * 0.045 + (a.sway ?? 0)]}>
         <group position={[0, FOOT * s, 0]} scale={[s, s * (1 + br * 0.004), s]}>
@@ -134,12 +134,12 @@ export const View: React.FC<{ t: number; keys: Key[]; sun: V3; sunC?: string; su
 
 // ---------- склейка-пролёт ----------
 const OV = 5;
-export const Shot: React.FC<{ a: number; b: number; children: (t: number) => React.ReactNode; first?: boolean; last?: boolean; dir?: number }> = ({ a, b, children, first, last, dir = 1 }) => {
-  const from = Math.max(0, fr(a) - (first ? 0 : OV)), to = fr(b) + (last ? 0 : OV);
-  return <Sequence from={from} durationInFrames={to - from} layout="none"><Inner from={from} len={to - from} first={first} last={last} dir={dir}>{children}</Inner></Sequence>;
+export const Shot: React.FC<{ a: number; b: number; children: (t: number) => React.ReactNode; first?: boolean; last?: boolean; dir?: number; t0?: number }> = ({ a, b, children, first, last, dir = 1, t0 = 0 }) => {
+  const from = Math.max(0, fr(a - t0) - (first ? 0 : OV)), to = fr(b - t0) + (last ? 0 : OV);
+  return <Sequence from={from} durationInFrames={to - from} layout="none"><Inner t0={t0} from={from} len={to - from} first={first} last={last} dir={dir}>{children}</Inner></Sequence>;
 };
-const Inner: React.FC<{ from: number; len: number; first?: boolean; last?: boolean; dir: number; children: (t: number) => React.ReactNode }> = ({ from, len, first, last, dir, children }) => {
-  const f = useCurrentFrame(), t = (f + from) / FPS;
+const Inner: React.FC<{ t0: number; from: number; len: number; first?: boolean; last?: boolean; dir: number; children: (t: number) => React.ReactNode }> = ({ t0, from, len, first, last, dir, children }) => {
+  const f = useCurrentFrame(), t = (f + from) / FPS + t0;
   const inK = first ? 1 : cl(f, 0, OV * 2), outK = last ? 0 : cl(f, len - OV * 2, len);
   const blur = (1 - inK) * 18 + outK * 18, dx = ((1 - ease(inK)) - ease(outK)) * 220 * dir;
   return <AbsoluteFill style={{ filter: blur > 0.3 ? `blur(${blur}px)` : undefined, transform: `translateX(${dx}px) scale(${1 + blur * 0.014})`, opacity: first ? 1 : Math.min(1, inK * 1.6) }}>{children(t)}</AbsoluteFill>;

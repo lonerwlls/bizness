@@ -180,9 +180,10 @@ const Lamp: React.FC<{ x: number; night: boolean }> = ({ x, night }) => (
   </group>
 );
 const PAL = ["#e2a57e", "#d9c08c", "#a9c0a4", "#c98a7a", "#b9b4cf", "#e0b56e"];
-const Row: React.FC<{ z: number; ry: number; night: boolean; seed: number; skip?: boolean }> = ({ z, ry, night, seed, skip }) => (
+const Row: React.FC<{ z: number; ry: number; night: boolean; seed: number; skip?: boolean; omit?: number }> = ({ z, ry, night, seed, skip, omit }) => (
   <group>{Array.from({ length: 12 }, (_, i) => {
     const x = (i - 5.5) * 6 + (skip ? 3 : 0), h = 6 + Math.floor(T.rnd(seed + i) * 3) * 1.6, c = PAL[(i + seed) % PAL.length], y0 = 2.7;
+    if (omit !== undefined && Math.abs(x - omit) < 1) return null;
     return <group key={i}>
       <mesh position={[x, y0 + h / 2, z - Math.cos(ry) * 2]}><boxGeometry args={[5.98, h, 4]} /><M c={c} /></mesh>
       <mesh position={[x, y0 + h / 2, z + Math.cos(ry) * 0.012]} rotation={[0, ry, 0]} userData={NS}><planeGeometry args={[5.9, h]} />{night ? <meshBasicMaterial map={bldTex((i + seed) % 5, "#3a3f58", true)} /> : <meshStandardMaterial map={bldTex(((i + seed) % 6), c, false)} roughness={0.9} />}</mesh>
@@ -196,7 +197,7 @@ const Row: React.FC<{ z: number; ry: number; night: boolean; seed: number; skip?
 );
 // тротуар z −1.6…1.6, дома z = −1.9, дорога дальше; дверь кофейни в x = 0
 export const STREET_OBST: Box[] = [[-36, -0.65, -2.1, -1.9, 3], [0.65, 36, -2.1, -1.9, 3], [-3.1, -2.9, -1.45, -1.25, 2.7], [6.9, 7.1, -1.45, -1.25, 2.7], [-8.6, -5.4, 2.2, 3.8, 1.2], [6.4, 9.6, 2.2, 3.8, 1.2], [-2.3, -1.0, -1.85, -1.35, 0.6]];
-export const Street: React.FC<{ t: number; night?: boolean; door?: number; children?: React.ReactNode }> = ({ t, night = false, door = 0, children }) => (
+export const Street: React.FC<{ t: number; night?: boolean; door?: number; omit?: number; children?: React.ReactNode }> = ({ t, night = false, door = 0, omit, children }) => (
   <group>
     <mesh userData={NS} position={[0, 0, 0]}><sphereGeometry args={[70, 24, 16]} /><meshBasicMaterial map={skyTex(night)} side={THREE.BackSide} fog={false} /></mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -0.2]}><planeGeometry args={[76, 3.6]} /><M c={night ? "#8a8894" : "#d2cabd"} /></mesh>
@@ -206,7 +207,7 @@ export const Street: React.FC<{ t: number; night?: boolean; door?: number; child
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.06, 4.6]}><planeGeometry args={[76, 5.8]} /><M c={night ? "#2c2e38" : "#5b5d63"} /></mesh>
     {Array.from({ length: 24 }, (_, i) => <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[(i - 12) * 3, -0.052, 4.7]} userData={NS}><planeGeometry args={[1.5, 0.12]} /><meshBasicMaterial color={night ? "#8a8a8a" : "#f0ece0"} /></mesh>)}
     <B p={[0, -0.02, 8.6]} s={[76, 0.1, 2.4]} c={night ? "#7a7884" : "#c8c0b2"} />
-    <Row z={-1.9} ry={0} night={night} seed={0} skip /><Row z={9.8} ry={Math.PI} night={night} seed={3} />
+    <Row z={-1.9} ry={0} night={night} seed={0} skip omit={omit} /><Row z={9.8} ry={Math.PI} night={night} seed={3} />
     {/* фасад кофейни с проёмом двери */}
     <B p={[-1.82, 1.35, -2.0]} s={[2.36, 2.7, 0.18]} c="#2f5d50" /><B p={[1.82, 1.35, -2.0]} s={[2.36, 2.7, 0.18]} c="#2f5d50" /><B p={[0, 2.38, -2.0]} s={[1.3, 0.64, 0.18]} c="#2f5d50" />
     {[-1.85, 1.85].map((x) => <mesh key={x} position={[x, 1.3, -1.9]} userData={NS}><planeGeometry args={[1.8, 1.4]} /><meshBasicMaterial color={night ? "#e0a860" : "#f0cf98"} /></mesh>)}

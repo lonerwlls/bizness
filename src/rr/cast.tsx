@@ -47,6 +47,7 @@ export type Look = {
   glasses?: "round" | "square"; glassC?: string;
   beard?: "mustache" | "stubble"; phones?: string;
   mouth?: "grin" | "open" | "smile" | "o" | "flat"; eyes?: "dot" | "happy" | "closed" | "wide";
+  bald?: boolean; // волосы спрятаны под шлемом
   gaze?: [number, number]; // куда смотрят зрачки при eyes="wide" (-1..1)
 };
 
@@ -168,7 +169,7 @@ export const Head: React.FC<{ L: Look }> = ({ L }) => (
   <group>
     <mesh geometry={rbox(0.62, 0.66, 0.6, 0.22)}><M c={L.skin} r={0.6} /></mesh>
     {/* макушка закрыта волосами (иначе сверху видна кожа) */}
-    {(!L.hat || L.hat === "none") && <mesh position={[0, 0.3, -0.02]} geometry={rbox(0.58, 0.12, 0.56, 0.055)}><M c={L.hair} /></mesh>}
+    {!L.bald && (!L.hat || L.hat === "none") && <mesh position={[0, 0.3, -0.02]} geometry={rbox(0.58, 0.12, 0.56, 0.055)}><M c={L.hair} /></mesh>}
     {/* уши */}
     {[-1, 1].map((s) => <mesh key={s} position={[s * 0.31, 0.0, 0]} scale={[0.5, 1, 0.8]}><sphereGeometry args={[0.07, 12, 10]} /><M c={shade(L.skin, -0.06)} /></mesh>)}
     {/* нос */}
@@ -180,7 +181,7 @@ export const Head: React.FC<{ L: Look }> = ({ L }) => (
     {[-1, 1].map((s) => <mesh key={s} position={[s * 0.12, L.eyes === "wide" ? 0.2 : 0.16, 0.3]} rotation={[0, 0, L.eyes === "wide" ? s * -0.26 : s * -0.12]} geometry={rbox(0.11, 0.028, 0.02, 0.01)}><M c={shade(L.hair, -0.25)} /></mesh>)}
     <Mouth kind={L.mouth ?? "grin"} />
     <Beard L={L} />
-    <Hair L={L} />
+    {!L.bald && <Hair L={L} />}
     <Hat L={L} />
     <Glasses L={L} />
     <Phones c={L.phones} />
@@ -253,7 +254,7 @@ export const Hand: React.FC<{ L: Look; pose: "wave" | "thumb" | "point" | "rest"
 export type Pose = {
   lh: [number, number, number]; rh: [number, number, number]; lr?: number; rr?: number;
   lp: "wave" | "thumb" | "point" | "rest" | "peace"; rp: "wave" | "thumb" | "point" | "rest" | "peace";
-  headTilt?: number; headTurn?: number;
+  headTilt?: number; headTurn?: number; headPitch?: number;
 };
 
 export const Avatar: React.FC<{ L: Look; P: Pose; t: number; ph?: number; still?: boolean }> = ({ L, P, t, ph = 0, still }) => {
@@ -261,7 +262,7 @@ export const Avatar: React.FC<{ L: Look; P: Pose; t: number; ph?: number; still?
   return (
     <group position={[0, bob, 0]}>
       <Top L={L} />
-      <group position={[0, 1.08, 0.02]} scale={1.3} rotation={[0, P.headTurn ?? 0, P.headTilt ?? 0]}><Head L={L} /></group>
+      <group position={[0, 1.08, 0.02]} scale={1.3} rotation={[P.headPitch ?? 0, P.headTurn ?? 0, P.headTilt ?? 0, "YXZ"]}><Head L={L} /></group>
       {/* шея */}
       <mesh position={[0, 0.66, 0]}><cylinderGeometry args={[0.11, 0.13, 0.12, 16]} /><M c={shade(L.skin, -0.08)} /></mesh>
       <group position={P.lh} rotation={[0, 0, P.lr ?? 0]}><Hand L={L} pose={P.lp} side={-1} /></group>
