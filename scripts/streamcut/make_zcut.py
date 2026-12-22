@@ -12,10 +12,12 @@ import face_track as F, fx
 from sub_anim import make_frames
 
 
+RESUME = '--resume' in sys.argv  # 22.12: сборка упала после нейросети — продолжить с готовых кадров (.frames.raw + .frames.json)
 class DiskFrames:
     """18.12: кадры храним на диске (memmap), а не в памяти — длинные 9:16 60 к/с ролики не влезали в 15 ГБ."""
     def __init__(s, path):
-        s.path, s.n, s.shape, s.mm = path, 0, None, None; open(path, 'wb').close()
+        s.path, s.n, s.shape, s.mm = path, 0, None, None
+        if not RESUME: open(path, 'wb').close()
     def __len__(s): return s.n
     def __iadd__(s, frames):
         with open(s.path, 'ab') as f:
@@ -92,7 +94,7 @@ if S.get('aspect') and not CAM:
 GAME = S.get('game'); GH = int(S.get('game_h', 1920 - OH)) if GAME else 0; CH = OH  # 18.12: игра по умолчанию до низа кадра (без полос); область game брать в пропорции 1080:game_h
 # --- 1) кадры: по каждому куску — слежение за головой, окно 1:1
 outs = DiskFrames(S['out'] + '.frames.raw'); starts, chins = [], []; t = 0.0
-for a, b in parts:
+for a, b in ([] if RESUME else parts):
     path, q = F.track(src, a, b - a)
     if FPS != 30:  # путь камеры считаем на 30 к/с, для 60 к/с — плавно интерполируем
         path = np.asarray(path, float); tn = np.arange(int(round(len(path) * M))) / M
@@ -118,7 +120,11 @@ for a, b in parts:
         fr = [f_ if f_.shape[0] == CH + GH else np.vstack([f_, np.zeros((GH, OW, 3), np.uint8)]) for f_ in fr]
     for (cx, cy, s), (x, y, w, h) in zip(path, wins): chins.append((cy + 0.62 * s - y) * OH / h)  # подбородок в окне
     starts.append(len(outs)); outs += fr; fr = None; print('part', a, b, 'face', round(q, 2), flush=True)
-N = len(outs); L = N / FPS; OH = CH + GH
+OH = CH + GH
+if RESUME:
+    m_ = json.load(open(S['out'] + '.frames.json')); starts, chins = m_['starts'], m_['chins']
+    outs.n = os.path.getsize(outs.path) // (OW * OH * 3); S['punch'], S['trans'], S['dust'] = [], {}, 0  # эффекты уже наложены
+N = len(outs); L = N / FPS
 U = lambda f: f.astype(np.float32) / 255; B = lambda f: (np.clip(f, 0, 1) * 255).astype(np.uint8)
 # --- 2) эффекты
 for t_out, z in S.get('punch', []):  # наезд: резко ближе с момента t_out до следующей склейки
@@ -146,11 +152,8 @@ for k, kind in S.get('trans', {}).items():
             outs[c + j] = B(fx.whip(U(outs[max(c - 1, 0)]), U(outs[c + j]), p))
 if S.get('dust') and S.get('dust_force'):  # 18.12: пользователь убрал «белые мерцающие кружки» (пыль) — не ставим
     for i in range(N): outs[i] = B(fx.dust(U(outs[i]), int(i / M), S['dust'], 5))
-raw = f'{D}/_v.mkv'
-p = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-',
-                      '-c:v', 'libx264', '-qp', '0', '-preset', 'ultrafast', raw], stdin=subprocess.PIPE)
-for f in outs: p.stdin.write(f.tobytes())
-p.stdin.close(); p.wait(); outs.mm = None; os.remove(outs.path); del outs
+outs.mm = None; raw = outs.path; json.dump({'starts': [int(x) for x in starts], 'chins': [float(np.median(chins))]}, open(S['out'] + '.frames.json', 'w'))
+RAWIN = ['-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', str(FPS)]  # 22.12: кадры берём прямо из файла, без промежуточного _v.mkv (кончалось место)
 # --- 3) субтитры: время исходника → время ролика
 def to_out(ts):
     for (a, b), s in zip(parts, starts):
@@ -210,7 +213,7 @@ ain = []; af = []
 for i, (a, b) in enumerate(parts):
     ain += ['-ss', str(a), '-t', str(b - a), '-i', src]
 na = len(parts)
-af.append(''.join(f'[{5 + i}:a]afade=t=out:st={max(0, b - a - 0.06):.3f}:d=0.06[p{i}];' for i, (a, b) in enumerate(parts)) + ''.join(f'[p{i}]' for i in range(na)) + f'concat=n={na}:v=0:a=1,aresample=48000,highpass=f=60,'
+af.append(''.join(f'[{5 + i}:a]afade=t=out:st={max(0, b - a - 0.06):.3f}:d=0.06,apad,atrim=0:{((list(starts) + [N])[i + 1] - starts[i]) / FPS:.4f}[p{i}];' for i, (a, b) in enumerate(parts)) + ''.join(f'[p{i}]' for i in range(na)) + f'concat=n={na}:v=0:a=1,aresample=48000,highpass=f=60,'
           f'acompressor=threshold=-20dB:ratio=2:attack=10:release=200:makeup=1,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,asplit[vo][key]')
 mus = S.get('music'); mi = []
 if mus:
@@ -229,11 +232,11 @@ if S.get('title'):  # заголовок-хук в верхней полосе �
     th = max(int(BY * K), int(330 * K)); TT.render  # 18.12: без полос заголовок лежит поверх картинки (прозрачный фон с тенью)(S['title'], f'{D}/_title.png', W=OUTW, H=th, size=int(S.get('title_size', 62) * K), bottom_pad=int(S.get('title_pad', 34) * K))
     tidx = 5 + na + (1 if mi else 0); ti = ['-loop', '1', '-framerate', str(FPS), '-i', f'{D}/_title.png']
     vf = vf.replace(",format=yuv420p[v]", f"[vs];[{tidx}:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1[tt];[vs][tt]overlay=0:0,format=yuv420p[v]")
-cmd = (['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-f', 'lavfi', '-i', 'anullsrc', '-loop', '1', '-i', leak,
+cmd = (['ffmpeg', '-loglevel', 'error', '-y'] + RAWIN + ['-i', raw, '-f', 'lavfi', '-i', 'anullsrc', '-loop', '1', '-i', leak,
         '-framerate', str(FPS), '-i', f'{sd}/s_%05d.png', '-f', 'lavfi', '-i', f'color=c=black:s=1080x1920:r={FPS}']
        + ain + mi + ti + ['-filter_complex', vf + ';' + ';'.join(af), '-map', '[v]', '-map', '[aout]', '-t', f'{L:.3f}',
                      '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2' if OUTW <= 1080 else '5.2', '-crf', '15', '-maxrate', '20M' if OUTW <= 1080 else '40M', '-bufsize', '40M' if OUTW <= 1080 else '80M', '-preset', 'slow', '-tune', 'film', '-g', str(2 * FPS), *CLR,
                      '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', S['out']])
 subprocess.run(cmd, check=True)
-os.remove(raw); subprocess.run(['rm', '-rf', sd])
+os.remove(raw); os.remove(S['out'] + '.frames.json'); subprocess.run(['rm', '-rf', sd])
 print('OK', S['out'], f'{L:.1f}s', 'sub_y', sub_y)
