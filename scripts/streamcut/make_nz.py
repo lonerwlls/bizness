@@ -37,7 +37,22 @@ def crop(im, cx, cy, z):
     h = H / z; w = h * OW / PH
     if w > W: w = W; h = w * PH / OW
     x = np.clip(cx - w / 2, 0, W - w); y = np.clip(cy - S.get('eye', .4) * h, 0, H - h); s = OW / w
+    if S.get('ai'): return smooth_ai(im, x, y, w, h)
     return cv2.warpAffine(im, np.float32([[s, 0, -x * s], [0, s, -y * s]]), (OW, PH), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+# --- гладкие лица (22.12): нейросеть убирает шум и мылит кожу, но глаза/брови/волосы остаются резкими
+def smooth_ai(im, x, y, w, h):
+    import torch
+    net = F._esrgan(); iw = int(S.get('ai_w', 540)); ih = int(round(iw * PH / OW)); s = iw / w
+    big = cv2.warpAffine(im, np.float32([[2 * s, 0, -x * 2 * s], [0, 2 * s, -y * 2 * s]]), (2 * iw, 2 * ih), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    sm_ = cv2.resize(cv2.bilateralFilter(big, 7, 14, 4), (iw, ih), interpolation=cv2.INTER_AREA)
+    with torch.no_grad(): e = net(torch.from_numpy(sm_[..., ::-1].copy()).permute(2, 0, 1)[None].float() / 255)[0].clamp(0, 1).permute(1, 2, 0).numpy()[..., ::-1]
+    e = cv2.resize((e * 255).astype(np.uint8), (OW, PH), interpolation=cv2.INTER_AREA)
+    yc = cv2.cvtColor(e, cv2.COLOR_BGR2YCrCb); m = ((yc[..., 1] > 136) & (yc[..., 1] < 180) & (yc[..., 2] > 90) & (yc[..., 2] < 130) & (yc[..., 0] > 45)).astype(np.float32)
+    g = yc[..., 0].astype(np.float32); d = cv2.GaussianBlur(np.abs(g - cv2.GaussianBlur(g, (0, 0), 5)), (0, 0), 4); m = cv2.GaussianBlur(m, (0, 0), 6) * np.clip(1.6 - d / 5, 0, 1)
+    q = cv2.resize(e, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
+    for _ in range(2): q = cv2.bilateralFilter(q, 11, 22, 7)
+    q = cv2.resize(q, (OW, PH), interpolation=cv2.INTER_CUBIC); m = (m * S.get('skin', .85))[..., None]
+    return np.clip(e * (1 - m) + q * m, 0, 255).astype(np.uint8)
 # --- цвет: глубокий чёрный, контраст, мягкое свечение светлого, чёткость, виньетка (мягче, чем у образца)
 xs = np.arange(256) / 255.; lut = np.interp(xs, *zip(*S.get('curve', [[0, 0], [.08, .025], [.25, .19], [.5, .52], [.75, .83], [1, 1]]))); LUT = (lut * 255).astype(np.uint8)
 yy, xx = np.mgrid[0:PH, 0:OW].astype(np.float32); VG = 1 - S.get('vig', .38) * np.clip(((xx / OW - .5) ** 2 + ((yy / PH - .47) * 1.05) ** 2) * 2.1, 0, 1) ** 1.2; VG = cv2.merge([VG] * 3)
@@ -48,6 +63,8 @@ def grade(im):
     f += (f - cl) * S.get('clarity', .14)
     gl = cv2.resize(cv2.GaussianBlur(np.maximum(sml - 170, 0), (0, 0), 7), (OW, PH)); f += gl * .35
     g = (f @ np.float32([.114, .587, .299]))[..., None]; f = g + (f - g) * S.get('sat', 1.1)
+    if S.get('cool'): k = np.clip((f[..., 0] - f[..., 2]) / 60, 0, 1)[..., None] * S['cool']; f = f * (1 - k) + g * .7 * k  # синий/голубой фон приглушаем
+    if S.get('tint'): f += np.float32(S['tint']) * np.clip(1 - np.abs(g - 45) / 60, 0, 1)  # оттенок теней (b,g,r)
     f *= np.float32(S.get('bgr', [1.03, 1.0, .955])); return np.clip(f * VG, 0, 255).astype(np.uint8)
 rng = np.random.default_rng(5); DUST = []
 for _ in range(int(L * S.get('dust', 4))): DUST.append((int(rng.integers(0, N)), int(rng.integers(2, 6)), int(rng.integers(0, OW)), int(rng.integers(0, PH)), float(rng.uniform(1.2, 3.4)), float(rng.uniform(0, 3.14)), float(rng.uniform(1, 2.6)), float(rng.uniform(.45, .95))))
