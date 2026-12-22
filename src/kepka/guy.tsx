@@ -120,14 +120,22 @@ const Stick: React.FC<{ a: P; b: P; L: number; bend: number }> = ({ a, b, L, ben
   return <path d={`M ${a[0]} ${a[1]} Q ${(a[0] + b[0]) / 2 - dy / d * off} ${(a[1] + b[1]) / 2 + dx / d * off} ${b[0]} ${b[1]}`} stroke={INK} strokeWidth={18} fill="none" strokeLinecap="round" />;
 };
 
+const Sleeve: React.FC<{ a: P; b: P; L: number; bend: number; c: [string, string] }> = ({ a, b, L, bend, c }) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.max(1, Math.hypot(dx, dy)), off = Math.sqrt(Math.max(0, L * L - d * d)) / 2 * bend * 1.25;
+  const m: P = [(a[0] + b[0]) / 2 - dy / d * off, (a[1] + b[1]) / 2 + dx / d * off], q = (t: number): P => [(1 - t) * (1 - t) * a[0] + 2 * t * (1 - t) * m[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * t * (1 - t) * m[1] + t * t * b[1]];
+  const e = q(0.86), path = `M ${a[0]} ${a[1]} Q ${lerp(a[0], m[0], 0.86)} ${lerp(a[1], m[1], 0.86)} ${e[0]} ${e[1]}`, r = Math.atan2(b[1] - e[1], b[0] - e[0]) * 57.3 - 90;
+  return <g fill="none" strokeLinecap="round"><path d={path} stroke={INK} strokeWidth={70} /><path d={path} stroke={c[0]} strokeWidth={52} />
+    <g transform={`translate(${e[0]} ${e[1]}) rotate(${r})`}><path d="M -40 -18 L 40 -18 L 42 8 L 30 24 L 20 10 L 8 28 L -4 12 L -16 28 L -28 10 L -40 20 Z" fill={c[1]} stroke={INK} strokeWidth={8} strokeLinejoin="round" /></g></g>;
+};
+
 export type GuyProps = {
   x: number; y: number; s?: number; f: number; face?: Face; outfit?: "kepka" | "ancient"; id?: string;
   feet?: { l: [number, number, number]; r: [number, number, number] }; // x, подъём, наклон — относительно героя
   walk?: number; swing?: number; bob?: number;      // walk 0..1 — насколько «в походке» (смотрит влево)
   handL?: P; handR?: P; tilt?: number; back?: number; turn?: number; talk?: number; still?: boolean;
-  look?: LookId; necklace?: boolean; holdR?: React.ReactNode; holdL?: React.ReactNode; shadow?: boolean; rear?: boolean; // предмет в руке рисуется от точки кисти
+  look?: LookId; necklace?: boolean; holdR?: React.ReactNode; holdL?: React.ReactNode; shadow?: boolean; rear?: boolean; wear?: React.ReactNode; over?: React.ReactNode; boots?: [string, string]; sleeve?: [string, string]; headOnly?: boolean; hairRot?: number; // предмет в руке рисуется от точки кисти
 };
-export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit = "kepka", id = "g", feet, walk = 0, swing = 0, bob = 0, handL, handR, tilt = 0, back = 0, turn = 0, talk = 0, still, look = "hero", necklace, holdR, holdL, shadow = true, rear }) => {
+export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit = "kepka", id = "g", feet, walk = 0, swing = 0, bob = 0, handL, handR, tilt = 0, back = 0, turn = 0, talk = 0, still, look = "hero", necklace, holdR, holdL, shadow = true, rear, wear, over, boots, sleeve, headOnly, hairRot = 0 }) => {
   const face = face0 ?? (outfit === "ancient" ? EMO.calm : EMO.tired);
   const old = outfit === "ancient", lk = LOOKS[look], bw = old ? lk.body : 1;
   const br = still ? 0 : wander(f, 1, 41) * 5;
@@ -141,13 +149,15 @@ export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit 
     const bend = lerp(sd < 0 ? 0.55 : -0.55, 1, walk);
     return <g>
       <Stick a={[lerp(sd * 55, sd * 16, walk), 640 + by]} b={ank} L={332} bend={bend} />
-      <ellipse transform={`translate(${ank[0] + lerp(sd * 16, -20, walk)} ${ank[1] + 2}) rotate(${q[2]})`} rx={42} ry={22} fill={INK} />
+      <ellipse opacity={boots ? 0 : 1} transform={`translate(${ank[0] + lerp(sd * 16, -20, walk)} ${ank[1] + 2}) rotate(${q[2]})`} rx={42} ry={22} fill={INK} />
+      {boots && <g transform={`translate(${ank[0]} ${ank[1]}) rotate(${q[2]})`} strokeLinejoin="round"><path d={`M -34 -112 L 34 -112 L 36 -10 Q 38 24 10 24 L ${walk > 0.5 || sd < 0 ? -66 : -34} 24 Q ${walk > 0.5 || sd < 0 ? -80 : -40} 2 ${walk > 0.5 || sd < 0 ? -52 : -34} -12 L -34 -30 Z`} transform={walk <= 0.5 && sd > 0 ? "scale(-1 1) translate(0 0)" : undefined} fill={boots[0]} stroke={INK} strokeWidth={9} /><path d="M -44 -128 L -30 -92 L -18 -104 L -6 -86 L 6 -102 L 18 -88 L 30 -102 L 44 -90 L 42 -130 Q 0 -142 -44 -128 Z" fill={boots[1]} stroke={INK} strokeWidth={8} /><path d="M -30 -66 L 32 -54 M -30 -40 L 32 -28" stroke="#d9c79f" strokeWidth={7} /></g>}
     </g>;
   };
   // в походке герой вполоборота влево: плечи сближаются, дальняя рука (экранная левая) уходит за тело
   const arm = (sd: number, h: P) => <g>
     {(sd > 0 ? holdR : holdL) && <g transform={`translate(${h[0]} ${h[1]})`}>{sd > 0 ? holdR : holdL}</g>}
     <Stick a={[lerp(sd * 95, sd * 34, walk) * bw, 332 + by]} b={h} L={292} bend={lerp(-sd * 0.62 * Math.max(-1, Math.min(1, (h[1] - 332) / 120)), -0.55, walk)} />
+    {sleeve && <Sleeve a={[lerp(sd * 95, sd * 34, walk) * bw, 332 + by]} b={h} L={292} bend={lerp(-sd * 0.62 * Math.max(-1, Math.min(1, (h[1] - 332) / 120)), -0.55, walk)} c={sleeve} />}
     <ellipse cx={h[0]} cy={h[1]} rx={30} ry={26} fill={INK} transform={`rotate(${Math.atan2(h[1] - 332, h[0] - sd * 95) * 57.3 * 0.5} ${h[0]} ${h[1]})`} />
   </g>;
   const farL = !!feet && !handL; // герой пришёл сбоку: дальняя рука за телом, поднятые руки — перед головой
@@ -164,16 +174,17 @@ export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit 
       <clipPath id={id + "bc"}><path d={BODY} /></clipPath>
     </defs>
     {shadow && <ellipse cx={0} cy={FLOOR + 2} rx={215} ry={28} fill="#1a1a1e" opacity={0.32} filter={`url(#${id}bl)`} />}
-    {old && <g transform={headT}><HairBack look={look} id={id} /></g>}
-    {farL && arm(-1, hl)}
-    {leg(-1, F.l)}{leg(1, F.r)}
-    <g transform={`translate(0 ${by}) scale(${bw} 1)`}>
+    {old && <g transform={headT + (hairRot ? ` rotate(${hairRot})` : "")}><HairBack look={look} id={id} /></g>}
+    {!headOnly && farL && arm(-1, hl)}
+    {!headOnly && <>{leg(-1, F.l)}{leg(1, F.r)}</>}
+    {!headOnly && <g transform={`translate(0 ${by}) scale(${bw} 1)`}>
       <path d={BODY} fill={`url(#${id}bd)`} stroke={INK} strokeWidth={LW} />
-      {old && <Fur id={id} pal={lk.fur} patch={lk.patch} sway={swing * walk * 16 + (still ? 0 : wander(f, 3, 34) * 2.4)} />}
+      {old && wear}{old && !wear && <Fur id={id} pal={lk.fur} patch={lk.patch} sway={swing * walk * 16 + (still ? 0 : wander(f, 3, 34) * 2.4)} />}
       {old && <Mantle look={look} />}{necklace && <Ornament />}
       <g clipPath={`url(#${id}bc)`}><ellipse cx={8} cy={250} rx={170} ry={92} fill="#55555c" opacity={0.3} filter={`url(#${id}bl)`} /></g>
-    </g>
-    {!handR && arm(1, hr)}{!farL && !handL && arm(-1, hl)}
+    </g>}
+    {over}
+    {!headOnly && !handR && arm(1, hr)}{!headOnly && !farL && !handL && arm(-1, hl)}
     <g transform={headT}>
       <circle r={300} fill={`url(#${id}hd)`} stroke={INK} strokeWidth={LW} />
       <g clipPath={`url(#${id}hc)`}><ellipse cx={0} cy={-190} rx={320} ry={128} fill="#4a4a52" opacity={0.3} filter={`url(#${id}bl)`} transform="rotate(-10)" /></g>
@@ -187,7 +198,7 @@ export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit 
       </g>}
       {outfit === "kepka" ? <Cap id={id} back={back} /> : <><HairFront look={look} id={id} />{rear && <HairRear look={look} id={id} />}</>}
     </g>
-    {handR && arm(1, hr)}{handL && arm(-1, hl)}
+    {!headOnly && handR && arm(1, hr)}{!headOnly && handL && arm(-1, hl)}
   </g>;
 };
 

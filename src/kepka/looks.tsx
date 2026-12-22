@@ -3,14 +3,14 @@ import React from "react";
 type P = [number, number];
 const INK = "#161616";
 const rnd = (n: number) => { const v = Math.sin(n * 91.7 + 47.3) * 43758.5453; return v - Math.floor(v); };
-type Lock = { b: P; t: P; w: number; k: number };
+export type Lock = { b: P; t: P; w: number; k: number };
 const lockD = ({ b, t, w, k }: Lock) => {
   const dx = t[0] - b[0], dy = t[1] - b[1], L = Math.max(1, Math.hypot(dx, dy)), nx = -dy / L, ny = dx / L;
   const c1: P = [b[0] + dx * 0.35 + nx * k * 0.7, b[1] + dy * 0.35 + ny * k * 0.7], c2: P = [b[0] + dx * 0.75 + nx * k, b[1] + dy * 0.75 + ny * k];
   return `M ${b[0] - nx * w} ${b[1] - ny * w} C ${c1[0] - nx * w} ${c1[1] - ny * w} ${c2[0] - nx * w * 0.6} ${c2[1] - ny * w * 0.6} ${t[0]} ${t[1]} C ${c2[0] + nx * w * 0.6} ${c2[1] + ny * w * 0.6} ${c1[0] + nx * w} ${c1[1] + ny * w} ${b[0] + nx * w} ${b[1] + ny * w} Z`;
 };
 // контур общий: сначала все пряди чернилами, потом заливка — внутри линий нет
-const Mass: React.FC<{ locks: Lock[]; base?: string; fill: string; hi: string; lo: string; seed?: number }> = ({ locks, base = "", fill, hi, lo, seed = 0 }) => {
+export const Mass: React.FC<{ locks: Lock[]; base?: string; fill: string; hi: string; lo: string; seed?: number }> = ({ locks, base = "", fill, hi, lo, seed = 0 }) => {
   const d = base + locks.map(lockD).join(" ");
   const line = (l: Lock, o: number) => { const dx = l.t[0] - l.b[0], dy = l.t[1] - l.b[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, q = o * l.w * 0.5; const p = (u: number, k: number): P => [l.b[0] + dx * u + nx * (k + q * (1 - u)), l.b[1] + dy * u + ny * (k + q * (1 - u))]; const a = p(0.15, l.k * 0.35), m = p(0.5, l.k * 0.9), e = p(0.84, l.k * 0.6); return `M ${a[0]} ${a[1]} Q ${m[0]} ${m[1]} ${e[0]} ${e[1]}`; };
   return <g strokeLinejoin="round" strokeLinecap="round">
@@ -20,8 +20,8 @@ const Mass: React.FC<{ locks: Lock[]; base?: string; fill: string; hi: string; l
     <path d={locks.filter((_, i) => rnd(i + seed + 0.5) > 0.5).map((l) => line(l, -0.7)).join(" ")} stroke={hi} strokeWidth={6} fill="none" opacity={0.8} />
   </g>;
 };
-export type LookId = "hero" | "brother" | "teen" | "elder" | "kidHero" | "kidBro" | "woman" | "hunter";
-type Look = { fill: [string, string, string]; hi: string; lo: string; brow: string; browW: number; back: number; side: number; vol: number; bang: number; seed: number; body: number; fur: [string, string, string]; patch: boolean; beard?: { len: number; full: boolean }; scar?: boolean; mantle?: boolean; wrinkles?: boolean };
+export type LookId = "hero" | "brother" | "teen" | "elder" | "kidHero" | "kidBro" | "woman" | "hunter" | "runa";
+type Look = { fill: [string, string, string]; hi: string; lo: string; brow: string; browW: number; back: number; side: number; vol: number; bang: number; seed: number; body: number; fur: [string, string, string]; patch: boolean; beard?: { len: number; full: boolean }; scar?: boolean; mantle?: boolean; wrinkles?: boolean; lash?: boolean };
 export const LOOKS: Record<LookId, Look> = {
   hero: { fill: ["#6f472c", "#4f311e", "#352012"], hi: "#8d6041", lo: "#2f1b0e", brow: "#2c1a0e", browW: 16, back: 430, side: 215, vol: 58, bang: -84, seed: 3, body: 1, fur: ["#a8784a", "#8c5f38", "#573619"], patch: true },
   brother: { fill: ["#40302a", "#2a1e1a", "#18100d"], hi: "#65493c", lo: "#0f0907", brow: "#1a100b", browW: 21, back: 590, side: 330, vol: 40, bang: -100, seed: 21, body: 1.2, fur: ["#7d6a58", "#5f4d3e", "#372b21"], patch: false, beard: { len: 34, full: false }, scar: true },
@@ -31,6 +31,8 @@ export const LOOKS: Record<LookId, Look> = {
   kidHero: { fill: ["#7b5033", "#583723", "#3b2415"], hi: "#9a6b49", lo: "#341f11", brow: "#2c1a0e", browW: 12, back: 0, side: 60, vol: 50, bang: -92, seed: 8, body: 0.84, fur: ["#b98a58", "#9a6d42", "#64421f"], patch: false },
   kidBro: { fill: ["#40302a", "#2a1e1a", "#18100d"], hi: "#65493c", lo: "#0f0907", brow: "#1a100b", browW: 14, back: 390, side: 170, vol: 40, bang: -100, seed: 21, body: 0.9, fur: ["#7d6a58", "#5f4d3e", "#372b21"], patch: false },
   woman: { fill: ["#7a3f22", "#5a2b17", "#3a1a0d"], hi: "#a05a34", lo: "#2e140a", brow: "#38190c", browW: 12, back: 640, side: 400, vol: 22, bang: -120, seed: 34, body: 0.92, fur: ["#b0916c", "#8f7250", "#5a4630"], patch: false },
+  // Руна, мастерица из истории «Что под шкурой»
+  runa: { fill: ["#a4552c", "#7f3b1c", "#55230f"], hi: "#cf7f4b", lo: "#421a0a", brow: "#4d210f", browW: 13, back: 0, side: 120, vol: 14, bang: -138, seed: 82, body: 0.94, fur: ["#b0916c", "#8f7250", "#5a4630"], patch: false, lash: true },
   hunter: { fill: ["#4a4038", "#332b26", "#1d1815"], hi: "#6d6056", lo: "#141010", brow: "#1c1613", browW: 20, back: 0, side: 90, vol: 26, bang: -140, seed: 55, body: 1.12, fur: ["#6f5a48", "#54432f", "#30251a"], patch: true, beard: { len: 52, full: true } },
 };
 export const HairBack: React.FC<{ look: LookId; id: string }> = ({ look, id }) => {
@@ -81,6 +83,7 @@ export const FaceMarks: React.FC<{ look: LookId }> = ({ look }) => {
   const o = LOOKS[look];
   return <g fill="none" strokeLinecap="round" strokeLinejoin="round">
     {o.scar && <g><path d="M 126 -98 Q 108 -58 116 -32 M 112 52 Q 116 74 106 92" stroke="#b98a86" strokeWidth={15} /><path d="M 126 -98 Q 108 -58 116 -32 M 112 52 Q 116 74 106 92" stroke="#7d4a47" strokeWidth={5} /></g>}
+    {o.lash && <><path d="M -138 -22 l -22 -13 M -143 -6 l -25 -5 M -128 -35 l -15 -18 M 138 -22 l 22 -13 M 143 -6 l 25 -5 M 128 -35 l 15 -18" stroke={INK} strokeWidth={7} /><path d="M -112 86 h .1 M -84 98 h .1 M -132 106 h .1 M -100 116 h .1 M 112 86 h .1 M 84 98 h .1 M 132 106 h .1 M 100 116 h .1" stroke="#b9805f" strokeWidth={11} opacity={0.65} /></>}
     {o.wrinkles && <path d="M -96 -128 Q 0 -146 98 -126 M -76 -160 Q 4 -174 82 -158 M -158 4 l -30 -12 M -158 20 l -32 6 M 158 4 l 30 -12 M 158 20 l 32 6 M -124 62 Q -92 74 -58 62 M 124 62 Q 92 74 58 62" stroke="#77777c" strokeWidth={6} opacity={0.75} />}
   </g>;
 };
