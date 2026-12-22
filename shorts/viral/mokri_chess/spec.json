@@ -1,0 +1,46 @@
+{
+ "src": "/home/user/stream_watch/e1220/Mch.mp4",
+ "fps": 30,
+ "win_w": 960,
+ "parts": [
+  [
+   4.15,
+   7.2,
+   "hard"
+  ],
+  [
+   23.55,
+   29.05,
+   "hard"
+  ],
+  [
+   29.95,
+   33.0,
+   "hard"
+  ],
+  [
+   120.25,
+   125.5,
+   "hard"
+  ],
+  [
+   128.5,
+   132.4,
+   "hard"
+  ]
+ ],
+ "aspect": "16:9",
+ "out_w": 1440,
+ "face_y": 0.5,
+ "look": "none",
+ "hq": "full",
+ "no_tail": true,
+ "chunks": [],
+ "trans": {
+  "1": "flash",
+  "2": "flash",
+  "3": "flash",
+  "4": "flash"
+ },
+ "out": "/home/user/bizness/shorts/viral/mokri_chess/mokri_chess.mp4"
+}
