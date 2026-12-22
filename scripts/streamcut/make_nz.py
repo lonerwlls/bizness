@@ -9,9 +9,9 @@ import face_track as F
 from solid_text import phrase
 ROOT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..')
 S = json.load(open(sys.argv[1])); STILL = [float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 and sys.argv[2] == '--still' else None
-src = S['src']; FPS = S.get('fps', 60); W, H = F.probe(src); OW, OHT = 1440, 2560; PH = S.get('pic_h', 1640); PY = (OHT - PH) // 2
+src = S['src']; FPS = S.get('fps', 60); W, H = F.probe(src); OW, OHT = 1440, 2560; PH = S.get('pic_h', 1440); PY = (OHT - PH) // 2
 parts = S['parts']; END = S.get('end', 0)  # 22.12: концовку (стоп-кадр, полосы, смайлик) пользователь отменил
-IZ = S.get('intro', 1.3)  # ПРАВИЛО 22.12: в начале каждой нарезки — плавное приближение к лицу (с 0,1 с за 0,35 с), 0 = выключить
+IZ = S.get('intro', 1.15)  # ПРАВИЛО 22.12: в начале каждой нарезки — плавное приближение к лицу (с 0,1 с за 0,35 с), 0 = выключить
 if IZ: S['zoom'] = [[parts[0][0] + .1, IZ]] + [q for q in S.get('zoom', []) if q[0] > parts[0][0] + .6]
 sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
 def gs(v, s):
@@ -26,8 +26,8 @@ for i, (a, b) in enumerate(parts):
     cx, cy = (gs(np.interp(t, tp, p[:, j]), S.get('smooth', .45) * FPS) for j in (0, 1))
     z = np.ones(n) * S.get('z0', 1.0); prev = S.get('z0', 1.0)
     for tz, zz in [q for q in S.get('zoom', []) if a <= q[0] < b]:
-        e = sm((a + t - tz) / S.get('zoom_t', .35)); z = z + (zz - prev) * e; prev = zz
-    z = z * (1 + .012 * t)  # лёгкий постоянный наезд
+        e = sm((a + t - tz) / S.get('zoom_t', .5)); z = z + (zz - prev) * e; prev = zz
+    z = z * (1 + S.get('creep', .003) * t)  # лёгкий постоянный наезд
     cams.append((cx, cy, z)); starts.append(n0); n0 += n
 NB = n0; NE = int(END * FPS); N = NB + NE; L = N / FPS
 def to_out(ts):
@@ -36,7 +36,7 @@ def to_out(ts):
 def crop(im, cx, cy, z):
     h = H / z; w = h * OW / PH
     if w > W: w = W; h = w * PH / OW
-    x = np.clip(cx - w / 2, 0, W - w); y = np.clip(cy - S.get('eye', .4) * h, 0, H - h); s = OW / w
+    x = np.clip(cx - w / 2, S.get('xmin', 0), S.get('xmax', W) - w); y = np.clip(cy - S.get('eye', .4) * h, 0, H - h); s = OW / w
     if S.get('ai'): return smooth_ai(im, x, y, w, h)
     return cv2.warpAffine(im, np.float32([[s, 0, -x * s], [0, s, -y * s]]), (OW, PH), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 # --- гладкие лица (22.12): нейросеть убирает шум и мылит кожу, но глаза/брови/волосы остаются резкими
@@ -171,7 +171,7 @@ for (a, b), s in zip(parts, starts):
 def rms(x, s=.4): k = int(s * SR); c = np.cumsum(np.pad((x ** 2).mean(1), (k // 2 + 1, k - k // 2 - 1), mode='edge')); return np.sqrt(np.maximum(c[k:] - c[:-k], 0) / k)[:len(x)]
 act = rms(vo); act = np.sqrt((act[act > np.percentile(act, 40)] ** 2).mean()); vo *= .16 / act; te = NB / FPS + .2; tv = np.arange(len(vo)) / SR
 if S.get('music'):
-    m0 = S['drop'] - te; mu = rd(f"{ROOT}/shorts/music/{S['music']}", max(0, m0), L); mu = np.pad(mu, ((int(max(0, -m0) * SR), len(vo)), (0, 0)))[:len(vo)]
+    m0 = S['music_from'] if 'music_from' in S else S['drop'] - te; mu = rd(f"{ROOT}/shorts/music/{S['music']}", max(0, m0), L); mu = np.pad(mu, ((int(max(0, -m0) * SR), len(vo)), (0, 0)))[:len(vo)]
     r = np.maximum(rms(mu, 3.), .01); gain = 10 ** (S.get('music_db', -15) / 20) * .16 / r; gf = .16 * 10 ** (S.get('end_db', 1) / 20) / np.maximum(rms(mu, .6), .02)
     k = np.clip((tv - te) / .02, 0, 1); gg = gain * (1 - k) + np.minimum(gf, 3) * k; gg *= np.clip(tv / .3, 0, 1) * np.clip((L - tv) / .25, 0, 1); vo += mu * gg[:, None]
 u = np.maximum(tv - te, 0); boom = np.sin(2 * np.pi * (42 * u + 60 * (1 - np.exp(-u * 14)) / 14)) * np.exp(-u * 3.2) * (tv >= te) * .55; vo += boom[:, None].astype(np.float32)
