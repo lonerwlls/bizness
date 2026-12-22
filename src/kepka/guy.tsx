@@ -2,7 +2,7 @@
 import React from "react";
 import { lerp, ss } from "../anc/anim";
 import { Fur } from "./fur";
-import { LOOKS, LookId, HairBack, HairFront, Beard, FaceMarks, Mantle, Ornament } from "./looks";
+import { LOOKS, LookId, HairBack, HairFront, HairRear, Beard, FaceMarks, Mantle, Ornament } from "./looks";
 
 const INK = "#161616", LW = 9;
 type P = [number, number];
@@ -125,9 +125,9 @@ export type GuyProps = {
   feet?: { l: [number, number, number]; r: [number, number, number] }; // x, подъём, наклон — относительно героя
   walk?: number; swing?: number; bob?: number;      // walk 0..1 — насколько «в походке» (смотрит влево)
   handL?: P; handR?: P; tilt?: number; back?: number; turn?: number; talk?: number; still?: boolean;
-  look?: LookId; necklace?: boolean; holdR?: React.ReactNode; holdL?: React.ReactNode; shadow?: boolean; // предмет в руке рисуется от точки кисти
+  look?: LookId; necklace?: boolean; holdR?: React.ReactNode; holdL?: React.ReactNode; shadow?: boolean; rear?: boolean; // предмет в руке рисуется от точки кисти
 };
-export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit = "kepka", id = "g", feet, walk = 0, swing = 0, bob = 0, handL, handR, tilt = 0, back = 0, turn = 0, talk = 0, still, look = "hero", necklace, holdR, holdL, shadow = true }) => {
+export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit = "kepka", id = "g", feet, walk = 0, swing = 0, bob = 0, handL, handR, tilt = 0, back = 0, turn = 0, talk = 0, still, look = "hero", necklace, holdR, holdL, shadow = true, rear }) => {
   const face = face0 ?? (outfit === "ancient" ? EMO.calm : EMO.tired);
   const old = outfit === "ancient", lk = LOOKS[look], bw = old ? lk.body : 1;
   const br = still ? 0 : wander(f, 1, 41) * 5;
@@ -177,15 +177,15 @@ export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit 
     <g transform={headT}>
       <circle r={300} fill={`url(#${id}hd)`} stroke={INK} strokeWidth={LW} />
       <g clipPath={`url(#${id}hc)`}><ellipse cx={0} cy={-190} rx={320} ry={128} fill="#4a4a52" opacity={0.3} filter={`url(#${id}bl)`} transform="rotate(-10)" /></g>
-      {old && <Beard look={look} id={id} tn={tn} />}
-      <g transform={`translate(${tn * 62} ${30 - back * 60})`}>
+      {old && !rear && <Beard look={look} id={id} tn={tn} />}
+      {!rear && <g transform={`translate(${tn * 62} ${30 - back * 60})`}>
         <Eye s={-1} fc={face} bl={still ? 0 : blink(f)} turn={tn} id={id + "e1"} fresh={old} brow={lk.brow} bwd={lk.browW} />
         <Eye s={1} fc={face} bl={still ? 0 : blink(f)} turn={tn} id={id + "e2"} fresh={old} brow={lk.brow} bwd={lk.browW} />
         {old && <FaceMarks look={look} />}
         <path d={`M ${tn * 14 + 2} 44 Q ${tn * 14 - 20} 78 ${tn * 14 + 8} 80`} stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.55} />
         <g transform={`translate(${tn * 8} 128)`}><Mouth fc={face} talk={talk} id={id + "m"} /></g>
-      </g>
-      {outfit === "kepka" ? <Cap id={id} back={back} /> : <HairFront look={look} id={id} />}
+      </g>}
+      {outfit === "kepka" ? <Cap id={id} back={back} /> : <><HairFront look={look} id={id} />{rear && <HairRear look={look} id={id} />}</>}
     </g>
     {handR && arm(1, hr)}{handL && arm(-1, hl)}
   </g>;

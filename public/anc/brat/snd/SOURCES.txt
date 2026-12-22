@@ -3,3 +3,9 @@ yells.mp3 — Red Library: Voices Men 2, R28-33 Man Long and Short Yells (archiv
 stream.mp3 — Red Library: Water 1, R18-25 Heavy Running Stream
 crick.mp3 — Red Library: Animals Misc, R01-45 Far Away Crickets
 hidden_truth.mp3 — "Hidden Truth", FreePD.com (archive.org/details/abook-music-freepd-cc0)
+stone_hits.mp3, stone_break.mp3 — Red Library: Foley Props 4, R26-22 Hitting Objects on Stone Wall with Breakage
+growl.mp3 — Red Library: Animals Dogs, R11-45 Growling Dog; roar.mp3 — Animals Misc, R19-13 Bear Roaring
+breath.mp3 — Red Library: Voices Men 1, R15-30 Man Breathing Heavily
+splash.mp3 — Red Library: Water 2, R23-25 Water Splash; drip.mp3 — Water 1, R01-18 Animal Drinks Dripping Water
+drag.mp3 — Red Library: Foley Props 1, R10-52 Large Object Dragged on Ground
+ignite.mp3, bigfire.mp3 — Red Library: Fire, R09-72 Lighting of Torch, R09-58 Large Fire with Debris

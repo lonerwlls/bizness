@@ -3,7 +3,7 @@ import React from "react";
 type P = [number, number];
 const INK = "#161616";
 const rnd = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-const tufts = (pts: P[], step: number, h: number, grav: number, seed: number, sway: number, first: boolean) => {
+export const tufts = (pts: P[], step: number, h: number, grav: number, seed: number, sway: number, first: boolean) => {
   let d = first ? `M ${pts[0][0]} ${pts[0][1]}` : "", k = seed;
   for (let i = 0; i < pts.length - 1; i++) {
     const [a, b] = [pts[i], pts[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / step));

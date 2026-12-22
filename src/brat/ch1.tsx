@@ -45,7 +45,7 @@ export const Sparks: React.FC<{ x: number; y: number; f: number; n?: number; h?:
 
 // свет ночи: холодная луна + тёплый огонь с одной стороны
 type LitP = { id: string; x: number; y: number; s: number; side?: 1 | -1; k?: number; cool?: number; flip?: boolean; sh?: number; children: (id: string) => React.ReactNode };
-const Lit: React.FC<LitP> = ({ id, x, y, s, side = 1, k = 1, cool = 1.18, flip, sh = 1, children }) => {
+export const Lit: React.FC<LitP> = ({ id, x, y, s, side = 1, k = 1, cool = 1.18, flip, sh = 1, children }) => {
   const q = flip ? -side : side, m = (id2: string) => <g transform={flip ? `translate(${2 * x} 0) scale(-1 1)` : undefined}>{children(id2)}</g>;
   return <g>
     <defs>
@@ -76,10 +76,10 @@ export const TorchFire: React.FC<{ x: number; y: number; s: number; h: [number, 
   return <div style={{ opacity: o }}><Glow x={tx} y={ty} r={1150 * s * glow} f={f} k={k} o={0.9} />{!ember && <Flame x={tx} y={ty + 40 * s} h={size * s} f={f} k={k * 11} />}{ember && <Sparks x={tx} y={ty} f={f + 40} n={5} h={260 * s} w={34 * s} />}</div>;
 };
 // река в перспективе кадра
-const riv = (d: number) => 0.3 + Math.sin(d * 0.11 + 0.4) * 2 * Math.min(1, d / 14);
-const proj = (d: number, X = riv(d), z = -0.12) => ({ x: 960 + X / d * 1653, y: 540 + 1653 * Math.tan(Math.atan((1.75 - z) / d) - 4 * Math.PI / 180), k: 1653 / d });
-const Water: React.FC<{ f: number }> = ({ f }) => <Img src={staticFile(`anc/brat/water/${String(f % 60).padStart(3, "0")}.jpg`)} style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, maskImage: `url(${staticFile("anc/brat/water/mask.png")})`, maskSize: "1920px 1080px", WebkitMaskImage: `url(${staticFile("anc/brat/water/mask.png")})` }} />;
-const Foam: React.FC<{ x: number; y: number; r: number; f: number; o?: number; id?: string }> = ({ x, y, r, f, o = 1, id = "fm" }) => <g opacity={o}><filter id={id} x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation={`${r * 0.03} ${r * 0.012}`} /></filter><g filter={`url(#${id})`} stroke="#c4d8ea" fill="none" strokeLinecap="round">{Array.from({ length: 22 }, (_, i) => { const T = 22 + (i * 7) % 13, u = ((f + i * 9) % T) / T, a = i * 2.4, q = 0.45 + ((i * 37) % 60) / 100, cx = x + Math.cos(a) * r * q * (0.8 + u * 0.5), cy = y + Math.abs(Math.sin(a)) * r * 0.15 * (0.4 + u) - r * 0.02, w = r * (0.07 + ((i * 13) % 10) / 90); return <path key={i} d={`M ${cx - w} ${cy} q ${w} ${r * 0.022 * (i % 2 ? 1 : -1)} ${w * 2} ${r * 0.008}`} strokeWidth={r * 0.028 * (1 - u * 0.5)} opacity={Math.sin(u * Math.PI) * 0.85} />; })}</g></g>;
+export const riv = (d: number) => 0.3 + Math.sin(d * 0.11 + 0.4) * 2 * Math.min(1, d / 14);
+export const proj = (d: number, X = riv(d), z = -0.12) => ({ x: 960 + X / d * 1653, y: 540 + 1653 * Math.tan(Math.atan((1.75 - z) / d) - 4 * Math.PI / 180), k: 1653 / d });
+export const Water: React.FC<{ f: number }> = ({ f }) => <Img src={staticFile(`anc/brat/water/${String(f % 60).padStart(3, "0")}.jpg`)} style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, maskImage: `url(${staticFile("anc/brat/water/mask.png")})`, maskSize: "1920px 1080px", WebkitMaskImage: `url(${staticFile("anc/brat/water/mask.png")})` }} />;
+export const Foam: React.FC<{ x: number; y: number; r: number; f: number; o?: number; id?: string }> = ({ x, y, r, f, o = 1, id = "fm" }) => <g opacity={o}><filter id={id} x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation={`${r * 0.03} ${r * 0.012}`} /></filter><g filter={`url(#${id})`} stroke="#c4d8ea" fill="none" strokeLinecap="round">{Array.from({ length: 22 }, (_, i) => { const T = 22 + (i * 7) % 13, u = ((f + i * 9) % T) / T, a = i * 2.4, q = 0.45 + ((i * 37) % 60) / 100, cx = x + Math.cos(a) * r * q * (0.8 + u * 0.5), cy = y + Math.abs(Math.sin(a)) * r * 0.15 * (0.4 + u) - r * 0.02, w = r * (0.07 + ((i * 13) % 10) / 90); return <path key={i} d={`M ${cx - w} ${cy} q ${w} ${r * 0.022 * (i % 2 ? 1 : -1)} ${w * 2} ${r * 0.008}`} strokeWidth={r * 0.028 * (1 - u * 0.5)} opacity={Math.sin(u * Math.PI) * 0.85} />; })}</g></g>;
 
 type S = React.FC<{ f: number; g: number; len: number }>; // f — кадр ролика, g — кадр плана
 const River: S = ({ g, len }) => { // брата уносит вода
@@ -113,14 +113,14 @@ export const Mist: React.FC<{ f: number; o?: number }> = ({ f, o = 1 }) => <Svg>
 const Listen: S = ({ f, g, len }) => <AbsoluteFill style={{ transform: `scale(${1 + g / len * 0.09})`, transformOrigin: "61% 36%" }}><Bg n="edge" dim={undefined} /><Svg>
   <Man id="ls" x={1180} y={1010} s={0.72} f={g} side={1} k={0.6 + flick(f) * 0.25} turn={-0.9} tilt={valAt(g, [[0, 0], [10, -10]], 16)} face={emoAt(g, [[0, "alert"], [32, "hope"]], 12)} handL={[lerpA(-168, -300, ss((g - 6) / 14) - ss((g - 34) / 18) * 0.5), lerpA(588, 70, ss((g - 6) / 14) - ss((g - 34) / 18) * 0.55)]} /></Svg><Mist f={g * 5} o={1} /><Drift g={g + 25} n={18} /></AbsoluteFill>;
 export const lerpA = (a: number, b: number, t: number) => a + (b - a) * t;
-const callMouth = (q: number) => (q >= 0 && q < 11) || (q >= 19 && q < 30) || (q >= 40 && q < 84); // два коротких, один длинный
+export const callMouth = (q: number) => (q >= 0 && q < 11) || (q >= 19 && q < 30) || (q >= 40 && q < 84); // два коротких, один длинный
 const Chase: S = ({ g }) => { // братья носятся по поляне
   const s1 = 0.5, s2 = 0.57, a = walkState(g, { t0: -20, T: 9, n: 18, from: 1690 / s1, to: -700 / s1 }), b = walkState(g, { t0: -14, T: 9, n: 18, from: 2230 / s2, to: -330 / s2 }), hop = (q: number) => Math.abs(Math.sin(q / 9 * Math.PI)) * 16;
   return <AbsoluteFill><Bg n="day" flip z={1.12} ox={70} oy={80} /><Svg>
     <Day id="ca" look="kidHero" x={a.x * s1} y={985 - hop(g)} s={s1} f={g + 20} walk={a.walk} feet={a.feet} swing={a.swing} bob={a.bob} turn={0.5} tilt={-5} face={EMO.happy} />
     <Day id="cb" look="kidBro" x={b.x * s2} y={1005 - hop(g + 5)} s={s2} f={g} walk={b.walk} feet={b.feet} swing={b.swing} bob={b.bob} tilt={-7} face={EMO.happy} handL={[-250, lerpA(330, 210, ss(g / 40))]} /></Svg></AbsoluteFill>;
 };
-const Leaves: React.FC<{ g: number; a: number; b: number }> = ({ g, a, b }) => <Svg>{Array.from({ length: 70 }, (_, i) => { // порыв ветра несёт листья
+export const Leaves: React.FC<{ g: number; a: number; b: number }> = ({ g, a, b }) => <Svg>{Array.from({ length: 70 }, (_, i) => { // порыв ветра несёт листья
   const r = (k: number) => { const v = Math.sin((i + 1) * 12.99 + k * 78.2) * 43758.5; return v - Math.floor(v); }, t0 = a + r(1) * (b - a), T = 26 + r(2) * 20, u = (g - t0) / T; if (u < 0 || u > 1) return null;
   const x = -80 + u * 2100, y = 180 + r(3) * 720 + Math.sin(u * 7 + i) * 46 + u * 60, z = 0.6 + r(4) * 1.5; return <path key={i} d="M -11 0 Q 0 -8 12 0 Q 0 7 -11 0 Z" fill={r(5) > 0.5 ? "#7d8f86" : "#a08a62"} transform={`translate(${x} ${y}) rotate(${g * (9 + r(6) * 12) + i * 40}) scale(${z} ${z * (0.35 + 0.65 * Math.abs(Math.sin(g * 0.3 + i)))})`} />; })}</Svg>;
 export const Drift: React.FC<{ g: number; n?: number; day?: boolean }> = ({ g, n = 9, day }) => <Svg>{Array.from({ length: n }, (_, i) => { // редкие листья на ветру

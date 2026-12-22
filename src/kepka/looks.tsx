@@ -97,3 +97,9 @@ export const Ornament: React.FC = () => <g stroke={INK} strokeWidth={5} strokeLi
   <path d="M -96 318 Q 0 452 96 318" fill="none" strokeWidth={9} />
   {[-0.78, -0.5, -0.24, 0, 0.24, 0.5, 0.78].map((u, i) => <path key={i} transform={`translate(${u * 88} ${385 - u * u * 62}) rotate(${u * -34})`} d="M -7 -6 q 7 -8 14 0 l -3 34 q -4 9 -8 0 Z" fill="#ece2c8" />)}
 </g>;
+
+// затылок: вид со спины — волосы закрывают всё лицо
+export const HairRear: React.FC<{ look: LookId; id: string }> = ({ look, id }) => {
+  const o = LOOKS[look], end = o.back ? Math.min(o.back, 470) : 250, row = (n: number, y0: number, y1: number, k: number): Lock[] => Array.from({ length: n }, (_, i) => { const u = i / (n - 1) * 2 - 1, r = rnd(i * 1.7 + o.seed + k), r2 = rnd(i + o.seed + k * 3); return { b: [u * 225, y0 + u * u * 70], t: [u * 292 + (r - 0.5) * 60, y1 - Math.abs(u) * 50 + (r2 - 0.5) * 80], w: 48, k: u * -30 + (r - 0.5) * 30 }; });
+  return <><circle r={299} fill={o.fill[1]} /><Mass locks={row(13, 20, end, 1)} fill={o.fill[1]} hi={o.lo} lo={o.lo} /><Mass locks={row(11, -170, 130, 2)} fill={`url(#${id}hair)`} hi={o.hi} lo={o.lo} /></>;
+};
