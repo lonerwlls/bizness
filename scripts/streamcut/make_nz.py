@@ -10,7 +10,10 @@ from solid_text import phrase
 ROOT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..')
 S = json.load(open(sys.argv[1])); STILL = [float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 and sys.argv[2] == '--still' else None
 src = S['src']; FPS = S.get('fps', 60); W, H = F.probe(src); OW, OHT = 1440, 2560; PH = S.get('pic_h', 1640); PY = (OHT - PH) // 2
-parts = S['parts']; END = S.get('end', 3.5); sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
+parts = S['parts']; END = S.get('end', 0)  # 22.12: концовку (стоп-кадр, полосы, смайлик) пользователь отменил
+IZ = S.get('intro', 1.3)  # ПРАВИЛО 22.12: в начале каждой нарезки — плавное приближение к лицу (с 0,1 с за 0,35 с), 0 = выключить
+if IZ: S['zoom'] = [[parts[0][0] + .1, IZ]] + [q for q in S.get('zoom', []) if q[0] > parts[0][0] + .6]
+sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
 def gs(v, s):
     r = int(3 * s); k = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum(); return np.convolve(np.pad(v, r, mode='edge'), k, 'valid')
 # --- камера: плавно за лицом + наезды

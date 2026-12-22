@@ -107,6 +107,14 @@ for a, b in ([] if RESUME else parts):
     if S.get('face_y') and not CAM:  # где по высоте окна центр лица (по умолчанию 0.40); в низком окне 16:9 — 0.5, чтобы не срезать макушку
         path = [(cx, cy - (S['face_y'] - 0.40) * (WIN[1] if WIN else OH), sz) for cx, cy, sz in path]
     wins = [tuple(CAM)] * len(path) if CAM else F.windows_native(path, W, H, OW, OH, WIN)
+    wins0 = wins
+    if not starts and S.get('intro', 1.3):  # ПРАВИЛО 22.12: в начале каждой нарезки — плавное приближение к лицу (с 0,1 с за 0,35 с до ×1,3), держится до первой склейки
+        iw = []
+        for j, ((cx, cy, _), (x, y, w, h)) in enumerate(zip(path, wins)):
+            e = min(1, max(0, (j / FPS - .1) / .35)); z = 1 + (S.get('intro', 1.3) - 1) * e * e * (3 - 2 * e)
+            if not (x < cx < x + w and y < cy < y + h): cx, cy = x + w / 2, y + h * .42
+            iw.append((cx - (cx - x) / z, cy - (cy - y) / z, w / z, h / z))
+        wins = iw
     fr = []
     class Sink:
         def write(self, buf): fr.append(np.frombuffer(buf, np.uint8).reshape(OH, OW, 3)[..., ::-1].copy())
@@ -118,7 +126,7 @@ for a, b in ([] if RESUME else parts):
             g = cv2.resize(gf[gy:gy + gh, gx:gx + gw], (OW, GH), interpolation=cv2.INTER_AREA if gw > OW else cv2.INTER_LANCZOS4)
             fr[j] = np.vstack([fr[j], g[..., ::-1]])
         fr = [f_ if f_.shape[0] == CH + GH else np.vstack([f_, np.zeros((GH, OW, 3), np.uint8)]) for f_ in fr]
-    for (cx, cy, s), (x, y, w, h) in zip(path, wins): chins.append((cy + 0.62 * s - y) * OH / h)  # подбородок в окне
+    for (cx, cy, s), (x, y, w, h) in zip(path, wins0): chins.append((cy + 0.62 * s - y) * OH / h)  # подбородок в окне
     starts.append(len(outs)); outs += fr; fr = None; print('part', a, b, 'face', round(q, 2), flush=True)
 OH = CH + GH
 if RESUME:
