@@ -1,0 +1,198 @@
+// Человечек в кепке по скиллу kepka-character. Единицы: радиус головы R = 300, центр головы (0,0), ступни y ≈ 960.
+import React from "react";
+import { lerp, ss } from "../anc/anim";
+
+const INK = "#161616", LW = 9;
+type P = [number, number];
+export const FLOOR = 968;
+
+// ── лицо: всё числами, поэтому выражения перетекают плавно
+export type Face = {
+  lid: number; up: number; side: number; browY: number; browA: number; wide: number;
+  w: number; yl: number; yr: number; kt: number; kb: number; h: number; bite: number; pink: number;
+};
+const eye = { lid: 0.36, up: 0, side: 0, browY: 0, browA: 0, wide: 0 };
+const M = {
+  line: { w: 48, yl: 5, yr: 5, kt: -4, kb: -4, h: 0.5, bite: 0, pink: 0 },
+  o: { w: 25, yl: 4, yr: 4, kt: -38, kb: 46, h: 1, bite: 0, pink: 0 },
+  bite: { w: 42, yl: 2, yr: -2, kt: 2, kb: 2, h: 0.5, bite: 1, pink: 0 },
+  smirk: { w: 54, yl: 2, yr: -20, kt: 16, kb: 16, h: 0.5, bite: 0, pink: 0 },
+  pout: { w: 24, yl: 0, yr: 0, kt: -22, kb: 24, h: 1, bite: 0, pink: 1 },
+  joy: { w: 78, yl: -16, yr: -16, kt: 4, kb: 92, h: 0.85, bite: 0, pink: 0 },
+};
+export const EMO: Record<string, Face> = {
+  tired: { ...eye, ...M.line },
+  joy: { ...eye, lid: 0.16, browY: 10, ...M.joy },
+  shock: { ...eye, lid: 0, browY: 16, wide: 1, ...M.o },
+  smirk: { ...eye, lid: 0.45, side: 0.7, ...M.smirk },
+  worry: { ...eye, lid: 0.2, browY: 6, browA: 1, side: -0.6, ...M.bite },
+  pout: { ...eye, lid: 0.2, up: 0.7, ...M.pout },
+  angry: { ...eye, lid: 0.42, browY: -6, browA: -1, ...M.line, kt: -14, kb: -14 },
+  sleep: { ...eye, lid: 1, ...M.line },
+};
+export const emoAt = (f: number, keys: [number, keyof typeof EMO][], dur = 9): Face => {
+  let cur: any = EMO[keys[0][1]];
+  for (const [k, e] of keys.slice(1)) {
+    const t = ss((f - k) / dur); if (t <= 0) break;
+    const to: any = EMO[e], o: any = {}; for (const q of Object.keys(to)) o[q] = lerp(cur[q], to[q], t); cur = o;
+  }
+  return cur;
+};
+const blink = (f: number) => { const c = f % 104; const c2 = c > 60 ? c - 66 : c - 20; return Math.max(0, 1 - Math.abs(c2) / 3); };
+
+const Eye: React.FC<{ s: number; fc: Face; bl: number; turn: number; id: string }> = ({ s, fc, bl, turn, id }) => {
+  const rx = 52 * (1 - Math.max(0, s * turn) * 0.14) + fc.wide * 4, ry = 44 + fc.wide * 9;
+  const lid = Math.max(fc.lid, bl), y = -ry - 4 + lid * (ry * 2 + 4);
+  const tilt = 5 * s * (1 - lid * 0.6);
+  return <g transform={`translate(${s * 92} 0)`}>
+    <ellipse cx={0} cy={30} rx={rx * 1.02} ry={34} fill="#9a9a9e" opacity={0.45} />
+    <path d={`M ${-rx * 0.72} 56 Q 0 78 ${rx * 0.72} 56`} stroke="#77777c" strokeWidth={4} fill="none" strokeLinecap="round" />
+    <clipPath id={id}><ellipse rx={rx} ry={ry} /></clipPath>
+    <ellipse rx={rx} ry={ry} fill="#fff" />
+    <g clipPath={`url(#${id})`}>
+      <circle cx={fc.side * 24 + turn * 16} cy={6 - fc.up * 20} r={14} fill="#111" />
+      <circle cx={fc.side * 24 + turn * 16 - 5} cy={1 - fc.up * 20} r={4.5} fill="#fff" />
+      <g transform={`rotate(${tilt})`}>
+        <rect x={-80} y={-120} width={160} height={120 + y} fill="#b9b9bd" />
+        <path d={`M -80 ${y} L 80 ${y}`} stroke={INK} strokeWidth={8} />
+      </g>
+    </g>
+    <ellipse rx={rx} ry={ry} fill="none" stroke={INK} strokeWidth={6} />
+    <path d={`M ${-rx} 0 A ${rx} ${ry} 0 0 0 ${rx} 0`} stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" opacity={ss((lid - 0.8) / 0.2)} />
+    <path transform={`translate(0 ${-ry - 15 - fc.browY}) rotate(${fc.browA * s * 13})`} d={`M ${-42} 6 Q 0 -9 42 6`} stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" />
+  </g>;
+};
+const Mouth: React.FC<{ fc: Face; talk: number; id: string }> = ({ fc, talk, id }) => {
+  const { w, yl, yr, h } = fc, kt = fc.kt - talk * 8, kb = fc.kb + talk * 44;
+  const d = `M ${-w} ${yl} C ${-w * h} ${yl + kt}, ${w * h} ${yr + kt}, ${w} ${yr} C ${w * h} ${yr + kb}, ${-w * h} ${yl + kb}, ${-w} ${yl} Z`;
+  const open = Math.min(1, (kb - kt) / 30);
+  return <g>
+    <clipPath id={id}><path d={d} /></clipPath>
+    <path d={d} fill="#3a1518" opacity={open} />
+    <g clipPath={`url(#${id})`}>
+      <ellipse cx={0} cy={(yl + yr) / 2 + kb * 0.75} rx={w * 0.55} ry={Math.max(1, (kb - kt) * 0.24)} fill="#b8605f" opacity={open} />
+      <path d={d} fill="#c98f8f" opacity={fc.pink} />
+    </g>
+    <path d={d} fill="none" stroke={INK} strokeWidth={7} strokeLinejoin="round" strokeLinecap="round" />
+    {fc.pink > 0.02 && <path d={`M -13 1 Q 0 5 13 1`} stroke={INK} strokeWidth={5} fill="none" strokeLinecap="round" opacity={fc.pink} />}
+    {fc.bite > 0.02 && <path d={`M -20 15 Q 0 27 20 14`} stroke={INK} strokeWidth={5} fill="none" strokeLinecap="round" opacity={fc.bite} />}
+  </g>;
+};
+
+const Cap: React.FC<{ id: string; back: number }> = ({ id, back }) => <g transform="rotate(-10)">
+  <path d="M -291 -104 C -306 -300 -176 -424 0 -424 C 176 -424 306 -300 291 -104 Q 0 -72 -291 -104 Z" fill={`url(#${id}cap)`} />
+  <g stroke="#8a3c16" strokeWidth={6} fill="none" strokeLinecap="round">
+    <path d="M -14 -416 C -120 -370 -178 -250 -184 -110" /><path d="M 4 -416 C 28 -330 34 -210 30 -96" /><path d="M 18 -415 C 140 -370 204 -250 212 -106" />
+  </g>
+  <path d="M 118 -410 C 230 -365 290 -260 286 -110 Q 262 -100 236 -99 C 246 -230 204 -340 118 -410 Z" fill="#8a3c16" opacity={0.28} />
+  <path d="M -291 -104 C -306 -300 -176 -424 0 -424 C 176 -424 306 -300 291 -104 Q 0 -72 -291 -104 Z" fill="none" stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+  <ellipse cx={2} cy={-424} rx={30} ry={13} fill="#c4622b" stroke={INK} strokeWidth={7} />
+  {/* козырёк вперёд-влево: видна тёмная нижняя сторона и светлый край */}
+  <g transform={`translate(0 ${back * 14})`}>
+    <path d="M 96 -90 C -40 -78 -180 -88 -292 -106 C -370 -116 -440 -128 -474 -158 C -488 -188 -400 -214 -300 -212 C -150 -208 20 -170 96 -90 Z" fill="#dc7a3e" stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+    <path d="M 74 -93 C -40 -83 -180 -93 -292 -111 C -365 -121 -428 -132 -456 -154 C -440 -178 -380 -190 -300 -188 C -160 -184 0 -156 74 -93 Z" fill="#8a3c16" />
+    <path d="M 30 -112 C -70 -146 -190 -164 -300 -167 C -350 -168 -395 -164 -424 -154" stroke="#6d2d0f" strokeWidth={5} fill="none" strokeLinecap="round" />
+  </g>
+</g>;
+// вариант для древних людей: вместо кепки — лохматые волосы
+const Hair: React.FC<{ id: string }> = ({ id }) => <g>
+  <path d="M -298 0 C -336 -40 -352 -84 -346 -120 C -372 -128 -388 -150 -392 -178 C -366 -170 -346 -178 -334 -196 C -346 -250 -330 -306 -300 -340 C -296 -318 -284 -304 -266 -298 C -226 -374 -140 -430 -40 -440 C -58 -424 -60 -408 -50 -396 C 10 -440 110 -436 176 -398 C 156 -394 146 -384 144 -370 C 220 -350 290 -290 312 -214 C 296 -220 284 -216 276 -206 C 318 -164 336 -90 298 6 C 294 -46 276 -84 248 -110 C 246 -84 232 -58 206 -44 C 208 -82 190 -116 158 -134 C 148 -104 112 -74 62 -62 C 78 -88 76 -112 62 -130 C 10 -84 -70 -58 -160 -62 C -140 -74 -132 -90 -134 -106 C -190 -92 -262 -66 -298 0 Z" fill={`url(#${id}hair)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+  <g stroke="#7a5136" strokeWidth={8} fill="none" strokeLinecap="round"><path d="M -200 -290 Q -250 -230 -262 -160" /><path d="M -90 -340 Q -140 -260 -150 -180" /><path d="M 30 -345 Q 40 -260 26 -190" /><path d="M 140 -310 Q 180 -240 178 -180" /></g>
+</g>;
+
+// гнущаяся палочка: длина почти постоянная, локоть/колено уходит в сторону bend
+const Stick: React.FC<{ a: P; b: P; L: number; bend: number }> = ({ a, b, L, bend }) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.max(1, Math.hypot(dx, dy));
+  const off = Math.sqrt(Math.max(0, L * L - d * d)) / 2 * bend * 1.25;
+  return <path d={`M ${a[0]} ${a[1]} Q ${(a[0] + b[0]) / 2 - dy / d * off} ${(a[1] + b[1]) / 2 + dx / d * off} ${b[0]} ${b[1]}`} stroke={INK} strokeWidth={18} fill="none" strokeLinecap="round" />;
+};
+
+export type GuyProps = {
+  x: number; y: number; s?: number; f: number; face?: Face; outfit?: "kepka" | "ancient"; id?: string;
+  feet?: { l: [number, number, number]; r: [number, number, number] }; // x, подъём, наклон — относительно героя
+  walk?: number; swing?: number; bob?: number;      // walk 0..1 — насколько «в походке» (смотрит влево)
+  handL?: P; handR?: P; tilt?: number; back?: number; turn?: number; talk?: number; still?: boolean;
+};
+export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face = EMO.tired, outfit = "kepka", id = "g", feet, walk = 0, swing = 0, bob = 0, handL, handR, tilt = 0, back = 0, turn = 0, talk = 0, still }) => {
+  const br = still ? 0 : Math.sin(f / 30 * Math.PI * 2 * 0.3) * 5.5;
+  const nod = still ? 0 : Math.sin(f / 30 * Math.PI * 2 * 0.22 + 1) * 1.1;
+  const by = br + bob, tn = lerp(turn, -0.9, walk);
+  const F = feet ?? { l: [-76, 0, 0], r: [76, 0, 0] };
+  const rest = (sd: number): P => [lerp(sd * 168, sd * 20 + sd * swing * 175, walk), 588 + by * 0.6 - Math.abs(swing) * walk * 34];
+  const hl = handL ?? rest(-1), hr = handR ?? rest(1);
+  const leg = (sd: number, q: [number, number, number]) => {
+    const ank: P = [q[0], FLOOR - 24 - q[1]];
+    const bend = lerp(sd < 0 ? 0.55 : -0.55, 1, walk);
+    return <g>
+      <Stick a={[lerp(sd * 55, sd * 16, walk), 640 + by]} b={ank} L={332} bend={bend} />
+      <ellipse transform={`translate(${ank[0] + lerp(sd * 16, -20, walk)} ${ank[1] + 2}) rotate(${q[2]})`} rx={42} ry={22} fill={INK} />
+    </g>;
+  };
+  // в походке герой вполоборота влево: плечи сближаются, дальняя рука (экранная левая) уходит за тело
+  const arm = (sd: number, h: P) => <g>
+    <Stick a={[lerp(sd * 95, sd * 34, walk), 332 + by]} b={h} L={292} bend={lerp(-sd * 0.62 * Math.max(-1, Math.min(1, (h[1] - 332) / 120)), -0.55, walk)} />
+    <ellipse cx={h[0]} cy={h[1]} rx={30} ry={26} fill={INK} transform={`rotate(${Math.atan2(h[1] - 332, h[0] - sd * 95) * 57.3 * 0.5} ${h[0]} ${h[1]})`} />
+  </g>;
+  const farL = !!feet && !handL; // герой пришёл сбоку: дальняя рука за телом, поднятые руки — перед головой
+  const BODY = "M -100 200 C -104 330 -132 450 -134 585 C -135 655 -92 686 0 686 C 92 686 135 655 134 585 C 132 450 104 330 100 200 Z";
+  return <g transform={`translate(${x} ${y}) scale(${s}) translate(0 ${-FLOOR})`}>
+    <defs>
+      <radialGradient id={id + "hd"} cx={0.38} cy={0.35} r={0.75}><stop offset="0" stopColor="#f4f4f2" /><stop offset="0.6" stopColor="#e3e3e1" /><stop offset="1" stopColor="#a9a9ad" /></radialGradient>
+      <linearGradient id={id + "bd"}><stop offset="0" stopColor="#eeeeec" /><stop offset="0.55" stopColor="#dededc" /><stop offset="1" stopColor="#a6a6aa" /></linearGradient>
+      <linearGradient id={id + "cap"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#dc7a3e" /><stop offset="0.5" stopColor="#c4622b" /><stop offset="1" stopColor="#8a3c16" /></linearGradient>
+      <linearGradient id={id + "hair"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6b452c" /><stop offset="0.6" stopColor="#4f311e" /><stop offset="1" stopColor="#352012" /></linearGradient>
+      <linearGradient id={id + "fur"}><stop offset="0" stopColor="#b98350" /><stop offset="0.55" stopColor="#a06c3d" /><stop offset="1" stopColor="#6f4522" /></linearGradient>
+      <filter id={id + "bl"} x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation={14} /></filter>
+      <clipPath id={id + "hc"}><circle r={300} /></clipPath>
+      <clipPath id={id + "bc"}><path d={BODY} /></clipPath>
+    </defs>
+    <ellipse cx={0} cy={FLOOR + 2} rx={215} ry={28} fill="#1a1a1e" opacity={0.32} filter={`url(#${id}bl)`} />
+    {farL && arm(-1, hl)}
+    {leg(-1, F.l)}{leg(1, F.r)}
+    <g transform={`translate(0 ${by})`}>
+      <path d={BODY} fill={`url(#${id}bd)`} stroke={INK} strokeWidth={LW} />
+      {outfit === "ancient" && <g>
+        <path d="M -112 392 C -60 372 20 330 74 262 L 112 262 C 120 380 146 500 152 640 L 128 716 L 92 668 L 54 730 L 14 676 L -28 734 L -66 672 L -104 722 L -152 640 C -146 540 -124 470 -112 392 Z" fill={`url(#${id}fur)`} stroke={INK} strokeWidth={LW} strokeLinejoin="round" />
+        <g fill="#5a3518" opacity={0.75}><ellipse cx={-70} cy={470} rx={20} ry={15} /><ellipse cx={10} cy={430} rx={14} ry={19} /><ellipse cx={72} cy={500} rx={18} ry={24} /><ellipse cx={-20} cy={560} rx={24} ry={17} /><ellipse cx={-98} cy={600} rx={15} ry={20} /><ellipse cx={62} cy={616} rx={21} ry={16} /></g>
+      </g>}
+      <g clipPath={`url(#${id}bc)`}><ellipse cx={8} cy={250} rx={170} ry={92} fill="#55555c" opacity={0.3} filter={`url(#${id}bl)`} /></g>
+    </g>
+    {!handR && arm(1, hr)}{!farL && !handL && arm(-1, hl)}
+    <g transform={`translate(0 ${by * 1.15}) rotate(${tilt + nod} 0 260)`}>
+      <circle r={300} fill={`url(#${id}hd)`} stroke={INK} strokeWidth={LW} />
+      <g clipPath={`url(#${id}hc)`}><ellipse cx={0} cy={-190} rx={320} ry={128} fill="#4a4a52" opacity={0.3} filter={`url(#${id}bl)`} transform="rotate(-10)" /></g>
+      <g transform={`translate(${tn * 62} ${30 - back * 60})`}>
+        <Eye s={-1} fc={face} bl={still ? 0 : blink(f)} turn={tn} id={id + "e1"} />
+        <Eye s={1} fc={face} bl={still ? 0 : blink(f)} turn={tn} id={id + "e2"} />
+        <path d={`M ${tn * 14 + 2} 44 Q ${tn * 14 - 20} 78 ${tn * 14 + 8} 80`} stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.55} />
+        <g transform={`translate(${tn * 8} 128)`}><Mouth fc={face} talk={talk} id={id + "m"} /></g>
+      </g>
+      {outfit === "kepka" ? <Cap id={id} back={back} /> : <Hair id={id} />}
+    </g>
+    {handR && arm(1, hr)}{handL && arm(-1, hl)}
+  </g>;
+};
+
+// ── ходьба: каждая ступня стоит на своей точке земли и только потом шагает (без скольжения)
+export const walkState = (f: number, o: { t0: number; T: number; n: number; from: number; to: number }) => {
+  const { t0, T, n, from, to } = o, end = t0 + n * T;
+  const xAt = (t: number) => { // разгон и торможение по одному шагу
+    const u = Math.min(n, Math.max(0, (t - t0) / T)), v = 1 / (n - 1);
+    const d = u < 1 ? u * u / 2 : u > n - 1 ? (n - 1) - (n - u) * (n - u) / 2 : u - 0.5;
+    return from + (to - from) * d * v;
+  };
+  const bx = xAt(f);
+  const foot = (sd: number): [number, number, number] => {
+    let pos = from + sd * 76, lift = 0, rot = 0;
+    for (let k = sd < 0 ? 0 : 1; k < n; k += 2) {
+      const a = t0 + k * T, b = a + T; if (f <= a) break;
+      const last = k >= n - 2, tgt = last ? to + sd * 76 : xAt(b + T / 2) + sd * 14;
+      const q = Math.min(1, (f - a) / T);
+      if (q < 1) { lift = Math.sin(q * Math.PI) * 58; rot = Math.sin(q * Math.PI * 2) * -16; }
+      pos = lerp(pos, tgt, ss(q));
+    }
+    return [pos - bx, lift, rot];
+  };
+  const w = ss((f - t0) / T) * ss((end - f) / T), ph = (f - t0) / T;
+  return { x: bx, walk: w, feet: { l: foot(-1), r: foot(1) }, swing: Math.cos(ph * Math.PI) * w, bob: (Math.abs(Math.cos(ph * Math.PI)) * 16 - 4) * w };
+};
