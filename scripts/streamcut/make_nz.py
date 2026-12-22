@@ -92,7 +92,7 @@ for i, (tx, c, t) in enumerate(subs):
     if s is None: continue
     pe = next(starts[j] / FPS + (parts[j][1] - parts[j][0]) for j in range(len(parts)) if parts[j][0] - .05 <= t < parts[j][1])
     nx = to_out(subs[i + 1][2]) if i + 1 < len(subs) else None
-    q = np.asarray(phrase(tx, c, S.get('cap', 100), seed=i + 3), np.float32)
+    q = np.asarray(phrase(tx, S.get('colors', {}).get(c, c), S.get('cap', 100), seed=i + 3), np.float32)
     if q.shape[1] > 1520: q = cv2.resize(q, None, fx=1520 / q.shape[1], fy=1520 / q.shape[1], interpolation=cv2.INTER_AREA)
     q[..., :3] *= q[..., 3:] / 255; SB.append((s, min(x for x in (nx, pe, s + 1.1) if x), q[..., [2, 1, 0, 3]], tx))
 def sub(im, t):
