@@ -27,8 +27,8 @@ export const MATES: Look[] = [
   { skin: "#b57a52", hair: "#1e1a1a", hairKind: "pony", top: "#3fb0c0", top2: "#ffffff", topKind: "sweater", mouth: "smile", eyes: "dot" },
 ];
 export const CAPT: Look = { skin: "#d99a70", hair: "#e6e6e2", hairKind: "short", beard: "mustache", hat: "capBack", hatC: "#f4f4f0", top: "#ffffff", top2: "#1d3f6a", topKind: "sweater", mouth: "flat", eyes: "dot" };
-export const WAITR: Look = { skin: "#c98f63", hair: "#1e1a1a", hairKind: "short", glasses: "round", glassC: "#0c0d10", top: "#f4f6fa", top2: "#23262e", inner: "#23262e", topKind: "denim", mouth: "smile", eyes: "dot" };
-export const ADMIN: Look = { skin: "#eebf98", hair: "#4a2f20", hairKind: "short", top: "#fbfbf8", top2: "#c9ccd2", inner: "#d8342c", topKind: "denim", mouth: "smile", eyes: "dot" };
+export const WAITR: Look = { skin: "#c98f63", hair: "#1e1a1a", hairKind: "short", glasses: "round", glassC: "#0c0d10", top: "#f4f6fa", top2: "#23262e", inner: "#23262e", topKind: "sweater", mouth: "smile", eyes: "dot" };
+export const ADMIN: Look = { skin: "#eebf98", hair: "#4a2f20", hairKind: "short", top: "#fbfbf8", top2: "#c9ccd2", inner: "#fbfbf8", topKind: "denim", mouth: "smile", eyes: "dot" };
 export const GRANNY: Look = { skin: "#f0c8a8", hair: "#dcdcd8", hairKind: "bob", glasses: "round", glassC: "#8a3a4a", top: "#9a7ab8", top2: "#f4ecff", topKind: "sweater", mouth: "flat", eyes: "wide", gaze: [0.5, -0.7] };
 
 // ---------- тело ----------
