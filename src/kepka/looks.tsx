@@ -20,13 +20,18 @@ const Mass: React.FC<{ locks: Lock[]; base?: string; fill: string; hi: string; l
     <path d={locks.filter((_, i) => rnd(i + seed + 0.5) > 0.5).map((l) => line(l, -0.7)).join(" ")} stroke={hi} strokeWidth={6} fill="none" opacity={0.8} />
   </g>;
 };
-export type LookId = "hero" | "brother" | "teen" | "elder";
+export type LookId = "hero" | "brother" | "teen" | "elder" | "kidHero" | "kidBro" | "woman" | "hunter";
 type Look = { fill: [string, string, string]; hi: string; lo: string; brow: string; browW: number; back: number; side: number; vol: number; bang: number; seed: number; body: number; fur: [string, string, string]; patch: boolean; beard?: { len: number; full: boolean }; scar?: boolean; mantle?: boolean; wrinkles?: boolean };
 export const LOOKS: Record<LookId, Look> = {
   hero: { fill: ["#6f472c", "#4f311e", "#352012"], hi: "#8d6041", lo: "#2f1b0e", brow: "#2c1a0e", browW: 16, back: 430, side: 215, vol: 58, bang: -84, seed: 3, body: 1, fur: ["#a8784a", "#8c5f38", "#573619"], patch: true },
   brother: { fill: ["#40302a", "#2a1e1a", "#18100d"], hi: "#65493c", lo: "#0f0907", brow: "#1a100b", browW: 21, back: 590, side: 330, vol: 40, bang: -100, seed: 21, body: 1.2, fur: ["#7d6a58", "#5f4d3e", "#372b21"], patch: false, beard: { len: 34, full: false }, scar: true },
   teen: { fill: ["#3f2c22", "#2b1c14", "#1b110b"], hi: "#64463a", lo: "#120a06", brow: "#20130c", browW: 12, back: 0, side: 40, vol: 34, bang: -78, seed: 47, body: 0.84, fur: ["#c29a66", "#a67d4c", "#6e4e2a"], patch: false },
   elder: { fill: ["#dcdad3", "#b9b6ae", "#85827b"], hi: "#f4f2ec", lo: "#77746d", brow: "#a5a29a", browW: 20, back: 480, side: 260, vol: 26, bang: -175, seed: 63, body: 1.05, fur: ["#8b8076", "#6b6159", "#40382f"], patch: false, beard: { len: 95, full: true }, mantle: true, wrinkles: true },
+  // братья в детстве и ещё двое из группы
+  kidHero: { fill: ["#7b5033", "#583723", "#3b2415"], hi: "#9a6b49", lo: "#341f11", brow: "#2c1a0e", browW: 12, back: 0, side: 60, vol: 50, bang: -92, seed: 8, body: 0.84, fur: ["#b98a58", "#9a6d42", "#64421f"], patch: false },
+  kidBro: { fill: ["#40302a", "#2a1e1a", "#18100d"], hi: "#65493c", lo: "#0f0907", brow: "#1a100b", browW: 14, back: 390, side: 170, vol: 40, bang: -100, seed: 21, body: 0.9, fur: ["#7d6a58", "#5f4d3e", "#372b21"], patch: false },
+  woman: { fill: ["#7a3f22", "#5a2b17", "#3a1a0d"], hi: "#a05a34", lo: "#2e140a", brow: "#38190c", browW: 12, back: 640, side: 400, vol: 22, bang: -120, seed: 34, body: 0.92, fur: ["#b0916c", "#8f7250", "#5a4630"], patch: false },
+  hunter: { fill: ["#4a4038", "#332b26", "#1d1815"], hi: "#6d6056", lo: "#141010", brow: "#1c1613", browW: 20, back: 0, side: 90, vol: 26, bang: -140, seed: 55, body: 1.12, fur: ["#6f5a48", "#54432f", "#30251a"], patch: true, beard: { len: 52, full: true } },
 };
 export const HairBack: React.FC<{ look: LookId; id: string }> = ({ look, id }) => {
   const o = LOOKS[look]; if (!o.back) return null;

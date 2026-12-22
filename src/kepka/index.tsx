@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Composition, Img, registerRoot, staticFile, useCurrentFrame } from "remotion";
 import { Guy, EMO, emoAt, walkState } from "./guy";
 import { valAt } from "../anc/anim";
+import { Ember, Staff } from "./props";
 const Stage: React.FC<{ children: React.ReactNode; floor?: number }> = ({ children, floor = 800 }) => <AbsoluteFill style={{ background: `linear-gradient(#cfd6d8 0px, #e6e4dc ${floor}px, #b9b4a6 ${floor}px, #a39d8e 1080px)` }}>
   <svg viewBox="0 0 1920 1080" width={1920} height={1080}>{children}</svg></AbsoluteFill>;
 const One: React.FC<{ outfit: "kepka" | "ancient" }> = ({ outfit }) => <Stage><Guy x={960} y={985} s={0.66} f={0} still outfit={outfit} /></Stage>;
@@ -20,8 +21,6 @@ const Test: React.FC<{ outfit?: "kepka" | "ancient" }> = ({ outfit = "kepka" }) 
     handL={hands > 0.001 ? [-hx - hands * 72, hy - hands * 470] : undefined} /></Stage>;
 };
 // тлеющая ветка и посох: рисуются от кисти
-export const Ember: React.FC = () => <g strokeLinecap="round"><path d="M -14 60 Q 6 -40 -4 -170" stroke="#161616" strokeWidth={24} fill="none" /><path d="M -14 60 Q 6 -40 -4 -170" stroke="#6b4a2e" strokeWidth={11} fill="none" /><circle cx={-4} cy={-172} r={60} fill="#ff7a1e" opacity={0.16} /><circle cx={-4} cy={-172} r={34} fill="#ff8a2a" opacity={0.3} /><path d="M -4 -160 L -5 -190" stroke="#ff7a1e" strokeWidth={17} /><path d="M -4 -170 L -5 -188" stroke="#ffe08a" strokeWidth={8} /></g>;
-export const Staff: React.FC = () => <g strokeLinecap="round" strokeLinejoin="round" fill="none"><path d="M 10 370 Q -10 60 6 -260 Q 10 -330 -34 -372" stroke="#161616" strokeWidth={32} /><path d="M 10 370 Q -10 60 6 -260 Q 10 -330 -34 -372" stroke="#7a5b3c" strokeWidth={16} /></g>;
 const Cast: React.FC = () => <AbsoluteFill style={{ background: "linear-gradient(#cfd6d8 0px, #e6e4dc 830px, #b9b4a6 830px, #a39d8e 1080px)" }}><svg viewBox="0 0 1920 1080">
   <Guy outfit="ancient" look="elder" id="a" x={270} y={1000} s={0.6} f={0} still face={{ ...EMO.calm, lid: 0.2, kt: -5, kb: -5, browA: -0.5 }} handR={[215, 560]} holdR={<Staff />} />
   <Guy outfit="ancient" look="hero" id="b" x={760} y={1000} s={0.62} f={0} still />

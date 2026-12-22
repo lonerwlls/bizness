@@ -1,0 +1,4 @@
+// предметы в руках: тлеющая ветка и посох
+import React from "react";
+export const Ember: React.FC = () => <g strokeLinecap="round"><path d="M -14 60 Q 6 -40 -4 -170" stroke="#161616" strokeWidth={24} fill="none" /><path d="M -14 60 Q 6 -40 -4 -170" stroke="#6b4a2e" strokeWidth={11} fill="none" /><circle cx={-4} cy={-172} r={60} fill="#ff7a1e" opacity={0.16} /><circle cx={-4} cy={-172} r={34} fill="#ff8a2a" opacity={0.3} /><path d="M -4 -160 L -5 -190" stroke="#ff7a1e" strokeWidth={17} /><path d="M -4 -170 L -5 -188" stroke="#ffe08a" strokeWidth={8} /></g>;
+export const Staff: React.FC = () => <g strokeLinecap="round" strokeLinejoin="round" fill="none"><path d="M 10 370 Q -10 60 6 -260 Q 10 -330 -34 -372" stroke="#161616" strokeWidth={32} /><path d="M 10 370 Q -10 60 6 -260 Q 10 -330 -34 -372" stroke="#7a5b3c" strokeWidth={16} /></g>;
