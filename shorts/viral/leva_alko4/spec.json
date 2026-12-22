@@ -6,7 +6,7 @@
  "no_tail": true,
  "sharp": "cas=0.6,unsharp=5:5:0.8",
  "maxrate": "22M",
- "src": "/home/user/stream_watch/l1222/Lh.mp4",
+ "src": "/home/user/stream_watch/l1222/Lj.mp4",
  "fps": 60,
  "aspect": "4:3",
  "parts": [
