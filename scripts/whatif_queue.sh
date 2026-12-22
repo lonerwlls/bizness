@@ -1,0 +1,3 @@
+#!/bin/bash
+# Очередь чистовых рендеров: bash scripts/whatif_queue.sh "p3 2408" "p4 2778" …
+for x in "$@"; do set -- $x; echo "== $1"; bash scripts/whatif_render.sh "WhatIf-$1" "$2" "videos/whatif/part${1#p}.mp4" || exit 1; done

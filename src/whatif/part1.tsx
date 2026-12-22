@@ -46,8 +46,8 @@ const draw = (as: Actor[], t: number) => as.map((a) => <Person key={a.id} a={a} 
 
 // ================= кофейня =================
 const HC: V2 = [0.1, -0.2], GQ: V2 = [0.95, 0.75], MQ: V2 = [1.75, 1.65];
-const ENV_IN = { sun: [-7, 5, 2.5] as V3, fog: ["#3a2a20", 10, 22] as [string, number, number] };
-const cafe = (t: number): Sc => {
+export const ENV_IN = { sun: [-7, 5, 2.5] as V3, fog: ["#3a2a20", 10, 22] as [string, number, number] };
+export const cafe = (t: number): Sc => {
   const hIn = go(t, [[4.9, 1.6], [3.4, 1.55], [1.2, 0.35], HC], -0.9, 2.35, -PI / 2, PI, 0, 0.45);
   const hm: Mv = t < 2.6 ? hIn : stand(HC, turn(t, PI, face(HC, GQ), 11.0, 11.75));
   if (t > 13.2) hm.ry = turn(t, face(HC, GQ), face(HC, MQ), 13.2, 13.9);
@@ -117,7 +117,7 @@ const trio = (mode: 0 | 1 | 2) => (t: number): Sc => {
   return { actors: [hero, g], node: <Street t={t} night={mode === 0}>{draw([hero, g], t)}{mode === 0 && <pointLight position={[-0.45, 0.75, 0.75]} color="#8affc0" intensity={2.2} distance={3} decay={1.6} />}{mode === 0 && <pointLight position={[0.8, 2.3, 1.3]} color="#ffd9a0" intensity={3} distance={4} decay={1.6} />}</Street> };
 };
 export const ENV_DAY = { sun: [5, 9, 7] as V3, sunC: "#fff0cf", sunI: 2.3, sky: "#dff0ff", ground: "#a08a70", amb: 1.15, bg: "#9ccbea", fog: ["#dfe6ea", 22, 62] as [string, number, number] };
-const ENV_NIGHT = { sun: [-4, 8, 6] as V3, sunC: "#7f98d8", sunI: 0.5, sky: "#5a6c9c", ground: "#2a2430", amb: 0.65, bg: "#0b1024", fog: ["#141a34", 14, 48] as [string, number, number] };
+export const ENV_NIGHT = { sun: [-4, 8, 6] as V3, sunC: "#7f98d8", sunI: 0.5, sky: "#5a6c9c", ground: "#2a2430", amb: 0.65, bg: "#0b1024", fog: ["#141a34", 14, 48] as [string, number, number] };
 
 // ================= календарь =================
 const calendar = (t: number): Sc => {
@@ -135,9 +135,9 @@ const calendar = (t: number): Sc => {
 
 // ================= ночь под фонарём (будущее) =================
 const N1: V2 = [-3.65, -0.35], N2: V2 = [-2.2, -0.35];
-const WRAP = (() => { const w = 0.43, d = 0.45, q = 0.22, h = new THREE.Shape(); h.moveTo(-w + q, -d); h.lineTo(w - q, -d); h.quadraticCurveTo(w, -d, w, -d + q); h.lineTo(w, d - q); h.quadraticCurveTo(w, d, w - q, d); h.lineTo(-w + q, d); h.quadraticCurveTo(-w, d, -w, d - q); h.lineTo(-w, -d + q); h.quadraticCurveTo(-w, -d, -w + q, -d); const g = new THREE.ExtrudeGeometry(h, { depth: 0.1, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3, curveSegments: 10 }); g.translate(0, 0, -0.05); g.rotateX(-PI / 2); return g; })();
-const WRAPS = [[0.03, 0.05, 0.94], [-0.03, -0.04, 1], [0.02, 0.05, 1.03], [-0.03, -0.05, 1.03], [0.03, 0.04, 1.01], [0, -0.03, 0.96]];
-const night = (t: number): Sc => {
+export const WRAP = (() => { const w = 0.43, d = 0.45, q = 0.22, h = new THREE.Shape(); h.moveTo(-w + q, -d); h.lineTo(w - q, -d); h.quadraticCurveTo(w, -d, w, -d + q); h.lineTo(w, d - q); h.quadraticCurveTo(w, d, w - q, d); h.lineTo(-w + q, d); h.quadraticCurveTo(-w, d, -w, d - q); h.lineTo(-w, -d + q); h.quadraticCurveTo(-w, -d, -w + q, -d); const g = new THREE.ExtrudeGeometry(h, { depth: 0.1, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3, curveSegments: 10 }); g.translate(0, 0, -0.05); g.rotateX(-PI / 2); return g; })();
+export const WRAPS = [[0.03, 0.05, 0.94], [-0.03, -0.04, 1], [0.02, 0.05, 1.03], [-0.03, -0.05, 1.03], [0.03, 0.04, 1.01], [0, -0.03, 0.96]];
+export const night = (t: number): Sc => {
   const up = E(t, 30.9, 31.9), slip = E(t, 35.4, 36.2);
   const P = mixP(REST, { lh: [-0.42, 0.92 - slip * 0.08, 0.36], rh: [0.42, 0.92 - slip * 0.08, 0.36], lr: -0.25, rr: 0.25, lp: "rest", rp: "rest" }, up);
   const hero: Actor = { id: "hero", m: stand(N1, PI / 2), P, L: { ...HERO, mouth: "flat", eyes: "closed" },

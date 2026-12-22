@@ -1,5 +1,5 @@
 #!/bin/bash
-# Отдельные кадры по общему времени озвучки: bash scripts/whatif_stills.sh WhatIf-p2 64.6 "77 88.5 …"
+# Отдельные кадры по общему времени озвучки: bash scripts/whatif_stills.sh WhatIf-p2 64.6 "77 88.5 …"  (лист: out/st_<id>/sheet.jpg)
 C=$1; T0=$2; D=out/st_$C; rm -rf "$D"; mkdir -p "$D"; npx remotion bundle src/whatif/index.ts --out-dir="$PWD/$D/b" --log=error || exit 1
-printf '%s\n' $3 | xargs -P 4 -I{} sh -c 'f=$(python3 -c "print(round(({}-'$T0')*30))"); npx remotion still '"$D/b $C $D"'/$(printf %07.2f {}).jpg --frame=$f --scale=0.4 --image-format=jpeg --gl=swangle --log=error'
-rm -rf "$D/b"; ffmpeg -v error -y -pattern_type glob -i "$D/*.jpg" -vf tile=3x6:padding=4 -frames:v 1 "$D/sheet.jpg"; ls "$D"
+printf '%s\n' $3 | xargs -P 4 -I{} sh -c 'f=$(python3 -c "print(round(({}-'$T0')*30))"); npx remotion still '"$D/b $C $D"'/$(printf %07.2f {}).jpg --frame=$f --scale=0.34 --image-format=jpeg --gl=swangle --log=error'
+rm -rf "$D/b"; n=$(ls $D/*.jpg | wc -l); ffmpeg -v error -y -pattern_type glob -i "$D/*.jpg" -vf tile=4x$(( (n+3)/4 )):padding=4 -frames:v 1 "$D/sheet.jpg"; echo "$n"

@@ -8,18 +8,18 @@ import { BigNum, Env, ExpCard, FONT, PILL, PartSound, PartView, Sc2, Shot2 } fro
 
 export const P2_START = 64.6, P2_END = 143.7;
 const PI = Math.PI;
-const GOSHA: Look = { skin: "#efbd96", hair: "#a24f28", hairKind: "short", beard: "stubble", hat: "capBack", hatC: "#2f8f8a", top: "#e8823a", top2: "#2b2f36", topKind: "hoodie", mouth: "smile", eyes: "dot" };
-const COAT: Look = { ...GOSHA, top: "#f3f5f7", top2: "#d5dbe2", inner: "#e8823a", topKind: "denim" };
-const VIKA: Look = { skin: "#f3c8a4", hair: "#a24f28", hairKind: "pony", top: "#e0b13e", top2: "#f4efe6", topKind: "sweater", mouth: "smile", eyes: "dot" };
-const NURA: Look = { skin: "#c98f63", hair: "#3a2418", hairKind: "pony", top: "#e0604a", top2: "#fff0d8", topKind: "sweater", mouth: "smile", eyes: "dot" };
+export const GOSHA: Look = { skin: "#efbd96", hair: "#a24f28", hairKind: "short", beard: "stubble", hat: "capBack", hatC: "#2f8f8a", top: "#e8823a", top2: "#2b2f36", topKind: "hoodie", mouth: "smile", eyes: "dot" };
+export const COAT: Look = { ...GOSHA, top: "#f3f5f7", top2: "#d5dbe2", inner: "#e8823a", topKind: "denim" };
+export const VIKA: Look = { skin: "#f3c8a4", hair: "#a24f28", hairKind: "pony", top: "#e0b13e", top2: "#f4efe6", topKind: "sweater", mouth: "smile", eyes: "dot" };
+export const NURA: Look = { skin: "#c98f63", hair: "#3a2418", hairKind: "pony", top: "#e0604a", top2: "#fff0d8", topKind: "sweater", mouth: "smile", eyes: "dot" };
 const talk = (t: number, a: number, b: number, idle: Look["mouth"]): Look["mouth"] => (t > a && t < b ? (Math.floor(t * 7) % 2 ? "o" : "flat") : idle);
-const draw = (as: Actor[], t: number) => as.map((a) => <Person key={a.id} a={a} t={t} />);
-const inHand = (h: V3, up = 0.12, fwd = 0.06): V3 => [h[0], h[1] + up, h[2] + fwd];
-const Watch: React.FC<{ h: V3; s: number; k?: number }> = ({ h, s, k = 0.15 }) => <group position={inHand(h, 0.2, 0.05)} scale={k}><Dial s={s} /></group>;
-const Pad: React.FC<{ h: V3 }> = ({ h }) => <group position={inHand(h, 0.16, 0.06)} rotation={[-0.35, 0, 0.05]}><mesh><boxGeometry args={[0.36, 0.46, 0.04]} /><M c="#2f5d50" /></mesh><mesh position={[0, 0, 0.022]}><boxGeometry args={[0.32, 0.42, 0.01]} /><M c="#fbf7ea" /></mesh></group>;
-const Specs: React.FC<{ y?: number }> = ({ y = 0 }) => <group position={[0, 1.16 + y, 0.45]}>{[-0.16, 0.16].map((x) => <mesh key={x} position={[x, 0, 0]}><torusGeometry args={[0.12, 0.018, 10, 28]} /><M c="#1c1f26" r={0.3} /></mesh>)}<mesh><boxGeometry args={[0.1, 0.02, 0.02]} /><M c="#1c1f26" /></mesh>{[-0.29, 0.29].map((x) => <mesh key={x} position={[x * 1.38, 0, -0.18]}><boxGeometry args={[0.02, 0.025, 0.4]} /><M c="#1c1f26" /></mesh>)}{[-0.34, 0.34].map((x) => <mesh key={x} position={[x, 0, 0]}><boxGeometry args={[0.14, 0.02, 0.02]} /><M c="#1c1f26" /></mesh>)}</group>;
-const SCI: Pose = { lh: [-0.36, 0.12, 0.42], rh: [0.42, 0.24, 0.42], lp: "rest", rp: "rest" };
-const HELM = <group position={[0, 1.08, 0.02]}><Helmet /></group>;
+export const draw = (as: Actor[], t: number) => as.map((a) => <Person key={a.id} a={a} t={t} />);
+export const inHand = (h: V3, up = 0.12, fwd = 0.06): V3 => [h[0], h[1] + up, h[2] + fwd];
+export const Watch: React.FC<{ h: V3; s: number; k?: number }> = ({ h, s, k = 0.15 }) => <group position={inHand(h, 0.2, 0.05)} scale={k}><Dial s={s} /></group>;
+export const Pad: React.FC<{ h: V3 }> = ({ h }) => <group position={inHand(h, 0.16, 0.06)} rotation={[-0.35, 0, 0.05]}><mesh><boxGeometry args={[0.36, 0.46, 0.04]} /><M c="#2f5d50" /></mesh><mesh position={[0, 0, 0.022]}><boxGeometry args={[0.32, 0.42, 0.01]} /><M c="#fbf7ea" /></mesh></group>;
+export const Specs: React.FC<{ y?: number }> = ({ y = 0 }) => <group position={[0, 1.16 + y, 0.45]}>{[-0.16, 0.16].map((x) => <mesh key={x} position={[x, 0, 0]}><torusGeometry args={[0.12, 0.018, 10, 28]} /><M c="#1c1f26" r={0.3} /></mesh>)}<mesh><boxGeometry args={[0.1, 0.02, 0.02]} /><M c="#1c1f26" /></mesh>{[-0.29, 0.29].map((x) => <mesh key={x} position={[x * 1.38, 0, -0.18]}><boxGeometry args={[0.02, 0.025, 0.4]} /><M c="#1c1f26" /></mesh>)}{[-0.34, 0.34].map((x) => <mesh key={x} position={[x, 0, 0]}><boxGeometry args={[0.14, 0.02, 0.02]} /><M c="#1c1f26" /></mesh>)}</group>;
+export const SCI: Pose = { lh: [-0.36, 0.12, 0.42], rh: [0.42, 0.24, 0.42], lp: "rest", rp: "rest" };
+export const HELM = <group position={[0, 1.08, 0.02]}><Helmet /></group>;
 
 // ================= звонок Гоше =================
 const EAR: Pose = { ...REST, rh: [0.55, 0.86, 0.1] };
@@ -126,8 +126,8 @@ const helmetOn = (t: number): Sc2 => {
   const hero: Actor = { id: "hero", m: hmv, P: REST, L: { ...HERO, mouth: t > 127.6 ? "o" : "flat", eyes: t > 127.6 ? "wide" : "dot", bald: t > 129.0 }, kids: on ? HELM : undefined };
   return { actors: [g, hero], node: <Home>{draw([g, hero], t)}{!on && <group position={[hx, hy, G[1]]} rotation={[0, -PI / 2, 0]} scale={0.78}><Helmet /></group>}</Home> };
 };
-const FOLK: Look[] = [GIRL, CASH, MAN, UMBR, G2, NURA, VIKA, RED, { ...GIRL, top: "#5aa06a", hair: "#7a4a2a" }, { ...MAN, beard: undefined, hair: "#2b1d18", top: "#8a4a3a" }, { ...CASH, top: "#7a6fc0" }, { ...G2, top: "#58b0c0" }];
-const crowd = (t: number, tb: number, lanes: [number, 1 | -1, number, number][]): Actor[] => lanes.flatMap(([x, d, z0, n], li) => Array.from({ length: n }, (_, i): Actor => {
+export const FOLK: Look[] = [GIRL, CASH, MAN, UMBR, G2, NURA, VIKA, RED, { ...GIRL, top: "#5aa06a", hair: "#7a4a2a" }, { ...MAN, beard: undefined, hair: "#2b1d18", top: "#8a4a3a" }, { ...CASH, top: "#7a6fc0" }, { ...G2, top: "#58b0c0" }];
+export const crowd = (t: number, tb: number, lanes: [number, 1 | -1, number, number][]): Actor[] => lanes.flatMap(([x, d, z0, n], li) => Array.from({ length: n }, (_, i): Actor => {
   const L = FOLK[(li * 5 + i * 7) % FOLK.length], v = 1.05, z = z0 - d * i * 1.75 + d * v * (t - tb), ph = (v * (t - tb) * PI * 2) / 0.95 + i * 2.1 + li;
   return { id: `f${li}${i}`, m: { p: [x + Math.sin(i * 3.1 + li) * 0.12, z], ry: d > 0 ? 0 : PI, amt: 0.8, ph }, L, P: i % 3 === 0 ? PHONE : { ...REST, headTurn: Math.sin(t * 0.8 + i * 2 + li) * 0.25 }, kids: i % 3 === 0 ? <Smart p={PHONE.rh} /> : undefined };
 }));
@@ -159,12 +159,12 @@ const N2 = note([{ s: "Правило №2", y: 0.48, a: 105.55, b: 106.35, big:
 const N3 = note([{ s: "1. Только вживую", y: 0.42, a: 139.9, b: 140.55, mark: "ok" }, { s: "2. Три секунды", y: 0.14, a: 140.7, b: 141.3, mark: "ok" }, { s: "3. Лица не видно", y: -0.14, a: 141.45, b: 142.1, mark: "ok" }], "helmet", 142.2, [-0.18, -0.15, 0.86, 142.5]);
 
 // ================= свет =================
-const HOMEV: Env = { ...ENV_HOME, sun: [-1.5, 8, 3], sunI: 1.7, amb: 1.05 };
-const KITV: Env = { ...HOMEV, sky: "#fff4e8", bg: "#e8b7a0" };
+export const HOMEV: Env = { ...ENV_HOME, sun: [-1.5, 8, 3], sunI: 1.7, amb: 1.05 };
+export const KITV: Env = { ...HOMEV, sky: "#fff4e8", bg: "#e8b7a0" };
 const GARV: Env = { ...HOMEV, sun: [2, 8, 5], sky: "#eaf2ff", bg: "#5f7f93" };
 const LABV: Env = { ...HOMEV, sunI: 1.4, amb: 1.1, bg: "#3a2a20" };
-const MALLV: Env = { sun: [1.2, 9, 2.5], sunC: "#ffffff", sunI: 1.3, sky: "#f6fbff", ground: "#b8b0a4", amb: 1.3, bg: "#dfeaf0" };
-const NOTEV: Env = { ...HOMEV, sun: [-2.5, 6, 2], sunI: 1.9 };
+export const MALLV: Env = { sun: [1.2, 9, 2.5], sunC: "#ffffff", sunI: 1.3, sky: "#f6fbff", ground: "#b8b0a4", amb: 1.3, bg: "#dfeaf0" };
+export const NOTEV: Env = { ...HOMEV, sun: [-2.5, 6, 2], sunI: 1.9 };
 const FL = { place: "ТВОЯ КВАРТИРА", obst: FLAT_OBST, env: HOMEV };
 const HO = { place: "ОПЫТ №2: ОКНО", obst: HOUSE_OBST, env: ENV_DAY, world: house };
 const NO = { place: "БЛОКНОТ ГОШИ", clock: -1, obst: [], env: NOTEV };

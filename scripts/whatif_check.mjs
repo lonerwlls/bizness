@@ -1,4 +1,5 @@
 // Проверка естественности: никто не проходит сквозь мебель, стены и друг друга, камера не внутри людей/мебели, нет рывков.
+globalThis.document = { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => ({ addColorStop() {}, width: 1 }), set: () => true }) }) };
 import { build } from "esbuild"; import { pathToFileURL } from "url"; import fs from "fs";
 const mod = process.argv[2] ?? "part1", out = `out/_check_${mod}.mjs`; fs.mkdirSync("out", { recursive: true });
 await build({ entryPoints: [`src/whatif/${mod}.tsx`], bundle: true, format: "esm", platform: "node", packages: "external", outfile: out, logLevel: "error" });

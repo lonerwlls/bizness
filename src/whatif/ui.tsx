@@ -8,7 +8,7 @@ import type { Box } from "./sets";
 
 export type Sc2 = { actors: Actor[]; node: React.ReactNode };
 export type Env = Omit<React.ComponentProps<typeof View>, "t" | "keys" | "children">;
-export type Shot2 = { a: number; b: number; place: string; clock: number; obst: Box[]; world: (t: number) => Sc2; keys: Key[]; env: Env; dir?: number; split?: { world: (t: number) => Sc2; keys: Key[]; env: Env }; over?: (t: number) => React.ReactNode };
+export type Shot2 = { a: number; b: number; place: string; clock: number; obst: Box[]; world: (t: number) => Sc2; keys: Key[]; env: Env; dir?: number; split?: { world: (t: number) => Sc2; keys: Key[]; env: Env; names?: [string, string] }; over?: (t: number) => React.ReactNode };
 const nrm = (w: string) => w.toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\d]/gu, "");
 export const FONT = "Montserrat";
 export const PILL: React.CSSProperties = { background: "rgba(20,16,12,0.78)", borderRadius: 18, fontFamily: FONT, fontWeight: 900, color: "#fff" };
@@ -19,7 +19,8 @@ const Subs: React.FC<{ t: number; t0: number; t1: number; keys: Set<string> }> =
   const PH = React.useMemo(() => { const o: [number, number][] = []; let s = 0; W.forEach((w, i) => { if (w.end || w.pause || i - s >= 2) { o.push([s, i]); s = i + 1; } }); return o; }, [W]);
   const k = PH.findIndex((p, i) => t >= W[p[0]].t - 0.05 && (i + 1 >= PH.length || t < W[PH[i + 1][0]].t - 0.05) && t < W[p[1]].e + 0.6);
   if (k < 0) return null;
-  return <div style={{ position: "absolute", left: 160, right: 160, top: 900, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 74, lineHeight: 1.05, textTransform: "uppercase", letterSpacing: -1, whiteSpace: "nowrap" }}>
+  const len = W.slice(PH[k][0], PH[k][1] + 1).reduce((a, w) => a + w.w.length + 1, 0), fs = len > 27 ? Math.round((74 * 27) / len) : 74;
+  return <div style={{ position: "absolute", left: 60, right: 60, top: 900, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: fs, lineHeight: 1.05, textTransform: "uppercase", letterSpacing: -1, whiteSpace: "nowrap" }}>
     {W.slice(PH[k][0], PH[k][1] + 1).map((w, i) => { const a = cl(t, w.t - 0.04, w.t + 0.08); return <span key={i} style={{ display: "inline-block", margin: "0 10px", opacity: a, transform: `translateY(${(1 - a) * 14}px)`, color: keys.has(nrm(w.w)) ? "#6ff0c8" : "#fff", textShadow: "0 5px 0 rgba(0,0,0,0.6), 0 0 22px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.9)" }}>{w.w}</span>; })}
   </div>;
 };
@@ -37,7 +38,7 @@ const Split: React.FC<{ s: Shot2; t: number }> = ({ s, t }) => {
     <div style={{ ...PILL, position: "absolute", right: 26, top: 24, padding: "8px 24px", fontSize: 34 }}>{name}</div></div>;
   const p = s.split!;
   return <AbsoluteFill style={{ background: "linear-gradient(135deg,#1d3a4a,#3a2350)" }}>
-    {box(50, <View t={t} keys={s.keys} {...s.env}>{s.world(t).node}</View>, "ВИКА")}{box(980, <View t={t} keys={p.keys} {...p.env}>{p.world(t).node}</View>, "ТЫ")}
+    {box(50, <View t={t} keys={s.keys} {...s.env}>{s.world(t).node}</View>, p.names?.[0] ?? "ВИКА")}{box(980, <View t={t} keys={p.keys} {...p.env}>{p.world(t).node}</View>, p.names?.[1] ?? "ТЫ")}
   </AbsoluteFill>;
 };
 
@@ -62,3 +63,20 @@ export const PartSound: React.FC<{ t0: number; sfx: [string, number, number, num
   <Audio src={staticFile("whatif/full/voice.mp3")} startFrom={fr(t0)} />
   {sfx.map(([file, t, v, d = 3]) => <Sequence key={file + t} from={fr(t - t0)} durationInFrames={fr(d)} layout="none"><Audio src={staticFile("salary/sfx/" + file)} volume={v} /></Sequence>)}
 </>;
+// ---------- телефон поверх кадра ----------
+export const Phone: React.FC<{ t: number; a: number; b?: number; left?: number; bg?: string; children?: React.ReactNode }> = ({ t, a, b = 1e9, left = 1180, bg = "#101820", children }) => {
+  const k = ease(cl(t, a, a + 0.45)) * (1 - ease(cl(t, b - 0.35, b))); if (k <= 0) return null;
+  return <div style={{ position: "absolute", left, top: 130, width: 440, height: 740, borderRadius: 60, background: "#0b0d10", border: "10px solid #23272e", boxSizing: "border-box", overflow: "hidden", boxShadow: "0 30px 80px rgba(0,0,0,0.6)", transform: `translateY(${(1 - k) * 980}px) rotate(${(1 - k) * 8 + 2}deg)`, fontFamily: FONT, fontWeight: 900, color: "#fff" }}><div style={{ position: "absolute", inset: 0, background: bg }} />{children}<div style={{ position: "absolute", left: 150, top: 12, width: 120, height: 22, borderRadius: 12, background: "#0b0d10" }} /></div>;
+};
+export const Row: React.FC<{ y: number; k?: number; c?: string; right?: boolean; w?: number; fs?: number; children?: React.ReactNode }> = ({ y, k = 1, c = "#26323d", right, w = 330, fs = 30, children }) => k <= 0 ? null : <div style={{ position: "absolute", top: y, [right ? "right" : "left"]: 22, width: w, boxSizing: "border-box", padding: "14px 20px", borderRadius: 26, background: c, fontSize: fs, lineHeight: 1.2, opacity: k, transform: `scale(${0.85 + 0.15 * k})`, transformOrigin: right ? "right top" : "left top" }}>{children}</div>;
+export const Wave: React.FC<{ p: number; seed?: number; len?: string; n?: number }> = ({ p, seed = 1, len = "7:00", n = 22 }) => <div style={{ display: "flex", alignItems: "center", gap: 4, height: 52 }}><span style={{ fontSize: 34, marginRight: 8 }}>▶</span>{Array.from({ length: n }, (_, i) => <div key={i} style={{ width: 5, borderRadius: 3, height: 10 + T.rnd(seed * 13 + i) * 40, background: i / n < p ? "#6ff0c8" : "#8c99a6" }} />)}<span style={{ fontSize: 22, marginLeft: 8 }}>{len}</span></div>;
+export const Tag: React.FC<{ t: number; a: number; b: number; left?: number; top?: number; fs?: number; c?: string; w?: number; children: React.ReactNode }> = ({ t, a, b, left, top = 170, fs = 64, c = "#f0b25e", w, children }) => {
+  const k = ease(cl(t, a, a + 0.3)) * (1 - ease(cl(t, b - 0.3, b))); if (k <= 0) return null;
+  return <div style={{ position: "absolute", left: left ?? 0, right: left === undefined ? 0 : undefined, top, textAlign: "center", opacity: k, transform: `translateY(${(1 - k) * -26}px)` }}><span style={{ ...PILL, display: "inline-block", border: `4px solid ${c}`, padding: "14px 40px", fontSize: fs, whiteSpace: "nowrap", width: w }}>{children}</span></div>;
+};
+// обратный отсчёт до света
+export const Count: React.FC<{ t: number; at: number[]; end: number }> = ({ t, at, end }) => {
+  const i = at.filter((x) => t >= x).length - 1; if (i < 0 || t > end) return null;
+  const k = cl(t, at[i], at[i] + 0.2), n = at.length - i, c = n > 5 ? "#ffd36b" : n > 2 ? "#ff9a4a" : "#ff5a48";
+  return <div style={{ position: "absolute", right: 70, top: 60, textAlign: "center", fontFamily: FONT, fontWeight: 900, color: c }}><div style={{ fontSize: 34, color: "#fff", textShadow: "0 3px 10px #000" }}>ДО СВЕТА</div><div style={{ fontSize: 210, lineHeight: 1, textShadow: "0 8px 0 rgba(0,0,0,0.6), 0 0 40px rgba(0,0,0,0.8)", transform: `scale(${1.35 - 0.35 * ease(k)})` }}>{n}</div></div>;
+};

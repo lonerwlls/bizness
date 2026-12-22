@@ -52,12 +52,12 @@ export const Photo: React.FC = () => <group><B p={[0, 0, 0]} s={[0.52, 0.65, 0.0
 
 // ---------- квартира ----------
 export const FLAT_OBST: Box[] = [[-3.1, -2.05, -1.35, 1.05, 0.9], [-3.1, 3.1, -2.7, -2.45, 3], [2.95, 3.1, -2.6, -0.02, 3], [2.95, 3.1, 1.32, 3, 3], [1.5, 2.6, -2.5, -1.9, 1], [-3.1, -2.95, -2.6, 3, 3]];
-export const Home: React.FC<{ door?: number } & Ch> = ({ door = 0, children }) => (
+export const Home: React.FC<{ door?: number; night?: boolean; lamp?: number } & Ch> = ({ door = 0, night = false, lamp = 5, children }) => (
   <group>
     <Flat2 w={6.1} d={6} z={0.4} map={T.parquet([3, 3])} />
     {/* стена с окном */}
     <B p={[-2.05, 1.5, -2.55]} s={[2.1, 3, 0.1]} c="#7f9fae" /><B p={[2.05, 1.5, -2.55]} s={[2.1, 3, 0.1]} c="#7f9fae" /><B p={[0, 0.45, -2.55]} s={[2, 0.9, 0.1]} c="#7f9fae" /><B p={[0, 2.7, -2.55]} s={[2, 0.6, 0.1]} c="#7f9fae" />
-    <mesh position={[0, 1.65, -3.4]} userData={NS}><planeGeometry args={[5, 3.2]} /><meshBasicMaterial map={ctex("view", 512, 330, (x) => { const g = x.createLinearGradient(0, 0, 0, 330); g.addColorStop(0, "#8ccbf2"); g.addColorStop(1, "#e8f3f4"); x.fillStyle = g; x.fillRect(0, 0, 512, 330); for (let i = 0; i < 9; i++) { const h = 110 + T.rnd(i) * 110; x.fillStyle = ["#d9c08c", "#c98a7a", "#a9c0a4", "#e2a57e"][i % 4]; x.fillRect(i * 58, 330 - h, 56, h); x.fillStyle = "#6f94a8"; for (let a = 0; a < 3; a++) for (let b = 0; b < 6; b++) x.fillRect(i * 58 + 7 + a * 16, 340 - h + b * 28, 10, 15); } })} /></mesh>
+    <mesh position={[0, 1.65, -3.4]} userData={NS}><planeGeometry args={[5, 3.2]} /><meshBasicMaterial color={night ? "#2b3868" : "#ffffff"} map={ctex("view", 512, 330, (x) => { const g = x.createLinearGradient(0, 0, 0, 330); g.addColorStop(0, "#8ccbf2"); g.addColorStop(1, "#e8f3f4"); x.fillStyle = g; x.fillRect(0, 0, 512, 330); for (let i = 0; i < 9; i++) { const h = 110 + T.rnd(i) * 110; x.fillStyle = ["#d9c08c", "#c98a7a", "#a9c0a4", "#e2a57e"][i % 4]; x.fillRect(i * 58, 330 - h, 56, h); x.fillStyle = "#6f94a8"; for (let a = 0; a < 3; a++) for (let b = 0; b < 6; b++) x.fillRect(i * 58 + 7 + a * 16, 340 - h + b * 28, 10, 15); } })} /></mesh>
     {[-1, 0, 1].map((x) => <B key={x} p={[x, 1.65, -2.5]} s={[0.07, 1.5, 0.08]} c="#fff" />)}{[0.9, 2.4].map((y) => <B key={y} p={[0, y, -2.48]} s={[2.1, 0.07, 0.14]} c="#fff" />)}
     {[-1.25, 1.25].map((x) => <group key={x}>{[-0.13, 0, 0.13].map((d) => <mesh key={d} position={[x + d, 1.45, -2.38]}><cylinderGeometry args={[0.08, 0.09, 2.5, 12]} /><M c="#e0a63e" /></mesh>)}</group>)}
     <B p={[-3.05, 1.5, 0.4]} s={[0.1, 3, 6]} c="#8badba" /><B p={[3.05, 1.5, -1.3]} s={[0.1, 3, 2.6]} c="#8badba" /><B p={[3.05, 1.5, 2.35]} s={[0.1, 3, 2.1]} c="#8badba" /><B p={[3.05, 2.55, 0.65]} s={[0.1, 0.9, 1.34]} c="#8badba" /><B p={[0, 1.5, 3.45]} s={[6.1, 3, 0.1]} c="#8badba" />
@@ -71,7 +71,7 @@ export const Home: React.FC<{ door?: number } & Ch> = ({ door = 0, children }) =
     <Plant p={[-2.6, 0, -2.0]} /><mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0.1]}><circleGeometry args={[1.5, 48]} /><M c="#e8d9b8" r={1} /></mesh><mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.009, 0.1]} userData={NS}><ringGeometry args={[1.25, 1.35, 48]} /><M c="#c9653a" r={1} /></mesh>
     <Pic p={[-1.95, 1.75, -2.49]} w={0.6} h={0.75} map={ctex("poster", 256, 320, (x) => { x.fillStyle = "#23304a"; x.fillRect(0, 0, 256, 320); x.fillStyle = "#f2c46b"; x.beginPath(); x.arc(128, 130, 62, 0, 7); x.fill(); x.fillStyle = "#c9653a"; x.beginPath(); x.moveTo(0, 320); x.lineTo(90, 150); x.lineTo(170, 260); x.lineTo(215, 200); x.lineTo(256, 320); x.fill(); })} />
     <B p={[2.95, 1.45, -1.2]} s={[0.06, 0.9, 0.7]} c="#f0e6d2" />
-    <pointLight position={[0.6, 2.4, 1.2]} color="#ffe2b8" intensity={5} distance={6} decay={1.5} />
+    <pointLight position={[0.6, 2.4, 1.2]} color="#ffe2b8" intensity={lamp} distance={6} decay={1.5} />
     {children}
   </group>
 );
