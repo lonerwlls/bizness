@@ -186,6 +186,11 @@ leak = f'{ROOT}/shorts/viral/assets/leak.png'
 vf = (f"[0:v]format=rgb24,{G2}[g];[2:v]scale={OW}:{OH},format=rgba,colorchannelmixer=aa=0.5[l];"
       f"[g][l]overlay=x='-45+45*sin(t*0.7)':y='-30+30*cos(t*0.5)':shortest=1,noise=alls=1:allf=t[blk];"
       f"[4:v][blk]overlay=0:{BY}:shortest=1,scale={OUTW}:{OUTH}:flags=lanczos[v0];[v0][3:v]overlay=0:{int(sub_y * K)}:format=auto,format=yuv420p[v]")
+CLR = []
+if S.get('look') == 'none':  # 22.12, пробный «чистый» формат: без цветокора, бликов и зерна — цвета как в трансляции
+    vf = (f"[0:v]format=rgb24[blk];[4:v][blk]overlay=0:{BY}:shortest=1:format=rgb,scale={OUTW}:{OUTH}:flags=lanczos[v0];"
+          f"[v0][3:v]overlay=0:{int(sub_y * K)}:format=rgb,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]")
+    CLR = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
 if S.get('bg') == 'blur':  # размытый фон сверху/снизу (тот же кадр, сильно размыт и притемнён) вместо чёрных полей
     vf = vf.replace("noise=alls=1:allf=t[blk];", "noise=alls=1:allf=t,split[blk][bk];"
                     "[bk]scale=1080:1920,gblur=sigma=60,eq=brightness=-0.1:saturation=0.85[bgv];")
@@ -217,7 +222,7 @@ if S.get('title'):  # заголовок-хук в верхней полосе �
 cmd = (['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-f', 'lavfi', '-i', 'anullsrc', '-loop', '1', '-i', leak,
         '-framerate', str(FPS), '-i', f'{sd}/s_%05d.png', '-f', 'lavfi', '-i', f'color=c=black:s=1080x1920:r={FPS}']
        + ain + mi + ti + ['-filter_complex', vf + ';' + ';'.join(af), '-map', '[v]', '-map', '[aout]', '-t', f'{L:.3f}',
-                     '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2', '-crf', '15', '-maxrate', '20M', '-bufsize', '40M', '-preset', 'slow', '-tune', 'film', '-g', str(2 * FPS),
+                     '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2', '-crf', '15', '-maxrate', '20M', '-bufsize', '40M', '-preset', 'slow', '-tune', 'film', '-g', str(2 * FPS), *CLR,
                      '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', S['out']])
 subprocess.run(cmd, check=True)
 os.remove(raw); subprocess.run(['rm', '-rf', sd])

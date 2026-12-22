@@ -1,0 +1,31 @@
+{
+ "src": "/home/user/stream_watch/z1221/z.mp4",
+ "fps": 60,
+ "aspect": "16:9",
+ "look": "none",
+ "hq": "full",
+ "no_tail": true,
+ "parts": [
+  [
+   138.78,
+   155.7,
+   "hard"
+  ],
+  [
+   158.55,
+   164.9,
+   "hard"
+  ],
+  [
+   168.62,
+   175.5,
+   "hard"
+  ]
+ ],
+ "trans": {
+  "1": "flash",
+  "2": "flash"
+ },
+ "chunks": [],
+ "out": "/home/user/bizness/shorts/viral/zloy_8k/zloy_8k.mp4"
+}

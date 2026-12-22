@@ -109,7 +109,10 @@ def enhance_full(crop, out_w, out_h, mix=0.5):
     import torch
     net = _esrgan()
     t = torch.from_numpy(crop[..., ::-1].copy()).permute(2, 0, 1)[None].float() / 255
-    e = (net(t).clamp(0, 1)[0].permute(1, 2, 0).numpy()[..., ::-1] * 255).astype(np.float32)
+    # 22.12: bf16 + channels_last — в ~4 раза быстрее, разница с fp32 ~0,16 из 255
+    net.to(memory_format=torch.channels_last); t = t.to(memory_format=torch.channels_last)
+    with torch.autocast('cpu', dtype=torch.bfloat16): r = net(t).float()
+    e = (r.clamp(0, 1)[0].permute(1, 2, 0).numpy()[..., ::-1] * 255).astype(np.float32)
     e = cv2.resize(e, (out_w, out_h), interpolation=cv2.INTER_AREA)
     l = cv2.resize(crop, (out_w, out_h), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
     d = (e - l) * mix
