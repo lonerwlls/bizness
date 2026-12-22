@@ -13,7 +13,7 @@ def step(t, db, j, pan=0): c = pk[j % len(pk)]; put(rms(st[max(0, c - int(.09 * 
 j = 0
 for a, b, d, db in [('swallow', 'camp', 12, -32), ('pov', 'stones', 13, -29), ('deeper', 'gorge', 11, -31)]:
     for q in np.arange(M[a] + 6, M[b] - 2, d): step((q + (j * 7 % 3) - 1) / 30, db - (j * 5 % 4) * .7, j, [-.2, .2][j % 2]); j += 1
-for a, n, d, off in [('branch', 4, 12, 2), ('rim', 4, 11, 2)]:
+for a, n, d, off in [('branch', 4, 12, 2), ('rim', 2, 11, 2)]:
     for k in range(n): step((M[a] + off + k * d) / 30, -31 - k, j, .2); j += 1
 s = load(P + 'sticks.mp3'); se = np.convolve(np.abs(s).mean(1), np.ones(480) / 480, 'same'); sp, _ = signal.find_peaks(se, distance=int(.1 * SR), prominence=se.max() * .15); print('sticks', len(sp))
 for k, (t, db) in enumerate([(F('lift') + .3, -36), (F('lift') + .62, -38), (F('wear') + .7, -37)] + [(F('heard') + .45 + k * .17 + (k * 7 % 5) * .03, -36 - k * 1.2) for k in range(4)] + [(F('chasm') + .25 + k * .21 + (k * 5 % 4) * .04, -37 - k * 1.5) for k in range(5)]):

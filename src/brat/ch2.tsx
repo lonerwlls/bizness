@@ -71,11 +71,11 @@ const Branch: S = ({ f, g }) => {
 };
 // ——— 8. Свежий излом: двумя руками, капля сока набухает и падает
 const Sap: S = ({ f, g, len }) => {
-  const t = ss(g / 14), dx = 1020, dy = 520, gr = ss((g - 8) / 20), dr = Math.max(0, g - 31), fall = dr * dr * 1.9, fy = dy + 92 + gr * 12 + fall;
+  const t = ss(g / 14), dx = 990, dy = 440, gr = ss((g - 8) / 20), dr = Math.max(0, g - 31), fall = dr * dr * 1.9, fy = dy + 92 + gr * 12 + fall;
   return <AbsoluteFill><Bg n="ground" blur={8} z={1.6} oy={90} /><Glow x={1500} y={220} r={1050} f={f} o={1} /><Svg>
     <Twig x={-160} y={lerpA(690, 600, t)} s={2.6} rot={-3} L={760} n={7} brk={0.58} fall={lerpA(64, 38, ss((g - 4) / 24))} />
-    {fall < 700 && <g transform={`translate(${dx} ${fy})`} opacity={ss((g - 6) / 8)}><path d={`M 0 ${-34 * gr} Q ${20 * gr} ${6 * gr} 0 ${24 * gr} Q ${-20 * gr} ${6 * gr} 0 ${-34 * gr} Z`} fill="#ffdc9a" stroke="#6b4416" strokeWidth={4} /><circle cx={-4 * gr} cy={6 * gr} r={4.5 * gr} fill="#fff" /></g>}
-    <Arm x0={330} x={lerpA(420, 560, t)} y={lerpA(900, 640, t)} w={74} bend={-90} /><Arm x0={1640} x={lerpA(1560, 1330, t)} y={lerpA(1060, 850 - ss((g - 4) / 24) * 70, t)} w={74} bend={90} /></Svg><Sparks x={1650} y={300} f={f} h={420} w={120} n={7} /></AbsoluteFill>;
+    {fall < 700 && <g transform={`translate(${dx} ${fy}) scale(1.8)`} opacity={ss((g - 6) / 8)}><path d={`M 0 ${-34 * gr} Q ${20 * gr} ${6 * gr} 0 ${24 * gr} Q ${-20 * gr} ${6 * gr} 0 ${-34 * gr} Z`} fill="#ffdc9a" stroke="#6b4416" strokeWidth={4} /><circle cx={-4 * gr} cy={6 * gr} r={4.5 * gr} fill="#fff" /></g>}
+    <Arm x0={330} x={lerpA(420, 560, t)} y={lerpA(900, 556, t)} w={74} bend={-90} /><Arm x0={1640} x={lerpA(1560, 1330, t)} y={lerpA(1060, 850 - ss((g - 4) / 24) * 70, t)} w={74} bend={90} /></Svg><Sparks x={1650} y={300} f={f} h={420} w={120} n={7} /></AbsoluteFill>;
 };
 // ——— следы босых ног на земле: перспектива камеры фона ground
 const PP = 24 / 57.2958, gp = (x: number, d: number) => { const z = d * Math.cos(PP) + 1.7 * Math.sin(PP), y = 1.7 * Math.cos(PP) - d * Math.sin(PP); return { x: 960 + 1653 * x / z, y: 540 + 1653 * y / z, k: 1653 / z, q: 1.7 / Math.hypot(d, 1.7) }; };
@@ -100,8 +100,8 @@ const Gorge: S = ({ g, len }) => <AbsoluteFill><AbsoluteFill style={{ transform:
 const GMist: React.FC<{ g: number }> = ({ g }) => <Svg>{[0, 1, 2, 3].map((i) => <g key={i} opacity={0.3}><defs><radialGradient id={"gm" + i}><stop offset="0" stopColor="#8fabc8" /><stop offset="1" stopColor="#8fabc8" stopOpacity={0} /></radialGradient></defs><ellipse cx={-100 + i * 660 + g * (3 + i)} cy={590 + (i % 2) * 60} rx={720} ry={100} fill={`url(#gm${i})`} /></g>)}</Svg>;
 // ——— 13. Подходят к краю
 const Rim: S = ({ f, g }) => {
-  const s1 = 0.5, s2 = 0.42, a = walkState(g, { t0: -20, T: 11, n: 6, from: 1640 / s1, to: 1130 / s1 }), b = walkState(g, { t0: -14, T: 11, n: 6, from: 1960 / s2, to: 1440 / s2 }), x1 = a.x * s1, x2 = b.x * s2;
-  return <AbsoluteFill><Bg n="gorge" z={1.12} ox={30} oy={90} /><GMist g={g + 60} /><Svg><Man id="rb" look="teen" x={x2} y={985} s={s2} f={g + 9} side={-1} k={0.6} walk={b.walk} feet={b.feet} swing={b.swing} bob={b.bob} turn={-0.8} face={EMO.alert} handL={EH} holdL={<Ember />} /><Man id="ra" x={x1} y={1000} s={s1} f={g} side={-1} k={0.75 + flick(f) * 0.2} walk={a.walk} feet={a.feet} swing={a.swing} bob={a.bob} turn={-0.9} tilt={valAt(g, [[0, 0], [34, -9]], 12)} face={emoAt(g, [[0, "brave"], [36, "alert"]])} handL={TH} holdL={<TorchStick rot={-8} />} /></Svg><TorchFire x={x2} y={985} s={s2} h={EH} {...EMB} f={f} glow={0.5} /><TorchFire x={x1} y={1000} s={s1} h={TH} rot={-8} f={f} glow={1.1} /></AbsoluteFill>;
+  const s1 = 0.5, s2 = 0.42, a = walkState(g, { t0: -46, T: 11, n: 6, from: 1640 / s1, to: 1130 / s1 }), b = walkState(g, { t0: -39, T: 11, n: 6, from: 1960 / s2, to: 1440 / s2 }), x1 = a.x * s1, x2 = b.x * s2;
+  return <AbsoluteFill><Bg n="gorge" z={1.12} ox={30} oy={90} /><GMist g={g + 60} /><Svg><Man id="rb" look="teen" x={x2} y={985} s={s2} f={g + 9} side={-1} k={0.6} walk={b.walk} feet={b.feet} swing={b.swing} bob={b.bob} turn={-0.8} face={EMO.alert} handL={EH} holdL={<Ember />} /><Man id="ra" x={x1} y={1000} s={s1} f={g} side={-1} k={0.75 + flick(f) * 0.2} walk={a.walk} feet={a.feet} swing={a.swing} bob={a.bob} turn={-0.9} tilt={valAt(g, [[0, 0], [10, -9]], 12)} face={emoAt(g, [[0, "brave"], [8, "alert"]])} handL={TH} holdL={<TorchStick rot={-8} />} /></Svg><TorchFire x={x2} y={985} s={s2} h={EH} {...EMB} f={f} glow={0.5} /><TorchFire x={x1} y={1000} s={s1} h={TH} rot={-8} f={f} glow={1.1} /></AbsoluteFill>;
 };
 // ——— 14. На камне что-то лежит
 const NX = 1330, NY = 706; // верх камня в кадре rock
