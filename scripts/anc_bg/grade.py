@@ -34,7 +34,7 @@ if SHOT == 'day':
     g = mix(g, np.array([.86, .80, .64]), np.clip(1 - np.exp(-np.maximum(d - 7, 0) / 45), 0, .7)); a = g * A + s_ * (1 - A)
     a = a + (np.exp(-np.hypot((u - .12) * 1.6, v) / .5) * .30)[..., None] * np.array([1, .82, .5]); put(finish(a, .30, .22) + g_, 'day')
 elif SHOT == 'campdawn':  # рассвет в лагере: золотой горизонт, туман в низине, холодные тени
-    t = np.clip(v / .56, 0, 1); s_ = np.where(t < .55, mix(np.array([.36, .47, .66]), np.array([.80, .66, .62]), t / .55), mix(np.array([.80, .66, .62]), np.array([1.0, .84, .56]), np.clip((t - .55) / .45, 0, 1)))
+    t = np.clip(v / .56, 0, 1); s_ = np.where((t < .55)[..., None], mix(np.array([.36, .47, .66]), np.array([.80, .66, .62]), t / .55), mix(np.array([.80, .66, .62]), np.array([1.0, .84, .56]), np.clip((t - .55) / .45, 0, 1)))
     c = np.clip(fbm(75, 2.2, 6, 19) * .5 - .12, 0, 1); s_ = mix(s_, np.array([1, .80, .66]), c * .6)
     for base, amp, col, sd in [(.485, .05, (.74, .60, .60), 21), (.525, .04, (.55, .48, .52), 22)]:
         n = fbm(110, 1, 7, sd)[H // 2]; ridge = base - amp * (n - n.min()) / np.ptp(n); s_ = mix(s_, np.array(col), np.clip((v - ridge[None, :]) * H, 0, 1))
