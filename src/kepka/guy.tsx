@@ -37,6 +37,7 @@ export const EMO: Record<string, Face> = {
   brave: { ...eye, lid: 0.14, browY: -9, browA: -1.25, ...M.line, w: 50, yl: 2, yr: -5, kt: -7, kb: -7 },
   scared: { ...eye, lid: 0, wide: 1, browY: 14, browA: 1.1, ...M.o, w: 34, kb: 52 },
   happy: { ...eye, lid: 0.04, browY: 10, ...M.joy },
+  hope: { ...eye, lid: 0, wide: 0.6, browY: 12, browA: 0.8, side: -0.9, ...M.line, w: 34, kt: 1, kb: 13, yl: -1, yr: -2, h: 0.8 },
   sad: { ...eye, lid: 0.2, up: -0.5, browY: 3, browA: 1.4, ...M.line, kt: -17, kb: -17 },
   shout: { ...eye, lid: 0.05, browY: 4, browA: -0.7, ...M.o, w: 48, kt: -40, kb: 66 },
   rest: { ...eye, lid: 1, ...M.line, kt: 6, kb: 6 },
@@ -49,7 +50,11 @@ export const emoAt = (f: number, keys: [number, keyof typeof EMO][], dur = 9): F
   }
   return cur;
 };
-const blink = (f: number) => { const c = f % 104; const c2 = c > 60 ? c - 66 : c - 20; return Math.max(0, 1 - Math.abs(c2) / 3); };
+// плавный шум без повторов: дыхание, лёгкие движения головы (не синус — ничего не ходит по кругу)
+const hs = (n: number) => { const v = Math.sin(n * 91.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
+export const wander = (f: number, seed: number, step: number) => { const u = f / step + 1000, i = Math.floor(u), t = u - i, w = t * t * (3 - 2 * t); return (hs(i * 3.1 + seed * 57) * (1 - w) + hs((i + 1) * 3.1 + seed * 57) * w) * 2 - 1; };
+// моргание через разные промежутки, иногда двойное
+const blink = (f: number) => { const i = Math.floor(f / 86 + 50); let v = 0; for (const k of [i - 1, i]) { const c = (k - 50) * 86 + hs(k) * 74, d = hs(k + 0.5) > 0.78 ? [0, 9] : [0]; for (const q of d) v = Math.max(v, 1 - Math.abs(f - c - q) / 3); } return Math.max(0, v); };
 
 const Eye: React.FC<{ s: number; fc: Face; bl: number; turn: number; id: string; fresh: boolean; brow: string; bwd: number }> = ({ s, fc, bl, turn, id, fresh, brow, bwd }) => {
   const pr = fresh ? 22 : 14, k = pr / 14;
@@ -125,8 +130,8 @@ export type GuyProps = {
 export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit = "kepka", id = "g", feet, walk = 0, swing = 0, bob = 0, handL, handR, tilt = 0, back = 0, turn = 0, talk = 0, still, look = "hero", necklace, holdR, holdL, shadow = true }) => {
   const face = face0 ?? (outfit === "ancient" ? EMO.calm : EMO.tired);
   const old = outfit === "ancient", lk = LOOKS[look], bw = old ? lk.body : 1;
-  const br = still ? 0 : Math.sin(f / 30 * Math.PI * 2 * 0.3) * 5.5;
-  const nod = still ? 0 : Math.sin(f / 30 * Math.PI * 2 * 0.22 + 1) * 1.1;
+  const br = still ? 0 : wander(f, 1, 41) * 5;
+  const nod = still ? 0 : wander(f, 2, 53) * 1.6;
   const by = br + bob, tn = lerp(turn, -0.9, walk);
   const F = feet ?? { l: [-76, 0, 0], r: [76, 0, 0] };
   const rest = (sd: number): P => [lerp(sd * (168 + (bw - 1) * 130), sd * 20 + sd * swing * 175, walk), 588 + by * 0.6 - Math.abs(swing) * walk * 34];
@@ -164,7 +169,7 @@ export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit 
     {leg(-1, F.l)}{leg(1, F.r)}
     <g transform={`translate(0 ${by}) scale(${bw} 1)`}>
       <path d={BODY} fill={`url(#${id}bd)`} stroke={INK} strokeWidth={LW} />
-      {old && <Fur id={id} pal={lk.fur} patch={lk.patch} sway={swing * walk * 16 + (still ? 0 : Math.sin(f * 0.07) * 2)} />}
+      {old && <Fur id={id} pal={lk.fur} patch={lk.patch} sway={swing * walk * 16 + (still ? 0 : wander(f, 3, 34) * 2.4)} />}
       {old && <Mantle look={look} />}{necklace && <Ornament />}
       <g clipPath={`url(#${id}bc)`}><ellipse cx={8} cy={250} rx={170} ry={92} fill="#55555c" opacity={0.3} filter={`url(#${id}bl)`} /></g>
     </g>

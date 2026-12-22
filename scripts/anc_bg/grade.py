@@ -9,6 +9,11 @@ P_ = dict(  # луна (x,y), костёр (x,y,размер), туман, цв�
     forest=dict(moon=(.52, .16), fire=None, fog=3.0, fg=15.2),
     edge=dict(moon=(.5, .10), fire=None, fog=2.2, fg=None),
     river=dict(moon=(.47, .10), fire=None, fog=1.7, fg=None),
+    deep=dict(moon=(.6, .1), fire=None, fog=2.6, fg=8.4),
+    ground=dict(moon=(.5, -.4), fire=None, fog=1.6, fg=None),
+    gorge=dict(moon=(.7, -.1), fire=None, fog=2.6, fg=None),
+    rock=dict(moon=(.4, -.3), fire=None, fog=2.4, fg=None),
+    chasm=dict(moon=(.5, -.6), fire=None, fog=.8, fg=None),
     day=dict(moon=None, fire=None, fog=.9, fg=None))[SHOT]
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles.py')).read(); src = src[:src.index('photo = compose')]
 def R(a, b):
@@ -36,6 +41,6 @@ else:
     if P_['fire']:
         w = np.clip(fire * 1.6, 0, 1)[..., None]; put(full * (1 - w * .42 * np.array([.8, 1, 1.15])), SHOT + '_dim')
     if P_['fg']:
-        m = np.clip((P_['fg'] - D * 70) / .25, 0, 1) * A[..., 0] * np.clip(1 - (v - .74) / .03, 0, 1) if SHOT == 'forest' else 0
+        m = np.clip((P_['fg'] - D * 70) / .25, 0, 1) * A[..., 0] * np.clip(1 - (v - .74) / .03, 0, 1) if SHOT in ('forest', 'deep') else 0
         Image.fromarray((np.dstack([np.clip(full, 0, 1), G(m, .6)]) * 255).astype(np.uint8)).save(f'{out}/{SHOT}_fg.png')
 print('OK', SHOT)
