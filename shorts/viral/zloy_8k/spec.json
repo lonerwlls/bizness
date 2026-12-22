@@ -28,5 +28,7 @@
  },
  "chunks": [],
  "out": "/home/user/bizness/shorts/viral/zloy_8k/zloy_8k.mp4",
- "face_y": 0.53
+ "face_y": 0.5,
+ "win_w": 1600,
+ "out_w": 1440
 }

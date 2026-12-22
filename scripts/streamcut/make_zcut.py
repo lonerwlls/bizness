@@ -80,11 +80,14 @@ if not S.get('no_tail'):
 OW = 1080; OH = int(round(1080 * CAM[3] / CAM[2] / 2) * 2) if CAM else 1080
 W, H = F.probe(src)
 # aspect: "1:1" (по умолчанию), "4:5", "3:4", "16:9", "9:16" — форма окна для уникализации (правило 10.12 (3))
-WIN = None
+WIN = None; GAME_ = S.get('game')
 if not CAM and not S.get('aspect'): S['aspect'] = '9:16'  # 18.12: по умолчанию картинка на весь экран 9:16, без чёрных полос
 if S.get('aspect') and not CAM:
     aw, ah = map(float, S['aspect'].split(':')); OH = int(round(1080 * ah / aw / 2) * 2)
-    if OH > H: WIN = (int(round(H * aw / ah / 2) * 2), H)  # выше трансляции — берём всю высоту, лёгкое увеличение
+    if S.get('win_w'):  # 22.12: камера дальше — окно шире (1600 из 1920), кадр сразу в ширину out_w (1440), без растягивания
+        assert S.get('look') == 'none' and not GAME_ and S.get('bg') != 'blur' and not S.get('title')
+        OW = S.get('out_w', 1080); OH = int(round(OW * ah / aw / 2) * 2); WIN = (S['win_w'], int(round(S['win_w'] * ah / aw / 2) * 2))
+    elif OH > H: WIN = (int(round(H * aw / ah / 2) * 2), H)  # выше трансляции — берём всю высоту, лёгкое увеличение
 # game: [x,y,w,h] — область игры в трансляции (14.12): кадр «вебка сверху + игра снизу» (игра вписывается в 1080×game_h)
 GAME = S.get('game'); GH = int(S.get('game_h', 1920 - OH)) if GAME else 0; CH = OH  # 18.12: игра по умолчанию до низа кадра (без полос); область game брать в пропорции 1080:game_h
 # --- 1) кадры: по каждому куску — слежение за головой, окно 1:1
@@ -98,7 +101,7 @@ for a, b in parts:
         cxs = S['cx'] if isinstance(S['cx'], list) else [S['cx']] * len(parts); fx_ = cxs[len(starts)]
         if fx_ is not None: path = [(fx_, cy, sz) for cx, cy, sz in path]
     if S.get('face_y') and not CAM:  # где по высоте окна центр лица (по умолчанию 0.40); в низком окне 16:9 — 0.5, чтобы не срезать макушку
-        path = [(cx, cy - (S['face_y'] - 0.40) * OH, sz) for cx, cy, sz in path]
+        path = [(cx, cy - (S['face_y'] - 0.40) * (WIN[1] if WIN else OH), sz) for cx, cy, sz in path]
     wins = [tuple(CAM)] * len(path) if CAM else F.windows_native(path, W, H, OW, OH, WIN)
     fr = []
     class Sink:
@@ -192,6 +195,9 @@ CLR = []
 if S.get('look') == 'none':  # 22.12, пробный «чистый» формат: без цветокора, бликов и зерна — цвета как в трансляции
     vf = (f"[0:v]format=rgb24[blk];[4:v][blk]overlay=0:{BY}:shortest=1:format=rgb,scale={OUTW}:{OUTH}:flags=lanczos[v0];"
           f"[v0][3:v]overlay=0:{int(sub_y * K)}:format=rgb,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]")
+    if S.get('win_w'):  # холст сразу в итоговом размере — картинка не пересчитывается второй раз
+        vf = (f"[0:v]format=rgb24,pad={OUTW}:{OUTH}:0:{(OUTH - OH) // 2}:black[v0];"
+              f"[v0][3:v]overlay=0:{int(sub_y * K)}:format=rgb,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]")
     CLR = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
 if S.get('bg') == 'blur':  # размытый фон сверху/снизу (тот же кадр, сильно размыт и притемнён) вместо чёрных полей
     vf = vf.replace("noise=alls=1:allf=t[blk];", "noise=alls=1:allf=t,split[blk][bk];"
@@ -224,7 +230,7 @@ if S.get('title'):  # заголовок-хук в верхней полосе �
 cmd = (['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-f', 'lavfi', '-i', 'anullsrc', '-loop', '1', '-i', leak,
         '-framerate', str(FPS), '-i', f'{sd}/s_%05d.png', '-f', 'lavfi', '-i', f'color=c=black:s=1080x1920:r={FPS}']
        + ain + mi + ti + ['-filter_complex', vf + ';' + ';'.join(af), '-map', '[v]', '-map', '[aout]', '-t', f'{L:.3f}',
-                     '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2', '-crf', '15', '-maxrate', '20M', '-bufsize', '40M', '-preset', 'slow', '-tune', 'film', '-g', str(2 * FPS), *CLR,
+                     '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2' if OUTW <= 1080 else '5.2', '-crf', '15', '-maxrate', '20M' if OUTW <= 1080 else '40M', '-bufsize', '40M' if OUTW <= 1080 else '80M', '-preset', 'slow', '-tune', 'film', '-g', str(2 * FPS), *CLR,
                      '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', S['out']])
 subprocess.run(cmd, check=True)
 os.remove(raw); subprocess.run(['rm', '-rf', sd])
