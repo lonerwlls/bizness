@@ -236,7 +236,7 @@ if S.get('title'):  # заголовок-хук в верхней полосе �
 cmd = (['ffmpeg', '-loglevel', 'error', '-y'] + RAWIN + ['-i', raw, '-f', 'lavfi', '-i', 'anullsrc', '-loop', '1', '-i', leak,
         '-framerate', str(FPS), '-i', f'{sd}/s_%05d.png', '-f', 'lavfi', '-i', f'color=c=black:s=1080x1920:r={FPS}']
        + ain + mi + ti + ['-filter_complex', vf + ';' + ';'.join(af), '-map', '[v]', '-map', '[aout]', '-t', f'{L:.3f}',
-                     '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2' if OUTW <= 1080 else '5.2', '-crf', '15', '-maxrate', '20M' if OUTW <= 1080 else '40M', '-bufsize', '40M' if OUTW <= 1080 else '80M', '-preset', 'slow', '-tune', 'film', '-g', str(2 * FPS), *CLR,
+                     '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2' if OUTW <= 1080 else '5.2', '-crf', '15', '-maxrate', S.get('maxrate') or ('20M' if OUTW <= 1080 else '40M'), '-bufsize', '40M' if OUTW <= 1080 else '80M', '-preset', 'slow', '-tune', 'film', '-g', str(2 * FPS), *CLR,
                      '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', S['out']])
 subprocess.run(cmd, check=True)
 os.remove(raw); os.remove(S['out'] + '.frames.json'); subprocess.run(['rm', '-rf', sd])

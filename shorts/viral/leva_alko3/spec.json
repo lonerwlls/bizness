@@ -603,5 +603,14 @@
  "out": "/home/user/bizness/shorts/viral/leva_alko3/leva_alko3.mp4",
  "look": "none",
  "sub_dy": 35,
- "sharp": "cas=0.6,unsharp=5:5:0.8"
+ "sharp": "cas=0.6,unsharp=5:5:0.8",
+ "cx": [
+  842,
+  828,
+  828,
+  828,
+  855,
+  828
+ ],
+ "maxrate": "22M"
 }
