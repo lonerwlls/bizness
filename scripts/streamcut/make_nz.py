@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+# Сборщик в стиле канала itsnarezko (22.12, разбор: shorts/viral/itsnarezko_razbor.md).
+# python3 make_nz.py spec.json [--still t1,t2,...] — стоп-кадры в <out>_stills.jpg вместо ролика
+# spec: src, fps, parts [[a,b],...], words [[слово, цвет, сек_источника],...] (или subs [[текст, цвет, t],...]), zoom [[сек_источника, z],...],
+#       pic_h (высота картинки при ширине 1440), eye (где лицо по высоте), sub_y, music, music_from, emoji, end (сек финала), dust, out
+import sys, os, json, subprocess, numpy as np, cv2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import face_track as F
+from solid_text import phrase
+ROOT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..')
+S = json.load(open(sys.argv[1])); STILL = [float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 and sys.argv[2] == '--still' else None
+src = S['src']; FPS = S.get('fps', 60); W, H = F.probe(src); OW, OHT = 1440, 2560; PH = S.get('pic_h', 1640); PY = (OHT - PH) // 2
+parts = S['parts']; END = S.get('end', 1.7); sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
+def gs(v, s):
+    r = int(3 * s); k = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum(); return np.convolve(np.pad(v, r, mode='edge'), k, 'valid')
+# --- камера: плавно за лицом + наезды
+cams = []; starts = []; n0 = 0
+cache = S['out'] + '.track.json'; TR = json.load(open(cache)) if os.path.exists(cache) else {}
+for i, (a, b) in enumerate(parts):
+    k = f'{a}-{b}'
+    if k not in TR: TR[k] = np.asarray(F.track(src, a, b - a)[0], float).tolist(); json.dump(TR, open(cache, 'w'))
+    p = np.array(TR[k]); n = int(round((b - a) * FPS)); t = np.arange(n) / FPS; tp = np.arange(len(p)) / 30
+    cx, cy = (gs(np.interp(t, tp, p[:, j]), S.get('smooth', .45) * FPS) for j in (0, 1))
+    z = np.ones(n) * S.get('z0', 1.0); prev = S.get('z0', 1.0)
+    for tz, zz in [q for q in S.get('zoom', []) if a <= q[0] < b]:
+        e = sm((a + t - tz) / S.get('zoom_t', .35)); z = z + (zz - prev) * e; prev = zz
+    z = z * (1 + .012 * t)  # лёгкий постоянный наезд
+    cams.append((cx, cy, z)); starts.append(n0); n0 += n
+NB = n0; NE = int(END * FPS); N = NB + NE; L = N / FPS
+def to_out(ts):
+    for (a, b), s in zip(parts, starts):
+        if a - .05 <= ts < b: return s / FPS + max(0, ts - a)
+def crop(im, cx, cy, z):
+    h = H / z; w = h * OW / PH
+    if w > W: w = W; h = w * PH / OW
+    x = np.clip(cx - w / 2, 0, W - w); y = np.clip(cy - S.get('eye', .4) * h, 0, H - h); s = OW / w
+    return cv2.warpAffine(im, np.float32([[s, 0, -x * s], [0, s, -y * s]]), (OW, PH), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+# --- цвет: глубокий чёрный, контраст, мягкое свечение светлого, чёткость, виньетка (мягче, чем у образца)
+xs = np.arange(256) / 255.; lut = np.interp(xs, *zip(*S.get('curve', [[0, 0], [.08, .025], [.25, .19], [.5, .52], [.75, .83], [1, 1]]))); LUT = (lut * 255).astype(np.uint8)
+yy, xx = np.mgrid[0:PH, 0:OW].astype(np.float32); VG = 1 - S.get('vig', .38) * np.clip(((xx / OW - .5) ** 2 + ((yy / PH - .47) * 1.05) ** 2) * 2.1, 0, 1) ** 1.2; VG = cv2.merge([VG] * 3)
+def grade(im):
+    im = cv2.LUT(im, LUT); f = im.astype(np.float32)
+    sb = cv2.GaussianBlur(im, (0, 0), 1.6).astype(np.float32); f += (f - sb) * S.get('sharp', .9)
+    sml = cv2.resize(im, (OW // 8, PH // 8), interpolation=cv2.INTER_AREA).astype(np.float32); cl = cv2.resize(cv2.GaussianBlur(sml, (0, 0), 5), (OW, PH))
+    f += (f - cl) * S.get('clarity', .14)
+    gl = cv2.resize(cv2.GaussianBlur(np.maximum(sml - 170, 0), (0, 0), 7), (OW, PH)); f += gl * .35
+    g = (f @ np.float32([.114, .587, .299]))[..., None]; f = g + (f - g) * S.get('sat', 1.1)
+    f *= np.float32(S.get('bgr', [1.03, 1.0, .955])); return np.clip(f * VG, 0, 255).astype(np.uint8)
+rng = np.random.default_rng(5); DUST = []
+for _ in range(int(L * S.get('dust', 4))): DUST.append((int(rng.integers(0, N)), int(rng.integers(2, 6)), int(rng.integers(0, OW)), int(rng.integers(0, PH)), float(rng.uniform(1.2, 3.4)), float(rng.uniform(0, 3.14)), float(rng.uniform(1, 2.6)), float(rng.uniform(.45, .95))))
+BYF = {}
+for q in DUST:
+    for j in range(q[1]): BYF.setdefault(q[0] + j, []).append(q)
+def dust(im, n):
+    for _, _, x, y, r, an, el, al in BYF.get(n, []):
+        k = 12; x0, y0 = min(max(x, k), OW - k - 1), min(max(y, k), PH - k - 1); m = np.zeros((2 * k, 2 * k), np.float32)
+        cv2.ellipse(m, (k, k), (max(1, int(r * el)), max(1, int(r))), an * 57, 0, 360, 1., -1, cv2.LINE_AA); m = (cv2.GaussianBlur(m, (0, 0), .7) * al)[..., None]
+        R = im[y0 - k:y0 + k, x0 - k:x0 + k]; R[:] = (R * (1 - m) + 250 * m).astype(np.uint8)
+    return im
+# --- субтитры: 1–2 слова, резко появляются, растут на 15%, резко сменяются
+subs = S.get('subs') or []
+if not subs:
+    g = []
+    for w, c, t in S['words']:
+        if g and g[-1][3] < 2 and c == g[-1][1] and len(g[-1][0]) + len(w) < 14 and t - g[-1][4] < .45 and not g[-1][0].endswith(('.', '?', '!', ',', '…')) and not any(g[-1][2] < p[0] <= t for p in parts):
+            g[-1][0] += ' ' + w; g[-1][3] += 1; g[-1][4] = t
+        else: g.append([w, c, t, 1, t])
+    subs = [[a.rstrip(',.…'), c, t] for a, c, t, _, _ in g]
+SB = []
+for i, (tx, c, t) in enumerate(subs):
+    s = to_out(t)
+    if s is None: continue
+    pe = next(starts[j] / FPS + (parts[j][1] - parts[j][0]) for j in range(len(parts)) if parts[j][0] - .05 <= t < parts[j][1])
+    nx = to_out(subs[i + 1][2]) if i + 1 < len(subs) else None
+    q = np.asarray(phrase(tx, c, S.get('cap', 100), seed=i + 3), np.float32)
+    if q.shape[1] > 1520: q = cv2.resize(q, None, fx=1520 / q.shape[1], fy=1520 / q.shape[1], interpolation=cv2.INTER_AREA)
+    q[..., :3] *= q[..., 3:] / 255; SB.append((s, min(x for x in (nx, pe, s + 1.1) if x), q[..., [2, 1, 0, 3]], tx))
+def sub(im, t):
+    for s, e, q, _ in SB:
+        if s <= t < e - 1e-6:
+            z = (.93 + .15 * min(1, (t - s) / .55)); h, w = q.shape[:2]; X = OW / 2; Y = S['sub_y'] - PY; w2, h2 = int(w * z / 2) + 2, int(h * z / 2) + 2
+            x0, x1, y0, y1 = max(0, int(X - w2)), min(OW, int(X + w2)), max(0, int(Y - h2)), min(PH, int(Y + h2))
+            r = cv2.warpAffine(q, np.float32([[z, 0, X - x0 - w * z / 2], [0, z, Y - y0 - h * z / 2]]), (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR)
+            R = im[y0:y1, x0:x1]; R[:] = np.clip(r[..., :3] + R * (1 - r[..., 3:] / 255), 0, 255).astype(np.uint8)
+    return im
+def flash(im, n):
+    for c in starts[1:]:
+        d = (n - c) / FPS
+        if 0 <= d < .4: k = 1. if d < .03 else (1 - (d - .03) / .37) ** 1.6; return cv2.addWeighted(im, 1 - k, np.full_like(im, 255), k, 0)
+    return im
+# --- финал: вертикальное размытие → ч/б стоп-кадр с «разрывом» + смайлик (большой тает, маленький остаётся)
+em = cv2.imread(f"{ROOT}/shorts/emoji_blue/{S['emoji']}.png", -1).astype(np.float32) if S.get('emoji') else None
+def paste(f, z, a, bl=0):
+    s = OW * z / em.shape[1]; e = em.copy(); e[..., :3] *= e[..., 3:] / 255
+    e = cv2.resize(e, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC if s > 1 else cv2.INTER_AREA).clip(0, 255); p = int(80 + bl * 2); e = cv2.copyMakeBorder(e, p, p, p, p, cv2.BORDER_CONSTANT)
+    if bl > 1: e = cv2.blur(cv2.GaussianBlur(e, (0, 0), bl * .25), (1, int(bl) * 2 + 1))
+    gl = cv2.GaussianBlur(e[..., 3], (0, 0), 22)[..., None] / 255 * np.float32([255, 110, 10]) * .45 * a
+    h, w = e.shape[:2]; X, Y = OW // 2 - w // 2, S.get('emoji_y', PH // 2) - h // 2; x0, y0, x1, y1 = max(0, X), max(0, Y), min(OW, X + w), min(PH, Y + h)
+    q = e[y0 - Y:y1 - Y, x0 - X:x1 - X]; R = f[y0:y1, x0:x1]; R[:] = q[..., :3] * a + R * (1 - q[..., 3:] / 255 * a) + gl[y0 - Y:y1 - Y, x0 - X:x1 - X] * (1 - q[..., 3:] / 255)
+def tear(f, k, ys):
+    for y in ys:
+        d = np.arange(PH, dtype=np.float32) - y; sh = k * np.exp(-np.abs(d) / 10) * np.sign(d); yq = np.arange(max(0, y - 40), min(PH, y + 40)); r = f[yq].copy()
+        for j, q in enumerate(yq): f[q] = np.roll(r[j], int(sh[q]), 0)
+    return f
+def ending(last, bw, j):
+    t = j / FPS; T0 = .2  # до T0 размываем цветной кадр, дальше ч/б проявляется
+    if t < T0:
+        k = sm(t / T0); f = cv2.blur(last, (int(1 + 60 * k), int(1 + 320 * k))).astype(np.float32); g = cv2.cvtColor(f.astype(np.uint8), cv2.COLOR_BGR2GRAY)[..., None]; f = f * (1 - k * .8) + g * k * .8
+    else:
+        u = t - T0; k = (1 - sm(u / .3)); f = bw if k < .01 else cv2.blur(bw, (int(1 + 50 * k), int(1 + 260 * k))); z = 1 + .03 * u
+        f = cv2.warpAffine(f, cv2.getRotationMatrix2D((OW / 2, PH / 2), 0, z), (OW, PH), borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+        if em is not None:
+            a = 1 - sm((u - .1) / .65)
+            if a > .01: paste(f, .6, .95 * a, 60 * k)
+            a2 = sm((u - .2) / .25)
+            if a2 > 0: paste(f, .23, a2)
+        f = tear(f, 26 + 30 * k, (int(PH * .3), int(PH * .62)))
+    return np.clip(f, 0, 255).astype(np.uint8)
+def frame_gen(sel=None):
+    n = 0; last = None
+    for (a, b), (cx, cy, z) in zip(parts, cams):
+        c = -1; f = None; it = F._read(src, a, b - a, W, H, FPS)
+        for i in range(len(cx)):
+            g = next(it, None)
+            if g is not None: f = np.asarray(g)
+            if sel is None or n in sel or n == NB - 1:
+                im = grade(crop(f, cx[i], cy[i], z[i])); last = im
+                yield n, flash(dust(sub(im.copy(), n / FPS), n), n)
+            n += 1
+    g = cv2.cvtColor(last, cv2.COLOR_BGR2GRAY).astype(np.float32); g = np.clip((g / 255 - .5) * 1.18 + .53, 0, 1) * 255; bw = np.clip(cv2.merge([g * 1.0, g * .97, g * .99]), 0, 255).astype(np.uint8)
+    for j in range(NE):
+        if sel is None or NB + j in sel: yield NB + j, dust(ending(last, bw, j), NB + j)
+def full(im): o = np.zeros((OHT, OW, 3), np.uint8); o[PY:PY + PH] = im; return o
+if STILL:
+    sel = {int(t * FPS) for t in STILL}; I = [cv2.resize(full(im), (480, 853), interpolation=cv2.INTER_AREA) if len(STILL) > 1 else full(im) for n, im in frame_gen(sel) if n in sel]
+    while len(I) % 6 and len(I) > 6: I.append(I[0] * 0)
+    r = min(6, len(I)); cv2.imwrite(S['out'] + '_stills.jpg', np.vstack([np.hstack(I[k:k + r]) for k in range(0, len(I), r)]), [1, 93]); print('L', L, [x[3] for x in SB]); sys.exit()
+# --- звук: голос + бит под голосом, в финале дроп и удар баса
+SR = 48000
+def rd(f, a=0, d=None, af='anull'):
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(a)] + (['-t', str(d)] if d else []) + ['-i', f, '-af', af, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(r, np.float32).reshape(-1, 2).copy()
+vo = np.zeros((int(L * SR), 2), np.float32)
+for (a, b), s in zip(parts, starts):
+    x = rd(src, a, b - a, 'highpass=f=70'); k = int(.012 * SR); e = np.linspace(0, 1, k)[:, None]; x[:k] *= e; x[-k:] *= e[::-1]; o = int(s / FPS * SR); m = min(len(x), len(vo) - o); vo[o:o + m] = x[:m]
+def rms(x, s=.4): k = int(s * SR); c = np.cumsum(np.pad((x ** 2).mean(1), (k // 2 + 1, k - k // 2 - 1), mode='edge')); return np.sqrt(np.maximum(c[k:] - c[:-k], 0) / k)[:len(x)]
+act = rms(vo); act = np.sqrt((act[act > np.percentile(act, 40)] ** 2).mean()); vo *= .16 / act; te = NB / FPS + .2; tv = np.arange(len(vo)) / SR
+if S.get('music'):
+    m0 = S['drop'] - te; mu = rd(f"{ROOT}/shorts/music/{S['music']}", max(0, m0), L); mu = np.pad(mu, ((int(max(0, -m0) * SR), len(vo)), (0, 0)))[:len(vo)]
+    r = np.maximum(rms(mu, 3.), .01); gain = 10 ** (S.get('music_db', -15) / 20) * .16 / r; gf = .16 * 10 ** (S.get('end_db', 1) / 20) / np.maximum(rms(mu, .6), .02)
+    k = np.clip((tv - te) / .02, 0, 1); gg = gain * (1 - k) + np.minimum(gf, 3) * k; gg *= np.clip(tv / .3, 0, 1) * np.clip((L - tv) / .25, 0, 1); vo += mu * gg[:, None]
+u = np.maximum(tv - te, 0); boom = np.sin(2 * np.pi * (42 * u + 60 * (1 - np.exp(-u * 14)) / 14)) * np.exp(-u * 3.2) * (tv >= te) * .55; vo += boom[:, None].astype(np.float32)
+for c in starts[1:]:  # тихий «вжух» на вспышке
+    q = tv - c / FPS; nz = np.random.default_rng(1).standard_normal(len(tv)); nz = np.convolve(nz, np.ones(12) / 12, 'same'); vo += (nz * np.exp(-np.maximum(q, 0) * 12) * np.exp(np.minimum(q, 0) * 30) * .05)[:, None].astype(np.float32)
+wav = S['out'] + '.f32'; vo.astype(np.float32).tofile(wav)
+P = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{OW}x{PH}', '-r', str(FPS), '-i', '-', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav,
+    '-filter_complex', f'[0:v]pad={OW}:{OHT}:0:{PY}:black,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];[1:a]acompressor=threshold=-18dB:ratio=2.5:attack=8:release=160,volume=6dB,alimiter=limit=0.8:level=0,loudnorm=I={S.get("lufs", -11)}:TP=-1:LRA=9,aresample=48000[a]',
+    '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-profile:v', 'high', '-level', '5.2', '-crf', '16', '-maxrate', '22M', '-bufsize', '44M', '-preset', 'medium', '-g', str(2 * FPS), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+    '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', S['out']], stdin=subprocess.PIPE)
+for n, im in frame_gen():
+    P.stdin.write(im.tobytes())
+    if n % 300 == 0: print(n, '/', N, flush=True)
+P.stdin.close(); assert P.wait() == 0; os.remove(wav); os.remove(cache); print('OK', S['out'], round(L, 1))
