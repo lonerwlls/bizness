@@ -97,6 +97,8 @@ for a, b in parts:
     if S.get('cx'):  # ручной центр окна по горизонтали (число или список по кускам) — если слежение цепляется не за то лицо
         cxs = S['cx'] if isinstance(S['cx'], list) else [S['cx']] * len(parts); fx_ = cxs[len(starts)]
         if fx_ is not None: path = [(fx_, cy, sz) for cx, cy, sz in path]
+    if S.get('face_y') and not CAM:  # где по высоте окна центр лица (по умолчанию 0.40); в низком окне 16:9 — 0.5, чтобы не срезать макушку
+        path = [(cx, cy - (S['face_y'] - 0.40) * OH, sz) for cx, cy, sz in path]
     wins = [tuple(CAM)] * len(path) if CAM else F.windows_native(path, W, H, OW, OH, WIN)
     fr = []
     class Sink:
