@@ -19,3 +19,6 @@ shorts/**/_up.mkv
 shorts/**/_v.mkv
 *.frames.raw
 _subs/
+*.frames.raw
+*.frames.json
+shorts/viral/*/_subs/
