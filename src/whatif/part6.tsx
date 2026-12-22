@@ -36,9 +36,9 @@ const HS: V2 = [-0.95, 0], LS: V2 = [0.95, 0], WS: V2 = [-0.95, 1.05];
 const seatH = (o: Partial<Actor> & { L: Actor["L"]; P: Actor["P"] }): Actor => ({ id: "hero", y: 0.18, m: stand(HS, PI / 2), ...o });
 const seatL = (o: Partial<Actor> & { L: Actor["L"]; P: Actor["P"] }): Actor => ({ id: "lena", y: 0.18, m: stand(LS, -PI / 2), sc: 0.76, ...o });
 const giveHelm = (t: number): Sc2 => {
-  const hx = { m: stand(HS, PI / 2) }, up = E(t, 405.0, 405.4), out = E(t, 405.5, 406.3), mid: V3 = [-0.95, 0.95, 0.52], target = toLocal(hx, [mid[0], mid[1] - 0.18, mid[2]]), c = lerp3([0, 1.08, 0.02], target, out);
+  const hx = { m: stand(HS, PI / 2) }, up = E(t, 404.8, 405.15), lift = 0.88 * E(t, 405.2, 405.55), out = E(t, 405.55, 406.3), mid: V3 = [-0.95, 0.95, 0.52], target = toLocal(hx, [mid[0], mid[1] - 0.18, mid[2]]), c = lerp3([0, 1.08 + lift, 0.02], target, out);
   const hands = P({ lh: [c[0] - 0.44, c[1], c[2] + 0.06], rh: [c[0] + 0.44 - 0.3 * out, c[1] - 0.2 * out, c[2] + 0.1] }), given = t > 406.35, back = E(t, 406.4, 406.9);
-  const h = seatH({ P: given ? mixP(hands, P({ lh: [-0.26, 0.12, 0.48], rh: [0.26, 0.12, 0.48] }), back) : mixP(REST, hands, up), L: { ...HERO, bald: t < 405.7, mouth: "flat" }, kids: given ? undefined : <group position={c} rotation={[0, out * 0.6, 0]}><Helmet /></group> });
+  const h = seatH({ P: given ? mixP(hands, P({ lh: [-0.26, 0.12, 0.48], rh: [0.26, 0.12, 0.48] }), back) : mixP(REST, hands, up), L: { ...HERO, bald: t < 405.36, mouth: "flat" }, kids: given ? undefined : <group position={c} rotation={[0, out * 0.6, 0]}><Helmet /></group> });
   h.P = { ...h.P, headTurn: 0.5 * out * (1 - back) };
   const w: Actor = { id: "waiter", m: stand(WS, turn(t, PI, PI - 0.5, 406.6, 407.2)), P: REST, L: WAITER }, wt = toLocal(w, mid), wc = lerp3(wt, [0, 0.34, 0.62], back); w.P = mixP(REST, P({ lh: [wc[0] - 0.38, wc[1], wc[2]], rh: [wc[0] + 0.38, wc[1], wc[2]] }), E(t, 405.6, 406.2)); w.kids = given ? <group position={wc} scale={0.95}><Helmet /></group> : undefined;
   return { actors: [w], node: <Resto t={t} red={0}>{ppl([h, w, ...guests(t, "eat", false)], t)}<pointLight position={[0.6, 1.8, 1.5]} color="#a8bcff" intensity={3.4} distance={4} decay={1.4} /></Resto> };
