@@ -87,7 +87,7 @@ if not CAM and not S.get('aspect'): S['aspect'] = '9:16'  # 18.12: по умол
 if S.get('aspect') and not CAM:
     aw, ah = map(float, S['aspect'].split(':')); OH = int(round(1080 * ah / aw / 2) * 2)
     if S.get('win_w'):  # 22.12: камера дальше — окно шире (1600 из 1920), кадр сразу в ширину out_w (1440), без растягивания
-        assert S.get('look') == 'none' and not GAME_ and S.get('bg') != 'blur' and not S.get('title')
+        assert S.get('look') == 'none' and not GAME_ and not S.get('title')
         OW = S.get('out_w', 1080); OH = int(round(OW * ah / aw / 2) * 2); WIN = (S['win_w'], int(round(S['win_w'] * ah / aw / 2) * 2))
     elif OH > H: WIN = (int(round(H * aw / ah / 2) * 2), H)  # выше трансляции — берём всю высоту, лёгкое увеличение
 # game: [x,y,w,h] — область игры в трансляции (14.12): кадр «вебка сверху + игра снизу» (игра вписывается в 1080×game_h)
@@ -170,7 +170,10 @@ sd = f'{D}/_subs'; subprocess.run(['rm', '-rf', sd])
 OUTW = S.get('out_w', 1080); OUTH = OUTW * 16 // 9; K = OUTW / 1080  # для TikTok — ровно 1080×1920 (их родной размер)
 make_frames(ch, L, sd, W=OUTW, H=int(400 * K), size=int(S.get('sub_size', 42) * K), fps=FPS)  # субтитры рисуем сразу в итоговом размере
 BY = (1920 - OH) // 2; chin = S['chin_frac'] * CH if S.get('chin_frac') else float(np.median(chins)); sub_y = int(BY + chin - 70 + S.get('sub_dy', 0))
-sub_y = min(sub_y, BY + OH - S.get('sub_max', 200))  # sub_max меньше — можно ниже (закрыть вшитые субтитры)
+if WIN and S.get('win_w'):  # окно уже в итоговых пикселях — пересчёт в шкалу 1080
+    sub_y = int((1920 - OH / K) / 2 + chin / K - 70 + S.get('sub_dy', 0))
+    if S.get('sub_y'): sub_y = S['sub_y']  # точное место субтитров (в шкале 1080×1920)
+else: sub_y = min(sub_y, BY + OH - S.get('sub_max', 200))  # sub_max меньше — можно ниже (закрыть вшитые субтитры)
 # --- 4) сборка: цветокор 2 + свечение + блики + зерно, чёрные поля, субтитры, звук
 BL = "split[a][b];[b]format=gray,curves=all='0/0 0.82/0 1/1',gblur=sigma=14,format=rgb24[h];[a][h]blend=all_mode=screen:all_opacity"
 # 18.12: пользователь — «слишком тёмные»: холодные оттенки и светлее (вариант «холодный светлый»)
@@ -202,10 +205,15 @@ if S.get('look') == 'none':  # 22.12, пробный «чистый» форма
     vf = (f"[0:v]format=rgb24[blk];[4:v][blk]overlay=0:{BY}:shortest=1:format=rgb,scale={OUTW}:{OUTH}:flags=lanczos{SHARP}[v0];"
           f"[v0][3:v]overlay=0:{int(sub_y * K)}:format=rgb,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]")
     if S.get('win_w'):  # холст сразу в итоговом размере — картинка не пересчитывается второй раз
-        vf = (f"[0:v]format=rgb24,pad={OUTW}:{OUTH}:0:{(OUTH - OH) // 2}:black[v0];"
+        fit = f"[0:v]format=rgb24{SHARP},pad={OUTW}:{OUTH}:0:{(OUTH - OH) // 2}:black[v0];"
+        if S.get('bg') == 'blur':  # 22.12 (4): вместо чёрных полей — размытый фон из того же кадра
+            fit = (f"[0:v]format=rgb24,split[pa][pb];[pb]scale=-2:{OUTH // 8},crop={OUTW // 8}:{OUTH // 8},gblur=sigma={S.get('bg_sigma', 9)},"
+                   f"scale={OUTW}:{OUTH}:flags=bicubic,format=gbrp,eq=gamma={S.get('bg_gamma', 1.0)}:saturation=1.1,format=gbrp,colorchannelmixer=rr=.8:gg=.8:bb=.8,format=rgb24[bgv];"
+                   f"[pa]null{SHARP},format=rgb24[pc];[bgv][pc]overlay=0:{(OUTH - OH) // 2}:format=rgb[v0];")
+        vf = (fit +
               f"[v0][3:v]overlay=0:{int(sub_y * K)}:format=rgb,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]")
     CLR = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
-if S.get('bg') == 'blur':  # размытый фон сверху/снизу (тот же кадр, сильно размыт и притемнён) вместо чёрных полей
+if S.get('bg') == 'blur' and not S.get('win_w'):  # размытый фон сверху/снизу (тот же кадр, сильно размыт и притемнён) вместо чёрных полей
     vf = vf.replace("noise=alls=1:allf=t[blk];", "noise=alls=1:allf=t,split[blk][bk];"
                     "[bk]scale=1080:1920,gblur=sigma=60,eq=brightness=-0.1:saturation=0.85[bgv];")
     vf = vf.replace("[4:v][blk]overlay=0:", "[bgv][blk]overlay=0:")
