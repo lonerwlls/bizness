@@ -2,7 +2,9 @@
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import React, { useLayoutEffect, useRef } from "react";
-import { AbsoluteFill, Sequence, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Sequence, getInputProps, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+// для черновика: --props='{"dpr":0.3,"aa":false,"sm":512}'
+const DRAFT = getInputProps() as { dpr?: number; aa?: boolean; sm?: number };
 import * as THREE from "three";
 import { Avatar, Look, Pose } from "../rr/cast";
 
@@ -119,12 +121,12 @@ export const View: React.FC<{ t: number; keys: Key[]; sun: V3; sunC?: string; su
     const { width, height } = useVideoConfig();
     return (
       <AbsoluteFill style={{ filter: "brightness(1.08) contrast(1.05) saturate(1.05)" }}>
-        <ThreeCanvas width={width} height={height} shadows gl={{ antialias: true }} camera={{ fov: 45, near: 0.05, far: 90 }}>
+        <ThreeCanvas width={width} height={height} shadows dpr={DRAFT.dpr ?? 1} gl={{ antialias: DRAFT.aa ?? true }} camera={{ fov: 45, near: 0.05, far: 90 }}>
           <Cam keys={keys} t={t} />
           <color attach="background" args={[bg]} />
           {fog && <fog attach="fog" args={fog} />}
           <hemisphereLight args={[sky, ground, amb]} />
-          <directionalLight position={sun} color={sunC} intensity={sunI} castShadow shadow-mapSize={[1536, 1536]} shadow-bias={-0.0005} shadow-normalBias={0.02}
+          <directionalLight position={sun} color={sunC} intensity={sunI} castShadow shadow-mapSize={[DRAFT.sm ?? 1536, DRAFT.sm ?? 1536]} shadow-bias={-0.0005} shadow-normalBias={0.02}
             shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8} />
           <Shadowed>{children}</Shadowed>
         </ThreeCanvas>

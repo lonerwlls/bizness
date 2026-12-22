@@ -176,10 +176,10 @@ export const Head: React.FC<{ L: Look }> = ({ L }) => (
     <mesh position={[0, -0.01, 0.31]} scale={[1, 1.1, 0.8]}><sphereGeometry args={[0.04, 12, 10]} /><M c={shade(L.skin, -0.05)} /></mesh>
     {/* щёки */}
     {[-1, 1].map((s) => <mesh key={s} position={[s * 0.2, -0.05, 0.285]} scale={[1, 0.6, 0.3]}><sphereGeometry args={[0.05, 12, 10]} /><meshStandardMaterial color="#ff7d7d" transparent opacity={0.35} /></mesh>)}
-    <Eye x={-0.12} kind={L.eyes ?? "dot"} gaze={L.gaze} /><Eye x={0.12} kind={L.eyes ?? "dot"} gaze={L.gaze} />
+    <Eye key={"l" + L.eyes} x={-0.12} kind={L.eyes ?? "dot"} gaze={L.gaze} /><Eye key={"r" + L.eyes} x={0.12} kind={L.eyes ?? "dot"} gaze={L.gaze} />
     {/* брови (при испуге — выше и «домиком») */}
     {[-1, 1].map((s) => <mesh key={s} position={[s * 0.12, L.eyes === "wide" ? 0.2 : 0.16, 0.3]} rotation={[0, 0, L.eyes === "wide" ? s * -0.26 : s * -0.12]} geometry={rbox(0.11, 0.028, 0.02, 0.01)}><M c={shade(L.hair, -0.25)} /></mesh>)}
-    <Mouth kind={L.mouth ?? "grin"} />
+    <Mouth key={L.mouth ?? "grin"} kind={L.mouth ?? "grin"} />
     <Beard L={L} />
     {!L.bald && <Hair L={L} />}
     <Hat L={L} />
