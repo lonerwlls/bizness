@@ -29,7 +29,7 @@ const lead = (t: number): Sc2 => {
   const s = 1.1 + dist(t, 401.7, 1.45, 0.3) - dist(t, 403.7, 1.45, 0.9), v = s > 0 && t < 404.4 ? 1.45 * (1 - cl(t, 403.7, 404.6)) : 0, way: V2[] = [[-1.2, 4.6], [-1.65, 3.0], [-1.6, 1.2], [-1.55, 0.6], [-1.45, -0.9]];
   const w: Actor = { id: "waiter", m: trail(way, s + 0.95, v), P: REST, L: WAITER }, h: Actor = { id: "hero", m: trail(way, s, v), P: REST, L: { ...HERO, bald: true }, kids: HELM };
   const p: V3 = [(w.m.p[0] + h.m.p[0]) / 2 + 0.38, 0.78, (w.m.p[1] + h.m.p[1]) / 2]; w.P = { ...REST, lh: toLocal(w, p) }; h.P = { ...REST, lh: toLocal(h, [p[0], 0.72, p[2] + 0.14]) };
-  return { actors: [w, h], node: <Resto t={t} red={0}>{ppl([w, h, ...guests(t, "eat", false)], t)}</Resto> };
+  return { actors: [w, h], node: <Resto t={t} red={0}>{ppl([w, h, ...guests(t, "eat", false)], t)}<pointLight position={[-0.4, 1.9, -1.4]} color="#a8bcff" intensity={6} distance={6} decay={1.4} /></Resto> };
 };
 // ================= за столом =================
 const HS: V2 = [-0.95, 0], LS: V2 = [0.95, 0], WS: V2 = [-0.95, 1.05];
@@ -41,7 +41,7 @@ const giveHelm = (t: number): Sc2 => {
   const h = seatH({ P: given ? mixP(hands, P({ lh: [-0.26, 0.12, 0.48], rh: [0.26, 0.12, 0.48] }), back) : mixP(REST, hands, up), L: { ...HERO, bald: t < 405.7, mouth: "flat" }, kids: given ? undefined : <group position={c} rotation={[0, out * 0.6, 0]}><Helmet /></group> });
   h.P = { ...h.P, headTurn: 0.5 * out * (1 - back) };
   const w: Actor = { id: "waiter", m: stand(WS, turn(t, PI, PI - 0.5, 406.6, 407.2)), P: REST, L: WAITER }, wt = toLocal(w, mid), wc = lerp3(wt, [0, 0.34, 0.62], back); w.P = mixP(REST, P({ lh: [wc[0] - 0.38, wc[1], wc[2]], rh: [wc[0] + 0.38, wc[1], wc[2]] }), E(t, 405.6, 406.2)); w.kids = given ? <group position={wc} scale={0.95}><Helmet /></group> : undefined;
-  return { actors: [w], node: <Resto t={t} red={0}>{ppl([h, w, ...guests(t, "eat", false)], t)}</Resto> };
+  return { actors: [w], node: <Resto t={t} red={0}>{ppl([h, w, ...guests(t, "eat", false)], t)}<pointLight position={[0.6, 1.8, 1.5]} color="#a8bcff" intensity={3.4} distance={4} decay={1.4} /></Resto> };
 };
 const Glass: React.FC<{ p: V3; tilt?: number; full?: boolean }> = ({ p, tilt = 0, full = true }) => <group position={p} rotation={[0, 0, tilt]}><mesh position={[0, 0.09, 0]}><cylinderGeometry args={[0.05, 0.042, 0.18, 18, 1, true]} /><M c="#e8f2f8" r={0.1} op={0.45} two /></mesh>{full && <mesh position={[0, 0.07, 0]}><cylinderGeometry args={[0.044, 0.038, 0.12, 18]} /><M c="#f0963a" r={0.2} /></mesh>}</group>;
 const Nap: React.FC<{ p: V3; k?: number; s?: number }> = ({ p, s = 1 }) => <group position={p} scale={s} rotation={[0, 0.3, 0]}><B p={[0, 0.012, 0]} s={[0.34, 0.024, 0.26]} c="#fbf7ee" /><B p={[0.02, 0.032, 0.01]} s={[0.3, 0.018, 0.22]} c="#efe8da" /></group>;
@@ -111,7 +111,7 @@ export const SHOTS: Shot2[] = [
   { place: "ТВОЯ КВАРТИРА", obst: FLAT_OBST, env: { ...DAYIN, sunI: 0.5, amb: 0.62, sky: "#c0c8e8", bg: "#12172a" }, a: 391.55, b: 393.25, clock: hm(21, 0), world: invite, keys: k(391.5, 393.3, [0.3, 1.55, 1.9], [0.0, 1.1, -0.35], [0.2, 1.5, 1.6], [0.0, 1.12, -0.35]), over: (t) => <Inv t={t} /> },
   { place: "У ЛЕНЫ", obst: LEN_OBST, env: LROOM, a: 393.25, b: 398.85, clock: hm(21, 2), world: laugh, dir: -1, keys: k(393.2, 398.9, [0.7, 1.6, 2.0], [0.15, 1.1, -0.5], [0.3, 1.45, 1.1], [0.1, 1.17, -0.5]) },
   { place: "ВЕЧЕР СВИДАНИЯ", obst: STREET_OBST, env: ENV_NIGHT, a: 398.85, b: 402.1, clock: hm(19, 45), world: arrive, keys: k(398.8, 402.1, [1.4, 1.9, 4.0], [0.6, 1.4, -0.6], [0.2, 1.65, 2.9], [-0.2, 1.3, -0.7], 48) },
-  { ...D, a: 402.1, b: 404.9, clock: hm(19, 48), world: lead, dir: -1, keys: k(402.1, 404.9, [0.3, 1.7, 3.6], [-1.6, 1.0, 1.6], [0.4, 1.6, 2.4], [-1.5, 1.05, -0.1], 48) },
+  { ...D, a: 402.1, b: 404.9, clock: hm(19, 48), world: lead, dir: -1, keys: k(402.1, 404.9, [0.35, 1.8, -1.2], [-1.5, 1.05, 2.0], [0.5, 1.7, -1.7], [-1.4, 1.05, 0.4], 48) },
   { ...D, a: 404.9, b: 407.35, clock: hm(19, 49), world: giveHelm, keys: k(404.9, 407.4, [1.5, 1.75, 1.9], [-0.8, 1.05, 0.4], [1.1, 1.65, 1.7], [-0.85, 1.05, 0.5]) },
   { ...D, obst: [], a: 407.35, b: 411.7, clock: hm(19, 50), world: dark2, dir: -1, keys: k(407.3, 411.7, [0.75, 1.5, 0.9], V, [0.95, 1.55, 1.5], [-0.5, 1.15, 0]), over: (t) => <Eyes t={t} /> },
   { ...T1, a: 411.7, b: 416.6, clock: hm(20, 0), keys: k(411.7, 416.6, [-0.35, 1.6, 2.6], [0.1, 1.1, 0], [-0.5, 1.5, 1.6], [0.55, 1.15, 0], 44) },
@@ -124,17 +124,17 @@ export const SHOTS: Shot2[] = [
   { ...A1, a: 442.3, b: 445.7, clock: hm(21, 56) + 9, dir: -1, keys: k(442.3, 445.7, [0.3, 1.5, 2.6], [-0.9, 0.9, 0], [0.0, 1.45, 2.2], [-1.05, 0.9, 0], 48), over: (t) => <Alarm t={t} /> },
   { ...A1, a: 445.7, b: 448.45, clock: hm(21, 56) + 12, keys: k(445.7, 448.5, [2.0, 1.55, 1.5], [3.4, 1.05, 0.2], [2.2, 1.5, 1.2], [3.5, 0.98, 0.2]), over: (t) => <><Alarm t={t} />{CountO(t)}</> },
   { ...A1, a: 448.45, b: 451.05, clock: hm(21, 56) + 15, dir: -1, keys: k(448.4, 451.1, [0.5, 1.5, 1.4], V, [0.3, 1.45, 1.0], V), over: (t) => <><Alarm t={t} />{CountO(t)}</> },
-  { ...A1, a: 451.05, b: 453.85, clock: hm(21, 56) + 17, keys: k(451, 453.9, [0.5, 1.15, 1.9], [-0.5, 0.7, 0], [0.55, 0.95, 1.6], [-0.45, 0.68, 0]), over: (t) => <><Alarm t={t} />{CountO(t)}</> },
+  { ...A1, a: 451.05, b: 453.85, clock: hm(21, 56) + 17, keys: k(451, 453.9, [0.8, 1.2, 2.4], [-0.45, 0.85, 0], [0.75, 1.0, 2.15], [-0.4, 0.83, 0]), over: (t) => <><Alarm t={t} />{CountO(t)}</> },
   { ...A1, a: 453.85, b: 457.55, clock: hm(21, 56) + 20, dir: -1, keys: k(453.8, 457.6, [0.2, 1.55, 1.8], [-0.8, 1.12, 0], [-0.1, 1.4, 0.95], [-0.92, 1.18, 0]), over: (t) => <><Alarm t={t} />{CountO(t)}<Tag t={t} a={454.7} b={457.4} top={690} fs={58} c="#6ff0c8">ПРАВИЛО №3: ЛИЦА НЕ ВИДНО = БЕЗОПАСНО</Tag></> },
   { ...A1, a: 457.55, b: 461.15, clock: hm(21, 56) + 24, keys: k(457.5, 461.2, [0.3, 1.35, 1.0], [-0.2, 0.58, 0.15], [0.75, 1.6, 1.6], [-0.65, 1.0, 0]), over: (t) => <><Alarm t={t} />{CountO(t)}</> },
   { ...A1, a: 461.15, b: 465.95, clock: hm(21, 56) + 27, dir: -1, keys: k(461.1, 466, [0.4, 1.6, 1.7], [-0.8, 1.1, 0], [0.1, 1.5, 1.25], [-0.85, 1.12, 0]), over: (t) => <><Alarm t={t} />{CountO(t)}</> },
   { ...A1, a: 465.95, b: 468.45, clock: hm(21, 56) + 32, keys: k(465.9, 468.5, [0.4, 1.6, 1.7], [-0.8, 1.1, 0], [0.4, 1.5, 1.6], [-0.8, 1.12, 0]), over: (t) => <><Sees t={t} />{CountO(t)}</> },
   { ...A1, a: 468.45, b: 471.75, clock: hm(21, 56) + 34, dir: -1, keys: k(468.4, 471.8, [1.6, 2.1, 4.3], [-0.2, 0.9, -0.4], [0.9, 1.9, 3.7], [-0.5, 1.0, -0.1], 50), over: (t) => <><Alarm t={t} />{CountO(t)}</> },
-  { ...A1, a: 471.75, b: 474.65, clock: hm(21, 56) + 38, keys: k(471.7, 474.7, [0.7, 1.35, 1.6], [-0.5, 0.75, 0.4], [0.55, 1.2, 1.25], [-0.45, 0.68, 0.45]), over: (t) => <><Alarm t={t} />{CountO(t)}</> },
-  { ...A1, env: RR, a: 474.65, b: 478.35, clock: hm(21, 56) + 41, dir: -1, keys: k(474.6, 478.4, [1.0, 1.6, 1.5], [-0.65, 1.05, 0.4], [0.75, 1.5, 1.1], [-0.6, 1.1, 0.5]), over: (t) => CountO(t) },
-  { place: "ВЫХОД", obst: WAY_OBST, env: RR, a: 478.35, b: 482.1, clock: hm(21, 57), world: way, keys: [{ t: 478.3, p: [0.35, 1.7, -0.7], l: [0, 1.0, 3], fov: 50 }, { t: 482.1, p: [0.2, 1.7, -4.7], l: [0, 1.0, -2], fov: 52 }], over: (t) => <Steps t={t} /> },
-  { place: "ВЫХОД", obst: WAY_OBST, env: RR, a: 482.1, b: 485.6, clock: hm(21, 57) + 5, world: way, dir: -1, keys: [{ t: 482.1, p: [-3.5, 2.15, -3.75], l: [-0.4, 0.9, -4.1], fov: 52 }, { t: 485.6, p: [-3.65, 2.2, -3.7], l: [-1.9, 1.2, -4.2], fov: 56 }], over: (t) => <Steps t={t} /> },
-  { place: "ВЫХОД", obst: WAY_OBST, env: RR, a: 485.6, b: 487.0, clock: hm(21, 57) + 8, world: way, keys: [{ t: 485.6, p: [0.1, 1.95, -4.3], l: [-3.6, 1.45, -4.2], fov: 46 }, { t: 487, p: [-0.4, 1.95, -4.3], l: [-3.9, 1.5, -4.2], fov: 42 }] },
+  { ...A1, a: 471.75, b: 474.65, clock: hm(21, 56) + 38, keys: k(471.7, 474.7, [-2.0, 1.45, 1.35], [-0.6, 0.85, 0.45], [-1.85, 1.35, 1.3], [-0.55, 0.78, 0.5], 48), over: (t) => <><Alarm t={t} />{CountO(t)}</> },
+  { ...A1, env: RR, a: 474.65, b: 478.35, clock: hm(21, 56) + 41, dir: -1, keys: k(474.6, 478.4, [-2.15, 1.55, 0.45], [-0.6, 1.08, 0.6], [-2.05, 1.5, 0.4], [-0.55, 1.12, 0.7], 50), over: (t) => CountO(t) },
+  { place: "ВЫХОД", obst: WAY_OBST, env: RR, a: 478.35, b: 481.35, clock: hm(21, 57), world: way, keys: [{ t: 478.3, p: [0.35, 1.7, -0.7], l: [0, 1.0, 3], fov: 50 }, { t: 482.1, p: [0.2, 1.7, -4.7], l: [0, 1.0, -2], fov: 52 }], over: (t) => <Steps t={t} /> },
+  { place: "ВЫХОД", obst: WAY_OBST, env: RR, a: 481.35, b: 484.25, clock: hm(21, 57) + 5, world: way, dir: -1, keys: [{ t: 481.3, p: [-3.5, 2.15, -3.75], l: [-0.4, 0.9, -4.1], fov: 52 }, { t: 485.6, p: [-3.65, 2.2, -3.7], l: [-1.9, 1.2, -4.2], fov: 56 }], over: (t) => <Steps t={t} /> },
+  { place: "ВЫХОД", obst: WAY_OBST, env: RR, a: 484.25, b: 487.0, clock: hm(21, 57) + 8, world: way, keys: [{ t: 484.2, p: [0.6, 1.95, -4.3], l: [-3.6, 1.45, -4.2], fov: 46 }, { t: 487, p: [-0.4, 1.95, -4.3], l: [-3.9, 1.5, -4.2], fov: 42 }], over: (t) => <Steps t={t} /> },
   { place: "УЛИЦА", obst: STREET_OBST, env: ENV_NIGHT, a: 487.0, b: P6_END, clock: hm(21, 57) + 10, world: out, dir: -1, keys: k(487, 489, [1.0, 1.7, 3.0], [0, 1.2, -1.2], [0.2, 1.65, 3.3], [-0.6, 1.1, -0.4], 46) },
 ];
 const KEYS = new Set("темноте дома шлеме локоть снимаешь темно руки голос привет два мимо разу сок салфетку свет сирена тревога аварийный сорок стул десять девять восемь семь шесть пять четыре три один лица салфетка руку снимай выведу двенадцать налево ступеньки споткнулась дверь улица".split(" "));
