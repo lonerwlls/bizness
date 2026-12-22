@@ -167,6 +167,8 @@ const Beard: React.FC<{ L: Look }> = ({ L }) => {
 export const Head: React.FC<{ L: Look }> = ({ L }) => (
   <group>
     <mesh geometry={rbox(0.62, 0.66, 0.6, 0.22)}><M c={L.skin} r={0.6} /></mesh>
+    {/* макушка закрыта волосами (иначе сверху видна кожа) */}
+    {(!L.hat || L.hat === "none") && <mesh position={[0, 0.3, -0.02]} geometry={rbox(0.58, 0.12, 0.56, 0.055)}><M c={L.hair} /></mesh>}
     {/* уши */}
     {[-1, 1].map((s) => <mesh key={s} position={[s * 0.31, 0.0, 0]} scale={[0.5, 1, 0.8]}><sphereGeometry args={[0.07, 12, 10]} /><M c={shade(L.skin, -0.06)} /></mesh>)}
     {/* нос */}
@@ -175,7 +177,7 @@ export const Head: React.FC<{ L: Look }> = ({ L }) => (
     {[-1, 1].map((s) => <mesh key={s} position={[s * 0.2, -0.05, 0.285]} scale={[1, 0.6, 0.3]}><sphereGeometry args={[0.05, 12, 10]} /><meshStandardMaterial color="#ff7d7d" transparent opacity={0.35} /></mesh>)}
     <Eye x={-0.12} kind={L.eyes ?? "dot"} gaze={L.gaze} /><Eye x={0.12} kind={L.eyes ?? "dot"} gaze={L.gaze} />
     {/* брови (при испуге — выше и «домиком») */}
-    {[-1, 1].map((s) => <mesh key={s} position={[s * 0.12, L.eyes === "wide" ? 0.2 : 0.16, 0.3]} rotation={[0, 0, L.eyes === "wide" ? s * 0.28 : s * -0.12]} geometry={rbox(0.11, 0.028, 0.02, 0.01)}><M c={shade(L.hair, -0.25)} /></mesh>)}
+    {[-1, 1].map((s) => <mesh key={s} position={[s * 0.12, L.eyes === "wide" ? 0.2 : 0.16, 0.3]} rotation={[0, 0, L.eyes === "wide" ? s * -0.26 : s * -0.12]} geometry={rbox(0.11, 0.028, 0.02, 0.01)}><M c={shade(L.hair, -0.25)} /></mesh>)}
     <Mouth kind={L.mouth ?? "grin"} />
     <Beard L={L} />
     <Hair L={L} />
