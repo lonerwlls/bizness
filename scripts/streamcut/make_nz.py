@@ -10,7 +10,7 @@ from solid_text import phrase
 ROOT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..')
 S = json.load(open(sys.argv[1])); STILL = [float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 and sys.argv[2] == '--still' else None
 src = S['src']; FPS = S.get('fps', 60); W, H = F.probe(src); OW, OHT = 1440, 2560; PH = S.get('pic_h', 1640); PY = (OHT - PH) // 2
-parts = S['parts']; END = S.get('end', 1.7); sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
+parts = S['parts']; END = S.get('end', 3.5); sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
 def gs(v, s):
     r = int(3 * s); k = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum(); return np.convolve(np.pad(v, r, mode='edge'), k, 'valid')
 # --- камера: плавно за лицом + наезды
@@ -89,17 +89,17 @@ def flash(im, n):
         if 0 <= d < .4: k = 1. if d < .03 else (1 - (d - .03) / .37) ** 1.6; return cv2.addWeighted(im, 1 - k, np.full_like(im, 255), k, 0)
     return im
 # --- финал: вертикальное размытие → ч/б стоп-кадр с «разрывом» + смайлик (большой тает, маленький остаётся)
-em = cv2.imread(f"{ROOT}/shorts/emoji_blue/{S['emoji']}.png", -1).astype(np.float32) if S.get('emoji') else None
+em = cv2.imread(f"{ROOT}/shorts/{S['emoji']}.png", -1).astype(np.float32) if S.get('emoji') else None
 def paste(f, z, a, bl=0):
     s = OW * z / em.shape[1]; e = em.copy(); e[..., :3] *= e[..., 3:] / 255
     e = cv2.resize(e, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC if s > 1 else cv2.INTER_AREA).clip(0, 255); p = int(80 + bl * 2); e = cv2.copyMakeBorder(e, p, p, p, p, cv2.BORDER_CONSTANT)
     if bl > 1: e = cv2.blur(cv2.GaussianBlur(e, (0, 0), bl * .25), (1, int(bl) * 2 + 1))
-    gl = cv2.GaussianBlur(e[..., 3], (0, 0), 22)[..., None] / 255 * np.float32([255, 110, 10]) * .45 * a
+    gl = cv2.GaussianBlur(e[..., 3], (0, 0), 22)[..., None] / 255 * np.float32([255, 110, 10] if 'blue' in S['emoji'] else [70, 150, 235]) * .4 * a
     h, w = e.shape[:2]; X, Y = OW // 2 - w // 2, S.get('emoji_y', PH // 2) - h // 2; x0, y0, x1, y1 = max(0, X), max(0, Y), min(OW, X + w), min(PH, Y + h)
     q = e[y0 - Y:y1 - Y, x0 - X:x1 - X]; R = f[y0:y1, x0:x1]; R[:] = q[..., :3] * a + R * (1 - q[..., 3:] / 255 * a) + gl[y0 - Y:y1 - Y, x0 - X:x1 - X] * (1 - q[..., 3:] / 255)
 def tear(f, k, ys):
     for y in ys:
-        d = np.arange(PH, dtype=np.float32) - y; sh = k * np.exp(-np.abs(d) / 10) * np.sign(d); yq = np.arange(max(0, y - 40), min(PH, y + 40)); r = f[yq].copy()
+        d = np.arange(PH, dtype=np.float32) - y; sh = k * np.exp(-np.abs(d) / 10) * np.sign(d); yq = np.arange(max(0, y - 40), max(0, min(PH, y + 40))); r = f[yq].copy()
         for j, q in enumerate(yq): f[q] = np.roll(r[j], int(sh[q]), 0)
     return f
 def ending(last, bw, j):
@@ -112,9 +112,14 @@ def ending(last, bw, j):
         if em is not None:
             a = 1 - sm((u - .1) / .65)
             if a > .01: paste(f, .6, .95 * a, 60 * k)
-            a2 = sm((u - .2) / .25)
-            if a2 > 0: paste(f, .23, a2)
-        f = tear(f, 26 + 30 * k, (int(PH * .3), int(PH * .62)))
+        v = PH * S.get('tear_v', .42); T = PH + 240  # полосы едут сверху вниз, одна за другой
+        ys = [int((o * T + v * u) % T) - 120 for o in (.12, .62)]
+        for y in ys:  # сама полоса чуть светлее
+            a_, b_ = max(0, y - 34), min(PH, y + 6)
+            if b_ > a_: f[a_:b_] += (np.linspace(0, 26, 40)[a_ - y + 34:b_ - y + 34])[:, None, None]
+        f = tear(f, 34 + 30 * k, ys)
+        a2 = sm((u - .2) / .25)  # маленький смайлик — поверх полос, чтобы они его не ломали
+        if em is not None and a2 > 0: paste(f, .23, a2)
     return np.clip(f, 0, 255).astype(np.uint8)
 def frame_gen(sel=None):
     n = 0; last = None
