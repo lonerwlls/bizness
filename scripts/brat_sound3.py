@@ -29,6 +29,7 @@ for j, (k, f_) in enumerate([('wet', 8), ('wet', 31), ('ahead', 12), ('dark', 40
 br_ = lambda a_, b_: c('stone_break', a_, b_)
 for k, f_, db, d in [('slip', 23, -30, 1.3), ('teeter', 2, -35, .9), ('squeeze', 9, -37, .7), ('tear', 8, -34, .9), ('climb', 9, -37, .8), ('shoulders', 6, -36, .8), ('stumble', 9, -36, .7), ('reach', 7, -34, .7)]: hit(filt(br_(10.05, 10.05 + d), 250, 4200), X(k, f_), db, .02, .4, .1)
 for j, f_ in enumerate([6, 19, 32]): hit(filt(c('stone_hits', [.55, 4.45, 8.35][j], [.55, 4.45, 8.35][j] + .55), 60, 1500), X('knock', f_) - .02, -23 - j * .6, .003, .3, .25, wet=.5, dec=1.7, hi=1700)
+for j, f_ in enumerate([5, 17, 30]): hit(filt(c('stone_hits', [.55, 4.45, 8.35][j], [.55, 4.45, 8.35][j] + .55), 60, 1900), X('fist', f_) - .02, -29, .003, .3, .1, wet=.45, dec=1.5, hi=2200)
 for j, f_ in enumerate([4, 15, 26]): hit(filt(c('stone_hits', 4.45, 4.8), 200, 5000), X('kidknock', f_) - .02, -31, .003, .2, -.1, dry=True)
 hit(filt(c('stone_hits', .5, 1.5), 40, 1400), X('clamp', 13), -20, .003, .6, .05, wet=.4, dec=1.4, hi=2500); hit(filt(br_(10.05, 11.6), 200, 3500), X('clamp', 13), -30, .01, .8, .1)
 hit(slow(c('drag', 3, 5.2), .72), X('push1', 6), -31, .15, .5, -.1, hi=2600); hit(slow(c('drag', 6, 7.2), .7), X('nomove', 2), -33, .05, .4, -.1, hi=2600); hit(slow(c('drag', 9, 10.6), .66), X('foot', 22), -29, .12, .3, -.1, hi=2600); hit(slow(c('drag', 12, 13.9), .62), X('rolls', 2), -26, .06, .5, -.2, hi=2800)
