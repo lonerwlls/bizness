@@ -2,7 +2,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { AbsoluteFill, cancelRender, continueRender, delayRender, staticFile, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
-import { createPortal, useThree } from "@react-three/fiber";
+import { createPortal, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
@@ -14,9 +14,9 @@ export const m3 = (a: V3, b: V3, k: number): V3 => [mix(a[0], b[0], k), mix(a[1]
 export const win = (t: number, a: number, b: number, e = 0.25) => ss(t, a, a + e) * (1 - ss(t, b - e, b));
 export const PI = Math.PI;
 const D = "sosedka/3d/", dl = <T,>(p: () => Promise<T>) => { let c: Promise<T> | null = null; return () => (c ??= p()); };
-const gltf = (n: string) => new GLTFLoader().loadAsync(staticFile(D + n + ".glb")).then((g) => g.scene as THREE.Object3D);
+const gltf = (n: string) => new GLTFLoader().loadAsync(staticFile(D + n + ".glb")).then((g) => { { const M = new Map<any, any>(); g.scene.traverse((o) => { const m = o as THREE.Mesh, x = m.material as any; if (m.isMesh && x?.isMeshPhysicalMaterial) { if (!M.has(x)) { const y = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(y, x); y.defines = { STANDARD: "" }; if (x.clearcoat > 0) y.roughness = Math.max(0.12, x.roughness * (1 - 0.45 * x.clearcoat)); M.set(x, y); } m.material = M.get(x); } }); } return g.scene as THREE.Object3D; });
 const cache = new Map<string, () => Promise<any>>(), get = <T,>(k: string, f: () => Promise<T>): Promise<T> => { if (!cache.has(k)) cache.set(k, dl(f)); return cache.get(k)!(); };
-const tex = (f: string, flip: boolean) => get("t:" + f, async () => { const t = await new THREE.TextureLoader().loadAsync(staticFile(f)); t.flipY = flip; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; });
+const tex = (f: string, flip: boolean) => get("t:" + f, async () => { const t = await new THREE.TextureLoader().loadAsync(staticFile(f)); t.flipY = flip; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2; return t; });
 
 // ---------- персонажи ----------
 export type Char = "hero" | "alisa" | "agent" | "baba" | "mama" | "sad";
@@ -104,14 +104,49 @@ export const SETS: Record<string, Def> = {
 export type SetP = { hide?: string[]; open?: Record<string, number>; tint?: Record<string, string> };
 const ISO = new Set(["kitchen", "kitchen_eve"]);
 type Kit = { room: THREE.Object3D | null; def: Def | null; props: THREE.Object3D; env: THREE.DataTexture; blob: THREE.Texture; actors: Record<string, THREE.Object3D> };
+// Отражения окружения: заранее разложены в одну маленькую карту (6 степеней размытия), поэтому каждый пиксель считается в разы быстрее. Вид тот же.
+const OCT: { value: THREE.Texture | null } = { value: null }, OL = [0.05, 0.2, 0.35, 0.5, 0.75, 1.0], OS = 128;
+{ const C = THREE.ShaderChunk as any, src = C.envmap_physical_pars_fragment as string;
+  C.envmap_physical_pars_fragment = src.replace("#ifdef USE_ENVMAP", `#ifdef USE_ENVMAP
+  uniform sampler2D octA;
+  vec3 octT(vec2 u, float a) { return texture2D(octA, vec2((u.x + a) / 6.0, u.y)).rgb; }
+  vec2 octU(vec3 d) { d /= abs(d.x) + abs(d.y) + abs(d.z); vec2 o = d.y >= 0.0 ? d.xz : (1.0 - abs(d.zx)) * vec2(d.x >= 0.0 ? 1.0 : -1.0, d.z >= 0.0 ? 1.0 : -1.0); return clamp(o * 0.5 + 0.5, 0.5 / ${OS}.0, 1.0 - 0.5 / ${OS}.0); }
+  vec4 octC(vec3 d, float r) { vec2 u = octU(d); float l = r < 0.5 ? clamp((r - 0.05) / 0.15, 0.0, 3.0) : 3.0 + min((r - 0.5) * 4.0, 2.0), a = min(floor(l), 4.0); return vec4(mix(octT(u, a), octT(u, a + 1.0), l - a), 1.0); }`)
+    .replace("textureCubeUV( envMap, envMapRotation * worldNormal, 1.0 )", "vec4( octT( octU( envMapRotation * worldNormal ), 5.0 ), 1.0 )").replace("textureCubeUV( envMap, envMapRotation * reflectVec, roughness )", "octC( envMapRotation * reflectVec, roughness )");
+  THREE.MeshStandardMaterial.prototype.onBeforeCompile = (q) => { q.uniforms.octA = OCT; }; }
+const bakeOct = (gl: THREE.WebGLRenderer, pm: THREE.Texture) => { if (OCT.value) return;
+  const h = (pm.image as any).height as number, mip = Math.log2(h) - 2, rt = new THREE.WebGLRenderTarget(OS * 6, OS, { type: THREE.FloatType, depthBuffer: false });
+  const m = new THREE.ShaderMaterial({ uniforms: { e: { value: pm } }, toneMapped: false, depthTest: false, defines: { ENVMAP_TYPE_CUBE_UV: "", CUBEUV_TEXEL_WIDTH: String(1 / (3 * Math.max(2 ** mip, 112))), CUBEUV_TEXEL_HEIGHT: String(1 / h), CUBEUV_MAX_MIP: `${mip}.0` }, vertexShader: "varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: `#include <common>
+#include <cube_uv_reflection_fragment>
+uniform sampler2D e; varying vec2 u; void main(){ float a = floor(u.x * 6.0); vec2 o = vec2(fract(u.x * 6.0), u.y) * 2.0 - 1.0; vec3 d = vec3(o.x, 1.0 - abs(o.x) - abs(o.y), o.y); if (d.y < 0.0) { vec2 s = vec2(d.x >= 0.0 ? 1.0 : -1.0, d.z >= 0.0 ? 1.0 : -1.0); d.xz = (1.0 - abs(d.zx)) * s; }
+float r = ${OL.slice(0, 5).map((x, i) => `a < ${i}.5 ? ${x.toFixed(2)} : `).join("")}1.0; gl_FragColor = vec4(textureCubeUV(e, normalize(d), r).rgb, 1.0); }` });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), sc = new THREE.Scene(); q.frustumCulled = false; sc.add(q); gl.setRenderTarget(rt); gl.render(sc, new THREE.Camera()); const d = new Float32Array(OS * 6 * OS * 4); gl.readRenderTargetPixels(rt, 0, 0, OS * 6, OS, d); gl.setRenderTarget(null); rt.dispose(); m.dispose();
+  const hd = new Uint16Array(d.length); for (let i = 0; i < d.length; i++) hd[i] = THREE.DataUtils.toHalfFloat(Math.min(d[i], 60000)); const t = new THREE.DataTexture(hd, OS * 6, OS, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; OCT.value = t; };
+// дешёвый блеск вместо второго прохода с отражениями
+const sheen = (m: THREE.MeshBasicMaterial, k: number) => { if (!k) return m; m.onBeforeCompile = (q) => { q.uniforms.uK = { value: k };
+  q.vertexShader = q.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vN; varying vec3 vV;").replace("#include <project_vertex>", "#include <project_vertex>\nvN = normalMatrix * normal; vV = -mvPosition.xyz;");
+  q.fragmentShader = q.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uK; varying vec3 vN; varying vec3 vV;").replace("#include <opaque_fragment>", "vec3 nn = normalize(vN), vv = normalize(vV); if (dot(nn, vv) < 0.0) nn = -nn; float fr = pow(1.0 - max(dot(nn, vv), 0.0), 4.0), hl = pow(max(dot(nn, normalize(vv + vec3(0.42, 0.72, 0.62))), 0.0), 70.0);\noutgoingLight += uK * (outgoingLight * 0.40 + vec3(1.0, 0.97, 0.93) * (0.012 + 0.24 * fr + 0.30 * hl));\n#include <opaque_fragment>"); }; m.customProgramCacheKey = () => "sheen"; return m; };
+// сглаживание краёв одним проходом (вместо медленного 4-кратного)
+const FXAA: React.FC = () => {
+  const { gl, scene, camera } = useThree(), o = useMemo(() => { const s = new THREE.Vector2(); gl.getDrawingBufferSize(s); const t = new THREE.FramebufferTexture(s.x, s.y); t.minFilter = t.magFilter = THREE.LinearFilter;
+    const m = new THREE.ShaderMaterial({ uniforms: { t: { value: t }, px: { value: new THREE.Vector2(1 / s.x, 1 / s.y) } }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: "varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: `uniform sampler2D t; uniform vec2 px; varying vec2 u; float L(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
+vec4 G(vec3 c){ float y = dot(c, vec3(0.213, 0.715, 0.072)); return vec4((mix(vec3(y), c, 1.12) - 0.5) * 1.03 + 0.5, 1.0); }
+void main(){ vec3 M = texture2D(t, u).rgb; float m = L(M), a = L(texture2D(t, u + vec2(-1.,-1.)*px).rgb), b = L(texture2D(t, u + vec2(1.,-1.)*px).rgb), c = L(texture2D(t, u + vec2(-1.,1.)*px).rgb), d = L(texture2D(t, u + vec2(1.,1.)*px).rgb); float lo = min(m, min(min(a,b),min(c,d))), hi = max(m, max(max(a,b),max(c,d)));
+if (hi - lo < max(0.03, hi * 0.08)) { gl_FragColor = G(M); return; }
+vec2 g = vec2(-((a+b)-(c+d)), (a+c)-(b+d)); float r = max((a+b+c+d)*0.03125, 0.0078125), k = 1.0/(min(abs(g.x),abs(g.y))+r); g = clamp(g*k, vec2(-8.0), vec2(8.0))*px;
+vec3 A = 0.5*(texture2D(t, u+g*(1./3.-.5)).rgb + texture2D(t, u+g*(2./3.-.5)).rgb), B = A*0.5 + 0.25*(texture2D(t, u-g*0.5).rgb + texture2D(t, u+g*0.5).rgb); float l = L(B); gl_FragColor = G(l < lo || l > hi ? A : B); }` });
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; const sc = new THREE.Scene(); sc.add(q); return { t, sc, cam: new THREE.Camera() }; }, [gl]);
+  useFrame(() => { gl.render(scene, camera); gl.copyFramebufferToTexture(o.t); const au = gl.shadowMap.autoUpdate; gl.shadowMap.autoUpdate = false; gl.render(o.sc, o.cam); gl.shadowMap.autoUpdate = au; }, 1);
+  return null;
+};
 const loadKit = async (set: string, lt: string, cs: Char[]): Promise<Kit> => {
   const def = SETS[set] ?? null; await get("font", async () => { for (const [n, f] of [["Caveat", "sosedka/caveat.woff2"], ["Montserrat", "towers/fonts/Montserrat-cyrillic.woff2"]]) { const x = await new FontFace(n, `url(${staticFile(f)})`, { weight: n === "Caveat" ? "700" : "900", ...(n === "Montserrat" ? { unicodeRange: "U+0400-04FF" } : {}) }).load(); (document.fonts as any).add(x); } return 1; });
   if (set === "hall") await Promise.all([0, 1, 2, 3, 4, 5].map(async (i) => { const f = `sosedka/photo${i}.jpg`; PH[f] = await tex(f, true); }));
   const [env, props, blob, ...as] = await Promise.all([get("env", async () => { const e = await new RGBELoader().loadAsync(staticFile(D + "env.hdr")); e.mapping = THREE.EquirectangularReflectionMapping; return e; }), get("props", () => gltf("props")), blobTex(), ...cs.map((c) => get("c:" + c, () => gltf(c)))]);
   const room = def && (await get("r:" + set + lt, async () => {
     const r = (await get("g:" + def.glb, () => gltf(def.glb))).clone(true), ms: THREE.Mesh[] = []; r.traverse((q) => { if ((q as THREE.Mesh).isMesh) ms.push(q as THREE.Mesh); });
-    for (const m of ms) { const b = def.tx[m.name] ?? def.tx["*"], t = await tex(D + b + (ISO.has(def.glb) ? "" : "_" + lt) + ".jpg", false); m.material = new THREE.MeshBasicMaterial({ map: t, toneMapped: false });
-      if (m.name !== "shell" && m.name !== "win") { const s = new THREE.Mesh(m.geometry, new THREE.MeshStandardMaterial({ color: "#000", roughness: 0.22, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, envMapIntensity: lt === "day" ? 0.12 : 0.03 })); s.userData.gloss = 1; m.add(s); } }
+    for (const m of ms) { const b = def.tx[m.name] ?? def.tx["*"], t = await tex(D + b + (ISO.has(def.glb) ? "" : "_" + lt) + ".jpg", false); m.material = sheen(new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), m.name === "shell" || m.name === "win" ? 0 : lt === "day" ? 1 : 0.22); }
     return r; }));
   return { def, room, env, props, blob, actors: Object.fromEntries(cs.map((c, i) => [c, as[i]])) as any };
 };
@@ -124,7 +159,7 @@ export const camAt = (C: Key[], t: number) => {
 };
 const Inner: React.FC<{ s: Shot; t: number; k: Kit }> = ({ s, t, k }) => {
   const { scene, camera, gl } = useThree(), lt = s.lt ?? "day", L = { ...(k.def?.lt[lt] ?? DAY), ...(typeof s.L === "function" ? s.L(t) : s.L) }, w = actsAt(s, t), sp = s.S?.(t) ?? {};
-  const pm = useMemo(() => { const g = new THREE.PMREMGenerator(gl), r = g.fromEquirectangular(k.env).texture; g.dispose(); return r; }, [gl]);
+  const pm = useMemo(() => { const g = new THREE.PMREMGenerator(gl), r = g.fromEquirectangular(k.env).texture; g.dispose(); bakeOct(gl, r); return r; }, [gl]);
   const dim = s.dim?.(t);
   useLayoutEffect(() => {
     gl.localClippingEnabled = true; scene.environment = pm; scene.environmentRotation.set(0, PI / 2, 0); scene.environmentIntensity = L.env; gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = L.ex ?? 0.95;
@@ -144,13 +179,13 @@ const Inner: React.FC<{ s: Shot; t: number; k: Kit }> = ({ s, t, k }) => {
     {k.def && <mesh rotation={[-PI / 2, 0, 0]} position={[0, fl + 0.045, 0.2]} receiveShadow><planeGeometry args={[14, 9]} /><shadowMaterial transparent opacity={lt === "day" ? 0.26 : 0.34} color="#3a1838" depthWrite={false} /></mesh>}
   </PropCtx.Provider>;
 };
-export const View: React.FC<{ s: Shot; t: number; dpr?: number; aa?: boolean; onKit?: () => void }> = ({ s, t, dpr = 1, aa = true }) => {
+export const View: React.FC<{ s: Shot; t: number; dpr?: number; aa?: boolean; onKit?: () => void }> = ({ s, t, dpr = 1, aa = false }) => {
   const { width, height } = useVideoConfig(), [k, setK] = useState<Kit | null>(null), [h] = useState(() => delayRender("место " + s.set, { timeoutInMilliseconds: 230000 }));
   const cs = useMemo(() => { const S = new Set<Char>(); for (let u = s.a - 0.1; u <= s.b + 0.1; u += 0.2) s.w(u).as.forEach((a) => S.add(a.c)); return [...S]; }, [s]);
   useEffect(() => { loadKit(s.set, s.lt ?? "day", cs).then(setK).catch(cancelRender); }, []);
   useEffect(() => { if (k) { const id = requestAnimationFrame(() => requestAnimationFrame(() => continueRender(h))); return () => cancelAnimationFrame(id); } }, [k, h]);
   const b = camAt(s.cam, t).blur;
-  return <AbsoluteFill style={{ filter: `saturate(1.12) contrast(1.03)${b > 0.05 ? ` blur(${(b * 5).toFixed(1)}px)` : ""}` }}>{k && <ThreeCanvas width={width} height={height} shadows={{ type: THREE.PCFSoftShadowMap }} dpr={dpr} gl={{ antialias: aa }} camera={{ fov: 38, near: 0.05, far: 90 }}><Inner s={s} t={t} k={k} /></ThreeCanvas>}</AbsoluteFill>;
+  return <AbsoluteFill style={{ filter: b > 0.05 ? `blur(${(b * 5).toFixed(1)}px)` : undefined }}>{k && <ThreeCanvas width={width} height={height} shadows={{ type: THREE.PCFShadowMap }} dpr={dpr} gl={{ antialias: aa }} camera={{ fov: 38, near: 0.05, far: 90 }}><Inner s={s} t={t} k={k} /><FXAA /></ThreeCanvas>}</AbsoluteFill>;
 };
 
 // ---------- движение ----------
