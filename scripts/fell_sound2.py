@@ -74,7 +74,7 @@ fall(291.3, -30, 3); rust(296.6, -31, 2, .8); rust(298.1, -33, 3); rust(300.2, -
 for i in range(7): snow(319.5 + i * .55, -27, i, .5)
 hit(c(B + 'ignite.mp3', 0, 1.8, 150, 7000), 324.4, -34, .02, .5); wd(FI, 324.8, 328.2, -44, lo=300); wd(FI, 330.1, 339.5, -46, lo=300)
 dr = LD(B + 'drip.mp3'); de = np.convolve(np.abs(dr).mean(1), np.ones(480) / 480, 'same'); dp, _ = signal.find_peaks(de, distance=int(.4 * SR), prominence=de.max() * .15)
-for i, t in enumerate((330.5, 331.3, 332.2, 334.1, 336.4, 338.6)): q = dp[(i * 3) % len(dp)]; hit(filt(dr[max(0, q - 900):q + int(.3 * SR)].copy(), 300), t, -30, .004, .2)
+for i, t in enumerate((331.03, 331.73, 332.5, 334.1, 336.4, 338.6)): q = dp[(i * 3) % len(dp)]; hit(filt(dr[max(0, q - 900):q + int(.3 * SR)].copy(), 300), t, -30, .004, .2)
 wd(B + 'stream.mp3', 346.4, 348.7, -44, lo=300, hi=5000)
 for i in range(4): rust(348.9 + i * .5, -39, i, .35, 900, 7000)
 # утро, охота, сани, волки
