@@ -102,7 +102,7 @@ def cam(loc,to,lens):
 if mode=='still':
     cam((0,-3.6,1.55),(0,1.5,1.1),26); W=int(sys.argv[3]); r.resolution_x=W; r.resolution_y=W*9//16; c.samples=int(sys.argv[4]); r.filepath=sys.argv[2]; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=.3
     t=time.time(); bpy.ops.render.render(write_still=True); print('RENDER',time.time()-t)
-else:
+elif mode=='bake':
     R=int(sys.argv[2]); SP=int(sys.argv[3]); only=sys.argv[4].split(',') if len(sys.argv)>4 else ['env','shell','furn','props']; sc.view_settings.view_transform='Standard'
     if 'env' in only:
         cd=cam((0,.0,1.2),(0,5,1.2),20); cd.type='PANO'
