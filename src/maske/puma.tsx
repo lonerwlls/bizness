@@ -25,10 +25,10 @@ const leapFeet = (t: number, L: number, H: number): { ft: F[]; sh: number; hp: n
   const cr = ss(t / (c * 0.8)) * (1 - ss((t - c) / p)), ld = t > e2 - 2 ? Math.sin(cl((t - e2 + 2) / l) * Math.PI) : 0, up = cl((t - c) / p), dn = ss((t - e1 - a * 0.45) / (a * 0.5));
   const pitch = up * (1 - dn) * 74 - dn * (1 - ss((t - e2) / l)) * 52;
   return { ft, sh: cr * 118 + ld * 84 - B.h - pitch, hp: cr * 64 + ld * 24 - B.h + pitch }; };
-export type PumaP = { id: string; x: number; y: number; s: number; t: number; f: number; g?: PG; seed?: number; head?: number; snarl?: number; ears?: number; tail?: number; look?: number; crouch?: number; leap?: [number, number]; slit?: boolean; flip?: boolean; night?: boolean };
+export type PumaP = { id: string; x: number; y: number; s: number; t: number; f: number; g?: PG; seed?: number; head?: number; snarl?: number; ears?: number; tail?: number; look?: number; crouch?: number; leap?: [number, number]; slit?: boolean; flip?: boolean; night?: boolean; kit?: boolean };
 const C = { a: "#c99a63", b: "#a87643", d: "#7a5230", w: "#f0e0c4", k: "#33241a", far: "#b5854f", belly: "#dcb98a" };
 // head: 1 — высоко, 0 — на уровне спины, -1 — нос у земли; crouch 0..1 — крадётся; leap [длина, высота] — t идёт по прыжку
-export const Puma: React.FC<PumaP> = ({ id, x, y, s, t, f, g: G = PW, seed = 1, head = 0.1, snarl = 0, ears = 0, tail = 0, look = 0, crouch = 0, leap, slit = true, flip }) => {
+export const Puma: React.FC<PumaP> = ({ id, x, y, s, t, f, g: G = PW, seed = 1, head = 0.1, snarl = 0, ears = 0, tail = 0, look = 0, crouch = 0, leap, slit = true, flip, kit }) => {
   const run = G.k > 0, w = t / G.T * Math.PI * 2, mv = G.D > 0 && !leap, J = leap && leapFeet(t, leap[0], leap[1]), ft = J ? J.ft : [0, 1, 2, 3].map((i) => paw(t, i, G, seed));
   const pr = (a: number, b: number) => mv ? [ft[a], ft[b]].reduce((m, q) => Math.max(m, q.down ? Math.sin(q.u * Math.PI) : 0), 0) : 1, br = wander(f, seed + 3, 26) * 3;
   const sh = J ? J.sh : (run ? 26 * Math.sin(w - 3.2) - 14 : 14 - pr(1, 3) * 20) + crouch * 104, hp = J ? J.hp : (run ? -28 * Math.sin(w - 3) - 14 : 10 - pr(0, 2) * 14) + crouch * 62;
@@ -59,12 +59,12 @@ export const Puma: React.FC<PumaP> = ({ id, x, y, s, t, f, g: G = PW, seed = 1, 
     {leg(2, true)}{leg(3, true)}{leg(0, false, 1)}{leg(1, false, 1)}
     {blade.map((q, i) => { const [a, b] = rot(-168 + i * 30, -452); return <ellipse key={i} cx={a} cy={b - q + 26} rx={62} ry={44} fill={i ? C.b : C.a} stroke={INK} strokeWidth={10} />; }).reverse()}
     <path d={body} fill={`url(#${id}b)`} stroke={INK} strokeWidth={11} strokeLinejoin="round" />
-    <g clipPath={`url(#${id}c)`} strokeLinecap="round" fill="none">{[C.d, C.w].map((c, m) => <path key={m} d={Array.from({ length: 46 }, (_, i) => { const [a, b] = rot(-230 + rn(i, m + 1) * 520, -480 + rn(i, m + 4) * 220); return `M ${a} ${b} q 14 3 ${20 + rn(i, 3) * 16} ${6 + rn(i, 6) * 8}`; }).join(" ")} stroke={c} strokeWidth={4.5} opacity={0.34} />)}</g>
+    <g clipPath={`url(#${id}c)`} strokeLinecap="round" fill="none">{kit && Array.from({ length: 26 }, (_, i) => { const [a, b] = rot(-215 + (i % 9) * 62 + rn(i, 71) * 26, -452 + Math.floor(i / 9) * 62 + rn(i, 72) * 24); return <ellipse key={"k" + i} cx={a} cy={b} rx={17 + rn(i, 73) * 9} ry={13 + rn(i, 74) * 6} fill={C.k} opacity={0.72} />; })}{[C.d, C.w].map((c, m) => <path key={m} d={Array.from({ length: 46 }, (_, i) => { const [a, b] = rot(-230 + rn(i, m + 1) * 520, -480 + rn(i, m + 4) * 220); return `M ${a} ${b} q 14 3 ${20 + rn(i, 3) * 16} ${6 + rn(i, 6) * 8}`; }).join(" ")} stroke={c} strokeWidth={4.5} opacity={0.34} />)}</g>
     {blade.map((q, i) => { const [a, b] = rot(-168 + i * 30, -452); return i ? null : <ellipse key={i} cx={a} cy={b - q + 34} rx={54} ry={42} fill={C.a} />; })}
     {leg(0, false, 2)}{leg(1, false, 2)}
-    <g transform={`translate(${hx} ${hy}) rotate(${look * -6 + (head < 0 ? head * 24 : 0)})`}>{ear(1)}</g>
+    <g transform={`translate(${hx} ${hy}) rotate(${look * -6 + (head < 0 ? head * 24 : 0)}) scale(${kit ? 1.45 : 1})`}>{ear(1)}</g>
     <clipPath id={id + "n"}><path d={neck} /></clipPath><path d={neck} fill={`url(#${id}b)`} /><g clipPath={`url(#${id}n)`} strokeLinecap="round" fill="none">{[C.d, C.w].map((c, m) => <path key={m} d={Array.from({ length: 34 }, (_, i) => { const q = rn(i, m + 31), a = lerp(hx + 20, rot(-40, -400)[0], q), b = lerp(hy - 10, rot(-60, -390)[1], q) + (rn(i, m + 34) - 0.5) * 170; return `M ${a} ${b} q 14 4 ${20 + rn(i, 3) * 16} ${8 + rn(i, 6) * 8}`; }).join(" ")} stroke={c} strokeWidth={4.5} opacity={0.34} />)}</g><path d={`M ${B(-30, -452 - curl * 0.6)} Q ${lerp(S[0], hx, 0.25) + 30} ${lerp(S[1] - 50, hy - 84, 0.3)} ${hx + 30} ${hy - 78} M ${hx + 6} ${hy + 60} Q ${lerp(hx, S[0], 0.6)} ${lerp(hy + 90, S[1] + 150, 0.6)} ${B(-190, -262)}`} fill="none" stroke={INK} strokeWidth={11} strokeLinecap="round" />
-    <g transform={`translate(${hx} ${hy}) rotate(${look * -6 + (head < 0 ? head * 24 : 0) + sn * 6})`} strokeLinejoin="round">
+    <g transform={`translate(${hx} ${hy}) rotate(${look * -6 + (head < 0 ? head * 24 : 0) + sn * 6}) scale(${kit ? 1.45 : 1})`} strokeLinejoin="round">
       {ear(0)}
       <g transform={`rotate(${-sn * 24} 10 34)`}><path d="M 40 30 L -92 36 Q -118 44 -104 66 Q -60 84 0 80 Q 44 66 40 30 Z" fill={C.w} stroke={INK} strokeWidth={9} />{sn > 0.15 && <path d="M -96 40 l 7 -30 l 11 28 M -62 38 l 5 -11 l 7 11" fill="#fff" stroke={INK} strokeWidth={4.5} />}</g>
       {sn > 0.1 && <path d="M 26 16 L -88 18 L -92 46 L 20 48 Z" fill="#5a1f22" opacity={cl(sn * 2)} />}
@@ -74,7 +74,7 @@ export const Puma: React.FC<PumaP> = ({ id, x, y, s, t, f, g: G = PW, seed = 1, 
       <path d="M -132 -10 Q -130 -28 -104 -26 Q -92 -16 -104 -4 Q -120 8 -132 -10 Z" fill="#a8615a" stroke={INK} strokeWidth={6} />
       {sn > 0.05 && <path d="M -84 -34 q 10 6 8 16 M -68 -46 q 12 8 10 20" stroke={INK} strokeWidth={5} fill="none" opacity={sn} strokeLinecap="round" />}
       <path d="M -84 10 l -50 14 M -82 16 l -44 26 M -84 4 l -54 0" stroke="#fff" strokeWidth={4} strokeLinecap="round" opacity={0.9} />
-      <g transform="translate(-18 -40)"><path d={`M -34 4 Q -10 ${-30 * (1 - blink)} 24 -10 Q 8 ${22 * (1 - blink)} -34 4 Z`} fill="#e9c14c" stroke={INK} strokeWidth={8} /><circle cx={-8 - look * 5} cy={-5} r={8.5 * (1 - blink)} fill="#120c07" /><path d={`M -42 ${-18 + sn * 9} Q -8 ${-40 + sn * 4} 30 ${-32 - sn * 3}`} stroke={C.k} strokeWidth={10 + sn * 3} fill="none" strokeLinecap="round" /></g>
+      {kit ? <g transform="translate(-16 -36)"><ellipse rx={27} ry={26 * (1 - blink) + 2} fill="#f0cf62" stroke={INK} strokeWidth={7} /><circle cx={-6 - look * 4} cy={-1} r={15 * (1 - blink)} fill="#120c07" /><circle cx={-11 - look * 4} cy={-7} r={5 * (1 - blink)} fill="#fff" /></g> : <g transform="translate(-18 -40)"><path d={`M -34 4 Q -10 ${-30 * (1 - blink)} 24 -10 Q 8 ${22 * (1 - blink)} -34 4 Z`} fill="#e9c14c" stroke={INK} strokeWidth={8} /><circle cx={-8 - look * 5} cy={-5} r={8.5 * (1 - blink)} fill="#120c07" /><path d={`M -42 ${-18 + sn * 9} Q -8 ${-40 + sn * 4} 30 ${-32 - sn * 3}`} stroke={C.k} strokeWidth={10 + sn * 3} fill="none" strokeLinecap="round" /></g>}
     </g></g>;
 };
 export const pumaX = (t: number, x0: number, s: number, G: PG = PW) => x0 - t / G.T * G.D * s;
