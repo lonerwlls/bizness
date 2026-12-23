@@ -15,7 +15,7 @@ const planted = (t: number, par: number, off: number) => {
   const q = cl(u / 0.42); return { x: lerp(at(k - 2 < 0 ? 0 : k - 2) - (k < 2 ? 130 : 0), at(k), ss(q)), lift: Math.sin(q * Math.PI), q, k };
 };
 export const crawlX = (t: number, x0: number, s: number) => x0 - adv(t) * s;
-export const Crawler: React.FC<{ x0: number; y: number; s: number; t: number; f: number; face: Face; id: string; look?: LookId; spear?: boolean }> = ({ x0, y, s, t, f, face, id, look = "hero", spear }) => {
+export const Crawler: React.FC<{ x0: number; y: number; s: number; t: number; f: number; face: Face; id: string; look?: LookId; spear?: boolean; sl?: string; mask?: React.ReactNode }> = ({ x0, y, s, t, f, face, id, look = "hero", spear, sl, mask }) => {
   const A = adv(t), c = Math.max(0, t / H), k = Math.floor(c), u = c - k, lk = LOOKS[look], pal = lk.fur;
   const pull = Math.sin(cl((u - 0.42) / 0.5) * Math.PI); // рывок тела
   const reach = Math.sin(cl(u / 0.5) * Math.PI);
@@ -25,7 +25,7 @@ export const Crawler: React.FC<{ x0: number; y: number; s: number; t: number; f:
   const arm = (par: number, far: boolean) => {
     const p = planted(t, par, 330), hx = A - p.x, a: P = [chest[0] + (far ? 26 : -8), chest[1] - 8], h: P = [cl(hx, -385, 110), -16 - p.lift * (far ? 104 : 80)];
     const e = ik(a, h, 214, 206, hx < -120 ? -1 : -1); if (e[1] > -14) e[1] = -14;
-    return { a, e, h, p, el: <g><Limb p={[a, e, h]} w={[13, 12, 11]} fill={INK} ink={2} /><Limb p={[a, [lerp(a[0], e[0], 0.62), lerp(a[1], e[1], 0.62)]]} w={[52, 36]} fill={far ? pal[2] : pal[1]} />{!far && <path d={Array.from({ length: 9 }, (_, i) => { const q = 0.05 + rn(i, 81) * 0.5, m = (rn(i, 82) - 0.5) * 50; return `M ${lerp(a[0], e[0], q) + m} ${lerp(a[1], e[1], q)} l ${(e[0] - a[0]) * 0.12} ${(e[1] - a[1]) * 0.12}`; }).join(" ")} stroke="#3a2412" strokeWidth={5} strokeLinecap="round" opacity={0.5} />}<g transform={`translate(${h[0]} ${h[1]}) rotate(${p.lift * 24})`} fill={INK}><ellipse rx={29} ry={20} />{[-1, 0, 1].map((q) => <path key={q} d={`M -14 ${q * 9} L ${-42 + p.lift * 6} ${q * 11 + 8 - p.lift * 14}`} stroke={INK} strokeWidth={12} strokeLinecap="round" />)}</g></g> };
+    return { a, e, h, p, el: <g><Limb p={[a, e, h]} w={[13, 12, 11]} fill={INK} ink={2} />{sl && <><Limb p={[a, e, [lerp(e[0], h[0], 0.8), lerp(e[1], h[1], 0.8)]]} w={[34, 27, 23]} fill={sl} ink={8} /><circle cx={lerp(e[0], h[0], 0.82)} cy={lerp(e[1], h[1], 0.82)} r={27} fill="#fbf2df" stroke={INK} strokeWidth={6} /></>}<Limb p={[a, [lerp(a[0], e[0], 0.62), lerp(a[1], e[1], 0.62)]]} w={[52, 36]} fill={far ? pal[2] : pal[1]} />{!far && <path d={Array.from({ length: 9 }, (_, i) => { const q = 0.05 + rn(i, 81) * 0.5, m = (rn(i, 82) - 0.5) * 50; return `M ${lerp(a[0], e[0], q) + m} ${lerp(a[1], e[1], q)} l ${(e[0] - a[0]) * 0.12} ${(e[1] - a[1]) * 0.12}`; }).join(" ")} stroke="#3a2412" strokeWidth={5} strokeLinecap="round" opacity={0.5} />}<g transform={`translate(${h[0]} ${h[1]}) rotate(${p.lift * 24})`} fill={INK}><ellipse rx={29} ry={20} />{[-1, 0, 1].map((q) => <path key={q} d={`M -14 ${q * 9} L ${-42 + p.lift * 6} ${q * 11 + 8 - p.lift * 14}`} stroke={INK} strokeWidth={12} strokeLinecap="round" />)}</g></g> };
   };
   const leg = (par: number, far: boolean, pass = 0) => {
     const p = planted(t, par, -575), fx = A - p.x, a: P = [hip[0] + 8, hip[1] + 14], b: P = [cl(fx, 500, 845), -26 - p.lift * 30];
@@ -54,7 +54,7 @@ export const Crawler: React.FC<{ x0: number; y: number; s: number; t: number; f:
     <g>{(() => { const [a, b] = bz(0.66), q = th(0.66); return <><path d={`M ${a + 8} ${b - q * 0.95} Q ${a - 22} ${b} ${a + 10} ${b + q * 0.86}`} stroke={INK} strokeWidth={26} fill="none" /><path d={`M ${a + 8} ${b - q * 0.95} Q ${a - 22} ${b} ${a + 10} ${b + q * 0.86}`} stroke="#b79a6a" strokeWidth={13} fill="none" /><path d={`M ${a + 8} ${b - q * 0.95} Q ${a - 22} ${b} ${a + 10} ${b + q * 0.86}`} stroke="#6e5631" strokeWidth={13} fill="none" strokeDasharray="4 15" /></>; })()}</g>
     {leg(0, false)}
     {/* голова поднята, ведёт взглядом */}
-    <Guy outfit="ancient" headOnly shadow={false} look={look} face={face} f={f} id={id + "h"} x={hx} y={hy + FLOOR * 0.76} s={0.76} hairRot={-58 + pull * 7 - reach * 4} turn={-0.95} tilt={-5 - reach * 3 + pull * 5} />
+    <Guy outfit="ancient" headOnly mask={mask} shadow={false} look={look} face={face} f={f} id={id + "h"} x={hx} y={hy + FLOOR * 0.76} s={0.76} hairRot={-58 + pull * 7 - reach * 4} turn={-0.95} tilt={-5 - reach * 3 + pull * 5} />
     {spear && <g transform={`translate(${near.h[0]} ${near.h[1] - 6}) rotate(${-4 - near.p.lift * 4})`} strokeLinejoin="round"><path d="M -330 0 L 520 0" stroke={INK} strokeWidth={22} strokeLinecap="round" /><path d="M -330 0 L 520 0" stroke="#8a6844" strokeWidth={11} strokeLinecap="round" /><path d="M -330 -20 L -432 0 L -330 20 L -312 0 Z" fill="#a9adb0" stroke={INK} strokeWidth={8} /><path d="M -326 -14 l 0 28 M -310 -14 l 0 28 M -294 -12 l 0 24" stroke="#d9c79f" strokeWidth={8} /></g>}
     {near.el}
   </g>;

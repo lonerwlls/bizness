@@ -22,6 +22,12 @@ const TONE: Record<string, string> = {
   day: ".90 .03 .02 0 0  .02 .92 .03 0 .004  .02 .05 .98 0 .02  0 0 0 1 0",
   shade: ".74 .06 .04 0 .012  .03 .78 .06 0 .02  .02 .07 .92 0 .05  0 0 0 1 0",
   storm: ".58 .10 .06 0 .13  .06 .62 .08 0 .15  .05 .09 .68 0 .19  0 0 0 1 0",
+  night: ".46 .05 .03 0 .01  .03 .52 .06 0 .035  .03 .08 .70 0 .10  0 0 0 1 0",
+  cave: ".96 .10 .02 0 .02  .06 .76 .03 0 .01  .03 .06 .54 0 .01  0 0 0 1 0",
+  fire: ".98 .10 .02 0 .03  .05 .72 .03 0 .015  .03 .06 .56 0 .035  0 0 0 1 0",
+  dusk: ".90 .06 .04 0 .025  .03 .78 .06 0 .015  .05 .08 .86 0 .055  0 0 0 1 0",
+  gorge: ".60 .06 .04 0 .025  .03 .68 .07 0 .045  .03 .08 .84 0 .09  0 0 0 1 0",
+  far: ".18 .05 .04 0 .50  .04 .19 .05 0 .55  .03 .05 .22 0 .61  0 0 0 1 0",
   haze: ".34 .07 .05 0 .33  .05 .36 .06 0 .37  .04 .06 .40 0 .43  0 0 0 1 0",
 };
 export const Tone: React.FC<{ m: string; children: React.ReactNode; id: string }> = ({ m, children, id }) => <g><filter id={id} filterUnits="userSpaceOnUse" x={-300} y={-400} width={2520} height={1900} colorInterpolationFilters="sRGB"><feColorMatrix values={TONE[m]} /></filter><g filter={`url(#${id})`}>{children}</g></g>;
