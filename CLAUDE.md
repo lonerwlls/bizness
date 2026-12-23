@@ -30,7 +30,7 @@
 
 ## Длинный ролик «Остров с краш» (22.12.2026)
 - 1920×1080, русский, 10:51, те же 3D-персонажи и правила, что в «Что если…». Герои взрослые (по 20 лет), романтика только взгляды / рука / поцелуй в щёку.
-- Код: `src/ostrov/` (композиция `Ostrov`; сцены `s1.tsx`…`s8.tsx` по времени озвучки, места `sets.tsx`/`world.tsx`, звуки — список `SFX` в `film.tsx`). Видео: `videos/ostrov/full.mp4`.
+- **Готово целиком (23.12.2026).** Код: `src/ostrov/` (композиция `Ostrov`; сцены `s1.tsx`…`s8.tsx` по времени озвучки, места `sets.tsx`/`world.tsx`, звуки — список `SFX` в `film.tsx`). Видео: `videos/ostrov/full.mp4`.
 - Порядок: `node scripts/ostrov_check.mjs film` → `bash scripts/ostrov_stills.sh Ostrov 0 "12 34.5"` (кадры по секундам) → `bash scripts/ostrov_draft.sh 0 96` (быстрый черновик листами в `out/draft/`, смотреть ВЕСЬ ролик до чистовика) → `bash scripts/ostrov_render.sh "0 1 2 3 4 5 6"` (чистовик кусками по 16 с, 41 кусок, ~15 мин на кусок; в фоне не больше 7 за раз — лимит 2 часа) → `bash scripts/ostrov_watch.sh "0 1"` → `bash scripts/ostrov_render.sh join`.
 - Одежда `topKind: "denim"` в `src/rr/cast.tsx` на персонажах даёт чёрный/красный треугольник на груди — брать `sweater`/`hoodie`.
 
