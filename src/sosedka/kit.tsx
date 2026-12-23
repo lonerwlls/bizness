@@ -121,7 +121,7 @@ export const camAt = (C: Key[], t: number) => {
   return { p: m3(a.p, b.p, k), l: m3(a.l, b.l, k), f: mix(a.f ?? 36, b.f ?? 36, k), blur: fast && dt > 0 ? Math.sin(u * PI) : 0 };
 };
 const Inner: React.FC<{ s: Shot; t: number; k: Kit }> = ({ s, t, k }) => {
-  const { scene, camera, gl } = useThree(), lt = s.lt ?? "day", L = { ...(k.def?.lt[lt] ?? DAY), ...(typeof s.L === "function" ? s.L(t) : s.L) }, w = s.w(t), sp = s.S?.(t) ?? {};
+  const { scene, camera, gl } = useThree(), lt = s.lt ?? "day", L = { ...(k.def?.lt[lt] ?? DAY), ...(typeof s.L === "function" ? s.L(t) : s.L) }, w = actsAt(s, t), sp = s.S?.(t) ?? {};
   const pm = useMemo(() => { const g = new THREE.PMREMGenerator(gl), r = g.fromEquirectangular(k.env).texture; g.dispose(); return r; }, [gl]);
   const dim = s.dim?.(t);
   useLayoutEffect(() => {
@@ -169,6 +169,16 @@ export const swing = (t: number, m: { ph: number; st: number }, w = 1): { hl: Ha
 export const H = (o: Partial<Act> & { t: number }): Act => ({ c: "hero", p: [0, 0], shut: blink(o.t, 1), ...o });
 export const A = (o: Partial<Act> & { t: number }): Act => ({ c: "alisa", p: [0, 0], shut: blink(o.t, 2), mouth: "smile", ...o });
 export const who = (c: Char, k: number, o: Partial<Act> & { t: number }): Act => ({ c, p: [0, 0], shut: blink(o.t, k), ...o });
+// плавность: руки, повороты и высота усредняются по соседним мгновениям, поэтому ничего не «прыгает»
+const SM = [-0.1, -0.05, 0, 0.05, 0.1], SW = [0.12, 0.22, 0.32, 0.22, 0.12];
+export const actsAt = (s: Shot, t: number) => {
+  const w = s.w(t), n = SM.map((d) => (d === 0 ? w.as : s.w(Math.min(s.b - 1e-3, Math.max(s.a, t + d))).as));
+  const as = w.as.map((a) => { const q = n.map((l) => l.find((b) => (b.id ?? b.c) === (a.id ?? a.c)) ?? a); if (q.some((b) => (b.seat === undefined) !== (a.seat === undefined) || b.lie !== a.lie)) return a;
+    const avg = (f: (b: Act) => number) => q.reduce((v, b, i) => v + f(b) * SW[i], 0), av = (f: (b: Act) => V3 | undefined): V3 | undefined => { const c = f(a); return c && ([0, 1, 2].map((k) => avg((b) => (f(b) ?? c)[k])) as V3); };
+    const o: Act = { ...a, ry: avg((b) => b.ry ?? 0) }; for (const h of ["hl", "hr"] as const) { const x = a[h] as Hand | undefined; if (x?.p) (o as any)[h] = { ...x, p: av((b) => (b[h] as Hand | undefined)?.p), r: av((b) => ((b[h] as Hand | undefined)?.r ?? [0, 0, 0]) as V3) }; }
+    if (a.head) o.head = av((b) => b.head as V3); return o; });
+  return { ...w, as };
+};
 export const hx = (a: Hand | V3, b: Hand | V3, k: number): Hand => { const A = Array.isArray(a) ? { p: a } : a, B = Array.isArray(b) ? { p: b } : b; return { p: m3(A.p!, B.p!, k), r: m3(A.r ?? [0, 0, 0], B.r ?? [0, 0, 0], k), g: k > 0.5 ? B.g : A.g }; };
 // мировая точка → положение кисти в осях персонажа
 export const loc = (a: { p: V2; ry?: number; y?: number }, w: V3): V3 => { const c = Math.cos(a.ry ?? 0), s = Math.sin(a.ry ?? 0), dx = w[0] - a.p[0], dz = w[2] - a.p[1]; return [dx * c - dz * s, w[1] - (a.y ?? 0), dx * s + dz * c]; };
