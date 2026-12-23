@@ -27,6 +27,8 @@ for i, (a, b) in enumerate(parts):
     k = f'{a}-{b}'
     if k not in TR: TR[k] = np.asarray(F.track(src, a, b - a)[0], float).tolist(); json.dump(TR, open(cache, 'w'))
     p = np.array(TR[k]); n = int(round((b - a) * FPS)); t = np.arange(n) / FPS; tp = np.arange(len(p)) / 30
+    kp = [q for q in S.get('path', []) if a - .02 <= q[0] <= b + .02]  # path [[сек источника, x, y]]: камера вручную, когда слежка путает людей
+    if kp: p = np.array([[np.interp(a + q_, [q[0] for q in kp], [q[j] for q in kp]) for j in (1, 2)] for q_ in tp])
     cx, cy = (gs(np.interp(t, tp, p[:, j]), S.get('smooth', .45) * FPS) for j in (0, 1))
     z = np.ones(n) * S.get('z0', 1.0); prev = S.get('z0', 1.0)
     for tz, zz in [q for q in S.get('zoom', []) if a <= q[0] < b]:
