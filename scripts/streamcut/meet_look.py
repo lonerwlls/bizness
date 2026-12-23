@@ -21,13 +21,28 @@ class Look:
         w, h = s.w // 8, s.h // 8; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); yy /= h; xx /= w
         d = ((xx - fx) / .54) ** 2 + ((yy - fy) / (.56 * s.w / s.h * 1.05)) ** 2; v = 1 - s.P['vig'] * sm((d - .10) / 1.15); v *= 1 - .8 * sm((yy - .70) / .32)
         return cv2.resize(v.astype(np.float32), (s.w, s.h), interpolation=cv2.INTER_CUBIC)[..., None]
+    def prep(s, im, face):  # 23.12: чистая картинка — убираем цветные квадраты сжатия, резкость только по контурам, маска кожи
+        P = s.P; w, h = s.w // 4, s.h // 4; yc = cv2.cvtColor(im, cv2.COLOR_BGR2YCrCb); Y = yc[..., 0]
+        q = cv2.GaussianBlur(cv2.resize(yc[..., 1:], (w * 2, h * 2), interpolation=cv2.INTER_AREA), (0, 0), 2.2); q = cv2.resize(q, (s.w, s.h), interpolation=cv2.INTER_CUBIC)
+        d = cv2.bilateralFilter(Y, 7, P.get('dn', 9), 3).astype(np.float32); e = d - cv2.GaussianBlur(d, (0, 0), 2.0); e = np.sign(e) * np.maximum(np.abs(e) - 1.2, 0)
+        o = cv2.cvtColor(cv2.merge([np.clip(d + np.clip(e * P.get('edge', 1.0), -14, 14), 0, 255).astype(np.uint8), q[..., 0], q[..., 1]]), cv2.COLOR_YCrCb2BGR)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); r = ((xx / w - face[0]) / .34) ** 2 + ((yy / h - face[1] - .05) / .42) ** 2; el = 1 - sm((r - .55) / .7)
+        s.fm = cv2.resize(el.astype(np.float32), (s.w, s.h))[..., None]; u = cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32); y = cv2.resize(Y, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
+        m = sm((u[..., 0] - 130) / 8) * sm((132 - u[..., 1]) / 8) * sm((y - 22) / 25) * el; m = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 7)
+        return o, (cv2.resize(m, (s.w, s.h)) * P.get('skin', .75))[..., None]
     def __call__(s, im, t, face=None):
-        P = s.P; wb, lo, mi, hi, lift, gl = (np.float32(q) for q in TONES[P['tone']]); f = np.clip(im.astype(np.float32) / 255 * wb, 0, 1); b0 = cv2.GaussianBlur(f, (0, 0), 1.8); f = np.clip(f + (f - b0) * 1.0, 0, 1)
+        P = s.P; wb, lo, mi, hi, lift, gl = (np.float32(q) for q in TONES[P['tone']]); clean = P.get('clean'); sk = None
+        if clean: im, sk = s.prep(im, face or P['face'])
+        f = np.clip(im.astype(np.float32) / 255 * wb, 0, 1)
+        if not clean: b0 = cv2.GaussianBlur(f, (0, 0), 1.8); f = np.clip(f + (f - b0) * 1.0, 0, 1)
         g = (f @ np.float32([.114, .587, .299]))[..., None]; sml = cv2.resize(g[..., 0], (s.w // 8, s.h // 8), interpolation=cv2.INTER_AREA)
-        cl = cv2.resize(cv2.GaussianBlur(sml, (0, 0), 6), (s.w, s.h))[..., None]; f = f + (g - cl) * .16      # локальный контраст
+        cl = cv2.resize(cv2.GaussianBlur(sml, (0, 0), 6), (s.w, s.h))[..., None]; f = f + (g - cl) * (.06 if clean else .16)      # локальный контраст
         f = np.clip(f, 0, 1); c = np.interp(f, [0, .10, .25, .45, .65, .85, 1], [0, .006, .055, .23, .50, .78, .99]).astype(np.float32) * P['dark'] / .8
         g = (c @ np.float32([.114, .587, .299]))[..., None]; c = g + (c - g) * P['sat']
         k = P['violet']
+        if clean:  # кожа почти своего цвета и светлее, оттенок уходит в фон и тени
+            c0 = np.clip(im.astype(np.float32) / 255, 0, 1); c0 = np.interp(c0, [0, .10, .25, .45, .65, .85, 1], [0, .03, .13, .33, .57, .81, .98]).astype(np.float32); g0 = (c0 @ np.float32([.114, .587, .299]))[..., None]; rd = np.clip((c0[..., 2:] - c0[..., 1:2]) / (g0 + .05) - .30, 0, 1); c0 = g0 + (c0 - g0) * P.get('skin_sat', .78) / (1 + 1.6 * rd)  # красные места (нос, щёки) приглушаем
+            c = c * (1 - sk) + c0 * sk; g = (c @ np.float32([.114, .587, .299]))[..., None]; k = k * (1 - sk)
         a = np.clip(g / .30, 0, 1); q = np.clip((g - .30) / .45, 0, 1); T = (lo * (1 - a) + mi * a) * (1 - q) + hi * q
         c = c * (1 + (T - 1) * k) + lift * k * np.clip(1 - g * 5, 0, 1)
         # свечение светлого + горизонтальные полосы света
@@ -37,9 +52,12 @@ class Look:
         hb = cv2.blur(S, (int(s.w / 6 * .42) | 1, 3)); hb = cv2.resize(hb, (s.w, s.h)); m = np.zeros_like(s.y)
         for y0, wd, sp, am, ph in ((.16, .035, .010, .7, 0.), (.33, .022, -.013, .9, 1.7), (.52, .045, .008, .8, 3.1), (.69, .018, -.010, 1., 4.4), (.60, .010, .016, .7, 5.)):
             y = y0 + .03 * np.sin(t * .5 + ph) + sp * t % .06; e = (s.y - y) / wd; m = np.maximum(m, am * np.exp(-np.abs(e) ** 3) * (.75 + .25 * np.sin(t * 1.7 + ph)))
-        m = (m * P['streak'])[..., None]; c = c * (1 - m * .55) + hb * gl * m * 1.05
+        m = (m * P['streak'])[..., None]
+        if clean: m = m * (1 - s.fm)
+        c = c * (1 - m * .55) + hb * gl * m * 1.05
         c = c * s.set_face(*(face or s.P['face']))
         u = (np.clip(c, 0, 1) * 255).astype(np.uint8)
+        if clean: return u  # без цветной каймы — она мылит лицо
         z = 1.0035; M = lambda z: np.float32([[z, 0, s.w / 2 * (1 - z)], [0, z, s.h / 2 * (1 - z)]])  # лёгкая цветная кайма по краям
         u[..., 2] = cv2.warpAffine(u[..., 2], M(z), (s.w, s.h), borderMode=cv2.BORDER_REPLICATE); u[..., 0] = cv2.warpAffine(u[..., 0], M(2 - z), (s.w, s.h), borderMode=cv2.BORDER_REPLICATE)
         return u
