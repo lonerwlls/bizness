@@ -9,7 +9,7 @@ export type { Box, Look, Pose };
 export const PI = Math.PI;
 export type Env = Omit<React.ComponentProps<typeof View>, "t" | "keys" | "children">;
 export type Foot = 0 | 1 | 2; // босиком | кроссовок | нет ступни
-export type An = Actor & { shoes?: [Foot, Foot]; sit?: boolean; lay?: boolean; side?: number; blush?: number; tears?: number; soot?: boolean; pale?: string; hk?: React.ReactNode; pitch?: number; noFeet?: boolean; shoeC?: string };
+export type An = Actor & { shoes?: [Foot, Foot]; sit?: boolean; lay?: boolean; side?: number; blush?: number; tears?: number; soot?: boolean; pale?: string; hk?: React.ReactNode; pitch?: number; noFeet?: boolean; air?: boolean; shoeC?: string };
 export type Sc = { actors: An[]; node: React.ReactNode };
 export const P = (o: Partial<Pose>): Pose => ({ ...REST, ...o });
 export const K = (a: number, b: number, p1: V3, l1: V3, p2: V3, l2: V3, f = 44): Key[] => [{ t: a, p: p1, l: l1, fov: f }, { t: b, p: p2, l: l2, fov: f }];
@@ -62,7 +62,7 @@ export const Body: React.FC<{ a: An; t: number }> = ({ a, t }) => {
     </OnHead></group>;
   if (a.lay) return <group position={[a.m.p[0], y + 0.27, a.m.p[1]]} rotation={[0, a.m.ry, 0]}><group rotation={[-PI / 2, 0, 0]}><group rotation={[0, a.side ?? 0, 0]}>{fig}</group></group></group>;
   return <group position={[a.m.p[0], y, a.m.p[1]]} rotation={[0, a.m.ry, 0]}>
-    <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.014 + (a.sit ? 0.1 : 0), 0]} userData={{ noShadow: true }}><circleGeometry args={[0.4, 28]} /><meshBasicMaterial color="#000" transparent opacity={0.24} depthWrite={false} /></mesh>
+    {!a.air && <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.014 + (a.sit ? 0.1 : 0), 0]} userData={{ noShadow: true }}><circleGeometry args={[0.4, 28]} /><meshBasicMaterial color="#000" transparent opacity={0.24} depthWrite={false} /></mesh>}
     <group rotation={[amt * 0.05 + (a.pitch ?? 0), sw * 0.06, sw * 0.045 + (a.sway ?? 0)]}><group position={[0, FOOT * s, 0]}>{fig}</group></group>
   </group>;
 };
