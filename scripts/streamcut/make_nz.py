@@ -28,7 +28,10 @@ for i, (a, b) in enumerate(parts):
     z = np.ones(n) * S.get('z0', 1.0); prev = S.get('z0', 1.0)
     for tz, zz in [q for q in S.get('zoom', []) if a <= q[0] < b]:
         e = sm((a + t - tz) / S.get('zoom_t', .5)); z = z + (zz - prev) * e; prev = zz
-    z = z * (1 + S.get('creep', .003) * t)  # лёгкий постоянный наезд
+    for ts, zs in S.get('shots', []):  # смена плана склейкой (23.12): с этой секунды источника камера сразу ближе/дальше
+        if a - .02 <= ts < b: z = np.where(a + t >= ts - 1e-6, zs, z)
+    e0 = np.array([max([a] + [q[0] for q in S.get('shots', []) if a - .02 <= q[0] <= a + q_ + 1e-6]) for q_ in t]); z = z * (1 + S.get('creep', .003) * (a + t - e0))
+     # лёгкий постоянный наезд
     cams.append((cx, cy, z)); starts.append(n0); n0 += n
 NB = n0; NE = int(END * FPS); N = NB + NE; L = N / FPS
 def to_out(ts):
@@ -117,6 +120,7 @@ CUTS = [c for i, c in enumerate(starts) if i and i not in S.get('soft', [])]
 def blur(im, n):
     d = min((n - c for c in CUTS), key=abs, default=999) / FPS; return meet_look.blur_cut(im, d)
 def flash(im, n):
+    if S.get('fade_in') and n < S['fade_in'] * FPS: im = (im * float(sm((n + 1) / (S['fade_in'] * FPS)))).astype(np.uint8)  # проявление из чёрного
     if MEET: return im
     for c in [c for i, c in enumerate(starts) if i and i not in S.get('soft', [])]:
         d = (n - c) / FPS
@@ -191,6 +195,23 @@ if S.get('music'):
     m0 = S['music_from'] if 'music_from' in S else S['drop'] - te; mu = rd(f"{ROOT}/shorts/music/{S['music']}", max(0, m0), L); mu = np.pad(mu, ((int(max(0, -m0) * SR), len(vo)), (0, 0)))[:len(vo)]
     r = np.maximum(rms(mu, 3.), .01); gain = 10 ** (S.get('music_db', -21) / 20) * .16 / r; gf = .16 * 10 ** (S.get('end_db', 1) / 20) / np.maximum(rms(mu, .6), .02)
     k = np.clip((tv - te) / .02, 0, 1); gg = gain * (1 - k) + np.minimum(gf, 3) * k; gg *= np.clip(tv / .3, 0, 1) * np.clip((L - tv) / .25, 0, 1); vo += mu * gg[:, None]
+if S.get('drama'):  # звук как у Meet1x (23.12): тихо → удар на склейке → «сердце» и нарастание → тишина → дроп. Времена — секунды источника
+    D = S['drama']; o = to_out; rng = np.random.default_rng(2); G = lambda d: .16 * 10 ** (d / 20); mix = np.zeros_like(vo); qs, qd = o(D['silence']), o(D['drop'])
+    def trk(name, a0, ln): x = rd(f"{ROOT}/shorts/music/{name}", a0, ln + .2); return x / np.sqrt((x ** 2).mean())
+    duck = np.clip(rms(vo, .12) / .16, 0, 1)
+    b = trk(D['bed'], D.get('bed_from', 0), qs + .1)[:int((qs + .1) * SR)]; tb = np.arange(len(b)) / SR
+    lv = np.interp(tb, [0, qs], D.get('bed_db', [-20, -9])); mix[:len(b)] += (b * (G(lv) * np.clip(tb / .4, 0, 1) * np.clip((qs - tb) / .06, 0, 1) * (1 - .45 * duck[:len(b)]))[:, None])
+    def hit(t0, g, f0=44, dec=3.5):
+        k = np.arange(int(1.4 * SR)) / SR; h = np.tanh(1.6 * np.sin(2 * np.pi * (f0 * k + 70 * (1 - np.exp(-k * 16)) / 16)) * np.exp(-k * dec)) * g + np.convolve(rng.standard_normal(len(k)), np.ones(40) / 40, 'same') * np.exp(-k * 9) * g * .5
+        i = int(t0 * SR); m = min(len(k), len(mix) - i); mix[i:i + m] += h[:m, None]
+    for q, g in D.get('hits', []): hit(o(q), g)
+    h0 = o(D['heart']); p = D.get('heart_step', .92); c = h0
+    while c < qs - .15:  # сердцебиение, к тишине чаще и громче
+        k = (c - h0) / max(1e-3, qs - h0); hit(c, .16 + .16 * k, 50, 9); hit(c + .17, .09 + .09 * k, 50, 11) if c + .17 < qs - .1 else None; c += p * (1 - .35 * k)
+    i, j = int((qs - D.get('riser', 1.6)) * SR), int(qs * SR); k = np.linspace(0, 1, j - i); nz = np.diff(rng.standard_normal(j - i + 1)); mix[i:j] += (nz * k ** 3 * .035 + np.sin(2 * np.pi * np.cumsum(90 + 260 * k ** 2) / SR) * k ** 2.5 * .05)[:, None]
+    mix[int(qs * SR):int(qd * SR)] *= np.minimum(1, np.exp(-np.arange(int(qd * SR) - int(qs * SR)) / SR / .05))[:, None]
+    n = len(vo) - int(qd * SR); x = trk(D['drop_track'], D['drop_from'], n / SR)[:n]; tx = np.arange(len(x)) / SR; mix[int(qd * SR):int(qd * SR) + len(x)] += x * (G(D.get('drop_db', -5)) * (1 - .4 * duck[int(qd * SR):int(qd * SR) + len(x)]) * np.clip((n / SR - tx) / .2, 0, 1))[:, None]; hit(qd, .5)
+    vo += mix.astype(np.float32)
 u = np.maximum(tv - te, 0); boom = np.sin(2 * np.pi * (42 * u + 60 * (1 - np.exp(-u * 14)) / 14)) * np.exp(-u * 3.2) * (tv >= te) * .55; vo += boom[:, None].astype(np.float32)
 for c in [c for i, c in enumerate(starts) if i and i not in S.get('soft', [])]:  # тихий «вжух» на вспышке
     q = tv - c / FPS; nz = np.random.default_rng(1).standard_normal(len(tv)); nz = np.convolve(nz, np.ones(12) / 12, 'same'); vo += (nz * np.exp(-np.maximum(q, 0) * 12) * np.exp(np.minimum(q, 0) * 30) * .05)[:, None].astype(np.float32)
