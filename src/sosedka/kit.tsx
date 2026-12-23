@@ -73,7 +73,8 @@ export const Pr: React.FC<{ n: string; p?: V3; r?: V3; s?: number | V3; col?: Re
   return <group position={p} rotation={r} scale={s as any}><primitive object={o} /></group>;
 };
 export const GR: V3 = [0, 0.035, 0.07]; // место хвата в кулаке
-export const Pic: React.FC<{ f: string; w: number; h: number; p?: V3; r?: V3; k?: number }> = ({ f, w, h, p = [0, 0, 0], r = [0, 0, 0], k = 1 }) => { const [t, set] = useState<THREE.Texture | null>(null), [hd] = useState(() => delayRender("фото " + f)); useEffect(() => { tex(f, true).then((x) => { set(x); continueRender(hd); }).catch(cancelRender); }, []); return t ? <mesh position={p} rotation={r}><planeGeometry args={[w, h]} /><meshBasicMaterial map={t} toneMapped={false} color={new THREE.Color(k, k, k)} /></mesh> : null; };
+const PH: Record<string, THREE.Texture> = {}; // фото грузятся вместе с местом, поэтому видны с первого кадра
+export const Pic: React.FC<{ f: string; w: number; h: number; p?: V3; r?: V3; k?: number }> = ({ f, w, h, p = [0, 0, 0], r = [0, 0, 0], k = 1 }) => <mesh position={p} rotation={r}><planeGeometry args={[w, h]} /><meshBasicMaterial map={PH[f]} toneMapped={false} color={new THREE.Color(k, k, k)} /></mesh>;
 // листок с текстом (рисуется на холсте)
 export const Sheet: React.FC<{ w: number; h: number; p?: V3; r?: V3; k: string; draw: (c: CanvasRenderingContext2D, W: number, H: number) => void; dim?: number }> = ({ w, h, p = [0, 0, 0], r = [0, 0, 0], k, draw, dim = 1 }) => {
   const t = useMemo(() => { const c = document.createElement("canvas"); c.width = 1024; c.height = Math.round((1024 * h) / w); draw(c.getContext("2d")!, c.width, c.height); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return x; }, [k]);
@@ -90,7 +91,7 @@ const AB = (n: string) => ({ shell: n + "_A", "*": n + "_B" });
 export const SETS: Record<string, Def> = {
   kitchen: { glb: "kitchen", tx: { shell: "shell", furn: "furn", props: "props" }, floor: 0, lt: { day: { ...DAY, sun: [2.2, 3.4, 1.6], si: 2.3, rim: [1.6, 2.2, -4], ri: 1.9 } } },
   eve: { glb: "kitchen_eve", tx: { shell: "kitchen_eve_A_night", furn: "kitchen_eve_B_night", props: "kitchen_eve_C_night" }, floor: 0, lt: { night: { ...DAY, sun: [0.9, 3.4, 2.2], sc: "#ffcf94", si: 2.0, rim: [1.8, 2.0, -4], rc: "#ff9a6a", ri: 1.2, env: 0.55, bg: "#4a3f78" } } },
-  hall: { glb: "hall", tx: AB("hall"), floor: 0, piv: { doorL: [-2.93, -1.03], doorR: [2.93, -1.03] }, lt: { day: DAY, night: { sun: [0.2, 2.6, 3.2], sc: "#7f98ff", si: 0.35, env: 0.10, bg: "#0a0c1c" } } },
+  hall: { glb: "hall", tx: AB("hall"), floor: 0, piv: { doorL: [-2.93, -1.03], doorR: [2.93, -1.03] }, lt: { day: DAY, night: { sun: [0.2, 2.6, 3.2], sc: "#c4ccff", si: 0.6, env: 0.32, bg: "#0a0c1c" } } },
   rooms: { glb: "rooms", tx: AB("rooms"), floor: 0, piv: { doorL: [-4.24, 0.31], doorR: [4.24, 0.31], wdL: [-4.1, -1.14], wdR: [-2.88, -1.14] }, lt: { day: { ...DAY, env: 0.95 }, night: { sun: [-1.2, 2.6, 2.6], sc: "#ffe2c4", si: 1.25, rim: [1.2, 2.6, -3], rc: "#8fb0ff", ri: 1.4, env: 0.48, bg: "#141c48" }, dark: { sun: [0.6, 2.8, 2.8], sc: "#b4c4ff", si: 1.0, rim: [1.2, 2.6, -3], rc: "#8fb0ff", ri: 1.6, env: 0.3, bg: "#0c1230" } } },
   bath: { glb: "bath", tx: AB("bath"), floor: 0, lt: { day: { ...DAY, sun: [0.8, 3.2, 3.0], sc: "#fff6ea", rim: [-1, 2.6, -2], rc: "#d8f4ff", ri: 1 } } },
   stairs: { glb: "stairs", tx: AB("stairs"), floor: 0, piv: { doorL: [1.53, -1.13] }, lt: { day: { ...DAY, sun: [-1.4, 3.6, 2.8], rim: [-2.4, 2.6, -3], ri: 1.5 } } },
@@ -105,6 +106,7 @@ const ISO = new Set(["kitchen", "kitchen_eve"]);
 type Kit = { room: THREE.Object3D | null; def: Def | null; props: THREE.Object3D; env: THREE.DataTexture; blob: THREE.Texture; actors: Record<string, THREE.Object3D> };
 const loadKit = async (set: string, lt: string, cs: Char[]): Promise<Kit> => {
   const def = SETS[set] ?? null; await get("font", async () => { for (const [n, f] of [["Caveat", "sosedka/caveat.woff2"], ["Montserrat", "towers/fonts/Montserrat-cyrillic.woff2"]]) { const x = await new FontFace(n, `url(${staticFile(f)})`, { weight: n === "Caveat" ? "700" : "900", ...(n === "Montserrat" ? { unicodeRange: "U+0400-04FF" } : {}) }).load(); (document.fonts as any).add(x); } return 1; });
+  if (set === "hall") await Promise.all([0, 1, 2, 3, 4, 5].map(async (i) => { const f = `sosedka/photo${i}.jpg`; PH[f] = await tex(f, true); }));
   const [env, props, blob, ...as] = await Promise.all([get("env", async () => { const e = await new RGBELoader().loadAsync(staticFile(D + "env.hdr")); e.mapping = THREE.EquirectangularReflectionMapping; return e; }), get("props", () => gltf("props")), blobTex(), ...cs.map((c) => get("c:" + c, () => gltf(c)))]);
   const room = def && (await get("r:" + set + lt, async () => {
     const r = (await get("g:" + def.glb, () => gltf(def.glb))).clone(true), ms: THREE.Mesh[] = []; r.traverse((q) => { if ((q as THREE.Mesh).isMesh) ms.push(q as THREE.Mesh); });

@@ -1,7 +1,7 @@
 // Общие наборы сцен: рамки, листок правил, пена и щётка, вода, чемодан рядом.
 import React from "react";
 import { A, Act, Ball, Bx, GR, H, Hand, PI, Pic, Pr, Sheet, V3, cl, m3, mix, ss } from "./kit";
-export const FR = 0.7, FX = (i: number, n = 5) => (i - (n - 1) / 2) * FR;
+export const FR = 0.7, FX = (i: number, n = 5) => (i - (n - 1) / 2) * (n > 5 ? 0.58 : FR);
 export const Frames: React.FC<{ n?: number; k?: number }> = ({ n = 5, k = 1 }) => <>{Array.from({ length: n }, (_, i) => <group key={i} position={[FX(i, n), 1.66 + (i % 2 ? 0.06 : -0.03), -0.965]}><Pr n={"frame" + i} /><Pic f={`sosedka/photo${i}.jpg`} w={0.44} h={0.344} p={[0, 0, 0.004]} k={k} /></group>)}</>;
 export const Foam: React.FC<{ s?: number }> = ({ s = 1 }) => <group position={[0, 0.165, 0.325]} scale={s}><Pr n="foam" /></group>;
 export const Brush: React.FC<{ flip?: boolean }> = ({ flip }) => <group position={GR} rotation={[0, flip ? PI : 0, 0]}><Pr n="brush" /></group>;

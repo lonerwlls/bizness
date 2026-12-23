@@ -182,9 +182,9 @@ if NAME=='bath':
     for yy in (-1.48,-.42): box((2.05,yy,1.05),(.08,.11,2.14),CR,.018)
     box((2.05,-.95,2.14),(.08,1.17,.12),CR,.018); grp('furn')
     # короткая шторка на штанге (видно голову)
-    cyl((-.85,.60,1.33),.014,2.05,ST,rot=Y90); C1,C2=mat('#fff3df',.6),mat('#ff8fa8',.6)
-    for i in range(26): x=-1.84+i*.079; cyl((x,.60+.022*(1 if i%2 else -1),.90),.046,.84,(C1,C2)[(i//2)%2],bev=0)
-    for i in range(9): bpy.ops.mesh.primitive_torus_add(major_radius=.03,minor_radius=.005); fin(bpy.context.object,GO).location=(-1.8+i*.24,.60,1.33); bpy.context.object.rotation_euler=Y90
+    cyl((-.85,.54,1.33),.014,2.05,ST,rot=Y90); C1,C2=mat('#fff3df',.6),mat('#ff8fa8',.6)
+    for i in range(26): x=-1.84+i*.079; cyl((x,.53+.022*(1 if i%2 else -1),.90),.046,.84,(C1,C2)[(i//2)%2],bev=0)
+    for i in range(9): bpy.ops.mesh.primitive_torus_add(major_radius=.03,minor_radius=.005); fin(bpy.context.object,GO).location=(-1.8+i*.24,.54,1.33); bpy.context.object.rotation_euler=Y90
     grp('curtain')
     def day(): skyw('#e8fbff','#cfeeff',.7); area((0,-2.9,2.2),(0,1.4,1),2.4,110,'#fff6ec'); area((0,-.4,2.6),(0,-.4,0),2.4,55,'#ffffff')
     VAR={'day':(day,0)}; CAM=(0,-3.9,1.45,0,1,1.1,26)
