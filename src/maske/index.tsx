@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Composition, registerRoot, useCurrentFrame } from "remotion";
-import { EMO, Face } from "../kepka/guy";
+import { EMO, Face, Guy } from "../kepka/guy";
+import { MaskIt } from "./x";
 import { Nayra } from "./nayra";
 import { PDust, PRUN, PST, PW, Puma, leapPos, pumaX } from "./puma";
 import { VKicks, VR, VST, VW, Vicuna } from "./vicuna";
@@ -13,6 +14,11 @@ const Chars: React.FC = () => { const f = useCurrentFrame(), L = (e: Face, o: Pa
     <Nayra id="a" masked x={265} y={1040} s={0.6} f={10} face={EMO.calm} /><Nayra id="b" masked claw={1} x={725} y={1040} s={0.6} f={10} face={{ ...EMO.brave }} handR={[230, 300]} />
     <Nayra id="c" x={1190} y={1040} s={0.6} f={10} face={L(EMO.calm)} /><Nayra id="d" x={1655} y={1040} s={0.6} f={10} cloak={false} face={{ ...EMO.smirk, lid: 0.3, browY: 8 }} /></>
     : ([["brave", {}], ["smirk", { lid: 0.32, side: -0.9, browY: 10, w: 64, yr: -28 }], ["joy", {}], ["hope", {}]] as const).map(([e, o], i) => <Nayra key={i} id={"q" + i} x={265 + i * 463} y={1040} s={0.6} f={10} face={{ ...EMO[e], ...o } as Face} handR={i === 0 ? [205, 470] : i === 1 ? [70, 250] : undefined} handL={i === 0 ? [-205, 470] : i === 3 ? [-60, 420] : undefined} />)}</svg></AbsoluteFill>; };
+// для обложки, на белом: 0 Найра с ухмылкой, 1 герой в шоке, 2 маска отдельно
+const Cover: React.FC = () => { const f = useCurrentFrame(); return <AbsoluteFill style={{ background: "#fff" }}><svg viewBox="0 0 1920 1080">
+  {f === 0 ? <Nayra id="ca" x={960} y={1040} s={0.7} f={10} shadow={false} face={{ ...EMO.smirk, lid: 0.3, side: 0.8, browY: 8 } as Face} />
+    : f === 1 ? <Guy id="cb" outfit="ancient" look="hero" boots={["#6a4c33", "#cbb48c"]} x={960} y={1040} s={0.7} f={10} shadow={false} face={{ ...EMO.scared, side: -0.6 } as Face} />
+      : <MaskIt id="cc" x={960} y={500} s={1.7} />}</svg></AbsoluteFill>; };
 // 0-110 крадётся, 110-180 прыжок, 180-240 бег
 const PumaTest: React.FC = () => { const f = useCurrentFrame(), j = f - 110, L = 900, s = 0.8;
   return <AbsoluteFill><Puna gy={860} f={f}>{f < 110 ? <Puma id="p" x={pumaX(f, 1640, 0.85)} y={930} s={0.85} t={f} f={f} crouch={ss((f - 40) / 30) * 0.8} head={0.1 - ss((f - 40) / 30) * 0.35} ears={0} />
@@ -26,4 +32,4 @@ const VicTest: React.FC = () => { const f = useCurrentFrame(), r = f - 100, H = 
 const ThrowTest: React.FC = () => { const f = useCurrentFrame(); return <AbsoluteFill><Puna gy={860} f={f}>{f < 90 ? <Thrower who="masked" id="t1" x={1350} y={960} s={0.6} t={f} f={f} /> : <Thrower who="hero" id="t2" x={1350} y={960} s={0.6} t={f - 90} f={f} />}</Puna></AbsoluteFill>; };
 void PST; void PW;
 const P = { fps: 30, width: 1920, height: 1080 };
-registerRoot(() => <><Composition id="Fin-maske1" component={PART1.C} durationInFrames={PART1.total} {...P} defaultProps={{ marks: PART1.marks }} />{[T2, T3, T4, T5, T6, T7].map((t, i) => <Composition key={i} id={`Fin-maske${i + 2}`} component={t.C} durationInFrames={t.total} {...P} defaultProps={{ marks: t.marks }} />)}<Composition id="Fin-nayra" component={Chars} durationInFrames={2} {...P} /><Composition id="Fin-puma" component={PumaTest} durationInFrames={240} {...P} /><Composition id="Fin-vicuna" component={VicTest} durationInFrames={190} {...P} /><Composition id="Fin-throw" component={ThrowTest} durationInFrames={180} {...P} /></>);
+registerRoot(() => <><Composition id="Fin-maske1" component={PART1.C} durationInFrames={PART1.total} {...P} defaultProps={{ marks: PART1.marks }} />{[T2, T3, T4, T5, T6, T7].map((t, i) => <Composition key={i} id={`Fin-maske${i + 2}`} component={t.C} durationInFrames={t.total} {...P} defaultProps={{ marks: t.marks }} />)}<Composition id="Fin-nayra" component={Chars} durationInFrames={2} {...P} /><Composition id="Fin-maskcover" component={Cover} durationInFrames={3} {...P} /><Composition id="Fin-puma" component={PumaTest} durationInFrames={240} {...P} /><Composition id="Fin-vicuna" component={VicTest} durationInFrames={190} {...P} /><Composition id="Fin-throw" component={ThrowTest} durationInFrames={180} {...P} /></>);
