@@ -47,6 +47,9 @@ const AliHair: React.FC<{ L: Look }> = ({ L }) => <group>
   <mesh position={[0, -0.16, -0.24]} geometry={rbox(0.62, 0.7, 0.2, 0.09)}><M c={L.hair} /></mesh>
   <group position={[-0.36, 0.17, 0.16]} rotation={[0, -0.9, 0]}>{[0, 1, 2, 3, 4].map((i) => <mesh key={i} position={[Math.cos(i * 1.257) * 0.06, Math.sin(i * 1.257) * 0.06, 0]} scale={[1, 1, 0.4]}><sphereGeometry args={[0.046, 12, 8]} /><M c="#ff7fa8" /></mesh>)}<mesh position={[0, 0, 0.02]}><sphereGeometry args={[0.032, 10, 8]} /><M c="#ffe27a" /></mesh></group>
 </group>;
+// точка на скруглённой поверхности лица (голова 0.62×0.66×0.6, скругление 0.22) — пятна лежат на коже, а не висят перед ней
+const onFace = (x: number, y: number, lift = 0): { p: V3; r: V3 } => { const ex = Math.sign(x) * Math.max(0, Math.abs(x) - 0.09), ey = Math.sign(y) * Math.max(0, Math.abs(y) - 0.11), ez = Math.sqrt(0.22 * 0.22 - ex * ex - ey * ey), k = lift / 0.22; return { p: [x + ex * k, y + ey * k, 0.08 + ez * (1 + k)], r: [-Math.asin(ey / 0.22), Math.atan2(ex, ez), 0] }; };
+const SOOT: V3[] = [[-0.21, -0.08, 0.075], [0.2, -0.1, 0.08], [0.1, -0.21, 0.055], [-0.08, -0.22, 0.05], [0.25, 0.06, 0.045]];
 export const Body: React.FC<{ a: An; t: number }> = ({ a, t }) => {
   const s = a.sc ?? SC, seed = a.id.length * 1.7 + a.id.charCodeAt(0) * 0.37, { amt, ph } = a.m, sw = Math.sin(ph) * amt, br = Math.sin(t * 1.9 + seed) * (1 - amt * 0.7);
   const blink = (t + seed) % 3.4 < 0.12 && a.L.eyes !== "happy" && a.L.eyes !== "wide", L = blink ? { ...a.L, eyes: "closed" as const } : a.L;
@@ -58,7 +61,7 @@ export const Body: React.FC<{ a: An; t: number }> = ({ a, t }) => {
     <OnHead P={Q}>{a.L.hair === HERO.hair && <mesh geometry={stub()} scale={1.006}><meshStandardMaterial color="#3a2a20" transparent opacity={0.22} depthWrite={false} /></mesh>}{isA && <AliHair L={a.L} />}{a.hk}
       {(a.blush ?? 0) > 0 && [-1, 1].map((k) => <mesh key={k} position={[k * 0.19, -0.05, 0.292]} scale={[1.15, 0.75, 0.3]}><sphereGeometry args={[0.068, 16, 12]} /><meshStandardMaterial color="#ff4a58" transparent opacity={0.52 * (a.blush ?? 0)} depthWrite={false} /></mesh>)}
       {(a.tears ?? 0) > 0 && [-1, 1].map((k) => [0, 1].map((i) => { const u = (t * 0.7 + i * 0.5 + (k > 0 ? 0.2 : 0)) % 1; return <mesh key={k + "" + i} position={[k * 0.15, -0.02 - u * 0.22, 0.32]} scale={[1, 1.4, 0.6]}><sphereGeometry args={[0.022, 10, 8]} /><meshStandardMaterial color="#9fdcff" roughness={0.1} transparent opacity={(1 - u) * (a.tears ?? 0)} /></mesh>; }))}
-      {a.soot && [[-0.2, 0.1, 0.09], [0.17, -0.08, 0.1], [0.02, 0.2, 0.08], [-0.1, -0.16, 0.07]].map(([x, yy, r], i) => <mesh key={i} position={[x, yy, 0.297]} scale={[1.3, 0.8, 0.12]}><sphereGeometry args={[r, 14, 10]} /><meshStandardMaterial color="#1a1614" transparent opacity={0.8} depthWrite={false} /></mesh>)}
+      {a.soot && SOOT.map(([x, yy, r], i) => { const f = onFace(x, yy, -0.01); return <group key={i} position={f.p} rotation={f.r}><mesh scale={[1.25, 0.85, 0.34]}><sphereGeometry args={[r, 20, 14]} /><meshStandardMaterial color="#1a1614" transparent opacity={0.8} depthWrite={false} /></mesh></group>; })}
     </OnHead></group>;
   if (a.lay) return <group position={[a.m.p[0], y + 0.27, a.m.p[1]]} rotation={[0, a.m.ry, 0]}><group rotation={[-PI / 2, 0, 0]}><group rotation={[0, a.side ?? 0, 0]}>{fig}</group></group></group>;
   return <group position={[a.m.p[0], y, a.m.p[1]]} rotation={[0, a.m.ry, 0]}>
