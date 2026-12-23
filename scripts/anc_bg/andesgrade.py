@@ -20,7 +20,7 @@ only = os.environ.get('ONLY', '').split()
 for i, (n, (gain, haze, hc, sat, gm)) in enumerate(G.items()):
     p = f'{src}/{pre}{n}.png'
     if (only and n not in only) or not os.path.exists(p.replace('.png', '_depth.png')): continue
-    a = fit(rd(p) / 65535); a = np.clip(a, 0, 1) ** gm; D = rd(p.replace('.png', '_depth.png')).mean(-1) / 65535; D = np.where(D > .9985, D, minimum_filter(D, 5)); D = fit(np.dstack([D] * 3))[..., 0]; sky = D > .9985; d = 60 * D / np.maximum(1 - D, .004); hc = np.array(hc, np.float32)
+    a = fit(rd(p) / 65535); a = np.clip(a, 0, 1) ** gm; D = rd(p.replace('.png', '_depth.png')).mean(-1) / 65535; D = np.where(D > .9985, D, minimum_filter(D, 5)); D = fit(np.dstack([D] * 3))[..., 0]; sky = D > .9985; d = 60 * D / np.maximum(1 - D, .004); hc = np.array(hc, np.float32); a = a * np.array(dict(bluedawn=(.74, .95, 1.32)).get(n, (1, 1, 1)), np.float32)
     land = gf((~sky).astype(np.float32), 1.0); hz = 1 - np.exp(-np.maximum(d - 20, 0) / (haze * .55)); b = mix(a * gain, hc, np.clip(gf(hz, 1.2), 0, .55) * land)
     save(finish(b, sat, 1, .20, i), n)
     for nm, dist, mx, fc in FOG.get(n, []):
