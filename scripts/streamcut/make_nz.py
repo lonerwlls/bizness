@@ -61,7 +61,7 @@ def smooth_ai(im, x, y, w, h):
 # --- цвет: глубокий чёрный, контраст, мягкое свечение светлого, чёткость, виньетка (мягче, чем у образца)
 xs = np.arange(256) / 255.; lut = np.interp(xs, *zip(*S.get('curve', [[0, 0], [.08, .025], [.25, .19], [.5, .52], [.75, .83], [1, 1]]))); LUT = (lut * 255).astype(np.uint8)
 yy, xx = np.mgrid[0:PH, 0:OW].astype(np.float32); VG = 1 - S.get('vig', .38) * np.clip(((xx / OW - .5) ** 2 + ((yy / PH - .47) * 1.05) ** 2) * 2.1, 0, 1) ** 1.2; VG = cv2.merge([VG] * 3)
-MEET = meet_look.Look(OW, PH, S.get('meet')) if S.get('look') == 'meet' else None  # look: meet — картинка как у Meet1x (22.12), склейки через размытие
+MEET = meet_look.Look(OW, PH, {'tone': 'blue', 'clean': 1, 'skin': .85, **(S.get('meet') or {})}) if S.get('look') == 'meet' else None  # look: meet — картинка как у Meet1x (22.12), склейки через размытие
 def grade(im, n=0, fx=.5):
     if MEET: return blur(MEET(im, n / FPS, (fx, S.get('eye', .4) + .03)), n)
     im = cv2.LUT(im, LUT); f = im.astype(np.float32)
