@@ -24,7 +24,7 @@ const load = () => (kit ??= (async () => {
     const t = await new THREE.TextureLoader().loadAsync(staticFile(D + k + ".jpg")); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const m = room.getObjectByName(k) as THREE.Mesh; m.material = new THREE.MeshBasicMaterial({ map: t, toneMapped: false });
     // тонкий живой блеск поверх запечённого света
-    if (k !== "shell") { const s = new THREE.Mesh(m.geometry, new THREE.MeshStandardMaterial({ color: "#000", roughness: 0.22, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, envMapIntensity: 0.7 })); m.add(s); }
+    if (k !== "shell") { const s = new THREE.Mesh(m.geometry, new THREE.MeshStandardMaterial({ color: "#000", roughness: 0.22, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, envMapIntensity: 0.12 })); m.add(s); }
   }
   for (const o of [hero, alisa, box]) o.traverse((q) => { const m = q as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   return { hero, alisa, box, room, env };
@@ -56,18 +56,18 @@ export const DUR = 10;
 const FL = 0.042; // верх ковра
 const T = { walk: 2.35, see: 2.7, her: 3.2, him: 5.3, drop: 5.75, two: 7.1, look: 7.55, hide: 8.35 };
 // путь героя: из ванной через дверь на ковёр
-const PATH: [number, number][] = [[-2.13, -3.35], [-2.13, -2.2], [-1.35, -0.75]];
+const PATH: [number, number][] = [[-2.13, -3.35], [-2.13, -2.2], [-1.12, -0.5]];
 const heroPose = (t: number): Pose => {
-  const L1 = 1.15, L2 = Math.hypot(0.78, 1.45), S = L1 + L2, u = cl(t, 0, T.walk), e = u < 0.75 ? u * 1.143 : 0.857 + (1 - Math.pow(1 - (u - 0.75) / 0.25, 2)) * 0.143, s = e * S;
+  const L1 = 1.15, L2 = Math.hypot(1.01, 1.7), S = L1 + L2, u = cl(t, 0, T.walk), e = u < 0.75 ? u * 1.143 : 0.857 + (1 - Math.pow(1 - (u - 0.75) / 0.25, 2)) * 0.143, s = e * S;
   const k = cl(s, 0, L1), k2 = cl(s, L1, S), x = s < L1 ? PATH[0][0] : mix(PATH[1][0], PATH[2][0], k2), z = s < L1 ? mix(PATH[0][1], PATH[1][1], k) : mix(PATH[1][1], PATH[2][1], k2);
-  const turn = ss(s, L1 - 0.35, L1 + 0.35) * 0.49, stop = ss(t, T.walk - 0.3, T.walk + 0.05), face = ss(t, T.see, T.see + 0.45);
+  const turn = ss(s, L1 - 0.35, L1 + 0.35) * 0.54, stop = ss(t, T.walk - 0.3, T.walk + 0.05), face = ss(t, T.see, T.see + 0.45);
   const wide = ss(t, T.him + 0.15, T.him + 0.35), low = ss(t, T.drop, T.drop + 0.4), hide = ss(t, T.hide, T.hide + 0.35), dn = ss(t, T.look + 0.35, T.look + 0.55) * (1 - ss(t, T.hide + 0.5, T.hide + 0.75));
   const scrub = Math.sin(t * 19) * 0.03 * (1 - ss(t, T.see + 0.1, T.see + 0.4)), jump = Math.sin(cl(t, T.him + 0.12, T.him + 0.5) * Math.PI);
   const sleepy = 0.42 * (1 - ss(t, T.see + 0.1, T.see + 0.3));
   let hr: V3 = m3([0.31 + scrub, 1.03, 0.47], [0.5, 0.62, 0.3], low), hl: V3 = m3([-0.4, 0.52 + Math.sin(s * 9) * 0.03 * (1 - stop), 0.12 + Math.sin(s * 9) * 0.1 * (1 - stop)], [-0.47, 0.6, 0.2], wide);
   hl = m3(hl, [-0.13, 0.5, 0.42], hide); hr = m3(hr, [0.17, 0.56, 0.45], hide);
   return {
-    p: [x, FL * ss(z, -1.6, -1.2) + jump * 0.09, z], ry: mix(turn * (1), 1.02, face), lean: [mix(0.05, 0, stop) - wide * 0.05 + hide * 0.06, 0, 0], head: [0.05 - wide * 0.05 + dn * 0.2, face * 0.1, Math.sin(t * 2.4) * 0.03 * (1 - face)],
+    p: [x, FL * ss(z, -1.15, -0.8) + jump * 0.09, z], ry: mix(turn * (1), 1.02, face), lean: [mix(0.05, 0, stop) - wide * 0.05 + hide * 0.06, 0, 0], head: [0.05 - wide * 0.05 + dn * 0.2, face * 0.1, Math.sin(t * 2.4) * 0.03 * (1 - face)],
     gaze: [mix(0, 0.35, face), -dn * 0.9], eye: 1 + wide * 0.16, shut: Math.max(sleepy, blink(t, [1.1, 5.35, 6.9, 9.3])), brow: -0.4 * (sleepy / 0.42) + wide * 1.1 + 0.3 * face, browIn: wide * 0.25,
     mouth: t < T.see ? "flat" : t < T.him + 0.2 ? "o" : t < T.hide + 0.55 ? "open" : "smile", hl: { p: hl, r: [hide * -0.2, hide * 0.3, hide * -1.2] }, hr: { p: hr, r: [0, 0, mix(0.12, -0.3, low) + hide * 1.1] },
     step: (s / 0.52) * Math.PI, stride: 1 - stop, squash: Math.sin(cl(t, T.him + 0.5, T.him + 0.75) * Math.PI) * 0.05,
@@ -83,9 +83,9 @@ const herPose = (t: number): Pose => {
 };
 type Key = { t: number; p: V3; l: V3; f: number };
 const CAM: Key[] = [
-  { t: 0, p: [-0.75, 1.3, 1.55], l: [-2.05, 1.05, -2.4], f: 35 }, { t: 2.45, p: [-0.35, 1.22, 1.25], l: [-1.5, 1.08, -1.0], f: 34 },
-  { t: 3.05, p: [-1.05, 1.18, 1.55], l: [0.5, 0.95, -0.5], f: 38 }, { t: 4.95, p: [-0.8, 1.22, 1.0], l: [0.5, 1.06, -0.45], f: 36 },
-  { t: 5.35, p: [-0.1, 1.2, 0.72], l: [-1.32, 1.12, -0.74], f: 36 }, { t: 6.85, p: [-0.28, 1.2, 0.5], l: [-1.33, 1.15, -0.74], f: 36 },
+  { t: 0, p: [-0.75, 1.3, 1.55], l: [-2.05, 1.05, -2.4], f: 35 }, { t: 2.45, p: [-0.25, 1.22, 1.5], l: [-1.3, 1.08, -0.8], f: 34 },
+  { t: 3.05, p: [-0.3, 1.2, 1.75], l: [0.68, 1.02, -0.45], f: 38 }, { t: 4.95, p: [-0.2, 1.22, 1.35], l: [0.53, 1.12, -0.43], f: 37 },
+  { t: 5.35, p: [0.1, 1.2, 0.95], l: [-1.09, 1.12, -0.49], f: 36 }, { t: 6.85, p: [-0.07, 1.2, 0.74], l: [-1.1, 1.15, -0.49], f: 36 },
   { t: 7.45, p: [-0.4, 1.32, 2.85], l: [-0.42, 0.92, -0.6], f: 40 }, { t: 10, p: [-0.4, 1.24, 2.45], l: [-0.42, 0.95, -0.6], f: 39 },
 ];
 const camAt = (t: number) => {
@@ -100,6 +100,7 @@ const Scene: React.FC<{ k: Kit; t: number }> = ({ k, t }) => {
   useLayoutEffect(() => {
     scene.environment = pm; scene.environmentRotation.set(0, Math.PI / 2, 0); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.95;
     const c = camAt(t), p = camera as THREE.PerspectiveCamera; p.position.set(c.p[0] + Math.sin(t * 0.9) * 0.008, c.p[1] + Math.sin(t * 1.3) * 0.006, c.p[2]); p.lookAt(...c.l); p.fov = c.f; p.updateProjectionMatrix();
+    k.hero.visible = t < 2.88 || t > 5.03; // в её крупном плане он за кадром
     apply(k.hero, "h_", heroPose(t), t); apply(k.alisa, "a_", herPose(t), t);
     const op = ss(t, T.him + 0.15, T.him + 0.3), fo = k.hero.getObjectByName("h_foam")!; fo.scale.setScalar(mix(1, 0.62, op)); fo.position.set(0.055 * op, -0.15 - 0.075 * op, 0.32);
     const spin = t < T.her + 0.4 ? Math.sin(t * 5) * 0.15 : 0, a = cl(t, T.her + 0.45, T.him - 0.1); k.alisa.getObjectByName("a_keys")!.rotation.z = spin + (a - Math.sin(a * Math.PI * 2) / (Math.PI * 4)) * Math.PI * 6 + (t > T.him ? Math.sin((t - T.him) * 8) * 0.35 * Math.exp(-(t - T.him) * 1.2) : 0);
