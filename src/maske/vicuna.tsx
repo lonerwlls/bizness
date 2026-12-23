@@ -1,6 +1,6 @@
 // Викунья: тонкие ноги, длинная шея, белая грудь. Шаг и галоп, копыта стоят на земле. Смотрит влево.
 import React from "react";
-import { INK, P, cl, ik, lerp, Limb, rn, shape, Kick } from "../fell/rig";
+import { INK, P, cl, ik, lerp, Limb, rn, shape, ss, Kick } from "../fell/rig";
 import { Gait, HX, hoof } from "../fell/deer";
 import { tufts } from "../kepka/fur";
 import { wander } from "../kepka/guy";
@@ -8,7 +8,7 @@ import { DUST } from "./puma";
 export const VW: Gait = { T: 34, D: 330, duty: 0.64, ph: [0, 0.25, 0.5, 0.75], lift: 70 };
 export const VR: Gait = { T: 15, D: 960, duty: 0.27, ph: [0, 0.42, 0.13, 0.56], lift: 180 };
 export const VST: Gait = { T: 1e5, D: 0, duty: 2, ph: [0, 0, 0, 0], lift: 60 };
-const C = { a: "#cf9351", b: "#a96f35", w: "#f6ecd8", d: "#6f4522", far: "#855528" };
+const C = { a: "#cf9351", b: "#a96f35", w: "#f6ecd8", d: "#6f4522", far: "#ad7739" };
 // head: 1 — насторожена, 0 — спокойно, -1 — щиплет траву; look — поворот морды
 export type VicP = { id: string; x: number; y: number; s: number; t: number; f: number; g?: Gait; seed?: number; head?: number; ears?: number; flip?: boolean; call?: number; stag?: boolean };
 export const Vicuna: React.FC<VicP> = ({ id, x, y, s, t, f, g: G = VW, seed = 1, head = 0.6, ears = 0, flip, call = 0, stag }) => {
@@ -20,11 +20,11 @@ export const Vicuna: React.FC<VicP> = ({ id, x, y, s, t, f, g: G = VW, seed = 1,
     const pts = [root, top, j, fet], W = fore ? [64, 36, 17, 12] : [88, 52, 20, 13], full = shape(pts, W); if (pass === 1) return <path key={i} d={full} fill={INK} stroke={INK} strokeWidth={17} strokeLinejoin="round" />;
     return <g key={i}>{pass === 2 ? <path d={full} fill={`url(#${id}vl)`} /> : <Limb p={pts} w={W} fill={C.far} />}<g transform={`translate(${toe[0]} ${toe[1]}) rotate(${q.pitch})`} strokeLinejoin="round"><path d="M 24 -40 L -4 -38 L -28 0 L 20 0 Z" fill="#241a14" stroke={INK} strokeWidth={7} /></g></g>; };
   const br = wander(f, seed, 26) * 3, nod = mv ? (run ? 20 * Math.sin(w - 2.2) : -14 * pr(1, 3) + 7) : br, S = rot(-236, -520);
-  const hx = head < 0 ? lerp(-330, -470, -head) : run ? -500 : lerp(-380, -300, cl(head)), hy = (head < 0 ? lerp(-800, -70, -head) : run ? -800 : lerp(-800, -960, cl(head))) + nod + dy * 0.6;
-  const M: P = head < -0.3 ? [lerp(S[0], hx, 0.5) - 60, lerp(S[1], hy, 0.4)] : [lerp(S[0], hx, 0.55) + (run ? 0 : 46), lerp(S[1], hy, 0.48)], nk: P[] = [rot(-190, -490), [lerp(S[0], M[0], 0.4), lerp(S[1], M[1], 0.4)], M, [lerp(M[0], hx, 0.55), lerp(M[1], hy, 0.55)], [hx + 6, hy]], nW = [96, 66, 47, 40, 38], neck = shape(nk, nW);
+  const hx = head < 0 ? lerp(-330, -470, -head) : run ? -500 : lerp(-380, -300, cl(head)), hy = (head < 0 ? lerp(-800, -108, -head) : run ? -800 : lerp(-800, -960, cl(head))) + nod + dy * 0.6;
+  const gz = ss((-head + 0.1) / 0.8), M: P = [lerp(lerp(S[0], hx, 0.55) + (run ? 0 : 46), lerp(S[0], hx, 0.5) - 60, gz), lerp(S[1], hy, lerp(0.48, 0.4, gz))], nk: P[] = [rot(-190, -490), [lerp(S[0], M[0], 0.4), lerp(S[1], M[1], 0.4)], M, [lerp(M[0], hx, 0.55), lerp(M[1], hy, 0.55)], [hx + 6, hy]], nW = [96, 66, 47, 40, 38], neck = shape(nk, nW);
   const body = `M ${B(-250, -520)} C ${B(-226, -596)} ${B(-160, -600)} ${B(-60, -578)} C ${B(60, -566)} ${B(160, -606)} ${B(264, -582)} C ${B(346, -556)} ${B(344, -470)} ${B(322, -404)} C ${B(290, -366)} ${B(230, -366)} ${B(170, -384)} C ${B(70, -340)} ${B(-60, -326)} ${B(-170, -348)} C ${B(-260, -364)} ${B(-292, -440)} ${B(-250, -520)} Z`;
   const bib = tufts([[...rot(-300, -486)], rot(-316, -396), rot(-276, -306), rot(-206, -270), rot(-150, -318), rot(-124, -390)] as P[], 26, 30, 26, 7 + seed, 0, true), blink = Math.max(0, 1 - Math.abs((f + seed * 41) % 107 - 50) / 3), tw = rn(Math.floor(f / 27), seed + 5) > 0.7 ? Math.sin((f % 27) / 27 * Math.PI) * 24 : 0, tail = run ? -58 : rn(Math.floor(f / 41), seed) > 0.6 ? Math.sin((f % 41) / 41 * Math.PI) * -30 : 0;
-  const hr = (head < 0 ? -head * 46 : 0) + (run ? -8 : 0) - call * 16;
+  const hr = (head < 0 ? head * 64 + wander(f, seed + 2, 11) * 6 * gz : 0) + (run ? -8 : 0) + call * 16;
   const ear = (k: number) => <g transform={`translate(${k ? 58 : 34} ${k ? -40 : -46}) rotate(${lerp(k ? 14 : -2, 70, Math.max(ears, run ? 0.75 : 0)) + (k ? 0 : tw)})`}><path d="M -17 8 Q -30 -56 4 -104 Q 26 -50 18 8 Z" fill={k ? C.far : C.a} stroke={INK} strokeWidth={9} strokeLinejoin="round" />{!k && <path d="M -7 0 Q -14 -46 4 -76 Q 14 -42 9 0 Z" fill={C.w} />}</g>;
   return <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
     <defs><linearGradient id={id + "vb"} gradientUnits="userSpaceOnUse" x1="0" y1={-600} x2="0" y2={-340}><stop offset="0" stopColor={C.b} /><stop offset="0.3" stopColor={C.a} /><stop offset="0.7" stopColor={C.a} /><stop offset="1" stopColor={C.w} /></linearGradient><linearGradient id={id + "vl"} gradientUnits="userSpaceOnUse" x1="0" y1={-520} x2="0" y2={-40}><stop offset="0" stopColor={C.a} /><stop offset="0.6" stopColor={C.a} /><stop offset="1" stopColor={C.w} /></linearGradient><clipPath id={id + "vc"}><path d={body} /></clipPath><clipPath id={id + "vn"}><path d={neck} /></clipPath></defs>
