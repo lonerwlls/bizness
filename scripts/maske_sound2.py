@@ -5,7 +5,9 @@ for p in range(2, 8):
     s = open(f'src/maske/p{p}.tsx').read(); i = s.index(f'export const PLAN{p}'); s = s[i:s.index(']];', i) + 2]
     for t, k in re.findall(r'\[(\d+\.?\d*), .*?"(\w+)"\](?=[,\]])', s): R_[k + (f'_{p}' if k in R_ else '')] = float(t)
 R_['funny'] = T0; R_['TOTAL'] = END; OUT = sys.argv[1]; json.dump({k: (v - T0) * 30 for k, v in R_.items()}, open('out/m2/marks_all.json', 'w')); sys.argv = ['', 'out/m2/marks_all.json', OUT]
-src = open('scripts/maske_sound.py').read(); exec(src[src.index('import os'):src.index('# ветер по местам')])
+SRC = open('scripts/maske_sound.py').read(); exec(SRC[SRC.index('import os'):SRC.index('# ветер по местам')])
+exec(SRC[SRC.index('# шаги по траве'):SRC.index("walk('shore'")])
+def c(p, a, b, lo=None, hi=None): a_ = a % max(.01, len(L(p)) / SR - (b - a)); return filt(L(p)[int(a_ * SR):int((a_ + b - a) * SR)].copy(), lo, hi)
 A = lambda t: t - T0  # секунда озвучки → секунда дорожки
 def w(a, b, db, p=W, cut=8, lo=100, hi=2600, fi=.3, fo=.4): bed(p, X(a), X(b) + .2, db, cut=(cut, None), lo=lo, hi=hi, fi=fi, fo=fo)
 # ——— ветер и погода по местам
@@ -17,7 +19,7 @@ bed(MS + 'rumble.mp3', X('knock'), X('still') + 1, -31, cut=(8, None), lo=35, hi
 # удары грозы
 hit(c(MS + 'thunder2.mp3', 6, 10), X('push'), -30, .3, 2); hit(c(MS + 'thunder1.mp3', .5, 6.5), X('strike', 3), -15, .002, 3.8); hit(c(B + 'stone_break.mp3', 0, 1.6), X('strike', 4), -21, .002, .8); hit(c(MS + 'thunder2.mp3', 9, 13), X('compare'), -34, .5, 2.5)
 hit(c(FS + 'body_snow.mp3', 6.4, 7), X('down', 6), -28, .02, .3); hit(c(RU, 1, 1.8, 200, 5000), X('push', 4), -31, .05, .4)
-bed(B + 'fire.mp3', X('smoking'), X('tremble'), -37, cut=(2, None), lo=500, fi=.2, fo=.6)
+bed(P + 'fire_kindling.mp3', X('smoking'), X('tremble'), -37, cut=(2, None), lo=500, fi=.2, fo=.6)
 # ——— пума
 hit(c(GR, 3, 3.5, 300, 7000), X('paw', 8), -34, .05, .2); hit(c(B + 'drip.mp3', 0, 1.6, 300, 8000), X('waterin', 6), -30, .02, .6); hit(c(B + 'growl.mp3', 1, 3, 60, 3000), X('onrock', 6), -29, .4, .7); hit(c(B + 'growl.mp3', 6, 8, 60, 4000), X('eyesp', 6), -25, .2, .5)
 for f_ in (6, 22, 40, 58): hit(c(GR, 6 + f_ / 20, 6.3 + f_ / 20, 90, 3500), X('foll', f_), -36, .05, .15)
@@ -25,7 +27,7 @@ hit(c(SW, .9, 1.4, 200, 8000), X('spearup', 4), -29, .03, .2); hit(c(B + 'breath
 bed(B + 'drag.mp3', X('beat'), X('leap'), -46, cut=(0, None), lo=40, hi=200)
 hit(c(B + 'roar.mp3', 0, 2), X('leap', 4), -18, .03, .8); hit(c(SW, 0, .7, 150, 7000), X('leap', 16), -24, .02, .3); hit(c(SW, .9, 1.6, 200, 9000), X('between', 4), -22, .02, .3); hit(c(B + 'growl.mp3', 8.7, 10, 60, 6000), X('claws', 0), -20, .03, .4); hit(c(RU, 3, 3.6, 500, 9000), X('claws', 7), -23, .01, .3)
 hit(c(SW, 2, 2.7, 200, 8000), X('stone', 6), -25, .02, .2); hit(c(B + 'stone_hits.mp3', .5, .95, 100, 7000), X('stone', 20), -20, .002, .25); hit(c(B + 'growl.mp3', 18.2, 19.6, 200, 9000), X('hiss', 1), -20, .02, .4)
-bed(GR, X('away'), X('lies'), -29, cut=(2, 9), lo=120, hi=6000, fo=.8); hit(c(FS + 'body_snow.mp3', 24.8, 25.6, 60, 3500), X('kneel', 8), -30, .02, .3); hit(c(MS + 'pant.mp3', .4, 2, 150, 6000), X('waited', 0), -33, .1, .4)
+bed(GR, X('away'), X('lies'), -29, cut=(2, 9), lo=120, hi=6000, fo=.8); hit(c(FS + 'body_snow.mp3', 12.4, 13.1, 60, 3500), X('kneel', 8), -30, .02, .3); hit(c(MS + 'pant.mp3', .4, 2, 150, 6000), X('waited', 0), -33, .1, .4)
 hit(c(RU, 5, 5.7, 300, 6000), X('turnh', 14), -31, .05, .3)
 # ——— тайна Найры
 hit(c(B + 'stone_hits.mp3', 4.42, 4.75, 300, 5000), X('dropm', 16), -31, .002, .25); hit(c(B + 'stone_hits.mp3', 1.5, 1.9, 200, 5000), X('grave', 16), -30, .002, .25); hit(c(RU, 7, 7.7, 300, 5000), X('puton', 10), -32, .1, .4); hit(c(RU, 9, 10, 300, 5000), X('standup', 10), -31, .1, .4); hit(c(RU, 1, 1.7, 700, 8000), X('wrap', 6), -31, .05, .3)
@@ -44,7 +46,7 @@ for f_ in (6, 24, 44): hit(c(GR, 6 + f_ / 22, 6.3 + f_ / 22, 150, 4500), X('leav
 # ——— последняя охота
 hit(c(MS + 'jog.mp3', 1, 4.2, 100, 6000), X('nrun', 2), -29, .05, .4); hit(c(MS + 'jog.mp3', 5, 6.4, 100, 6000), X('nrun2', 0), -26, .05, .3); hit(c(GR, 14, 14.8, 200, 5000), X('lies_5', 8), -31, .05, .3)
 hit(c(B + 'yells.mp3', 12.5, 13.9, 150, 7000), X('scream', 2), -23, .03, .4); bed(FS + 'herd.mp3', X('hturn'), X('again') + 1.5, -20, cut=(4, 11), lo=40, hi=6000, fi=.9, fo=1.6)
-hit(c(SW, 0, .7, 200, 9000), X('loose', 12), -20, .02, .3); hit(c(FS + 'body_snow.mp3', 6.4, 7, 60, 3500), X('hit5', 6), -20, .003, .35); hit(c(SW, .9, 1.6, 200, 9000), X('again', 14), -22, .02, .3); hit(c(FS + 'body_snow.mp3', 24.8, 25.5, 60, 3500), X('again', 32), -23, .003, .35)
+hit(c(SW, 0, .7, 200, 9000), X('loose', 12), -20, .02, .3); hit(c(FS + 'body_snow.mp3', 6.4, 7, 60, 3500), X('hit5', 6), -20, .003, .35); hit(c(SW, .9, 1.6, 200, 9000), X('again', 14), -22, .02, .3); hit(c(FS + 'body_snow.mp3', 12.4, 13.1, 60, 3500), X('again', 32), -23, .003, .35)
 hit(c(MS + 'womlaugh.mp3', 3.3, 5, 200, 8000), X('hooray', 6), -26, .05, .4); hit(c(MS + 'exclaim.mp3', .4, 1.9, 200, 5000), X('mencu', 2), -32, .05, .4, .3); hit(c(RU, 1, 2, 300, 6000), X('pull', 4), -28, .05, .3); hit(c(RU, 7, 7.8, 300, 6000), X('don', 6), -30, .05, .3)
 hit(c(MS + 'jog.mp3', 7, 9, 100, 6000), X('uphill', 0), -28, .05, .3); hit(c(MS + 'exclaim.mp3', .4, 1.9, 150, 4500), X('mwave', 4), -27, .05, .4, .2); hit(c(SW, .9, 1.7, 150, 8000), X('swing', 14), -24, .05, .3); hit(c(B + 'stone_hits.mp3', .5, .9, 60, 1500), X('foot', 9), -21, .003, .2); hit(c(B + 'yells.mp3', 1, 1.7, 150, 3000), X('foot', 12), -29, .02, .3)
 for f_ in (12, 27, 42): hit(c(GR, 12 + f_ / 30, 12.3 + f_ / 30, 90, 4000), X('hop', f_), -28, .01, .15)
