@@ -195,6 +195,10 @@ if S.get('music'):
     m0 = S['music_from'] if 'music_from' in S else S['drop'] - te; mu = rd(f"{ROOT}/shorts/music/{S['music']}", max(0, m0), L); mu = np.pad(mu, ((int(max(0, -m0) * SR), len(vo)), (0, 0)))[:len(vo)]
     r = np.maximum(rms(mu, 3.), .01); gain = 10 ** (S.get('music_db', -21) / 20) * .16 / r; gf = .16 * 10 ** (S.get('end_db', 1) / 20) / np.maximum(rms(mu, .6), .02)
     k = np.clip((tv - te) / .02, 0, 1); gg = gain * (1 - k) + np.minimum(gf, 3) * k; gg *= np.clip(tv / .3, 0, 1) * np.clip((L - tv) / .25, 0, 1); vo += mu * gg[:, None]
+if S.get('melody'):  # 23.12: ОДНА мелодия, спокойно нарастает от начала до конца — без ударов, вжухов и смены треков
+    D = S['melody']; x = rd(f"{ROOT}/shorts/music/{D['file']}", D.get('from', 0), L + .1)[:len(vo)]; x = np.pad(x, ((0, len(vo) - len(x)), (0, 0))); d0, d1 = D.get('db', [-20, -9])
+    g = .16 * 10 ** (np.interp(tv, [0, L], [d0, d1]) / 20) / np.maximum(rms(x, D.get('win', 4.)), .004); duck = np.clip(rms(vo, .25) / .16, 0, 1)
+    vo += (x * (g * (1 - .25 * duck) * np.clip(tv / .5, 0, 1) * np.clip((L - tv) / .3, 0, 1))[:, None]).astype(np.float32)
 if S.get('drama'):  # звук как у Meet1x (23.12): тихо → удар на склейке → «сердце» и нарастание → тишина → дроп. Времена — секунды источника
     D = S['drama']; o = to_out; rng = np.random.default_rng(2); G = lambda d: .16 * 10 ** (d / 20); mix = np.zeros_like(vo); qs, qd = o(D['silence']), o(D['drop'])
     def trk(name, a0, ln): x = rd(f"{ROOT}/shorts/music/{name}", a0, ln + .2); return x / np.sqrt((x ** 2).mean())
@@ -213,7 +217,7 @@ if S.get('drama'):  # звук как у Meet1x (23.12): тихо → удар �
     n = len(vo) - int(qd * SR); x = trk(D['drop_track'], D['drop_from'], n / SR)[:n]; tx = np.arange(len(x)) / SR; mix[int(qd * SR):int(qd * SR) + len(x)] += x * (G(D.get('drop_db', -5)) * (1 - .4 * duck[int(qd * SR):int(qd * SR) + len(x)]) * np.clip((n / SR - tx) / .2, 0, 1))[:, None]; hit(qd, .5)
     vo += mix.astype(np.float32)
 u = np.maximum(tv - te, 0); boom = np.sin(2 * np.pi * (42 * u + 60 * (1 - np.exp(-u * 14)) / 14)) * np.exp(-u * 3.2) * (tv >= te) * .55; vo += boom[:, None].astype(np.float32)
-for c in [c for i, c in enumerate(starts) if i and i not in S.get('soft', [])]:  # тихий «вжух» на вспышке
+for c in [c for i, c in enumerate(starts) if i and not S.get('melody') and i not in S.get('soft', [])]:  # тихий «вжух» на вспышке
     q = tv - c / FPS; nz = np.random.default_rng(1).standard_normal(len(tv)); nz = np.convolve(nz, np.ones(12) / 12, 'same'); vo += (nz * np.exp(-np.maximum(q, 0) * 12) * np.exp(np.minimum(q, 0) * 30) * .05)[:, None].astype(np.float32)
 wav = S['out'] + '.f32'; vo.astype(np.float32).tofile(wav)
 if '--audio' in sys.argv:  # пересобрать только звук готового ролика, картинку не трогать
