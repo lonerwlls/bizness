@@ -5,9 +5,9 @@ import { tufts } from "../kepka/fur";
 export type Gait = { T: number; D: number; duty: number; ph: [number, number, number, number]; lift: number; off?: number[] }; // порядок: зад-лев, перед-лев, зад-прав, перед-прав
 export const WALK: Gait = { T: 40, D: 372, duty: 0.64, ph: [0, 0.25, 0.5, 0.75], lift: 78 };
 export const RUN: Gait = { T: 17, D: 900, duty: 0.27, ph: [0, 0.42, 0.13, 0.56], lift: 190 };
-const HX = [262, -212, 262, -212]; // где нога стоит под телом
+export const HX = [262, -212, 262, -212]; // где нога стоит под телом
 // состояние ноги i в момент t: точка копыта относительно тела, наклон, номер шага
-const hoof = (t: number, i: number, G: Gait, seed: number) => {
+export const hoof = (t: number, i: number, G: Gait, seed: number) => {
   const c = t / G.T + 100 - G.ph[i], k = Math.floor(c), u = c - k, st = G.D * G.duty, run = G.lift > 120;
   const jit = (n: number) => (rn(n * 4 + i, seed) - 0.5) * (run ? 40 : 22); // шаги чуть разные
   if (u < G.duty) { const q = u / G.duty; return { x: HX[i] - st / 2 + q * st + jit(k) + (G.off?.[i] ?? 0), y: 0, pitch: q > 0.8 ? -(q - 0.8) * 150 : q < 0.1 ? (0.1 - q) * 130 : 0, k, u, down: true }; }
