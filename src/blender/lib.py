@@ -146,3 +146,39 @@ def glb(root,path):
         o.select_set(True)
         for c in o.children: sel(c)
     sel(root); bpy.ops.export_scene.gltf(filepath=path,use_selection=True,export_apply=True,export_yup=True,export_animations=False)
+
+# ---- мягкие формы (слияние, сечения, пряди, рисунок на ткани)
+def fuse(parts,m,par,vox=.006,it=6,name='fused'):  # слить формы в одну мягкую
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in parts: o.select_set(True)
+    bpy.context.view_layer.objects.active=parts[0]; bpy.ops.object.convert(target='MESH'); bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); bpy.ops.object.join(); o=bpy.context.object
+    r=o.modifiers.new('r','REMESH'); r.mode='VOXEL'; r.voxel_size=vox; r.use_smooth_shade=True; q=o.modifiers.new('q','SMOOTH'); q.factor=.5; q.iterations=it; bpy.ops.object.convert(target='MESH'); o=bpy.context.object
+    o.data.materials.clear(); o.data.materials.append(m)
+    for p in o.data.polygons: p.use_smooth=True; p.material_index=0
+    o.name=name; o.parent=par; return o
+def B(l,s,rot=(0,0,0)): return ball(l,s,None,None,rot)
+def loft(sec,m=None,par=None,n=48):  # сечения: z, полуширина, вперёд, назад, сдвиг y, квадратность
+    v=[];f=[]
+    for z,w,fr,bk,y,e in sec:
+        for i in range(n):
+            a=2*math.pi*i/n; c,s=math.cos(a),math.sin(a); v.append((w*math.copysign(abs(c)**e,c),y+(bk if s>0 else fr)*math.copysign(abs(s)**e,s),z))
+    for j in range(len(sec)-1):
+        for i in range(n): f.append((j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i))
+    f.append(tuple(range(n))[::-1]); f.append(tuple((len(sec)-1)*n+i for i in range(n)))
+    me=bpy.data.meshes.new('l'); me.from_pydata(v,[],f); o=bpy.data.objects.new('l',me); sc.collection.objects.link(o); s=o.modifiers.new('s','SUBSURF'); s.levels=2; s.render_levels=2; return fin(o,m,par)
+def lock(pts,m,par,r=.02,flat=1):  # прядь с сужением: точки (x,y,z,толщина 0..1)
+    c=bpy.data.curves.new('h','CURVE'); c.dimensions='3D'; c.bevel_depth=r; c.bevel_resolution=5; c.use_fill_caps=True; s=c.splines.new('BEZIER'); s.bezier_points.add(len(pts)-1)
+    for b,p in zip(s.bezier_points,pts): b.co=p[:3]; b.radius=p[3]; b.handle_left_type=b.handle_right_type='AUTO'
+    o=bpy.data.objects.new('h',c); sc.collection.objects.link(o); c.materials.append(m); o.parent=par; return o
+def surf(o,x,z,d=0):  # точка на коже спереди
+    h=o.ray_cast(Vector((x,-1,z)),Vector((0,1,0))); return Vector((x,(h[1].y if h[0] else -.1)-d,z))
+def tee_print(T,par,tex,z0,z1,w):
+    U,V=36,30; v=[];f=[]
+    for j in range(V+1):
+        for i in range(U+1): v.append(tuple(surf(T,(i/U-.5)*w,z0+(z1-z0)*j/V,.0022)))
+    for j in range(V):
+        for i in range(U): q=j*(U+1)+i; f.append((q,q+1,q+U+2,q+U+1))
+    me=bpy.data.meshes.new('p'); me.from_pydata(v,[],f); uv=me.uv_layers.new(name='UVMap')
+    for l in me.loops: uv.data[l.index].uv=((l.vertex_index%(U+1))/U,(l.vertex_index//(U+1))/V)
+    m=bpy.data.materials.new('dino'); m.use_nodes=True; n=m.node_tree.nodes; b=n.get('Principled BSDF'); t=n.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(tex); m.node_tree.links.new(t.outputs[0],b.inputs['Base Color']); m.node_tree.links.new(t.outputs[1],b.inputs['Alpha']); b.inputs['Roughness'].default_value=.8
+    o=bpy.data.objects.new('p',me); sc.collection.objects.link(o); fin(o,m,par)
