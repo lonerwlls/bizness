@@ -3,3 +3,6 @@ snow_steps — Red Library: Footsteps 2, R10-35 Footsteps in Deep Snow
 herd, herd_snow — Red Library: Animals Horses 2, R13-65 Small Herd of Horses Running; R13-64 Horses Through Snow or Brush
 winter_wind, gusts — Red Library: Nature Wind, R27-28 Big Cold Winter Wind; R22-11 Blustery Wind Loop
 lake_ice — aporee_39246_44843, Chuncheon lake ice (Public Domain Mark), первые 90 с
+howl — SSE Library: ANIMALS, Wolf howls with reverb; body_snow — SSE Library: SNOW, Body falls in hard snow; ice_slab — SSE Library: ICE, Dropping large piece of ice onto cement
+bubbles, splashing — Red Library: Water 2, R23-30 Water Bubbling, R27-12 Heavy Splashing in Water; swish — SSE Library: SWOOSHES, Processed swishes
+prop_hum — Red Library: Aircraft Props, R02-34 Old Prop Plane (основа гула трещотки-ревуна, обработана)
