@@ -18,7 +18,7 @@ export const Thrower: React.FC<{ who: "hero" | "nayra" | "masked"; id: string; x
   const p = pose(t), L = hook(Math.min(t, REL)), rot = (q: P): P => { const a = p.lean / 57.3, X = q[0], Y = q[1] - 640; return [X * Math.cos(a) - Y * Math.sin(a), X * Math.sin(a) + Y * Math.cos(a) + 640]; };
   const tl = Math.max(0, t - REL), fly = tl * v, dartA = t < 38 ? 5 : lerp(5, 1, cl((t - 38) / 8)) - tl * 0.16;
   const at = t <= REL ? rot(L) : (() => { const a = pose(REL).lean / 57.3, X = L[0], Y = L[1] - 640; return [X * Math.cos(a) - Y * Math.sin(a) - fly, X * Math.sin(a) + Y * Math.cos(a) + 640 + tl * tl * 0.16 - tl * 2] as P; })();
-  const g = { id, x, y, s, f, face, turn: p.turn, tilt: -p.lean * 0.7, handR: [p.hx, p.hy] as P, handL: [p.lx, p.ly] as P, pose: { lean: p.lean }, feet: { l: [p.fl, p.up, p.up ? 10 : 0] as [number, number, number], r: [110, 0, p.heel] as [number, number, number] }, holdR: <g transform={`rotate(${p.a})`}><Lever /></g>, wind: -p.lean };
+  const g = { id, x, y, s, f, face, turn: p.turn, tilt: -p.lean * 0.7, handR: [p.hx, p.hy] as P, handL: [p.lx, p.ly] as P, pose: { lean: p.lean }, feet: { l: [p.fl, p.up, p.up ? 10 : 0] as [number, number, number], r: [110, 0, p.heel] as [number, number, number] }, holdR: <g transform={`rotate(${p.a})`}><Lever /></g>, wind: -p.lean, backR: t > 36 && t < 53 };
   const FL = 960;
   return <><g transform={`translate(${x} ${y}) scale(${s}) translate(0 ${-FL})`}>{!hide && <g transform={`translate(${at[0]} ${at[1]}) rotate(${dartA})`}><Dart bend={t > 38 ? Math.sin((t - 38) * 0.9) * 40 * Math.exp(-tl / 12) : 0} /></g>}</g>
     {who === "hero" ? <Guy outfit="ancient" look="hero" {...g} /> : <Nayra masked={who === "masked"} {...g} />}</>;

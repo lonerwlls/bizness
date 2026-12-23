@@ -20,7 +20,7 @@ export const Mass: React.FC<{ locks: Lock[]; base?: string; fill: string; hi: st
     <path d={locks.filter((_, i) => rnd(i + seed + 0.5) > 0.5).map((l) => line(l, -0.7)).join(" ")} stroke={hi} strokeWidth={6} fill="none" opacity={0.8} />
   </g>;
 };
-export type LookId = "hero" | "brother" | "teen" | "elder" | "kidHero" | "kidBro" | "woman" | "hunter" | "runa" | "nayra" | "stille";
+export type LookId = "hero" | "brother" | "teen" | "elder" | "kidHero" | "kidBro" | "woman" | "hunter" | "runa" | "nayra" | "stille" | "alte";
 type Look = { fill: [string, string, string]; hi: string; lo: string; brow: string; browW: number; back: number; side: number; vol: number; bang: number; seed: number; body: number; fur: [string, string, string]; patch: boolean; beard?: { len: number; full: boolean }; scar?: boolean; mantle?: boolean; wrinkles?: boolean; lash?: boolean; plain?: boolean };
 export const LOOKS: Record<LookId, Look> = {
   hero: { fill: ["#6f472c", "#4f311e", "#352012"], hi: "#8d6041", lo: "#2f1b0e", brow: "#2c1a0e", browW: 16, back: 430, side: 215, vol: 58, bang: -84, seed: 3, body: 1, fur: ["#a8784a", "#8c5f38", "#573619"], patch: true },
@@ -36,17 +36,20 @@ export const LOOKS: Record<LookId, Look> = {
   // Найра из «Охотника в маске» и она же под капюшоном
   nayra: { fill: ["#33303a", "#1f1c25", "#100e14"], hi: "#5b5668", lo: "#08070a", brow: "#17141b", browW: 15, back: 640, side: 330, vol: 8, bang: -128, seed: 91, body: 0.94, fur: ["#b0916c", "#8f7250", "#5a4630"], patch: false, lash: true, plain: true },
   stille: { fill: ["#33303a", "#1f1c25", "#100e14"], hi: "#5b5668", lo: "#08070a", brow: "#17141b", browW: 15, back: 0, side: -40, vol: 0, bang: -150, seed: 91, body: 0.94, fur: ["#b0916c", "#8f7250", "#5a4630"], patch: false, plain: true },
+  // старейшая племени
+  alte: { fill: ["#dcdad3", "#b9b6ae", "#85827b"], hi: "#f4f2ec", lo: "#77746d", brow: "#a5a29a", browW: 14, back: 610, side: 380, vol: 14, bang: -128, seed: 71, body: 0.92, fur: ["#8b8076", "#6b6159", "#40382f"], patch: false, mantle: true, wrinkles: true, lash: true, plain: true },
   hunter: { fill: ["#4a4038", "#332b26", "#1d1815"], hi: "#6d6056", lo: "#141010", brow: "#1c1613", browW: 20, back: 0, side: 90, vol: 26, bang: -140, seed: 55, body: 1.12, fur: ["#6f5a48", "#54432f", "#30251a"], patch: true, beard: { len: 52, full: true } },
 };
-export const HairBack: React.FC<{ look: LookId; id: string }> = ({ look, id }) => {
+export const HairBack: React.FC<{ look: LookId; id: string; raise?: number }> = ({ look, id, raise = 0 }) => {
   const o = LOOKS[look]; if (!o.back) return null;
   const locks: Lock[] = Array.from({ length: 15 }, (_, i) => {
     const u = i / 14 * 2 - 1, r = rnd(i + o.seed), r2 = rnd(i + o.seed + 0.4);
     return { b: [u * 262, 40], t: [u * (290 + (o.back - 400) * 0.1) + (r - 0.5) * 60, o.back - Math.abs(u) * 40 + (r2 - 0.5) * 90], w: 40, k: u * -34 + (r - 0.5) * 30 };
   });
+  if (raise > 0) locks.forEach((l, i) => { const u = i / 7 - 1, r = rnd(i + 3.3); l.t = [l.t[0] + (u * 560 - l.t[0]) * raise, l.t[1] + (-430 + Math.abs(u) * 230 - r * 90 - l.t[1]) * raise]; });
   return <Mass locks={locks} fill={o.fill[2]} hi={o.lo} lo={o.lo} />;
 };
-export const HairFront: React.FC<{ look: LookId; id: string }> = ({ look, id }) => {
+export const HairFront: React.FC<{ look: LookId; id: string; raise?: number }> = ({ look, id, raise = 0 }) => {
   const o = LOOKS[look], s = o.seed, L: Lock[] = [];
   const top = -330 - o.vol * 0.7, crown = `M -300 30 C -345 -120 -330 ${top + 40} 0 ${top} C 330 ${top + 40} 345 -120 300 30 C 292 -60 262 -140 170 -205 Q 0 ${o.bang - 120} -170 -205 C -262 -140 -292 -60 -300 30 Z `;
   // торчащие пряди по кругу
@@ -66,6 +69,7 @@ export const HairFront: React.FC<{ look: LookId; id: string }> = ({ look, id }) 
     const r = rnd(i * 3 + s + q * 5 + 20), len = o.side * (1 - i * 0.17) + (r - 0.5) * 50;
     L.push({ b: [q * (284 - i * 7), -110 + i * 6], t: [q * (322 - i * 24 + (r - 0.5) * 26), len], w: 32, k: q * -(22 + r * 14) });
   }
+  if (raise > 0) L.forEach((l, i) => { const r = rnd(i + 5.5), k = raise * (0.8 + rnd(i + 9.1) * 0.2), a = Math.atan2(Math.min(l.b[1], -60) - 150, l.b[0] * 1.15), R = 520 + r * 150; l.t = [l.t[0] + (Math.cos(a) * R + (r - 0.5) * 40 - l.t[0]) * k, l.t[1] + (Math.sin(a) * R + 90 - l.t[1]) * k]; l.w *= 1 - 0.35 * k; l.k *= 1 - k; });
   return <Mass locks={L} base={crown} fill={`url(#${id}hair)`} hi={o.hi} lo={o.lo} seed={s} />;
 };
 export const Beard: React.FC<{ look: LookId; id: string; tn: number }> = ({ look, id, tn }) => {

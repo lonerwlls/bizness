@@ -6,6 +6,7 @@ import { PDust, PRUN, PST, PW, Puma, leapPos, pumaX } from "./puma";
 import { VKicks, VR, VST, VW, Vicuna } from "./vicuna";
 import { Thrower } from "./atlatl";
 import { Puna } from "./puna";
+import { PART1 } from "./film";
 import { ss } from "../fell/rig";
 const Chars: React.FC = () => { const f = useCurrentFrame(), L = (e: Face, o: Partial<Face> = {}): Face => ({ ...e, lid: Math.min(e.lid, 0.14), ...o });
   return <AbsoluteFill style={{ background: "#fff" }}><svg viewBox="0 0 1920 1080">{f === 0 ? <>
@@ -25,4 +26,4 @@ const VicTest: React.FC = () => { const f = useCurrentFrame(), r = f - 100, H = 
 const ThrowTest: React.FC = () => { const f = useCurrentFrame(); return <AbsoluteFill><Puna gy={860} f={f}>{f < 90 ? <Thrower who="masked" id="t1" x={1350} y={960} s={0.6} t={f} f={f} /> : <Thrower who="hero" id="t2" x={1350} y={960} s={0.6} t={f - 90} f={f} />}</Puna></AbsoluteFill>; };
 void PST; void PW;
 const P = { fps: 30, width: 1920, height: 1080 };
-registerRoot(() => <><Composition id="Fin-nayra" component={Chars} durationInFrames={2} {...P} /><Composition id="Fin-puma" component={PumaTest} durationInFrames={240} {...P} /><Composition id="Fin-vicuna" component={VicTest} durationInFrames={190} {...P} /><Composition id="Fin-throw" component={ThrowTest} durationInFrames={180} {...P} /></>);
+registerRoot(() => <><Composition id="Fin-maske1" component={PART1.C} durationInFrames={PART1.total} {...P} defaultProps={{ marks: PART1.marks }} /><Composition id="Fin-nayra" component={Chars} durationInFrames={2} {...P} /><Composition id="Fin-puma" component={PumaTest} durationInFrames={240} {...P} /><Composition id="Fin-vicuna" component={VicTest} durationInFrames={190} {...P} /><Composition id="Fin-throw" component={ThrowTest} durationInFrames={180} {...P} /></>);

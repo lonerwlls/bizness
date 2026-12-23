@@ -133,10 +133,10 @@ export type GuyProps = {
   feet?: { l: [number, number, number]; r: [number, number, number] }; // x, подъём, наклон — относительно героя
   walk?: number; swing?: number; bob?: number;      // walk 0..1 — насколько «в походке» (смотрит влево)
   handL?: P; handR?: P; tilt?: number; back?: number; turn?: number; talk?: number; still?: boolean;
-  look?: LookId; necklace?: boolean; holdR?: React.ReactNode; holdL?: React.ReactNode; shadow?: boolean; rear?: boolean; wear?: React.ReactNode; over?: React.ReactNode; boots?: [string, string]; sleeve?: [string, string]; headOnly?: boolean; hairRot?: number; wind?: number; backR?: boolean; mask?: React.ReactNode; hat?: React.ReactNode; pose?: { lean?: number; drop?: number; kl?: P; kr?: P }; // pose: наклон туловища от бёдер, присед, колени
+  look?: LookId; necklace?: boolean; holdR?: React.ReactNode; holdL?: React.ReactNode; shadow?: boolean; rear?: boolean; wear?: React.ReactNode; over?: React.ReactNode; boots?: [string, string]; sleeve?: [string, string]; headOnly?: boolean; hairRot?: number; wind?: number; backR?: boolean; mask?: React.ReactNode; hat?: React.ReactNode; raise?: number; pose?: { lean?: number; drop?: number; kl?: P; kr?: P }; // pose: наклон туловища от бёдер, присед, колени
   // предмет в руке рисуется от точки кисти
 };
-export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit = "kepka", id = "g", feet, walk = 0, swing = 0, bob = 0, handL, handR, tilt = 0, back = 0, turn = 0, talk = 0, still, look = "hero", necklace, holdR, holdL, shadow = true, rear, wear, over, boots, sleeve, headOnly, hairRot = 0, wind = 0, backR, mask, hat, pose }) => {
+export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit = "kepka", id = "g", feet, walk = 0, swing = 0, bob = 0, handL, handR, tilt = 0, back = 0, turn = 0, talk = 0, still, look = "hero", necklace, holdR, holdL, shadow = true, rear, wear, over, boots, sleeve, headOnly, hairRot = 0, wind = 0, backR, mask, hat, raise = 0, pose }) => {
   const drop = pose?.drop ?? 0, tt = pose ? `translate(0 ${drop}) rotate(${pose.lean ?? 0} 0 640)` : undefined;
   const face = face0 ?? (outfit === "ancient" ? EMO.calm : EMO.tired);
   const old = outfit === "ancient", lk = LOOKS[look], bw = old ? lk.body : 1;
@@ -176,7 +176,7 @@ export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit 
       <clipPath id={id + "bc"}><path d={BODY} /></clipPath>
     </defs>
     {shadow && <ellipse cx={0} cy={FLOOR + 2} rx={215} ry={28} fill="#1a1a1e" opacity={0.32} filter={`url(#${id}bl)`} />}
-    <g transform={tt}>{old && <g transform={headT + (hairRot ? ` rotate(${hairRot})` : "")}><HairBack look={look} id={id} /></g>}
+    <g transform={tt}>{old && <g transform={headT + (hairRot ? ` rotate(${hairRot})` : "")}><HairBack look={look} id={id} raise={raise} /></g>}
     {!headOnly && farL && arm(-1, hl)}</g>
     {!headOnly && <>{leg(-1, F.l)}{leg(1, F.r)}</>}
     <g transform={tt}>
@@ -199,7 +199,7 @@ export const Guy: React.FC<GuyProps> = ({ x, y, s = 0.6, f, face: face0, outfit 
         <path d={`M ${tn * 14 + 2} 44 Q ${tn * 14 - 20} 78 ${tn * 14 + 8} 80`} stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.55} />
         <g transform={`translate(${tn * 8} 128)`}><Mouth fc={face} talk={talk} id={id + "m"} /></g>{mask}
       </g>}
-      {outfit === "kepka" ? <Cap id={id} back={back} /> : <><HairFront look={look} id={id} />{rear && <HairRear look={look} id={id} />}</>}{hat}
+      {outfit === "kepka" ? <Cap id={id} back={back} /> : <><HairFront look={look} id={id} raise={raise} />{rear && <HairRear look={look} id={id} />}</>}{hat}
     </g>
     {!headOnly && handR && !backR && arm(1, hr)}{!headOnly && handL && arm(-1, hl)}</g>
   </g>;
