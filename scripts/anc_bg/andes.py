@@ -9,7 +9,7 @@ K = dict(
   lake=dict(sky=DAY, st=.30, vis=(.42, (.95, 1, 1.05)), rot=60, sun=(-62, 34, 4.6, (1, .90, .74)), exp=-.1, seed=3, cam=(1.9, 88.4, 30)),
   herd=dict(sky=DAY, st=.30, vis=(.42, (.95, 1, 1.05)), rot=150, sun=(58, 36, 4.6, (1, .90, .74)), exp=-.1, seed=9),
   crag=dict(sky=DAY, st=.30, vis=(.42, (.95, 1, 1.05)), rot=230, sun=(-128, 40, 4.4, (1, .90, .76)), exp=-.1, seed=15, cam=(1.5, 97, 27)),
-  bluedawn=dict(sky=DWN, st=.10, vis=(.10, (.55, .75, 1.2)), rot=90, sun=(40, 20, .22, (.45, .62, 1)), exp=1.0, seed=21),
+  bluedawn=dict(sky=DWN, st=.24, vis=(.055, (.42, .66, 1.25)), rot=90, sun=(-70, 24, 1.1, (.45, .66, 1)), exp=.8, seed=21),
   storm=dict(sky=STO, st=.20, vis=(.10, (.75, .88, 1.1)), rot=120, sun=(-60, 30, .5, (.8, .9, 1)), exp=.1, seed=33),
   hail=dict(sky=STO, st=.34, vis=(.42, (.86, .95, 1.06)), rot=120, sun=(-60, 40, .3, (.85, .93, 1)), exp=.15, seed=41, cam=(1.45, 92, 30)),
   dusk=dict(sky=EVE, st=.20, vis=(.36, (1.02, .96, .95)), rot=120, sun=(-66, 10, 5.0, (1, .56, .26)), exp=.1, seed=52),
@@ -156,16 +156,16 @@ def tubes(name, segs, mat):
     cu.materials.append(mat); return cu
 def rockmat(tex, tint=(1.0, .86, .72)):
     q = N('rock'); c = q.mix(1, q.im(tex + '_diff.jpg'), tint, 'MULTIPLY'); c = q.mix(.7, c, q.mix(q.rng(q.noi(.5, 7), .35, .65), (.62, .56, .50), (1.25, 1.15, 1.0)), 'MULTIPLY'); p = q.bsdf(c, .88, q.nmap(tex + '_nor.jpg', 1.4)); return q.out(snowon(q, p, .9, 3.5, .30, .60) if WHITE else p)
-def rockwall(name, base, tex, un, vn, ulen, vlen, uvsc=6.0, amp=.9):
+def rockwall(name, base, tex, un, vn, ulen, vlen, uvsc=6.0, amp=.9, bg_=1.0, tint=(1.25, 1.06, .88)):
     im = bpy.data.images.load(T + tex + '_disp.jpg'); W_, H_ = im.size; px = im.pixels[:]; vs, uvs = [], []
     dsp = lambda a, b: px[(int((b % 1) * (H_ - 1)) * W_ + int((a % 1) * (W_ - 1))) * 4] - .5
     for j in range(vn):
         for i in range(un):
-            u, v = i / (un - 1) * ulen, j / (vn - 1) * vlen; P, Nn = base(u, v); big = FR(V((u * .16, v * .10, SEED)), 1, 2, 4) * 1.5; strat = (abs((v * .36 + FR(V((u * .13, v * .22, 8)), 1, 2, 4) * 2.2) % 1 - .5) * 2) ** 2 * .5
+            u, v = i / (un - 1) * ulen, j / (vn - 1) * vlen; P, Nn = base(u, v); big = FR(V((u * .16, v * .10, SEED)), 1, 2, 4) * 1.5 * bg_; strat = (abs((v * .36 + FR(V((u * .13, v * .22, 8)), 1, 2, 4) * 2.2) % 1 - .5) * 2) ** 2 * .5
             vs.append((P + Nn * (big + strat + dsp(u / uvsc, v / uvsc) * amp + FR(V((u * .9, v * .9, SEED + 3)), 1, 2, 5) * .16))[:]); uvs.append((u / uvsc, v / uvsc))
     me = bpy.data.meshes.new(name); me.from_pydata(vs, [], [(j * un + i, j * un + i + 1, (j + 1) * un + i + 1, (j + 1) * un + i) for j in range(vn - 1) for i in range(un - 1)]); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); uv = me.uv_layers.new(); co = [0.0] * (len(me.loops) * 2)
     for l in me.loops: co[l.index * 2], co[l.index * 2 + 1] = uvs[l.vertex_index]
-    uv.data.foreach_set('uv', co); me.materials.append(rockmat(tex)); return link(name, me)
+    uv.data.foreach_set('uv', co); me.materials.append(rockmat(tex, tint)); return link(name, me)
 # --- земля и далёкие хребты
 G = 240 if SHOT == 'lake' else 80; ys = [-4 + (G + 4) * (j / 560) ** 1.8 for j in range(561)]
 if SHOT == 'dig': ys = sorted(set(ys) | {round(6 + .02 * k, 3) + .0003 for k in range(181)})
@@ -192,9 +192,9 @@ if SHOT == 'lake':
 if SHOT == 'herd': grass(clear, 5200, 5200); pebbles(clear, 60); rocks([(-8, 12, 1.4, 1, .4), (15.5, 41, 2.2, 0, 2.2), (-14, 27, 1.8, 0, 1)])
 if SHOT == 'bluedawn': grass(clear, 4600, 5200); pebbles(clear, 70); rocks([(-6.2, 10, 1.3, 1, .4), (9, 17, 2, 0, 2.2), (-13, 26, 2.4, 0, 1), (3, 35, 1.8, 1, .3)])
 if SHOT == 'crag':
-    rockwall('w1', lambda u, v: (V((u - 26, 21 + abs(u - 20) * .16 + v * .16 + sm(0, 1, max(0, v - 8 - fbm(u, 1, .12) * 8) / 4) * 12, v + 1)), V((0, -1, .1)).normalized()), 'rock_face_04', 560, 260, 52, 17, 8, 1.2); grass(lambda x, y: clear(x, y) and y < 21, 2800, 5200, y1=22); pebbles(clear, 160, 6, 22, .5, 1.8); rocks([(-6.5, 11, 1.6, 0, .4), (7.4, 13, 2.0, 1, 2.2), (2.5, 18, 2.2, 0, 4)])
+    rockwall('w1', lambda u, v: (V((u - 26, 21 + abs(u - 20) * .16 + v * .16 + sm(0, 1, max(0, v - 8 - fbm(u, 1, .12) * 8) / 4) * 12, v + 1)), V((0, -1, .1)).normalized()), 'rock_face_03', 620, 300, 52, 17, 7, .8, .45, (1.22, 1.10, .98)); grass(lambda x, y: clear(x, y) and y < 21, 2800, 5200, y1=22); pebbles(clear, 160, 6, 22, .5, 1.8); rocks([(-6.5, 11, 1.6, 0, .4), (7.4, 13, 2.0, 1, 2.2), (2.5, 18, 2.2, 0, 4)])
 if SHOT == 'storm': grass(lambda x, y: clear(x, y) and not (-4 < x < 2 and 4.5 < y < 8), 4800, 5200); pebbles(clear, 60); rocks([(5.0, 10.6, (2.9, 2.5, 2.1), 0, .9), (6.7, 11.4, 1.6, 1, 2.2), (-9, 15, 1.4, 1, 1), (3.6, 9.4, .7, 1, 1)])
-if SHOT == 'hail': grass(clear, 3000, 3600, y1=40); pebbles(clear, 120); rocks([(3.7, 10.2, (3.4, 2.3, 2.2), 0, .35), (5.9, 11.5, (2.6, 2.2, 3.0), 1, 2.2), (.9, 11.2, 1.5, 1, 1), (-6.6, 11, 2.2, 0, 2), (-9.5, 16, 3, 1, 0), (9.6, 9.6, 1.9, 0, 5)])
+if SHOT == 'hail': grass(clear, 3000, 3600, y1=40); pebbles(clear, 120); rocks([(3.7, 10.2, (3.3, 2.5, 3.7), 0, .35), (5.9, 11.5, (2.6, 2.2, 3.0), 1, 2.2), (.9, 11.2, 1.5, 1, 1), (-6.6, 11, 2.2, 0, 2), (-9.5, 16, 3, 1, 0), (9.6, 9.6, 1.9, 0, 5)])
 if SHOT == 'dusk': grass(clear, 4400, 5600, y1=42); pebbles(clear, 60); rocks([(-6.2, 9.8, 1.7, 0, .4), (8.6, 14, 1.9, 1, 2.2), (-8.6, 11.6, 1.2, 1, 3)])
 if SHOT == 'spring':
     n = 90; water('pool', [(math.cos(i / n * 6.2832) * 3.5, 7.3 + math.sin(i / n * 6.2832) * 2.3, -.10) for i in range(n)], (.010, .10, .105), .015, .04, 2.2)

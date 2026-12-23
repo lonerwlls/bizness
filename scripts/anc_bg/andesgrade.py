@@ -1,7 +1,7 @@
 # Цвет, дымка и туман для фонов Анд: andesgrade.py папка_с_рендерами папка_вывода [префикс]; ONLY="lake herd" — выборочно
 import sys, os, subprocess, numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter as gf, zoom
+from scipy.ndimage import gaussian_filter as gf, minimum_filter, zoom
 src, dst = sys.argv[1:3]; pre = sys.argv[3] if len(sys.argv) > 3 else ''; os.makedirs(dst, exist_ok=True); H, W = 1080, 1920; v, u = np.mgrid[0:H, 0:W].astype(np.float32); v /= H; u /= W
 def rd(p): w, h = Image.open(p).size; return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'rawvideo', '-pix_fmt', 'rgb48le', '-'], capture_output=True, check=True).stdout, '<u2').reshape(h, w, 3).astype(np.float32)
 mix = lambda a, b, t: a + (b - a) * (t if np.ndim(t) == 0 or t.ndim == 3 else t[..., None])
@@ -20,7 +20,7 @@ only = os.environ.get('ONLY', '').split()
 for i, (n, (gain, haze, hc, sat, gm)) in enumerate(G.items()):
     p = f'{src}/{pre}{n}.png'
     if (only and n not in only) or not os.path.exists(p.replace('.png', '_depth.png')): continue
-    a = fit(rd(p) / 65535); a = np.clip(a, 0, 1) ** gm; D = fit(rd(p.replace('.png', '_depth.png')) / 65535).mean(-1); sky = D > .9985; d = 60 * D / np.maximum(1 - D, .004); hc = np.array(hc, np.float32)
+    a = fit(rd(p) / 65535); a = np.clip(a, 0, 1) ** gm; D = rd(p.replace('.png', '_depth.png')).mean(-1) / 65535; D = np.where(D > .9985, D, minimum_filter(D, 5)); D = fit(np.dstack([D] * 3))[..., 0]; sky = D > .9985; d = 60 * D / np.maximum(1 - D, .004); hc = np.array(hc, np.float32)
     land = gf((~sky).astype(np.float32), 1.0); hz = 1 - np.exp(-np.maximum(d - 20, 0) / (haze * .55)); b = mix(a * gain, hc, np.clip(gf(hz, 1.2), 0, .55) * land)
     save(finish(b, sat, 1, .20, i), n)
     for nm, dist, mx, fc in FOG.get(n, []):
