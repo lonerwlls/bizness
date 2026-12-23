@@ -27,8 +27,8 @@ def base(N,girl,loc,ry,mouth,H,S):
     for q in 'LR':
         for c in O[N+'shut'+q].children: c.hide_render=True
     return g,R,hn,h
-def feet(N,x,y):
-    for s,q in ((-1,'L'),(1,'R')): O[N+'foot'+q].location=(s*x,y,.05)
+def feet(N,x,y):  # без обуви: только туловище (решение пользователя)
+    for q in 'LR': kill(O[N+'foot'+q])
 # ============ ОН ============
 g,R,hn,h=base('h_',False,(-.57,-.30,.03),.42,'open',1.05,.90); feet('h_',.125,-.225)
 PB=[(.255,.0),(.27,.03),(.285,.2),(.30,.42),(.325,.62),(.352,.80),(.338,.91),(.26,1.0),(.12,1.05)]
