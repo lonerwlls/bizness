@@ -182,3 +182,15 @@ def tee_print(T,par,tex,z0,z1,w):
     for l in me.loops: uv.data[l.index].uv=((l.vertex_index%(U+1))/U,(l.vertex_index//(U+1))/V)
     m=bpy.data.materials.new('dino'); m.use_nodes=True; n=m.node_tree.nodes; b=n.get('Principled BSDF'); t=n.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(tex); m.node_tree.links.new(t.outputs[0],b.inputs['Base Color']); m.node_tree.links.new(t.outputs[1],b.inputs['Alpha']); b.inputs['Roughness'].default_value=.8
     o=bpy.data.objects.new('p',me); sc.collection.objects.link(o); fin(o,m,par)
+
+def tufts(pts,par):  # мех: много лёгких клочков одной сеткой, два тона
+    ico=[(0,0,-1.5)]+[(math.cos(a)*.9,math.sin(a)*.9,-.2) for a in [math.tau*i/6 for i in range(6)]]+[(math.cos(a)*.6,math.sin(a)*.6,.7) for a in [math.tau*(i+.5)/6 for i in range(6)]]+[(0,0,1)]
+    F=[(0,1+(i+1)%6,1+i) for i in range(6)]+[(1+i,1+(i+1)%6,7+i) for i in range(6)]+[(7+i,1+(i+1)%6,7+(i+1)%6) for i in range(6)]+[(13,7+i,7+(i+1)%6) for i in range(6)]
+    v=[];f=[]
+    for x,y,z in pts:
+        r=random.uniform(.030,.044); n=len(v); v+=[(x+a*r,y+b*r,z+c*r*1.2) for a,b,c in ico]; f+=[tuple(n+i for i in q) for q in F]
+    me=bpy.data.meshes.new('fur'); me.from_pydata(v,[],f)
+    for c in ('#7a4a2e','#94603d','#66391f'): me.materials.append(mat(c,.95))
+    o=bpy.data.objects.new('fur',me); sc.collection.objects.link(o); o.parent=par
+    for i,p in enumerate(me.polygons): p.material_index=(i//24)%3; p.use_smooth=True
+    return o
