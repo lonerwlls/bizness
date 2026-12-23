@@ -11,6 +11,7 @@ import meet_look
 ROOT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..')
 S = json.load(open(sys.argv[1])); STILL = [float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 and sys.argv[2] == '--still' else None
 src = S['src']; FPS = S.get('fps', 60); W, H = F.probe(src); OW, OHT = 1440, 2560; PH = S.get('pic_h', 1440); PY = (OHT - PH) // 2
+if 'melody' not in S and not S.get('drama'): S['melody'] = {'file': 'mixkit_trap.mp3', 'from': 0, 'db': [-19, -7]}; S.pop('music', None)  # НАШ ЗВУК (пользователь 23.12): Trap во всех нарезках, бит вступает на 12,9 с трека
 parts = S['parts']; END = S.get('end', 0)  # 22.12: концовку (стоп-кадр, полосы, смайлик) пользователь отменил
 IZ = S.get('intro', 1.15)  # ПРАВИЛО 22.12: в начале каждой нарезки — плавное приближение к лицу (с 0,1 с за 0,35 с), 0 = выключить
 if IZ: S['zoom'] = [[parts[0][0] + .1, IZ]] + [q for q in S.get('zoom', []) if q[0] > parts[0][0] + .6]
