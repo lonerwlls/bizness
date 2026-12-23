@@ -1,0 +1,646 @@
+{
+ "zwei_schlaf": {
+  "de_n": 21,
+  "de_max": 348546,
+  "de_top": [
+   {
+    "t": "Wie Urzeitmenschen in der Eiszeit schliefen, ohne zu erfrieren",
+    "ch": "Grum",
+    "v": 348546,
+    "sec": 1428
+   },
+   {
+    "t": "Wie schliefen Urmenschen bei extremer Hitze?",
+    "ch": "StickMensch",
+    "v": 3770,
+    "sec": 875
+   },
+   {
+    "t": "Wie schliefen Steinzeitmenschen im endlosen Regen?",
+    "ch": "So lebte man",
+    "v": 1839,
+    "sec": 1532
+   }
+  ],
+  "en_max": 3069200,
+  "en_top": [
+   {
+    "t": "What Did Early Humans ACTUALLY Do All Day? | History for Sleep",
+    "ch": "Sleepy Time Historian",
+    "v": 3069200,
+    "sec": 8136
+   },
+   {
+    "t": "What Did Ancient Humans Do When It Was Too Cold to Sleep",
+    "ch": "Astro Depth",
+    "v": 1093252,
+    "sec": 2432
+   },
+   {
+    "t": "How Did Ancient Humans Sleep When It Was Freezing?",
+    "ch": "Mack",
+    "v": 636206,
+    "sec": 1696
+   }
+  ]
+ },
+ "zaehne": {
+  "de_n": 16,
+  "de_max": 402513,
+  "de_top": [
+   {
+    "t": "Mund & Zähne (Es war einmal... das Leben | Ausschnitt)",
+    "ch": "Es war einmal... (Hello Maestro)",
+    "v": 402513,
+    "sec": 192
+   },
+   {
+    "t": "Was haben Urmenschen gegen Zahnschmerzen getan?",
+    "ch": "Urmensch & Du",
+    "v": 252,
+    "sec": 572
+   },
+   {
+    "t": "Zahnschmerzen vor 10.000 Jahren: Was haben Urmenschen dagegen getan?",
+    "ch": "Urgo",
+    "v": 196,
+    "sec": 1284
+   }
+  ],
+  "en_max": 222,
+  "en_top": [
+   {
+    "t": "The Prehistoric Dentist : How Neanderthals Treated Severe Toothaches Without Modern Medicine?",
+    "ch": "Hidden Frost",
+    "v": 222,
+    "sec": 898
+   },
+   {
+    "t": "Did Stone Age Humans Actually Have Dentists?????",
+    "ch": "The Weird Index",
+    "v": 83,
+    "sec": 518
+   },
+   {
+    "t": "Stone Age Dentistry Was Brutal (Flint Drills & Beeswax)",
+    "ch": "Fumbo Survives",
+    "v": 7,
+    "sec": 239
+   }
+  ]
+ },
+ "hoehle_innen": {
+  "de_n": 12,
+  "de_max": 2739401,
+  "de_top": [
+   {
+    "t": "Der Steinzeit-Check | Reportage für Kinder | Checker Tobi",
+    "ch": "CHECKER WELT",
+    "v": 2739401,
+    "sec": 1456
+   },
+   {
+    "t": "Waren Steinzeitmenschen dümmer als wir? | 42 - Die Antwort auf fast alles | ARTE",
+    "ch": "ARTEde",
+    "v": 409550,
+    "sec": 1758
+   },
+   {
+    "t": "Sulawesi - Am Anfang war die Höhlenmalerei | Doku HD | ARTE",
+    "ch": "ARTEde",
+    "v": 242244,
+    "sec": 3325
+   }
+  ],
+  "en_max": 641,
+  "en_top": [
+   {
+    "t": "Did Cavemen Actually Live in Caves? How Ancient Humans Really Lived",
+    "ch": "Campfire Stickman",
+    "v": 641,
+    "sec": 871
+   },
+   {
+    "t": "Why Cavemen Didn't Actually Live in Caves",
+    "ch": "too early",
+    "v": 376,
+    "sec": 310
+   },
+   {
+    "t": "Where Did Cavemen REALLY Live? | The Truth About Ice Age Humans",
+    "ch": "Timeline explainer PTE",
+    "v": 297,
+    "sec": 295
+   }
+  ]
+ },
+ "kindheit": {
+  "de_n": 16,
+  "de_max": 4601844,
+  "de_top": [
+   {
+    "t": "Feste Heimat: Wie lebte es sich auf einer Burg? | Ganze Folge Terra X",
+    "ch": "Terra X History",
+    "v": 4601844,
+    "sec": 2610
+   },
+   {
+    "t": "Der Steinzeit-Check | Reportage für Kinder | Checker Tobi",
+    "ch": "CHECKER WELT",
+    "v": 2739401,
+    "sec": 1456
+   },
+   {
+    "t": "Ist die Kindheit eine Erfindung der Moderne? | Stimmt es, dass ...? | ARTE",
+    "ch": "ARTEde",
+    "v": 372298,
+    "sec": 1447
+   }
+  ],
+  "en_max": 101,
+  "en_top": [
+   {
+    "t": "What was childhood like for ancient humans?",
+    "ch": "Drawn & Explained",
+    "v": 101,
+    "sec": 422
+   },
+   {
+    "t": "What Did Ice Age Children Do All Winter Long?",
+    "ch": "Cosmic Whispers",
+    "v": 92,
+    "sec": 1398
+   },
+   {
+    "t": "What Was Childhood Like For Anrscient Humans?",
+    "ch": "Xenn",
+    "v": 40,
+    "sec": 1241
+   }
+  ]
+ },
+ "alte": {
+  "de_n": 15,
+  "de_max": 595909,
+  "de_top": [
+   {
+    "t": "Sind wir früher alle jung gestorben? |  Stimmt es, dass ...? | ARTE",
+    "ch": "ARTEde",
+    "v": 595909,
+    "sec": 1457
+   },
+   {
+    "t": "Wie alt waren Mütter in der Steinzeit wirklich?",
+    "ch": "StickErklärt",
+    "v": 60032,
+    "sec": 651
+   },
+   {
+    "t": "Mit 30 wärst du in der Steinzeit alt gewesen? Falsch!",
+    "ch": "StickErklärt",
+    "v": 697,
+    "sec": 670
+   }
+  ],
+  "en_max": 314,
+  "en_top": [
+   {
+    "t": "Ancient Humans Didn't Die at 30 (The Real Number Is Shocking)",
+    "ch": "Primal",
+    "v": 314,
+    "sec": 488
+   },
+   {
+    "t": "How Old Did Ancient Humans Live to Be on Average?",
+    "ch": "Kestrel Official",
+    "v": 246,
+    "sec": 1282
+   },
+   {
+    "t": "Did Ancient Humans Really Die at 30?",
+    "ch": "Poo Explains",
+    "v": 178,
+    "sec": 550
+   }
+  ]
+ },
+ "operation": {
+  "de_n": 11,
+  "de_max": 8865,
+  "de_top": [
+   {
+    "t": "Wie haben Steinzeitmenschen ohne Medizin überlebt?",
+    "ch": "UrHans",
+    "v": 8865,
+    "sec": 945
+   },
+   {
+    "t": "Das erste Mal unterm Messer: Wie Menschen die Steinzeit-OP überlebten",
+    "ch": "Celix",
+    "v": 220,
+    "sec": 582
+   },
+   {
+    "t": "Kopfschmerzen in der Steinzeit? Loch in den Kopf! (80% überlebten?!)",
+    "ch": "Kurz Gekritzelt",
+    "v": 138,
+    "sec": 515
+   }
+  ],
+  "en_max": 269,
+  "en_top": [
+   {
+    "t": "How Stone Age Brain Surgery Beat Civil War Doctors",
+    "ch": "Ziggy Funny",
+    "v": 269,
+    "sec": 1706
+   },
+   {
+    "t": "Stone Age Brain Surgery: How Did They Survive?Shocking history",
+    "ch": "Mystery & Memory",
+    "v": 96,
+    "sec": 895
+   },
+   {
+    "t": "Ancient Humans Did Brain Surgery (And Most Patients Survived)",
+    "ch": "We Somehow Survived",
+    "v": 71,
+    "sec": 744
+   }
+  ]
+ },
+ "amputation": {
+  "de_n": 0,
+  "de_max": 0,
+  "de_top": [],
+  "en_max": 27284,
+  "en_top": [
+   {
+    "t": "31,000 Year Old Surgical Amputation!",
+    "ch": "History with Kayleigh",
+    "v": 27284,
+    "sec": 782
+   },
+   {
+    "t": "A 31,000-year-old leg amputation in Borneo may be world’s oldest surgery",
+    "ch": "WONDER WORLD",
+    "v": 602,
+    "sec": 228
+   },
+   {
+    "t": "The 31,000-Year-Old Surgery That Shouldn't Have Worked",
+    "ch": "Ancestor Instinct",
+    "v": 111,
+    "sec": 583
+   }
+  ]
+ },
+ "winter": {
+  "de_n": 23,
+  "de_max": 2542462,
+  "de_top": [
+   {
+    "t": "Neues aus der letzten Eiszeit in Europa | Ganze Folge | Terra X",
+    "ch": "Terra X History",
+    "v": 2542462,
+    "sec": 2593
+   },
+   {
+    "t": "7 Tage in der Eiszeit – So überlebten Menschen vor 40.000 Jahren | Komplette Doku",
+    "ch": "Zeitspringer",
+    "v": 114867,
+    "sec": 4045
+   },
+   {
+    "t": "Warum Menschen nachts in der Eiszeit nicht erfroren sind",
+    "ch": "Echos Der Auslöschung ",
+    "v": 20433,
+    "sec": 736
+   }
+  ],
+  "en_max": 2687521,
+  "en_top": [
+   {
+    "t": "The CRAZIEST Survival Methods Used by Ancient Humans During Ice Age",
+    "ch": "Paint It Simple",
+    "v": 2687521,
+    "sec": 562
+   },
+   {
+    "t": "How Prehistoric Men Survived | Full Special | History",
+    "ch": "HISTORY",
+    "v": 2099641,
+    "sec": 5433
+   },
+   {
+    "t": "The Disturbing Ways Ancient Humans Survived Winter",
+    "ch": "Ink Explainer",
+    "v": 2007116,
+    "sec": 691
+   }
+  ]
+ },
+ "kaugummi": {
+  "de_n": 1,
+  "de_max": 95,
+  "de_top": [
+   {
+    "t": "Wie gekautes Birkenpech die DNA der Steinzeit bewahrte",
+    "ch": "Was Essen erzählt",
+    "v": 95,
+    "sec": 1879
+   }
+  ],
+  "en_max": 156,
+  "en_top": [
+   {
+    "t": "5,700-Year-Old Chewing Gum Gave Us Her Whole Genome — We Never Found Her Body",
+    "ch": "Frem",
+    "v": 156,
+    "sec": 709
+   },
+   {
+    "t": "Scientists Found Her DNA in 5,700-Year-Old Gum",
+    "ch": "Curimote",
+    "v": 120,
+    "sec": 554
+   },
+   {
+    "t": "5700-Year-Old Chewing Gum Reveals Lola's Secrets!",
+    "ch": "Treasure Of World 🌎",
+    "v": 105,
+    "sec": 591
+   }
+  ]
+ },
+ "fussspuren": {
+  "de_n": 6,
+  "de_max": 2739401,
+  "de_top": [
+   {
+    "t": "Der Steinzeit-Check | Reportage für Kinder | Checker Tobi",
+    "ch": "CHECKER WELT",
+    "v": 2739401,
+    "sec": 1456
+   },
+   {
+    "t": "Die GESAMTE Steinzeit: Wie Menschen 3 Millionen Jahre ohne Metall überlebten | Doku zum Einschlafen",
+    "ch": "Urschlaf",
+    "v": 141,
+    "sec": 5011
+   },
+   {
+    "t": "Was taten die Menschen der Urzeit zum Vergnügen?",
+    "ch": "Erste Spuren",
+    "v": 107,
+    "sec": 693
+   }
+  ],
+  "en_max": 2140499,
+  "en_top": [
+   {
+    "t": "Ancient footprints in New Mexico raise questions about when humans inhabited North America",
+    "ch": "PBS NewsHour",
+    "v": 2140499,
+    "sec": 386
+   },
+   {
+    "t": "These Ancient Footprints Rewrite Human History",
+    "ch": "PBS Terra",
+    "v": 1601415,
+    "sec": 474
+   },
+   {
+    "t": "20,000-Year-Old Footprints Reveal A Mother's Perilous Journey | Human | BBC Timestamp",
+    "ch": "BBC Timestamp",
+    "v": 228132,
+    "sec": 225
+   }
+  ]
+ },
+ "hygiene": {
+  "de_n": 11,
+  "de_max": 1529723,
+  "de_top": [
+   {
+    "t": "War das Mittelalter SCHMUTZIG? | Stimmt es, dass ...? | ARTE",
+    "ch": "ARTEde",
+    "v": 1529723,
+    "sec": 1332
+   },
+   {
+    "t": "Frauen über 60: 6 versteckte Ursachen für Körpergeruch – und wie du ihn natürlich stoppst! 👃🌿",
+    "ch": "Gesundheitsarzt",
+    "v": 2259,
+    "sec": 1502
+   },
+   {
+    "t": "Reinigen, cremen, desinfizieren? Tipps für die richtige Hautpflege-  mit Dr. Yael Adler",
+    "ch": "Die Techniker",
+    "v": 1032,
+    "sec": 3453
+   }
+  ],
+  "en_max": 332502,
+  "en_top": [
+   {
+    "t": "How Did Ancient Humans Deal With Hygiene?",
+    "ch": "A Guy Named Why",
+    "v": 332502,
+    "sec": 534
+   },
+   {
+    "t": "How Did Ancient Humans Stay Clean in Freezing Winters?",
+    "ch": "ICE AGE SURVIVAL",
+    "v": 82724,
+    "sec": 1510
+   },
+   {
+    "t": "How Did Ancient Humans Stay Clean?",
+    "ch": "Explain In Paint",
+    "v": 54384,
+    "sec": 1427
+   }
+  ]
+ },
+ "langeweile": {
+  "de_n": 24,
+  "de_max": 2739401,
+  "de_top": [
+   {
+    "t": "Der Steinzeit-Check | Reportage für Kinder | Checker Tobi",
+    "ch": "CHECKER WELT",
+    "v": 2739401,
+    "sec": 1456
+   },
+   {
+    "t": "Wie haben Steinzeitmenschen gelebt? l WOOZLE GOOZLE",
+    "ch": "Woozle Goozle",
+    "v": 209414,
+    "sec": 313
+   },
+   {
+    "t": "Was wäre, wenn du einen Tag in der Steinzeit leben müsstest?",
+    "ch": "SONNENSEITE",
+    "v": 174985,
+    "sec": 597
+   }
+  ],
+  "en_max": 19683754,
+  "en_top": [
+   {
+    "t": "What Did Ancient Humans Actually Do All Day?",
+    "ch": "Ink Explainer",
+    "v": 19683754,
+    "sec": 673
+   },
+   {
+    "t": "What Did Ancient Humans Do at Night?",
+    "ch": "Zenn",
+    "v": 8196789,
+    "sec": 512
+   },
+   {
+    "t": "What Did Ancient Humans Do all Day Before Jobs Existed?",
+    "ch": "Axen",
+    "v": 3460749,
+    "sec": 513
+   }
+  ]
+ },
+ "nacht": {
+  "de_n": 25,
+  "de_max": 5583,
+  "de_top": [
+   {
+    "t": "Wie überlebten Steinzeitmenschen die TÖDLICHSTEN Nächte?",
+    "ch": "PreHistorix",
+    "v": 5583,
+    "sec": 721
+   },
+   {
+    "t": "Was machten die ersten Menschen nachts? | Geschichte zum Einschlafen",
+    "ch": "Der Schlafrige Historiker",
+    "v": 2859,
+    "sec": 3656
+   },
+   {
+    "t": "Warum überlebten Steinzeitmenschen Raubtiere in der Nacht?",
+    "ch": "PreHistorix",
+    "v": 1454,
+    "sec": 762
+   }
+  ],
+  "en_max": 19683754,
+  "en_top": [
+   {
+    "t": "What Did Ancient Humans Actually Do All Day?",
+    "ch": "Ink Explainer",
+    "v": 19683754,
+    "sec": 673
+   },
+   {
+    "t": "What Did Ancient Humans Do at Night?",
+    "ch": "Zenn",
+    "v": 8196789,
+    "sec": 512
+   },
+   {
+    "t": "What Did Ancient Humans Do For Pleasure?",
+    "ch": "Lore Explained",
+    "v": 5940439,
+    "sec": 439
+   }
+  ]
+ },
+ "ein_tag_essen": {
+  "de_n": 20,
+  "de_max": 462601,
+  "de_top": [
+   {
+    "t": "Die Steinzeit – Vom Faustkeil bis Stonehenge",
+    "ch": "MrWissen2go Geschichte | Terra X",
+    "v": 462601,
+    "sec": 850
+   },
+   {
+    "t": "Wieso aßen Steinzeitmenschen keine Raubtiere?",
+    "ch": "PreHistorix",
+    "v": 8171,
+    "sec": 891
+   },
+   {
+    "t": "Steinzeit-Ernährung: Was die ersten Menschen wirklich aßen, um zu überleben",
+    "ch": "Fact Flare Fusion Deutsch",
+    "v": 513,
+    "sec": 327
+   }
+  ],
+  "en_max": 3069200,
+  "en_top": [
+   {
+    "t": "What Did Early Humans ACTUALLY Do All Day? | History for Sleep",
+    "ch": "Sleepy Time Historian",
+    "v": 3069200,
+    "sec": 8136
+   },
+   {
+    "t": "What Did Ancient Humans Actually Eat?",
+    "ch": "Zenn",
+    "v": 917630,
+    "sec": 484
+   },
+   {
+    "t": "What Did Humans Evolve To Eat?",
+    "ch": "History of Humankind",
+    "v": 633060,
+    "sec": 3121
+   }
+  ]
+ },
+ "hund": {
+  "de_n": 18,
+  "de_max": 33060,
+  "de_top": [
+   {
+    "t": "Der Wolf, der zum Hund wurde: Was damals wirklich geschah (Teil 1)",
+    "ch": "Die Weisheit der Pfoten",
+    "v": 33060,
+    "sec": 3047
+   },
+   {
+    "t": "Wie der Wolf zum Hund wurde | Die wahre Geschichte unserer Hunde",
+    "ch": "ZEITSPUR DOKU",
+    "v": 668,
+    "sec": 671
+   },
+   {
+    "t": "Wie wurde der Wolf zum Hund? Die wahre Geschichte beginnt in Bonn",
+    "ch": "Damals erklärt",
+    "v": 319,
+    "sec": 1021
+   }
+  ],
+  "en_max": 329,
+  "en_top": [
+   {
+    "t": "Did Ancient Humans Have Pets?",
+    "ch": "HowCavemenLived",
+    "v": 329,
+    "sec": 526
+   },
+   {
+    "t": "I Investigated The Ancient Bones Of The First Known Dog",
+    "ch": "Before Us – History & Origins",
+    "v": 239,
+    "sec": 909
+   },
+   {
+    "t": "They Buried a Puppy With Its Human 14,000 Years Ago",
+    "ch": "Before Us",
+    "v": 220,
+    "sec": 558
+   }
+  ]
+ }
+}

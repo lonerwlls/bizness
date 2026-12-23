@@ -1,0 +1,28 @@
+{
+ "spuren_ws": {
+  "de_n": 0,
+  "de_max": 0,
+  "de_top": [],
+  "en_max": 1601424,
+  "en_top": [
+   {
+    "t": "These Ancient Footprints Rewrite Human History",
+    "ch": "PBS Terra",
+    "v": 1601424,
+    "sec": 474
+   },
+   {
+    "t": "20,000-Year-Old Footprints Reveal A Mother's Perilous Journey | Human | BBC Timestamp",
+    "ch": "BBC Timestamp",
+    "v": 228132,
+    "sec": 225
+   },
+   {
+    "t": "12,000-Year-Old Ancient Human Trackway Discovered in North America | Ancient Architects",
+    "ch": "Ancient Architects",
+    "v": 54708,
+    "sec": 264
+   }
+  ]
+ }
+}
