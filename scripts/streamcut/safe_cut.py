@@ -15,11 +15,15 @@ def fix(src, parts, back=.45, fwd=.6, pre=.08, post=.14, quiet=False):
         lo = max([o[1] for j, o in enumerate(parts) if j != i and o[1] <= a + 1e-6 and a - o[1] < back] + [t0]); hi = min([o[0] for j, o in enumerate(parts) if j != i and o[0] >= b - 1e-6 and o[0] - b < fwd] + [b + fwd])
         k = at(a); stop = max(0, at(max(lo, a - back)))
         while k > stop and not q[max(0, k - 3):k + 1].all(): k -= 1
-        ok = q[max(0, k - 3):k + 1].all(); na = max(lo, min(a, t0 + k / 100 - (pre - .03))) if ok else a
+        ok = q[max(0, k - 3):k + 1].all(); g = k
+        while g > 0 and k - g < 12 and e[g - 1] < thr + 6: g -= 1  # запас не заходит на предыдущее слово
+        na = max(lo, min(a, t0 + k / 100 - (pre - .03)), min(a, t0 + g / 100 + .02)) if ok else a
         if not ok: bad.append((i, 'начало', a))
         k = min(at(b), n - 1); stop = min(n - 1, at(min(hi, b + fwd)))
         while k < stop and not q[k:k + 6].all(): k += 1
-        ok = q[k:k + 6].all(); nb = min(hi, max(b, t0 + k / 100 + post)) if ok else b
+        ok = q[k:k + 6].all(); g = k
+        while g < n - 1 and g - k < 40 and e[g + 1] < thr + 6: g += 1  # запас не заходит на следующее слово
+        nb = min(hi, max(b, t0 + k / 100 + post), max(t0 + k / 100 + .03, t0 + g / 100 - .02)) if ok else b
         if not ok: bad.append((i, 'конец', b))
         out.append([round(float(na), 3), round(float(nb), 3)] + p[2:])
     if not quiet:
