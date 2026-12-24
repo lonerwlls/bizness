@@ -14,9 +14,22 @@ K = dict(
   gullynight=dict(sky=NGT, st=.13, vis=(.12, (.5, .72, 1.25)), rot=90, sun=(-60, 48, .42, (.42, .62, 1)), exp=1.0, seed=23, cam=(1.5, 92, 28)),
   valley=dict(sky=STO, st=.30, vis=(.30, (.80, .90, 1.08)), rot=120, sun=(-60, 26, 1.0, (1, .86, .72)), exp=.1, seed=33, cam=(2.4, 87.5, 29)),
   passs=dict(sky=STO, st=.34, vis=(.42, (.86, .95, 1.06)), rot=120, sun=(-60, 40, .3, (.85, .93, 1)), exp=.15, seed=71),
+  gorge=dict(sky=STO, st=.34, vis=(.40, (.84, .93, 1.06)), rot=150, sun=(-40, 38, 1.6, (1, .90, .78)), exp=.1, seed=61, cam=(1.5, 84, 28)),
+  cairn=dict(sky=EVE, st=.30, vis=(.30, (.96, .96, 1.0)), rot=40, sun=(-62, 20, 3.2, (1, .80, .56)), exp=.0, seed=82, cam=(1.7, 84, 30)),
+  wildnight=dict(sky=NGT, st=.06, vis=(.09, (.45, .7, 1.3)), rot=20, sun=(60, 34, .12, (.42, .62, 1)), exp=1.0, seed=91, cam=(1.55, 89.5, 29)),
+  valleynight=dict(sky=NGT, st=.10, vis=(.11, (.48, .7, 1.28)), rot=60, sun=(-60, 40, .32, (.42, .62, 1)), exp=1.0, seed=33, cam=(2.4, 87.5, 29)),
+  slope=dict(sky=PNK, st=.40, vis=(.44, (1.06, .90, .88)), rot=150, sun=(28, 7, 2.6, (1, .66, .42)), exp=.35, seed=52, cam=(2.2, 86.5, 30)),
+  brook=dict(sky=STO, st=.34, vis=(.34, (.84, .93, 1.06)), rot=200, sun=(-50, 26, 1.5, (1, .84, .68)), exp=.1, seed=17, cam=(1.75, 82, 29)),
+  plain=dict(sky=EVE, st=.32, vis=(.34, (.90, .95, 1.04)), rot=140, sun=(-52, 18, 2.0, (1, .82, .62)), exp=.05, seed=27, cam=(1.7, 89.6, 30)),
+  eve=dict(sky=PNK, st=.34, vis=(.42, (1.12, .86, .78)), rot=60, sun=(-68, 9, 2.4, (1, .62, .40)), exp=.2, seed=64, cam=(1.6, 94, 30)),
+  rocknight=dict(sky=NGT, st=.12, vis=(.11, (.5, .72, 1.25)), rot=20, sun=(-40, 46, .42, (.42, .62, 1)), exp=1.0, seed=38, cam=(1.45, 90, 29)),
+  lionrock=dict(sky=NGT, st=.20, vis=(.12, (.5, .72, 1.25)), rot=150, sun=(-128, 48, 1.0, (.46, .66, 1)), exp=1.2, seed=47, cam=(1.5, 92.5, 28)),
+  snowday=dict(sky=STO, st=.40, vis=(.42, (.86, .95, 1.06)), rot=30, sun=(-60, 34, .5, (.85, .93, 1)), exp=.1, seed=74, cam=(1.6, 90, 30)),
+  tribe=dict(sky=NGT, st=.09, vis=(.10, (.46, .7, 1.3)), rot=110, sun=(-50, 40, .16, (.42, .62, 1)), exp=1.0, seed=77, cam=(1.55, 90.5, 29)),
+  cave=dict(DAYS, rot=10, sun=(-30, 36, 4.0, (1, .92, .80)), exp=.5, seed=19, cam=(1.5, 91, 24)),
   mud=dict(sky=STO, st=.36, vis=(.30, (.80, .90, 1.08)), rot=120, sun=(-70, 24, 1.6, (1, .84, .68)), exp=.1, seed=44, cam=(2.3, 38, 30)),
 )[SHOT]
-ABR = SHOT.startswith('abri'); GUL = SHOT.startswith('gully'); PAS = SHOT == 'passs'; NIGHT = SHOT.endswith('night'); SEED = K['seed']; WHITE = PAS
+ABR = SHOT.startswith('abri'); GUL = SHOT.startswith('gully'); PAS = SHOT == 'passs'; NIGHT = SHOT.endswith('night') or SHOT in ('lionrock', 'tribe'); VAL = SHOT.startswith('valley'); SEED = K['seed']; SNW = SHOT in ('snowday', 'tribe'); WHITE = PAS or SNW
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; C = S.collection; random.seed(SEED); FR = noise.fractal; rn = random.uniform; V = Vector
 def fbm(x, y, f, o=5): return FR(V((x * f, y * f, SEED * 1.7)), 1, 2, o)
 EDG = lambda y: 1.7 + fbm(3, y, .16) * 1.1 + fbm(8, y, .9, 3) * .18 + max(0, y - 9) * .05
@@ -24,9 +37,19 @@ def h(x, y):
     z = fbm(x, y, .08) * .30 + fbm(x, y, .45, 3) * .05 + max(0, y - 16) * .008
     if SHOT == 'edge': return z * .6 + sm(-3, -14, x) * 1.2 - 46 * sm(EDG(y) - .10, EDG(y) + 1.5, x) * (1 if y < 60 else 1) - 46 * sm(34, 60, y + x * .5) * (1 - sm(EDG(y) - .10, EDG(y) + 1.5, x))
     if GUL: return z + sm(6, 17, y) * 2.6 + sm(4, 10, abs(x + .3)) * 1.6 + fbm(x, y, .9, 4) * .10
-    if SHOT == 'valley': return z - sm(12, 60, y) * 15 + sm(6, 26, abs(x + 1)) * sm(8, 30, y) * 4
+    if VAL: return z - sm(12, 60, y) * 15 + sm(6, 26, abs(x + 1)) * sm(8, 30, y) * 4
     if PAS: a = abs(x - fbm(9, y, .035) * 3 - .5); w = 4.6 + max(0, 15 - y) * .5 + max(0, y - 22) * .35; return z + sm(w - 1.5, w + 5, a) * 3.0 + sm(10, 40, y) * 2.2
+    if SHOT == 'gorge': e = 4.5 + fbm(x > 0 and 5 or -5, y, .22) * 1.5; return z * .7 - 42 * (1 - sm(e - .25, e + .15, abs(x))) * (1 - sm(60, 90, y)) + sm(5, 14, abs(x)) * 1.5
+    if SHOT == 'slope': return z - sm(7, 70, y) * 17 + sm(8, 30, abs(x)) * sm(10, 40, y) * 3 - .10 * (1 - sm(.3, .8, abs(x - fbm(4, y, .07) * 4)))
+    if SHOT == 'brook': a = abs(y - BRK(x)); return z * .8 + .22 + sm(14, 40, y) * 2.5 - .75 * (1 - sm(1.2, 2.5, a)) + (1 - sm(1.4, 2.6, a)) * fbm(x, y, 1.6, 4) * .16
+    if SHOT == 'eve': a = abs(x - fbm(9, y, .02) * 4); return z + sm(12, 80, y) * 9 + sm(5, 34, a) * sm(12, 60, y) * 9 + fbm(x, y, .12) * sm(10, 30, y) * 1.6
+    if SHOT == 'snowday': return z * 1.6 + x * .10 * sm(2, 20, y) + sm(8, 40, y) * 3 + max(0, fbm(x * .5, y, .30, 3)) * .5
+    if SHOT == 'tribe': return z + sm(12, 30, y) * 3 + sm(9, 16, abs(x)) * 1.6
+    if SHOT == 'lionrock': return z + sm(9, 17, y) * 1.4
+    if SHOT == 'rocknight': return z - sm(10, 40, y) * 4
+    if SHOT == 'cave': return fbm(x, y, .5, 5) * .16 + fbm(x, y, 2.5, 4) * .05 - sm(17, 40, y) * 9
     return z
+BRK = lambda x: 5.6 + x * .16 + fbm(x, 4, .25) * 1.6
 def link(n, d): o = bpy.data.objects.new(n, d); C.objects.link(o); return o
 def lin(a, b, n): return [a + (b - a) * i / (n - 1) for i in range(n)]
 def grid(name, xs, ys, f, uvs=1 / 2.6):
@@ -76,10 +99,13 @@ def snowon(q, sh, amt, sc=3.5, lo=.35, hi=.6):  # снег/град сверху
     sp = q.n('SeparateXYZ'); q.l(q.n('NewGeometry').outputs['Normal'], sp.inputs[0]); a = q.ma('ADD', q.ma('MULTIPLY', q.noi(sc, 7), .9), sp.outputs[2]); r = q.ma('MULTIPLY', q.rng(a, lo + .45, hi + .45), amt); m = q.n('MixShader'); q.l(r, m.inputs[0]); q.l(sh.outputs[0], m.inputs[1]); q.l(snowb(q).outputs[0], m.inputs[2]); return m
 def ground():
     q = N('ground'); d1, d2 = q.im('withered_grass_diff.jpg'), q.im('dry_ground_rocks_diff.jpg'); big = q.noi(.22, 6); k = q.rng(big, .44, .60); c = q.mix(k, q.mix(1, d1, (.80, .82, .50), 'MULTIPLY'), q.mix(1, d2, (.80, .78, .70), 'MULTIPLY')); c = q.mix(.75, c, q.mix(q.rng(q.noi(.9, 6), .35, .65), (.72, .66, .55), (1.25, 1.15, .95)), 'MULTIPLY')
+    if SHOT == 'cave': c = q.mix(q.rng(q.noi(1.1, 9), .30, .70), (.20, .15, .105), (.42, .33, .235))
+    if SHOT == 'brook': sz = q.n('SeparateXYZ'); q.l(q.pos(), sz.inputs[0]); c = q.mix(q.rng(sz.outputs[2], -.12, .10), q.mix(q.rng(q.noi(8, 8), .3, .7), (.075, .06, .045), (.23, .19, .15)), c)
     if SHOT == 'mud': c = q.mix(q.rng(q.noi(.8, 6), .30, .50), c, q.mix(q.rng(q.noi(6, 9), .3, .7), (.10, .072, .048), (.235, .175, .115)))
     nz = q.n('SeparateXYZ'); q.l(q.n('NewGeometry').outputs['Normal'], nz.inputs[0]); c = q.mix(q.rng(nz.outputs[2], .55, .80, 1, 0), c, q.mix(q.rng(q.noi(1.2, 9), .35, .65), (.20, .185, .16), (.50, .47, .41)))
     p = q.bsdf(c, .92, q.bump(q.noi(9, 8), .55, .05, q.nmap('withered_grass_nor.jpg', .9)))
     if PAS: return q.out(snowon(q, p, 1, .8, .10, .34))
+    if SNW: return q.out(snowon(q, p, 1, 1.2, -.25, .0))
     return q.out(p)
 def flat(name, col, rough=.85, sc=6, sss=0):
     q = N(name); n = q.noi(sc, 7); p = q.bsdf(q.mix(q.rng(n, .3, .7), tuple(c * .5 for c in col), tuple(min(1, c * 1.35) for c in col)), rough, q.bump(n, .5, .02)); return q.out(p)
@@ -156,7 +182,7 @@ def rockwall(name, base, tex, un, vn, ulen, vlen, uvsc=6.0, amp=.9, bg_=1.0, tin
 G = 80; ys = [-4 + (G + 4) * (j / 560) ** 1.8 for j in range(561)]
 if SHOT == 'dig': ys = sorted(set(ys) | {round(6 + .02 * k, 3) + .0003 for k in range(181)})
 g = grid('ground', lin(-1, 1, 480), ys, lambda q, y: (lambda x: (x, y, h(x, y)))(q * (7 + max(0, y + 1) * .86))); g.data.materials.append(ground())
-PK = dict(valley=1.0, passs=.8).get(SHOT, .22); HK = 2.2 if SHOT != 'edge' else 3.0
+PK = dict(valley=1.0, valleynight=1.0, passs=.8, eve=2.4, slope=.7, plain=.8, snowday=.8, tribe=.8).get(SHOT, .22); HK = 2.2 if SHOT != 'edge' else 3.0
 def hills(x, y): return HK * (FR(V((x * .004, y * .004, SEED + 9)), 1, 2, 7) * .5 + .5) * 38 * sm(260, 750, y) * (1 - .5 * sm(1200, 2400, y))
 def peaks(x, y):  # снежные вершины: 3–14 км, высота до ~1.2 км, склоны как у настоящих гор
     w = V((x * .00026, y * .00026, SEED * 1.37)); q = w + V((noise.noise(w * 2.3), noise.noise(w * 2.3 + V((7, 3, 1))), 0)) * .22; r, am, pw = 0, 1, 1
@@ -164,7 +190,7 @@ def peaks(x, y):  # снежные вершины: 3–14 км, высота д�
     mass = .55 + .75 * noise.noise(V((x * .00017, y * .00012, SEED + 4))); return sm(2600, 7200, y) * (max(0, r - .42) * 860 * PK * (.55 + mass * .7) + 60) + hills(x, y) * .6 - 40 * (1 - sm(2600, 3600, y))
 base = lambda x, y: h(x, y) if y <= G else h(x * G / y, G)
 if SHOT == 'edge': base = lambda x, y: h(x, y) if y <= G else -46
-far = lambda q, y: (lambda x: (x, y, base(x, y) * (1 if SHOT in ('edge', 'valley') else 1 - sm(G, G * 3, y)) - .05 + hills(x, y)))(q * y * 1.0)
+far = lambda q, y: (lambda x: (x, y, base(x, y) * (1 if SHOT in ('edge', 'valley', 'valleynight', 'slope', 'eve', 'rocknight', 'cave') else 1 - sm(G, G * 3, y)) - .05 + hills(x, y)))(q * y * 1.0)
 mt = grid('peaks', lin(-1, 1, 760), lin(2700, 14000, 560), lambda q, y: (q * y * .74, y, peaks(q * y * .74, y)))
 f = grid('far', lin(-1, 1, 640), [(G * .97) * (3600 / G) ** (j / 520) for j in range(521)], far); q = N('farm')
 sp = q.n('SeparateXYZ'); q.l(q.pos(), sp.inputs[0]); nz = q.n('SeparateXYZ'); q.l(q.n('NewGeometry').outputs['Normal'], nz.inputs[0]); hh = q.ma('ADD', sp.outputs[2], q.ma('MULTIPLY', q.noi(.0022, 11), 420)); sl = q.rng(nz.outputs[2], .45, .72)
@@ -211,7 +237,7 @@ if GUL:
         y = 4.5 + 13 * random.random() ** .8; x = rn(-1, 1) * (3 + y * .7)
         if y > 8.5 or abs(x) > 3.4: put(random.choice(small), x, y, rn(.4, 1.9) * (.5 + y / 20), dz=-.05, tilt=.5)
     rocks([(3.4, 10.4, (1.9, 1.5, 1.5), 0, .35), (-4.6, 10.8, 1.7, 1, 2), (6.8, 9.2, 1.9, 1, 4), (-7.8, 9.0, 2.0, 0, 1), (.6, 13.2, 1.8, 0, 3)]); grass(lambda x, y: False, 0, 1500, low=lambda x, y: y < 9 and fbm(x, y, .5) > 0)
-if SHOT == 'valley':
+if VAL:
     grass(clear, 4600, 6000, y1=60); pebbles(clear, 90); rocks([(-6.8, 10.5, 1.5, 0, .4), (8.8, 14, 2, 1, 2.2)]); river([(150, 60), (70, 84), (10, 92), (-16, 120), (14, 160), (60, 200), (30, 260), (-60, 330), (-160, 420)], 4.5, -14.35)
     for k in range(150):
         y = 20 + 75 * random.random() ** .8; x = rn(-1, 1) * y * .66
@@ -221,12 +247,62 @@ if PAS:
     cx = lambda y: fbm(9, y, .035) * 3 + .5; wd = lambda y: 6.4 + max(0, 15 - y) * .5 + max(0, y - 22) * .35
     for sd, tx in ((-1, 'rock_face_04'), (1, 'rock_face_03')): rockwall('g%d' % sd, lambda u, v: (lambda y, top: (V((cx(y) + sd * (wd(y) + v * .30 + max(0, v - top) * 1.6), y, min(v, top + (v - top) * .25) + 1.0)), V((-sd * .95, -.2, .1)).normalized()))(u + 9, 7.5 * math.exp(-((u + 9 - 17) / 9) ** 2) + 2 + fbm(u, sd, .15) * 2), tx, 420, 200, 34, 15, 7, 1.0)
     grass(lambda x, y: clear(x, y) and abs(x - cx(y)) < wd(y) - .5 or y > 40, 900, 700); pebbles(lambda x, y: abs(x - cx(y)) > wd(y) - 3, 200, 6, 34, .4, 1.6)
+def cone(x, y, r, ht, sd):  # шалаш из жердей и шкур
+    R = random.Random(sd); z = h(x, y); n, m = 26, 14; vs = []
+    for j in range(m):
+        t = j / (m - 1)
+        for i in range(n + 1): a = i / n * 6.2832 * .93 + 4.95; sag = 1 - .10 * math.sin(t * 3.14) * (.6 + .4 * math.cos(a * 7)); rr = (r * (1 - t) + .10) * sag + noise.noise(V((a * 1.3, t * 3, sd))) * .07; vs.append((x + math.cos(a) * rr, y + math.sin(a) * rr, z - .05 + ht * t))
+    me = bpy.data.meshes.new('tent'); me.from_pydata(vs, [], [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(m - 1) for i in range(n)]); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
+    q = N('hide' + str(sd)); p = q.bsdf(q.mix(q.rng(q.noi(1.6, 8), .35, .65), (.16, .095, .055), (.40, .27, .165)), .9, q.bump(q.noi(14, 8), .5, .03)); me.materials.append(q.out(snowon(q, p, .85, 3, .5, .75))); link('tent', me)
+    link('poles', tubes('poles', [[(V((x + math.cos(a) * r * 1.02, y + math.sin(a) * r * 1.02, z)), .035), (V((x - math.cos(a) * .22, y - math.sin(a) * .22, z + ht * 1.16)), .022)] for a in [k * .785 + R.uniform(-.1, .1) for k in range(8)]], WOOD))
+def ring(FX, FY, e=300):
+    fz = h(FX, FY); bpy.ops.mesh.primitive_circle_add(vertices=40, radius=.75, fill_type='NGON', location=(FX, FY, fz + .05)); bpy.context.object.data.materials.append(ASH)
+    for k in range(13): a = k / 13 * 6.28; put(small[k % len(small)], FX + math.cos(a) * .7, FY + math.sin(a) * .7, rn(.45, .65))
+    link('logs', tubes('logs', [[(V((FX + math.cos(a) * .5, FY + math.sin(a) * .5, fz + .08)), .05), (V((FX - math.cos(a) * .06, FY - math.sin(a) * .06, fz + .5)), .035)] for a in (.2, 1.4, 2.5, 3.6, 4.7, 5.6)], WOOD)); light('POINT', (FX, FY - .05, fz + .7), e, (1, .38, .10), .2)
+if SHOT == 'gorge':
+    for sd in (-1, 1): rockwall('w%d' % sd, lambda u, v: (V((sd * (4.35 + fbm(sd * 5, u - 1, .22) * 1.5 + v * -.02), u - 1, .05 - v)), V((-sd, 0, .1)).normalized()), 'rock_face_03', 700, 380, 70, 30, 7, .45, .35)
+    LZ = .12; R = random.Random(4); seg = []
+    for k in range(60): t = k / 59; seg.append((V((-7.4 + 14.8 * t, 7.0 + .25 * math.sin(t * 4), LZ + .10 * math.sin(t * 5 + 1) + .15 * t)), .30 - .07 * t + .02 * noise.noise(V((t * 14, 1, 1)))))
+    q = N('bark'); mp = q.n('Mapping'); mp.inputs['Scale'].default_value = (.6, 5, 5); q.l(q.pos(), mp.inputs[0]); n1 = q.noi(3.2, 9, mp.outputs[0], .7); c = q.mix(q.rng(n1, .35, .62), (.055, .04, .03), (.33, .27, .21)); c = q.mix(q.rng(q.noi(1.3, 5), .55, .7), c, (.17, .19, .07)); BARK = q.out(q.bsdf(c, .9, q.bump(n1, 1.0, .07))); o = link('log', tubes('log', [seg], BARK)); o.data.bevel_resolution = 10
+    br = []
+    for x, a, L in ((-2.9, 1.9, .5), (-1.2, 1.2, .35), (1.9, 1.75, .55), (3.0, 1.1, .7), (4.6, 1.9, .8)): p0 = V((x, 6.95, LZ + .2)); br.append([(p0, .05), (p0 + V((math.cos(a) * L * .5, -.05, math.sin(a) * L * .55)), .035), (p0 + V((math.cos(a) * L, .06, math.sin(a) * L)), .012)])
+    link('br', tubes('br', br, BARK)); top = lambda x, y: abs(x) > 5.1 + fbm(x > 0 and 5 or -5, y, .22) * 1.5
+    grass(top, 2600, 4200, y1=60, low=top); pebbles(top, 120, 4, 24, .3, .9); trees([(-9, 15, 1.9, 0), (-12, 24, 2.3, 1), (9.5, 17, 2.0, 2), (13, 27, 2.4, 3), (-7.6, 34, 2.0, 2), (8.6, 38, 2.1, 1)]); rocks([(5.9, 9.4, 1.0, 0, 1), (-6.6, 10.2, 1.2, 1, 2)])
+if SHOT == 'cairn':
+    grass(lambda x, y: clear(x, y) and math.hypot(x - .4, y - 5.2) > 1.6, 3600, 6200, y1=50, low=lambda x, y: math.hypot(x - .4, y - 5.2) > 1.1); rocks([(.4, 5.3, (1.25, 1.0, .62), 0, .35), (-5.6, 9.5, 1.6, 1, 2), (6.2, 12, 1.9, 0, 4), (9, 9, 1.2, 1, 1)]); pebbles(lambda x, y: True, 120, 3, 20); trees([(x, y, rn(1.4, 2.4), k) for k, (x, y) in enumerate([(-8, 17), (-4.6, 22), (-12, 22), (-1.8, 30), (4.4, 25), (8.4, 20), (12.5, 27), (2.0, 38), (-9, 34), (15, 22), (-15, 30), (7, 36)])])
+if SHOT == 'wildnight':
+    ring(0, 9.0, 260); ok = lambda x, y: math.hypot(x, y - 9) > 2; grass(ok, 3400, 6000, y1=45, low=lambda x, y: math.hypot(x, y - 9) > 1.4); rocks([(-6.2, 13, 1.7, 0, .4), (7.4, 15, 2.1, 1, 2), (3.8, 20, 1.6, 0, 1)]); trees([(-9, 19, 2.0, 0), (-4, 27, 2.2, 1), (6, 28, 2.0, 2), (11, 21, 2.2, 3), (-14, 25, 2.3, 2)])
+if SHOT == 'slope':
+    ph = lambda y: fbm(4, y, .07) * 4; ok = lambda x, y: abs(x - ph(y)) > 1.0 and clear(x, y); grass(ok, 4600, 6000, y1=70, low=lambda x, y: abs(x - ph(y)) > .55); pebbles(lambda x, y: True, 160, 3, 40); rocks([(-7.2, 12, 1.7, 0, .4), (8.6, 10.5, 1.5, 1, 2.2)]); river([(160, 110), (60, 120), (-10, 150), (-40, 200), (0, 260), (70, 320), (40, 420)], 5, -17.0)
+    for k in range(70):
+        y = 26 + 75 * random.random() ** .8; x = rn(-1, 1) * y * .66
+        if abs(x) > 5 + y * .12: trees([(x, y, rn(.8, 1.5), k)])
+if SHOT == 'brook':
+    water('w', [(-40, -5, -.20), (40, -5, -.20), (40, 16, -.20), (-40, 16, -.20)], (.035, .05, .045), .035, .04, 2.2)
+    ok = lambda x, y: abs(y - BRK(x)) > 2.7; grass(ok, 3400, 5200, y1=55, low=lambda x, y: abs(y - BRK(x)) > 2.2); rocks([(-5.4, 11.5, 1.4, 0, .4), (6.6, 11.6, 1.7, 1, 2)])
+    for _ in range(330): x = rn(-9, 9); y = BRK(x) + rn(-2.5, 2.5); put(random.choice(small), x, y, rn(.3, 1.3), dz=-.03, tilt=.4)
+    trees([(-8.5, 17, 1.8, 0), (-12, 23, 2.2, 1), (7, 22, 2.0, 2), (12, 19, 1.8, 3)])
+if SHOT == 'plain': grass(lambda x, y: abs(x) > 1.4 + y * .1 or y > 14, 5200, 6500, y1=80); pebbles(clear, 70); rocks([(-9.5, 15, 1.6, 0, .4)])
+if SHOT == 'eve':
+    grass(clear, 4200, 6000, y1=70); pebbles(lambda x, y: True, 200, 4, 45, .3, 1.4); rocks([(-6.4, 10.5, 1.6, 0, .4), (7.8, 13, 2.2, 1, 2.2), (4.5, 24, 2.0, 0, 1), (-9, 27, 2.6, 1, 3)]); trees([(-10, 20, 1.9, 0), (11, 22, 2.0, 1), (-7, 31, 1.5, 2)])
+if SHOT == 'rocknight':
+    rocks([(-3.9, 7.6, (2.0, 1.9, 2.3), 0, .5), (3.9, 7.4, (2.1, 1.8, 2.0), 1, 2.4), (-7.6, 10, 2.4, 1, 1), (8, 11, 2.6, 0, 3)]); ok = lambda x, y: abs(x) < 2.2 and y > 9 or y > 11; grass(ok, 3000, 5200, y1=50, low=lambda x, y: y < 4.5 or y > 9 or abs(x) > 2); pebbles(lambda x, y: y > 5, 110, 4, 14); trees([(-3, 24, 2.0, 0), (5, 28, 2.2, 1), (-8, 30, 2.2, 2)])
+if SHOT == 'lionrock':
+    rockwall('w', lambda u, v: (V((u - 22, 15.5 + v * .10 - sm(6, 22, abs(u - 24)) * 7, v + .6)), V((0, -1, .1)).normalized()), 'rock_face_04', 620, 330, 46, 18, 7, 1.0, .8)
+    rocks([(2.2, 11.2, (3.3, 2.6, 4.6), 0, .5), (-.6, 12.4, (1.8, 1.6, 1.5), 1, 2), (6.4, 11.8, (2.2, 1.8, 1.8), 1, 4), (-7.4, 11, 1.9, 0, 1)]); pebbles(lambda x, y: y > 8 or abs(x) > 4, 200, 5, 14, .4, 1.4); grass(lambda x, y: y < 9 and abs(x) > 3.4, 500, 4200, low=lambda x, y: y < 9.4 and fbm(x, y, .4) > -.25)
+if SHOT == 'snowday':
+    grass(lambda x, y: clear(x, y) and fbm(x, y, .2) > .05, 500, 300, y1=40, k=.8); rocks([(-7.2, 12, 1.8, 0, .4), (8.4, 15, 2.2, 1, 2.2)]); trees([(x, y, rn(1.3, 2.2), k) for k, (x, y) in enumerate([(-9.5, 19), (10.5, 21), (-5, 29), (5.5, 32), (14, 28), (-15, 27)])])
+if SHOT == 'tribe':
+    ring(0, 9.0, 340); cone(-5.2, 12.6, 1.75, 2.7, 1); cone(4.9, 13.2, 1.9, 2.9, 2); cone(-.6, 17.5, 1.7, 2.6, 3); rocks([(-9.8, 12, 2.0, 0, .4), (9.6, 11, 1.9, 1, 2)]); grass(lambda x, y: math.hypot(x, y - 9) > 3 and fbm(x, y, .2) > .1, 260, 0, y1=30, k=.8); trees([(-9, 21, 2.0, 0), (9.6, 21, 2.1, 1), (3.6, 26, 2.2, 2)])
+if SHOT == 'cave':
+    def tb(u, v): a = 3.5 - v * .31; w_ = 4.6 + 1.0 * noise.noise(V((u * .16, 2, 2))) - sm(9, 15, u) * .9; hgt = 3.7 + .9 * noise.noise(V((u * .2, 7, 1))) - sm(9, 15, u) * .7; return V((math.cos(a) * w_, u - 3, max(-.4, math.sin(a) * hgt + .5))), V((-math.cos(a), 0, -math.sin(a))).normalized()
+    rockwall('w', tb, 'rock_face_04', 420, 420, 18.5, 12.6, 5, .5, .28, (1.15, 1.08, .98)); pebbles(lambda x, y: abs(x) > 1.6, 240, 2.5, 14, .3, 1.3); rocks([(-3.6, 9.5, 1.0, 0, .4), (3.7, 7.6, .9, 1, 2)]); trees([(x, y, rn(1.6, 2.6), k) for k, (x, y) in enumerate([(-3, 26), (3.2, 24), (-7, 32), (7, 33), (0, 38), (11, 30)])]); light('POINT', (.8, 1.0, 2.6), 420, (1, .86, .68), .8); light('POINT', (-1.5, 6.5, 3.2), 160, (1, .90, .76), .8)
 # --- свет, небо, камера
 az, el, e, col = K['sun']; d = V((math.sin(math.radians(az)) * math.cos(math.radians(el)), math.cos(math.radians(az)) * math.cos(math.radians(el)), math.sin(math.radians(el)))); s = light('SUN', (0, 0, 10), e, col); s.data.angle = .012; s.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; t = w.node_tree; bg = [n for n in t.nodes if n.type == 'BACKGROUND'][0]; env = t.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(f"{A}{K['sky']}/{K['sky']}.hdr"); mp = t.nodes.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value[2] = math.radians(K['rot']); tc = t.nodes.new('ShaderNodeTexCoord'); L = t.links.new; L(tc.outputs['Generated'], mp.inputs[0]); L(mp.outputs[0], env.inputs[0])
 vb, vt = K['vis']; mv = t.nodes.new('ShaderNodeMix'); mv.data_type = 'RGBA'; mv.blend_type = 'MULTIPLY'; mv.inputs[0].default_value = 1; mv.inputs[7].default_value = (*vt, 1); L(env.outputs[0], mv.inputs[6]); b2 = t.nodes.new('ShaderNodeBackground'); L(mv.outputs[2], b2.inputs[0]); b2.inputs[1].default_value = vb; cl = t.nodes.new('ShaderNodeMix'); cl.data_type = 'RGBA'; cl.blend_type = 'DARKEN'; cl.inputs[0].default_value = 1; cl.inputs[7].default_value = (12, 12, 12, 1); L(env.outputs[0], cl.inputs[6]); tn = t.nodes.new('ShaderNodeMix'); tn.data_type = 'RGBA'; tn.blend_type = 'MULTIPLY'; tn.inputs[0].default_value = 1; tn.inputs[7].default_value = (*((.34, .60, 1.25) if NIGHT else (1, 1, 1)), 1); L(cl.outputs[2], tn.inputs[6]); L(tn.outputs[2], bg.inputs[0]); bg.inputs[1].default_value = K['st']
 lp = t.nodes.new('ShaderNodeLightPath'); ms = t.nodes.new('ShaderNodeMixShader'); wo = [n for n in t.nodes if n.type == 'OUTPUT_WORLD'][0]; L(lp.outputs['Is Camera Ray'], ms.inputs[0]); L(bg.outputs[0], ms.inputs[1]); L(b2.outputs[0], ms.inputs[2]); L(ms.outputs[0], wo.inputs[0])
-cz, ct, cl_ = K.get('cam', (1.55, 90.4, 31)); cam = bpy.data.cameras.new('c'); co_ = link('c', cam); S.camera = co_; co_.location = (0, 0, cz + h(0, 0)); co_.rotation_euler = (math.radians(ct), 0, 0); cam.lens = cl_; cam.clip_end = 30000; cam.dof.use_dof = True; cam.dof.focus_distance = 8; cam.dof.aperture_fstop = 5.6
+cz, ct, cl_ = K.get('cam', (1.55, 90.4, 31)); cam = bpy.data.cameras.new('c'); co_ = link('c', cam); S.camera = co_; co_.location = (0, 0, cz + (0 if SHOT == 'gorge' else h(0, 0))); co_.rotation_euler = (math.radians(ct), 0, 0); cam.lens = cl_; cam.clip_end = 30000; cam.dof.use_dof = True; cam.dof.focus_distance = 8; cam.dof.aperture_fstop = 5.6
 S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = SPP; S.cycles.use_denoising = True; S.cycles.max_bounces = 5; S.cycles.sample_clamp_indirect = 4; S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = .05
 S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1920, 1080, SCALE; S.view_settings.view_transform = 'AgX'; S.view_settings.exposure = K['exp'] + float(os.environ.get('EXP', 0)); S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_depth = '16'; S.render.filepath = OUT; S.render.threads_mode = 'FIXED'; S.render.threads = int(os.environ.get('TH', 4))
 bpy.ops.render.render(write_still=True); print('DONE', SHOT)
