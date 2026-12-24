@@ -91,7 +91,7 @@ const River: S = ({ g, len }) => { // брата уносит вода
     <Foam x={p.x} y={p.y} r={400 * s} f={g} o={0.75} />
   </Svg></AbsoluteFill>;
 };
-const CampFire: React.FC<{ f: number }> = ({ f }) => <><Glow x={1560} y={800} r={620} f={f} o={0.55} /><Flame x={1560} y={862} h={262} f={f} /><Flame x={1546} y={862} h={190} f={f} k={31} /><Sparks x={1560} y={760} f={f} /></>;
+export const CampFire: React.FC<{ f: number }> = ({ f }) => <><Glow x={1560} y={800} r={620} f={f} o={0.55} /><Flame x={1560} y={862} h={262} f={f} /><Flame x={1546} y={862} h={190} f={f} k={31} /><Sparks x={1560} y={760} f={f} /></>;
 const Camp: S = ({ g, f }) => <AbsoluteFill><Bg n="camp" dim={1 - flick(f)} />
   <Svg>
     <Man id="cw" look="woman" x={1345} y={872} s={0.27} f={g + 40} face={{ ...EMO.sad, up: -0.8 }} k={0.8 + flick(f) * 0.2} turn={valAt(g, [[0, 0.7], [12, 0.1]], 14)} tilt={valAt(g, [[0, 0], [12, 9]], 16)} handL={[lerpA(-168, -70, ss((g - 8) / 16)), lerpA(588, 120, ss((g - 8) / 16))]} />
