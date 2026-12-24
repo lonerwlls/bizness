@@ -44,7 +44,7 @@ export const rug = (t: number, h: Partial<Act> = {}, a: Partial<Act> = {}): Act[
 export const MUG = (r: V3 = [0, 0, 0]) => <group position={[0.0, -0.02, 0.095]} rotation={r}><Pr n="mug" /></group>;
 export const Shawl = () => <Pr n="shawl" p={[1.25, 0.0, 0.80]} s={[1.0, 1.0, 1.06]} />;
 export const cupH = (y = 0.74, z = 0.44): Partial<Act> => ({ hl: { p: [-0.12, y, z], r: [0, 0.5, 0], g: true }, hr: { p: [0.07, y, z], g: true }, R: MUG() });
-export const Steam2: React.FC<{ t: number; p: V3; s?: number }> = ({ t, p, s = 1 }) => <group position={p} scale={s}>{[0, 1, 2, 3].map((i) => { const u = (t * 0.45 + i / 4) % 1; return <mesh key={i} position={[Math.sin(u * 5 + i) * 0.02, u * 0.22, 0]}><sphereGeometry args={[0.018 + u * 0.03, 10, 8]} /><meshBasicMaterial color="#fff" transparent opacity={0.22 * Math.sin(u * PI)} depthWrite={false} /></mesh>; })}</group>;
+export const Steam2: React.FC<{ t: number; p: V3; s?: number }> = ({ t, p, s = 1 }) => <group position={p} scale={s}>{[0, 1, 2, 3, 4, 5, 6].map((i) => { const u = (t * 0.45 + i / 7) % 1; return <sprite key={i} position={[Math.sin(u * 5 + i) * 0.02, u * 0.22, 0]} scale={[0.07 + u * 0.13, 0.09 + u * 0.17, 1]}><spriteMaterial map={dotT()} color="#fff" transparent opacity={0.16 * Math.sin(u * PI)} depthWrite={false} rotation={i} /></sprite>; })}</group>;
 // блины на потолке
 export const CK: V3 = [0.90, 2.572, 0.86], CK2: V3 = [1.42, 2.572, 0.50];
 export const Cake: React.FC<{ p: V3; peel?: number; r?: V3 }> = ({ p, peel = 0, r }) => <Pr n="pancake" p={p} r={r ?? [PI + peel * 0.5, 0, peel * 0.25]} s={1.12} />;
