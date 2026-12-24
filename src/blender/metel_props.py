@@ -24,7 +24,7 @@ for k,c in enumerate(('#ffffff','#ffd98a','#ffb3c7','#a9dcff','#c9f0d8','#e0ccff
 # лоскутное одеяло на двоих: x — поперёк кровати, y — вдоль (к голове +), два холма
 p=P('quilt'); CL=[mat(c,.95) for c in ('#e2584a','#ffd98a','#4fb3a0','#5a8fe0','#ff9fb6','#fff0dc')]
 def qf(u,v):
-    x=(u-.5)*2.14; y=(v-.5)*1.36; e=min(1,(1.07-abs(x))/.10); e=max(0,e); f=min(1,v/.10); m=max(math.exp(-((x-.54)/.43)**8),math.exp(-((x+.54)/.43)**8)); h=.06+.45*m*(.88+.12*v); z=h*min(1,e*1.9)*(.55+.45*f)
+    x=(u-.5)*2.14; y=(v-.5)*1.36; e=min(1,(1.07-abs(x))/.10); e=max(0,e); f=min(1,v/.075); m=max(math.exp(-((x-.54)/.43)**8),math.exp(-((x+.54)/.43)**8)); h=.06+.45*m*(.88+.12*v); z=h*min(1,e*1.9)*(.02+.98*f**.5)
     if e<.5: z-=(.5-e)*.38
     return (x,y,z+.010*math.sin(x*15+y*7)+.008*math.sin(y*17-x*4)*(m>.2))
 grid(70,46,qf,CL,lambda i,j:((i//7)*2+(j//7)*3+(i//7)*(j//7))%5 if j<42 else 5,p,.035)
@@ -95,7 +95,7 @@ fuse([loft([(.34,.27,.80,.55,-.10,.8),(.46,.31,.86,.60,-.10,.8),(.60,.28,.78,.52
 box((0,.72,.36),(.42,1.35,.22),mat('#2a2f3a',.6),.09,par=p); box((0,.70,.55),(.40,1.30,.17),mat('#3a2f2a',.7),.075,par=p,seg=8); box((0,.70,.445),(.43,1.32,.05),W,.01,par=p); box((0,.65,.15),(.38,1.65,.26),DK,.12,par=p,seg=8)
 for i in range(12): box((0,-.08+i*.135,.035),(.36,.03,.05),mat('#4a4f5c',.6),.006,par=p)
 for s in (-1,1): lock([(s*.36,-1.18,.20,.9),(s*.36,-1.05,.06,1),(s*.36,-.6,.035,1),(s*.36,-.12,.035,.9)],mat('#ffd23f',.3,.5),p,.05); tube([(s*.36,-.62,.05),(s*.30,-.58,.25),(s*.20,-.5,.42)],.022,ST,p); tube([(0,-.30,.82),(s*.16,-.27,.90),(s*.33,-.18,.90)],.018,DK,p); cyl((s*.12,-.905,.52),.062,.03,mat('#fff3c8',.2,.6),p,rot=X90)
-tube([(-.16,1.36,.62),(-.16,1.42,.86),(.16,1.42,.86),(.16,1.36,.62)],.016,ST,p)
+tube([(0,-.34,.52),(0,-.30,.84)],.030,DK,p); tube([(-.16,1.36,.62),(-.16,1.42,.86),(.16,1.42,.86),(.16,1.36,.62)],.016,ST,p)
 if len(sys.argv)>2:
     for i,p in enumerate(ALL): p.location=((i%11)*.95-4.7,0,3.8-(i//11)*1.15)
     c=bpy.data.cameras.new('c'); co=O.new('c',c); sc.collection.objects.link(co); co.location=(0,-10,3.6); co.rotation_euler=(math.radians(82),0,0); c.lens=36; sc.camera=co; area((-3,-6,7),(0,0,2),4,1200,'#fff0dc'); w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.6,.65,.9,1); w.node_tree.nodes['Background'].inputs[1].default_value=.6

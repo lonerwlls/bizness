@@ -5,7 +5,7 @@ import { A, Act, Bx, GR, H, Hand, PI, Pr, Shot, V2, V3, Key, SetP, blink, cl, go
 import { Hd } from "../sosedka/stuff";
 export const rnd = (i: number) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 let dot: THREE.Texture | null = null;
-const dotT = () => { if (dot) return dot; const n = 32, d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const x = ((i % n) + 0.5) / n * 2 - 1, y = (Math.floor(i / n) + 0.5) / n * 2 - 1, k = Math.max(0, 1 - Math.hypot(x, y)); d.set([255, 255, 255, 255 * Math.min(1, k * 1.8)], i * 4); } dot = new THREE.DataTexture(d, n, n); dot.needsUpdate = true; dot.magFilter = THREE.LinearFilter; return dot; };
+export const dotT = () => { if (dot) return dot; const n = 32, d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const x = ((i % n) + 0.5) / n * 2 - 1, y = (Math.floor(i / n) + 0.5) / n * 2 - 1, k = Math.max(0, 1 - Math.hypot(x, y)); d.set([255, 255, 255, 255 * Math.min(1, k * 1.8)], i * 4); } dot = new THREE.DataTexture(d, n, n); dot.needsUpdate = true; dot.magFilter = THREE.LinearFilter; return dot; };
 // падающий снег в коробке b=[x0,x1,y0,y1,z0,z1]
 export const Snow: React.FC<{ t: number; b: number[]; n?: number; s?: number; v?: number; w?: number; o?: number; c?: string }> = ({ t, b, n = 260, s = 0.06, v = 0.9, w = 0.5, o = 0.9, c = "#ffffff" }) => {
   const P = useMemo(() => new Float32Array(n * 3), [n]), g = useMemo(() => { const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.BufferAttribute(P, 3)); return q; }, [P]), fr = (x: number) => x - Math.floor(x);
@@ -16,7 +16,7 @@ export const Snow: React.FC<{ t: number; b: number[]; n?: number; s?: number; v?
 export const FALLW = (t: number, k = 1) => <Snow t={t} b={[-3.4, -1.6, 0.8, 2.4, -2.75, -2.0]} n={Math.round(90 * k)} s={0.035} v={0.8} w={0.5} />;
 // ---- печка
 export const Fire: React.FC<{ t: number; k?: number }> = ({ t, k = 1 }) => k <= 0 ? null : <>{Array.from({ length: 6 }, (_, i) => { const h = (0.09 + 0.05 * Math.sin(t * (7 + i) + i * 2) + 0.03 * Math.sin(t * 13 + i)) * k; return <mesh key={i} position={[2.752, 0.40 + h * 0.7, 0.18 + i * 0.068]} scale={[0.006, h, 0.040]}><sphereGeometry args={[1, 14, 10]} /><meshBasicMaterial color={i % 2 ? "#ffe27a" : "#ff8f2a"} toneMapped={false} /></mesh>; })}</>;
-export const glowL = (t: number, k = 1) => ({ pl: [{ p: [2.35, 0.55, 0.55] as V3, c: "#ff9040", i: 5.2 * k * (1 + Math.sin(t * 11) * 0.06 + Math.sin(t * 6.7) * 0.07) }, { p: [0.6, 1.9, 2.0] as V3, c: "#ffc890", i: 1.4 * k }] });
+export const glowL = (t: number, k = 1) => ({ pl: [{ p: [2.35, 0.55, 0.30] as V3, c: "#ff9040", i: 3.0 * k * (1 + Math.sin(t * 11) * 0.06 + Math.sin(t * 6.7) * 0.07) }, { p: [0.6, 1.9, 2.0] as V3, c: "#ffc890", i: 1.4 * k }] });
 // ---- рация на стене. led 0…1; снятая трубка рисуется в руке
 export const RP: V3 = [1.46, 1.42, -1.855], LED: V3 = [RP[0] + 0.12, RP[1] + 0.112, RP[2] + 0.15], HK: V3 = [RP[0] - 0.232, RP[1] + 0.02, RP[2] + 0.075];
 const cord = (a: V3, b: V3) => { const p: THREE.Vector3[] = []; const L = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), sg = Math.max(0.05, 0.42 - L * 0.3); for (let i = 0; i <= 60; i++) { const u = i / 60, q = m3(a, b, u); p.push(new THREE.Vector3(q[0] + Math.cos(u * 75) * 0.013, q[1] - Math.sin(u * PI) * sg, q[2] + Math.sin(u * 75) * 0.013)); } return new THREE.CatmullRomCurve3(p); };
@@ -39,7 +39,7 @@ export const bA = (t: number, o: Partial<Act> = {}): Act => A({ t, p: [0.53, 0.0
 type O = { n?: number; led?: number; q?: number; hs?: V3 | null; hr?: V3; fire?: number; pils?: boolean; under?: number; x?: React.ReactNode; fall?: number };
 export const cab = (t: number, as: Act[], { n = 0, led = 1, q = 0, hs, hr, fire = 1, pils, under = 0, x, fall = 1 }: O = {}) => ({ as, x: <><Radio t={t} led={led} hs={hs} hr={hr} /><Quilt on={q} />{pils ? <Pils /> : <Wall n={n} />}{under > 0 && <Under n={under} />}<Fire t={t} k={fire} />{fall > 0 && FALLW(t, fall)}{x}</> });
 // ---- сидят на ковре у печки (печка справа)
-export const SH: V2 = [0.90, 0.86], SA: V2 = [1.60, 0.80];
+export const SH: V2 = [0.86, 0.86], SA: V2 = [1.70, 0.82];
 export const rug = (t: number, h: Partial<Act> = {}, a: Partial<Act> = {}): Act[] => [H({ t, p: SH, seat: 0, ry: 0.28, mouth: "smile", hl: { p: [-0.36, 0.56, 0.30] }, hr: { p: [0.34, 0.56, 0.32] }, ...h }), A({ t, p: SA, seat: 0, ry: 0.0, mouth: "smile", hl: { p: [-0.32, 0.56, 0.30] }, hr: { p: [0.32, 0.56, 0.30] }, ...a })];
 export const MUG = (r: V3 = [0, 0, 0]) => <group position={[0.0, -0.02, 0.095]} rotation={r}><Pr n="mug" /></group>;
 export const Shawl = () => <Pr n="shawl" p={[1.25, 0.0, 0.80]} s={[1.0, 1.0, 1.06]} />;
@@ -48,7 +48,7 @@ export const Steam2: React.FC<{ t: number; p: V3; s?: number }> = ({ t, p, s = 1
 // блины на потолке
 export const CK: V3 = [0.90, 2.572, 0.86], CK2: V3 = [1.42, 2.572, 0.50];
 export const Cake: React.FC<{ p: V3; peel?: number; r?: V3 }> = ({ p, peel = 0, r }) => <Pr n="pancake" p={p} r={r ?? [PI + peel * 0.5, 0, peel * 0.25]} s={1.12} />;
-export const CakeHead = (k = 1) => <group position={[0.0, 0.655 + (1 - k) * 0.9, 0.0]} rotation={[0.08, 0, -0.10]}><Pr n="pancake" s={[1.75, 1.3, 1.75]} /></group>;
+export const CakeHead = (k = 1) => <group position={[0.02, 0.80 + (1 - k) * 0.9, 0.13]} rotation={[0.42, 0, -0.12]}><Pr n="pancake" s={[2.2, 3, 2.2]} /></group>;
 // ---- горы: высота снега (как в Blender)
 export const roadx = (y: number) => 5 + 4.2 * Math.sin((y - 5) * 0.115);
 export const gh = (x: number, z: number) => { const y = -z, p = 0.06 * Math.sin(x * 1.3) + 0.05 * Math.sin(y * 1.7 + x * 0.6); let h = 0; if (y > 5) h -= Math.pow(y - 5, 1.12) * 0.34; if (y > 5) h += 0.5 * Math.sin(x * 0.35) + 0.35 * Math.sin(y * 0.3 + x * 0.2) - 0.3; if (y > 4) h -= 0.35 * Math.min(1, Math.max(0, 1 - Math.abs(x - roadx(y)) / 2.6) * 1.6); return h + p * Math.min(1, Math.abs(Math.max(Math.abs(x) - 3, 0)) / 3 + (y > 4 ? 0.4 : 0)); };

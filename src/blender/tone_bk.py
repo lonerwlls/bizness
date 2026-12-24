@@ -19,7 +19,7 @@ def heal(c,m,h,w):
             for dx in (-1,0,1): q=np.roll(g,(dy,dx),(0,1)); s+=np.roll(C,(dy,dx),(0,1))*q[...,None]; k+=q
         z=(~g)&(k>0); C[z]=s[z]/k[z][:,None]; g=g|z
     print('  швов',n,flush=True); return C.reshape(-1,3)
-EX={'night':.62,'dark':.7,'day':.36}; ONE={'kitchen_eve_night':.36,'street_day':.42,'street_night':.62,'hall_night':.75,'fridge_day':.40}
+EX={'night':.62,'dark':.7,'day':.36}; ONE={'cabin_night':.47,'kitchen_eve_night':.36,'street_day':.42,'street_night':.62,'hall_night':.75,'fridge_day':.40}
 for f in sorted(glob.glob('out/bk_*.exr')):
     n=os.path.basename(f)[3:-4]; pl,A,v=n.rsplit('_',2)
     if len(sys.argv)>1 and pl not in sys.argv[1:]: continue
