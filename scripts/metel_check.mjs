@@ -1,0 +1,19 @@
+// Проверка: разрывы между кадрами, прохождение сквозь мебель и друг друга, рывки, камера внутри людей.  node scripts/metel_check.mjs
+globalThis.document = { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => ({}), set: () => true }) }) };
+import { build } from "esbuild"; import { pathToFileURL } from "url";
+await build({ entryPoints: ["src/metel/film.tsx"], bundle: true, format: "esm", platform: "node", packages: "external", outfile: "out/_met.mjs", logLevel: "error" });
+await build({ entryPoints: ["src/sosedka/kit.tsx"], bundle: true, format: "esm", platform: "node", packages: "external", outfile: "out/_metk.mjs", logLevel: "error" });
+const { SHOTS, END } = await import(pathToFileURL("out/_met.mjs")), { camAt, actsAt } = await import(pathToFileURL("out/_metk.mjs"));
+// препятствия: x0,x1,z0,z1,высота; двери учтены проёмами
+const OB = { cabin: [[-1.07, 1.07, -1.85, .2, .7], [2.66, 3.6, -.25, .95, .86], [-2.82, -2.08, .18, .92, .76], [2.98, 3.6, -1.8, -1.24, .5], [-3.6, 1.87, -2.2, -1.88, 2.6], [2.83, 3.6, -2.2, -1.88, 2.6], [-3.8, -3.58, -2, 2.7, 2.6], [3.58, 3.8, -2, 2.7, 2.6]], mount: [[-2.15, 2.15, -3.4, .0, 3.2]], canteen: [[-2.15, 2.15, -.42, .62, .8], [.98, 3.82, -1.9, -1.12, 1], [-4.2, 4.2, -2.4, -2.2, 2.9]], uni: [[-2.7, -.4, -1.35, -.85, .75], [.4, 2.7, -1.35, -.85, .75], [-2.7, -.4, .3, .8, .75], [.4, 2.7, .3, .8, .75]] };
+const R = { hero: .31, alisa: .25, agent: .33, baba: .34, mama: .25, sad: .31, herow: .32, alisaw: .25, mih: .37, zina: .34, ma: .32, mb: .32, fa: .25, fb: .25 }, bad = new Map(), add = (k, t, v) => { const b = bad.get(k); if (!b) bad.set(k, [t, t, v]); else { b[1] = t; b[2] = Math.min(b[2], v); } };
+const bd = (x, z, b) => Math.hypot(Math.max(b[0] - x, 0, x - b[1]), Math.max(b[2] - z, 0, z - b[3]));
+SHOTS.forEach((s, i) => { if (i && Math.abs(s.a - SHOTS[i - 1].b) > 1e-6) add(`разрыв перед ${s.a}`, s.a, s.a - SHOTS[i - 1].b); let prev = null; const n = `${s.a}–${s.b} ${s.set}`;
+  for (let t = s.a; t < s.b; t += 1 / 30) { const sp = s.S?.(t) ?? {}, ob = (OB[s.set] ?? []).filter((b) => !(sp.hide?.includes("wall") && b[0] === -.04)), as = actsAt(s, t).as.filter((a) => !a.lie && !a.ghost), c = camAt(s.cam, t);
+    as.forEach((a, j) => { const r = R[a.c]; if (a.seat === undefined && !(a.y > .08 && s.set !== "street" && s.set !== "mount" && s.set !== "stairs")) for (const b of ob) { const d = bd(...a.p, b); if (d < r * .85) add(`${n}: ${a.c} сквозь [${b}]`, t, d); }
+      as.slice(j + 1).forEach((b) => { const d = Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]); if (d < r + R[b.c] - .02 && !(a.seat !== undefined && b.seat !== undefined)) add(`${n}: ${a.c} сквозь ${b.c}`, t, d); });
+      const dc = Math.hypot(a.p[0] - c.p[0], a.p[1] - c.p[2]); if (dc < r + .28) add(`${n}: камера вплотную к ${a.c}`, t, dc);
+      const q = prev?.find((x) => (x.id ?? x.c) === (a.id ?? a.c)); if (q) { const v = Math.hypot(q.p[0] - a.p[0], q.p[1] - a.p[1]) * 30, w = Math.abs((q.ry ?? 0) - (a.ry ?? 0)) * 30, y = Math.abs((q.y ?? 0) - (a.y ?? 0)) * 30 * (q.seat === undefined ? a.seat === undefined : a.seat !== undefined); if (v > (a.seat !== undefined ? 6 : 3.4)) add(`${n}: ${a.c} рывок`, t, v); if (w > 9) add(`${n}: ${a.c} резкий поворот`, t, w); if (y > 3) add(`${n}: ${a.c} скачок по высоте`, t, y); for (const h of ["hl", "hr"]) { const A = a[h]?.p, B = q[h]?.p; if (A && B) { const e = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]) * 30; if (e > 7) add(`${n}: ${a.c} рука ${h} прыгает`, t, e); } } } });
+    for (const b of ob) if (c.p[1] < b[4] && bd(c.p[0], c.p[2], b) < .06) add(`${n}: камера в [${b}]`, t, 0); prev = as; } });
+if (Math.abs(SHOTS.at(-1).b - END) > .01) console.log("конец не совпал", SHOTS.at(-1).b, END);
+for (const [k, v] of bad) console.log(k, `| ${v[0].toFixed(1)}–${v[1].toFixed(1)}, ${v[2].toFixed(2)}`); console.log("кадров:", SHOTS.length, bad.size ? `проблем: ${bad.size}` : "чисто");

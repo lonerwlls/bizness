@@ -64,7 +64,7 @@ def skyw(c0,c1,s):
 def sun(dr,e,c,ang=.03):
     d=bpy.data.lights.new('sun','SUN'); d.energy=e; d.angle=ang; d.color=lin(c)[:3]; o=bpy.data.objects.new('sun',d); o.rotation_euler=Vector(dr).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(o)
 def pt(loc,e,c,r=.06):
-    d=bpy.data.lights.new('p','POINT'); d.energy=e; d.shadow_soft_size=r; d.color=lin(c)[:3]; o=bpy.data.objects.new('p',d); o.location=loc; sc.collection.objects.link(o)
+    d=bpy.data.lights.new('p','POINT'); d.energy=e; d.shadow_soft_size=r; d.color=lin(c)[:3]; o=bpy.data.objects.new('p',d); o.visible_camera=False; o.location=loc; sc.collection.objects.link(o)
 def yard(y,z=0):
     for i,(xx,h,c) in enumerate(((-5,1.6,'#ff9d7a'),(-1.8,2.2,'#ffd98a'),(1.6,1.7,'#ff8fa8'),(4.8,2.3,'#8fc7ff'))): box((xx,y+4,z+h-2),(2.5,.6,4),mat(c,.8),.05); cyl((xx,y+4,z+h+.35),1.9,.75,mat('#d9574a',.7),rot=(0,0,math.pi/4),r2=.4)
     for xx,h,k in ((-3.4,.5,.95),(.2,.4,1.0),(3.3,.6,1.0)): ball((xx,y+2.4,z+h),(k,k,k*.95),mat('#54c96b',.8)); ball((xx+.6*k,y+2.2,z+h-.3),(k*.7,k*.7,k*.65),mat('#3fb45a',.8))
@@ -310,6 +310,8 @@ if NAME=='kitchen_eve':
     _g=grp; grp=lambda n:_g({'shell':'shell','furn':'furn','props':'props'}[n],{'shell':'A','furn':'B','props':'C'}[n]); NS=dict(globals()); NS['grp']=grp; exec(src,NS); sys.argv=a
     def night(): skyw('#ff9a78','#4a3f98',.35); sun((-.62,-1,-.30),3.2,'#ff9a5c'); pt((2.05,.75,2.28),75,'#ffc880',.10); pt((-.25,.4,2.28),75,'#ffc880',.10); area((0,-3.2,2.4),(0,1.5,1),2.6,30,'#ffd2b0'); area((-2.1,3.4,2.5),(-2.1,3.4,0),.9,10,'#ffe8c8'); area((.8,2.2,1.55),(.8,2.2,.9),.6,8,'#ffd9a0')
     VAR={'night':(night,0)}; CAM=(0,-3.6,1.55,0,1.5,1.1,26)
+METEL=NAME in ('cabin','mount','canteen','bus')
+if METEL: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'metel_places.py')).read())
 # ======================= РЕНДЕР / ЗАПЕКАНИЕ =======================
 r=sc.render; r.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.max_bounces=6; c.sample_clamp_indirect=4; c.use_denoising=True
 def light(v):
@@ -323,7 +325,7 @@ if MODE=='still':
     out,v,Wd,SP=sys.argv[3],sys.argv[4],int(sys.argv[5]),int(sys.argv[6]); q=[float(x) for x in sys.argv[7].split(',')] if len(sys.argv)>7 else CAM
     light(v); cam(q[:3],q[3:6],q[6]); r.resolution_x=Wd; r.resolution_y=Wd*9//16; c.samples=SP; r.filepath=os.path.abspath(out); sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=.3 if v=='day' else .9; t=time.time(); bpy.ops.render.render(write_still=True); print('RENDER',NAME,v,round(time.time()-t))
 else:
-    R=int(sys.argv[3]) if len(sys.argv)>3 else 2048; SP=int(sys.argv[4]) if len(sys.argv)>4 else 40; D='public/sosedka/3d/'; sc.view_settings.view_transform='Standard'; J={}
+    R=int(sys.argv[3]) if len(sys.argv)>3 else 2048; SP=int(sys.argv[4]) if len(sys.argv)>4 else 40; D='public/metel/3d/' if METEL else 'public/sosedka/3d/'; sc.view_settings.view_transform='Standard'; J={}
     for k,ob in G.items():
         ms=[o for o in ob if o.type in('MESH','CURVE')]; bpy.ops.object.select_all(action='DESELECT')
         for o in ms: o.select_set(True)

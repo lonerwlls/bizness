@@ -13,22 +13,23 @@ export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 export const m3 = (a: V3, b: V3, k: number): V3 => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
 export const win = (t: number, a: number, b: number, e = 0.25) => ss(t, a, a + e) * (1 - ss(t, b - e, b));
 export const PI = Math.PI;
+const MT = "metel/3d/", DIR: Record<string, string> = Object.fromEntries(["cabin", "mount", "canteen", "bus", "herow", "alisaw", "mih", "zina", "ma", "mb", "fa", "fb"].map((k) => [k, MT])); // «Метель» — своя папка
 const D = "sosedka/3d/", dl = <T,>(p: () => Promise<T>) => { let c: Promise<T> | null = null; return () => (c ??= p()); };
-const gltf = (n: string) => new GLTFLoader().loadAsync(staticFile(D + n + ".glb")).then((g) => { { const M = new Map<any, any>(); g.scene.traverse((o) => { const m = o as THREE.Mesh, x = m.material as any; if (m.isMesh && x?.isMeshPhysicalMaterial) { if (!M.has(x)) { const y = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(y, x); y.defines = { STANDARD: "" }; if (x.clearcoat > 0) y.roughness = Math.max(0.12, x.roughness * (1 - 0.45 * x.clearcoat)); M.set(x, y); } m.material = M.get(x); } }); } return g.scene as THREE.Object3D; });
+const gltf = (n: string) => new GLTFLoader().loadAsync(staticFile((n.includes("/") ? n : DIR[n] ? DIR[n] + n : D + n) + ".glb")).then((g) => { { const M = new Map<any, any>(); g.scene.traverse((o) => { const m = o as THREE.Mesh, x = m.material as any; if (m.isMesh && x?.isMeshPhysicalMaterial) { if (!M.has(x)) { const y = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(y, x); y.defines = { STANDARD: "" }; if (x.clearcoat > 0) y.roughness = Math.max(0.12, x.roughness * (1 - 0.45 * x.clearcoat)); M.set(x, y); } m.material = M.get(x); } }); } return g.scene as THREE.Object3D; });
 const cache = new Map<string, () => Promise<any>>(), get = <T,>(k: string, f: () => Promise<T>): Promise<T> => { if (!cache.has(k)) cache.set(k, dl(f)); return cache.get(k)!(); };
 const tex = (f: string, flip: boolean) => get("t:" + f, async () => { const t = await new THREE.TextureLoader().loadAsync(staticFile(f)); t.flipY = flip; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2; return t; });
 
 // ---------- персонажи ----------
-export type Char = "hero" | "alisa" | "agent" | "baba" | "mama" | "sad";
-const PRE: Record<Char, string> = { hero: "h_", alisa: "a_", agent: "g_", baba: "b_", mama: "m_", sad: "s_" };
+export type Char = "hero" | "alisa" | "agent" | "baba" | "mama" | "sad" | "herow" | "alisaw" | "mih" | "zina" | "ma" | "mb" | "fa" | "fb";
+const PRE: Record<Char, string> = { hero: "h_", alisa: "a_", agent: "g_", baba: "b_", mama: "m_", sad: "s_", herow: "hw_", alisaw: "aw_", mih: "k_", zina: "z_", ma: "ma_", mb: "mb_", fa: "fa_", fb: "fb_" };
 export type Hand = { p?: V3; r?: V3; g?: boolean };
 export type Act = {
-  c: Char; id?: string; p: V2; y?: number; ry?: number; lie?: 1 | -1; seat?: number; // seat — высота сиденья: низ тела уходит в сиденье и отрезается
+  c: Char; id?: string; p: V2; y?: number; ry?: number; lie?: 1 | -1; lr?: number; no?: string[]; seat?: number; // seat — высота сиденья: низ тела уходит в сиденье и отрезается
   lean?: V3; head?: V3; gaze?: V2; eye?: number; shut?: number; brow?: number; browIn?: number; mouth?: string; hl?: Hand; hr?: Hand; ph?: number; st?: number; sq?: number; blush?: number; s?: number;
   fit?: "tee" | "fur" | "pj"; col?: Record<string, string>; L?: React.ReactNode; R?: React.ReactNode; on?: React.ReactNode; onHead?: React.ReactNode; ghost?: boolean;
 };
 export const RL: V3 = [-0.45, 0.6, 0.1], RR: V3 = [0.45, 0.6, 0.1];
-const W = (c: Char) => (c === "baba" ? 1.12 : c === "agent" ? 1.08 : c === "hero" || c === "sad" ? 1 : 0.9);
+const W = (c: Char) => (c === "baba" ? 1.12 : c === "agent" ? 1.08 : c === "mih" || c === "zina" ? 1.13 : c === "hero" || c === "sad" || c === "herow" || c === "ma" || c === "mb" ? 1 : 0.9);
 const Actor: React.FC<{ a: Act; t: number; src: THREE.Object3D }> = ({ a, t, src }) => {
   const N = PRE[a.c], colK = JSON.stringify(a.col ?? 0) + a.fit;
   const o = useMemo(() => {
@@ -46,7 +47,7 @@ const Actor: React.FC<{ a: Act; t: number; src: THREE.Object3D }> = ({ a, t, src
   useLayoutEffect(() => {
     const st = a.st ?? 0, ph = a.ph ?? 0, bob = Math.abs(Math.sin(ph)) * 0.032 * st, br = Math.sin(t * 2.1 + N.charCodeAt(0)) * 0.006, sq = a.sq ?? 0, r = g("root"), sink = a.seat === undefined ? 0 : 0.3;
     r.position.set(a.p[0], (a.seat ?? a.y ?? 0) - sink, a.p[1]); r.scale.setScalar(a.s ?? 1);
-    if (a.lie) r.rotation.set(-PI / 2, (-a.lie * PI) / 2, 0, "YXZ"); else r.rotation.set(0, a.ry ?? 0, 0, "YXZ");
+    if (a.lie) r.rotation.set(-PI / 2, a.lr ?? (-a.lie * PI) / 2, 0, "YXZ"); else r.rotation.set(0, a.ry ?? 0, 0, "YXZ");
     o.plane.constant = a.seat === undefined ? 99 : -a.seat;
     const b = g("body"); b.position.set(0, bob, 0); b.rotation.set(a.lean?.[0] ?? 0, a.lean?.[1] ?? 0, (a.lean?.[2] ?? 0) + Math.sin(ph) * 0.045 * st); b.scale.set(1 + sq * 0.5, 1 + br - sq, 1 + sq * 0.5);
     g("head").rotation.set(...(a.head ?? [0, 0, 0]));
@@ -58,6 +59,7 @@ const Actor: React.FC<{ a: Act; t: number; src: THREE.Object3D }> = ({ a, t, src
       g("hand" + s + "_o").visible = !H.g; g("hand" + s + "_g").visible = !!H.g;
     }
     const mo = a.mouth ?? "smile"; for (const m of ["smile", "smirk", "flat", "o", "open", "sad"]) g("m_" + m).visible = m === mo;
+    for (const q of ["hat", "scarf", "specs"]) { const e = o.n[N + q]; if (e) e.visible = !a.no?.includes(q); }
     if (a.c === "hero") { g("jacket").visible = !a.fit; g("fur").visible = a.fit === "fur"; }
   });
   return <><primitive object={o.r} />
@@ -67,9 +69,9 @@ const Actor: React.FC<{ a: Act; t: number; src: THREE.Object3D }> = ({ a, t, src
 const blobTex = dl(async () => { const n = 64, d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const x = ((i % n) + 0.5) / n * 2 - 1, y = (Math.floor(i / n) + 0.5) / n * 2 - 1, k = Math.max(0, 1 - Math.hypot(x, y)); d[i * 4 + 3] = 255 * k * k * (3 - 2 * k); } const t = new THREE.DataTexture(d, n, n); t.needsUpdate = true; t.magFilter = THREE.LinearFilter; return t; });
 
 // ---------- предметы ----------
-const PropCtx = React.createContext<{ props: THREE.Object3D; blob: THREE.Texture; actors: Record<string, THREE.Object3D> } | null>(null);
+const PropCtx = React.createContext<{ props: THREE.Object3D; props2?: THREE.Object3D | null; blob: THREE.Texture; actors: Record<string, THREE.Object3D> } | null>(null);
 export const Pr: React.FC<{ n: string; p?: V3; r?: V3; s?: number | V3; col?: Record<string, string> }> = ({ n, p = [0, 0, 0], r = [0, 0, 0], s = 1, col }) => {
-  const k = React.useContext(PropCtx)!, o = useMemo(() => { const c = k.props.getObjectByName("p_" + n)!.clone(true); c.position.set(0, 0, 0); c.traverse((q) => { const m = q as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (col) { const h = Object.keys(col).find((x) => (m.material as any).name.startsWith(x)); if (h) { m.material = (m.material as THREE.MeshStandardMaterial).clone(); (m.material as any).color.set(col[h]); } } } }); return c; }, [k, n]);
+  const k = React.useContext(PropCtx)!, o = useMemo(() => { const c = (k.props2?.getObjectByName("p_" + n) ?? k.props.getObjectByName("p_" + n))!.clone(true); c.position.set(0, 0, 0); c.traverse((q) => { const m = q as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (col) { const h = Object.keys(col).find((x) => (m.material as any).name.startsWith(x)); if (h) { m.material = (m.material as THREE.MeshStandardMaterial).clone(); (m.material as any).color.set(col[h]); } } } }); return c; }, [k, n]);
   return <group position={p} rotation={r} scale={s as any}><primitive object={o} /></group>;
 };
 export const GR: V3 = [0, 0.035, 0.07]; // место хвата в кулаке
@@ -85,7 +87,7 @@ export const Bx: React.FC<{ p: V3; s: V3; c: string; r?: V3; o?: number }> = ({ 
 
 // ---------- места ----------
 export type Lt = { sun: V3; sc: string; si: number; rim?: V3; rc?: string; ri?: number; env: number; amb?: string; ai?: number; bg: string; ex?: number; pl?: { p: V3; c: string; i: number }[] };
-type Def = { glb: string; tx: Record<string, string>; piv?: Record<string, V2>; lt: Record<string, Lt>; floor: number; sh?: number };
+type Def = { glb: string; tx: Record<string, string>; piv?: Record<string, V2>; lt: Record<string, Lt>; floor: number; sh?: number; p2?: boolean };
 const DAY: Lt = { sun: [1.6, 3.2, 3.0], sc: "#ffecd2", si: 2.1, rim: [-1.5, 2.4, -3.4], rc: "#ffd9a0", ri: 1.3, env: 1, bg: "#8fd0ff" };
 const AB = (n: string) => ({ shell: n + "_A", "*": n + "_B" });
 export const SETS: Record<string, Def> = {
@@ -99,11 +101,19 @@ export const SETS: Record<string, Def> = {
   shop: { glb: "shop", tx: AB("shop"), floor: 0, lt: { day: { ...DAY, sun: [0.6, 3.4, 2.8], sc: "#ffffff" } } },
   office: { glb: "office", tx: AB("office"), floor: 0, lt: { day: { ...DAY, sun: [-1.4, 2.8, 3.0] } } },
   street: { glb: "street", tx: AB("street"), floor: 0.08, sh: 9, lt: { day: { ...DAY, sun: [-2.6, 4.4, 5.0], bg: "#a8dcff", si: 2.6, ri: 0.8 }, night: { ...DAY, sun: [-2, 4, 4], sc: "#8fa8ff", si: 0.6, env: 0.15, bg: "#141a4a" } } },
+  // ---- «Метель»
+  cabin: { glb: "cabin", tx: AB("cabin"), floor: 0, p2: true, piv: { door: [1.87, -1.96], sash: [-3.0, -1.92] }, lt: {
+    day: { ...DAY, sun: [-1.6, 3.2, 3.0], sc: "#fff1de", si: 1.9, rim: [-2.6, 2.0, -3.2], rc: "#cfe4ff", ri: 1.5, env: 0.85, bg: "#cfe2ff" },
+    night: { ...DAY, sun: [1.6, 2.8, 3.0], sc: "#ffd6a4", si: 1.35, rim: [-2.4, 2.2, -3.0], rc: "#8fb0ff", ri: 1.2, env: 0.5, bg: "#141c48" },
+    dark: { sun: [-1.4, 2.8, 2.6], sc: "#b8c8ff", si: 0.8, rim: [-2.6, 2.2, -3], rc: "#a8c4ff", ri: 1.5, env: 0.26, bg: "#101a40" } } },
+  mount: { glb: "mount", tx: AB("mount"), floor: -50, sh: 7, p2: true, lt: { day: { ...DAY, sun: [4.0, 5.2, 5.4], sc: "#fff3e0", si: 2.6, rc: "#dbeaff", ri: 1.0, bg: "#a9cbf5" }, night: { ...DAY, sun: [3, 5, 5], sc: "#a4baff", si: 1.0, rim: [-1.5, 2.4, -3.4], rc: "#7f9cff", ri: 0.9, env: 0.26, bg: "#17235c" } } },
+  canteen: { glb: "canteen", tx: AB("canteen"), floor: 0, p2: true, lt: { night: { ...DAY, sun: [0.8, 3.6, 3.0], sc: "#ffe0b4", si: 1.7, rim: [-1.5, 2.6, -3], rc: "#ffcf9a", ri: 1.1, env: 0.65, bg: "#1a2350" } } },
+  bus: { glb: "bus", tx: AB("bus"), floor: 0, p2: true, lt: { day: { ...DAY, sun: [-0.8, 3.0, 3.0], rim: [0.6, 1.8, -3], rc: "#eaf4ff", ri: 1.8, bg: "#a9d6ff" } } },
   fridge: { glb: "fridge", tx: AB("fridge"), floor: 0, lt: { day: { ...DAY, sun: [0.8, 2.6, 3.0] } } },
 };
 export type SetP = { hide?: string[]; open?: Record<string, number>; tint?: Record<string, string> };
 const ISO = new Set(["kitchen", "kitchen_eve"]);
-type Kit = { room: THREE.Object3D | null; def: Def | null; props: THREE.Object3D; env: THREE.DataTexture; blob: THREE.Texture; actors: Record<string, THREE.Object3D> };
+type Kit = { room: THREE.Object3D | null; def: Def | null; props: THREE.Object3D; props2: THREE.Object3D | null; env: THREE.DataTexture; blob: THREE.Texture; actors: Record<string, THREE.Object3D> };
 // Отражения окружения: заранее разложены в одну маленькую карту (6 степеней размытия), поэтому каждый пиксель считается в разы быстрее. Вид тот же.
 const OCT: { value: THREE.Texture | null } = { value: null }, OL = [0.05, 0.2, 0.35, 0.5, 0.75, 1.0], OS = 128;
 { const C = THREE.ShaderChunk as any, src = C.envmap_physical_pars_fragment as string;
@@ -143,12 +153,13 @@ vec3 A = 0.5*(texture2D(t, u+g*(1./3.-.5)).rgb + texture2D(t, u+g*(2./3.-.5)).rg
 const loadKit = async (set: string, lt: string, cs: Char[]): Promise<Kit> => {
   const def = SETS[set] ?? null; await get("font", async () => { for (const [n, f] of [["Caveat", "sosedka/caveat.woff2"], ["Montserrat", "towers/fonts/Montserrat-cyrillic.woff2"]]) { const x = await new FontFace(n, `url(${staticFile(f)})`, { weight: n === "Caveat" ? "700" : "900", ...(n === "Montserrat" ? { unicodeRange: "U+0400-04FF" } : {}) }).load(); (document.fonts as any).add(x); } return 1; });
   if (set === "hall") await Promise.all([0, 1, 2, 3, 4, 5].map(async (i) => { const f = `sosedka/photo${i}.jpg`; PH[f] = await tex(f, true); }));
+  const props2 = def?.p2 ? await get("props2", () => gltf(MT + "props")) : null;
   const [env, props, blob, ...as] = await Promise.all([get("env", async () => { const e = await new RGBELoader().loadAsync(staticFile(D + "env.hdr")); e.mapping = THREE.EquirectangularReflectionMapping; return e; }), get("props", () => gltf("props")), blobTex(), ...cs.map((c) => get("c:" + c, () => gltf(c)))]);
   const room = def && (await get("r:" + set + lt, async () => {
     const r = (await get("g:" + def.glb, () => gltf(def.glb))).clone(true), ms: THREE.Mesh[] = []; r.traverse((q) => { if ((q as THREE.Mesh).isMesh) ms.push(q as THREE.Mesh); });
-    for (const m of ms) { const b = def.tx[m.name] ?? def.tx["*"], t = await tex(D + b + (ISO.has(def.glb) ? "" : "_" + lt) + ".jpg", false); m.material = sheen(new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), m.name === "shell" || m.name === "win" ? 0 : lt === "day" ? 1 : 0.22); }
+    for (const m of ms) { const b = def.tx[m.name] ?? def.tx["*"], t = await tex((DIR[def.glb] ?? D) + b + (ISO.has(def.glb) ? "" : "_" + lt) + ".jpg", false); m.material = sheen(new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), m.name === "shell" || m.name === "win" ? 0 : lt === "day" ? 1 : 0.22); }
     return r; }));
-  return { def, room, env, props, blob, actors: Object.fromEntries(cs.map((c, i) => [c, as[i]])) as any };
+  return { def, room, env, props, props2, blob, actors: Object.fromEntries(cs.map((c, i) => [c, as[i]])) as any };
 };
 // ---------- кадр ----------
 export type Key = { t: number; p: V3; l: V3; f?: number };
@@ -168,7 +179,7 @@ const Inner: React.FC<{ s: Shot; t: number; k: Kit }> = ({ s, t, k }) => {
       const v = k.def!.piv?.[n]; if (v) { const an = sp.open?.[n] ?? 0; m.rotation.set(0, an, 0); const co = Math.cos(an), si = Math.sin(an); m.position.set(v[0] - (v[0] * co + v[1] * si), 0, v[1] - (-v[0] * si + v[1] * co)); } });
   });
   const H = k.def?.sh ?? 3.4, fl = k.def?.floor ?? 0;
-  return <PropCtx.Provider value={{ props: k.props, blob: k.blob, actors: k.actors }}>
+  return <PropCtx.Provider value={{ props: k.props, props2: k.props2, blob: k.blob, actors: k.actors }}>
     <color attach="background" args={[L.bg]} />
     <directionalLight position={L.sun} intensity={L.si} color={L.sc} castShadow shadow-mapSize={[1536, 1536]} shadow-bias={-0.0005} shadow-normalBias={0.02} shadow-radius={5} shadow-camera-left={-H - 1} shadow-camera-right={H + 1} shadow-camera-top={H} shadow-camera-bottom={-H} />
     {L.rim && <directionalLight position={L.rim} intensity={L.ri} color={L.rc} />}{(L.pl ?? []).map((q, i) => <pointLight key={i} position={q.p} color={q.c} intensity={q.i} decay={1.6} />)}
