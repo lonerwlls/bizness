@@ -1,1 +1,3 @@
 flute.mp3 — «Wood Flute» (archive.org/details/WoodFluteEbay, Public Domain Mark 1.0), настоящая деревянная флейта; melody.mp3 — три тона, вырезанные из неё
+hyena1/hyena2, lion_roar, lion_snarl, lion_growl, lion_short, ele_run — SSE Library: ANIMALS (USC), CC0 (archive.org/details/SSE_Library_ANIMALS): настоящие гиены, львы, слон
+ele_trumpet, ele_snort — Red Library: Animals Misc, CC0 (archive.org/details/Red_Library_Animals_Misc)
