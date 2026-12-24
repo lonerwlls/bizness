@@ -156,11 +156,12 @@ def hat(N,h,c,c2,pom=True):
     fuse([box((0,.05,.325),(.77,.72,.26),None,.125),B((0,.06,.44),(.26,.25,.10))],M,q,.014,8); fuse([box((0,.05,.235),(.815,.765,.125),None,.055)],M2,q,.012,4)
     if pom: ball((0,.06,.60),(.105,.105,.10),M2,q)
 def ushanka(N,h):
-    q=empty((0,0,0),(-.08,0,0),h); q.name=N+'hat'; M=mat('#6a3f28',.9,fuzz=60); fuse([box((0,.05,.40),(.86,.80,.36),None,.15),B((0,.05,.58),(.32,.30,.10))],M,q,.016,8); random.seed(9)
-    P=[(random.uniform(-.33,.33),-.40+random.uniform(-.03,.03),random.uniform(.27,.52)) for i in range(150)]
-    for s_ in (-1,1): P+=[(s_*random.uniform(.40,.47),random.uniform(-.18,.24),random.uniform(-.24,.42)) for i in range(150)]
-    P+=[(random.uniform(-.40,.40),.45+random.uniform(-.03,.02),random.uniform(-.05,.42)) for i in range(150)]
-    tufts(P,q); ball((0,-.445,.40),(.05,.02,.05),mat('#ffc94d',.2,metal=1),q)
+    # кожаный верх + гладкий светлый мех: отворот спереди, короткие уши по бокам, тёмные завязки
+    q=empty((0,0,0),(-.08,0,0),h); q.name=N+'hat'; M=mat('#5b3a2a',.75,fuzz=40); F=mat('#c9a57c',.95,fuzz=90); D=mat('#3a2519',.8)
+    fuse([box((0,.05,.42),(.80,.74,.30),None,.14),B((0,.05,.56),(.30,.28,.10))],M,q,.016,8)
+    fuse([box((0,.05,.30),(.87,.81,.13),None,.06),box((0,-.375,.385),(.62,.11,.27),None,.055)],F,q,.014,6)
+    for s_ in (-1,1): fuse([box((s_*.425,.05,.13),(.115,.36,.42),None,.055)],F,q,.014,6); ball((s_*.43,.05,-.12),(.03,.03,.06),D,q)
+    ball((0,-.44,.40),(.05,.02,.05),mat('#ffc94d',.2,metal=1),q)
 def scarf(N,g,c,z=1.0,r=.17,tail=True):
     q=empty((0,0,0),(0,0,0),g); q.name=N+'scarf'; M=mat(c,.95,fuzz=60); ring(r+.03,r*.95,z,M,q,.066,26); ring(r+.055,r+.01,z-.05,M,q,.055,26)
     if tail: lock([(.10,-r-.07,z-.02,1),(.13,-r-.125,z-.16,1.1),(.12,-r-.13,z-.36,1.2),(.12,-r-.12,z-.42,1.0)],M,q,.05)

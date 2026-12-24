@@ -35,4 +35,4 @@ export const Film: React.FC<{ shots: Shot[]; end: number; dpr?: number; aa?: boo
     <Pillows t={t} /><Subs t={t} /><Fade o={cl(t, end - 0.5, end - 0.05)} />
   </AbsoluteFill>;
 };
-export const Sound: React.FC<{ sfx: [string, number, number, number?][] }> = ({ sfx }) => <><Audio src={staticFile("metel/voice.mp3")} />{sfx.map(([file, t, v, d = 3]) => <Sequence key={file + t} from={Math.round(t * 30)} durationInFrames={Math.round(d * 30)} layout="none"><Audio src={staticFile("salary/sfx/" + file)} volume={v} /></Sequence>)}</>;
+export const Sound: React.FC<{ sfx: [string, number, number, number?][] }> = ({ sfx }) => <><Audio src={staticFile("metel/voice.mp3")} />{sfx.map(([file, t, v, d = 3]) => <Sequence key={file + t} from={Math.round(t * 30)} durationInFrames={Math.round(d * 30)} layout="none"><Audio src={staticFile(file.includes("/") ? file : "salary/sfx/" + file)} volume={v} /></Sequence>)}</>;

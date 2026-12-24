@@ -1,7 +1,7 @@
 // «Метель»: общие части сцен — снег, огонь, рация, стена из подушек, люди в кровати и у печки, снегоход, посёлок.
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { A, Act, Ball, Bx, GR, H, Hand, PI, Pr, Shot, V2, V3, Key, SetP, blink, cl, go, m3, mix, who } from "../sosedka/kit";
+import { A, Act, Bx, GR, H, Hand, PI, Pr, Shot, V2, V3, Key, SetP, blink, cl, go, m3, mix, who } from "../sosedka/kit";
 import { Hd } from "../sosedka/stuff";
 export const rnd = (i: number) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 let dot: THREE.Texture | null = null;
@@ -22,7 +22,7 @@ export const RP: V3 = [1.46, 1.42, -1.855], LED: V3 = [RP[0] + 0.12, RP[1] + 0.1
 const cord = (a: V3, b: V3) => { const p: THREE.Vector3[] = []; const L = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), sg = Math.max(0.05, 0.42 - L * 0.3); for (let i = 0; i <= 60; i++) { const u = i / 60, q = m3(a, b, u); p.push(new THREE.Vector3(q[0] + Math.cos(u * 75) * 0.013, q[1] - Math.sin(u * PI) * sg, q[2] + Math.sin(u * 75) * 0.013)); } return new THREE.CatmullRomCurve3(p); };
 export const Cord: React.FC<{ a: V3; b: V3 }> = ({ a, b }) => <mesh><tubeGeometry args={[cord(a, b), 150, 0.0055, 5]} /><meshStandardMaterial color="#26262e" roughness={0.5} /></mesh>;
 export const Radio: React.FC<{ t: number; led?: number; hs?: V3 | null; hr?: V3; p?: V3 }> = ({ t, led = 0, hs, hr = [0, 0, 0.0], p = RP }) => { const h = hs === undefined ? HK : hs, b = led * (0.86 + 0.14 * Math.sin(t * 3)); return <><Pr n="radio" p={p} />
-  <Ball p={LED} r={0.017} c={led > 0.05 ? "#ff2a2a" : "#5a1a1a"} e={b * 5} />{led > 0.05 && <><mesh position={[LED[0], LED[1], LED[2] + 0.01]}><planeGeometry args={[0.34, 0.34]} /><meshBasicMaterial map={dotT()} color="#ff3030" transparent opacity={0.42 * b} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} /></mesh><pointLight position={[LED[0], LED[1], LED[2] + 0.12]} color="#ff3030" intensity={0.16 * b} decay={1.7} /></>}
+  <mesh position={LED}><sphereGeometry args={[0.018, 16, 12]} /><meshBasicMaterial color={led > 0.05 ? "#ff1414" : "#4a1414"} toneMapped={false} /></mesh>{led > 0.05 && <><mesh position={[LED[0], LED[1], LED[2] + 0.01]}><planeGeometry args={[0.34, 0.34]} /><meshBasicMaterial map={dotT()} color="#ff1c1c" transparent opacity={0.30 * b} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} /></mesh><pointLight position={[LED[0], LED[1], LED[2] + 0.12]} color="#ff3030" intensity={0.16 * b} decay={1.7} /></>}
   {h && <><group position={h} rotation={hr}><Pr n="hset" /></group><Cord a={[RP[0] - 0.12, RP[1] - 0.13, RP[2] + 0.08]} b={[h[0], h[1] - 0.09, h[2]]} /></>}</>; };
 // ---- подушки
 const WZ = [-1.36, -0.88, -0.40], PY = 0.70;
@@ -32,7 +32,7 @@ export const Wall: React.FC<{ n: number }> = ({ n }) => <>{ORD[n].map((i) => <Pr
 export const Pils: React.FC<{ s?: number }> = ({ s = 1 }) => <>{[0, 1, 2, 3, 4, 5].map((i) => <Pr key={i} n={"pil" + i} p={[-0.62 + (i % 3) * 0.62, 0.80 + Math.floor(i / 3) * 0.17, -1.40 + Math.floor(i / 3) * 0.10]} r={[-1.15, 0, (rnd(i) - 0.5) * 0.15]} s={s} />)}</>;
 // найденные под кроватью: ровная стопка
 export const Under: React.FC<{ n?: number }> = ({ n = 6 }) => <>{Array.from({ length: n }, (_, i) => <Pr key={i} n={"pil" + [4, 1, 3, 2, 0, 5][i]} p={[-0.30 + (i % 2) * 0.60, 0.075 + Math.floor(i / 2) * 0.105, -0.26]} r={[-PI / 2, 0, 0]} s={[1, 0.88, 0.52]} />)}</>;
-export const Quilt: React.FC<{ on?: number }> = ({ on = 1 }) => <Pr n="quilt" p={[0, 0.645, -0.37]} s={[1, mix(0.32, 1.36, on), 0.72]} />;
+export const Quilt: React.FC<{ on?: number }> = ({ on = 1 }) => <Pr n="quilt" p={[0, mix(0.672, 0.645, on), -0.37]} s={[1, mix(0.10, 1.36, on), 0.72]} />;
 // ---- люди в кровати: головой к стене, ногами к зрителю
 export const bH = (t: number, o: Partial<Act> = {}): Act => H({ t, p: [-0.53, 0.03], y: 0.93, lie: 1, lr: 0, mouth: "flat", head: [0.10, 0, 0], hl: { p: [-0.26, 0.86, 0.36] }, hr: { p: [0.22, 0.84, 0.37] }, ...o });
 export const bA = (t: number, o: Partial<Act> = {}): Act => A({ t, p: [0.53, 0.03], y: 0.91, lie: 1, lr: 0, mouth: "smile", head: [0.10, 0, 0], shut: 1, hl: { p: [-0.20, 0.82, 0.34] }, hr: { p: [0.24, 0.82, 0.34] }, ...o });
@@ -76,3 +76,7 @@ export const K = (a: number, b: number, set: string, base: Partial<Shot>, c: Key
 export const hide = (...h: string[]) => (): SetP => ({ hide: h });
 export { Hd, GR, blink, cl, go };
 export type { Hand };
+// мягкий дым: много полупрозрачных пятен вместо шариков
+export const Puff: React.FC<{ t: number; p: V3; w: number; h: number; r0: number; r1: number; n?: number; v?: number; o?: number; c?: string }> = ({ t, p, w, h, r0, r1, n = 26, v = 0.2, o = 0.3, c = "#e8eefc" }) => <>{Array.from({ length: n }, (_, i) => { const u = (t * v + i / n) % 1, r = r0 + (r1 - r0) * u; return <sprite key={i} position={[p[0] + u * w + Math.sin(i * 2.4 + t * 0.7) * r * 0.25, p[1] + u * h, p[2]]} scale={[r * 2.4, r * 2.4, 1]}><spriteMaterial map={dotT()} color={c} transparent opacity={o * Math.min(1, u * 8) * (1 - u)} depthWrite={false} rotation={i} /></sprite>; })}</>;
+// лопата: ручка в точке a, лезвие смотрит на b
+export const Dig: React.FC<{ a: V3; b: V3; s?: number }> = ({ a, b, s = 0.8 }) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), d); return <group position={[a[0] + d.x * 0.5 * s, a[1] + d.y * 0.5 * s, a[2] + d.z * 0.5 * s]} quaternion={q}><Pr n="shovel" s={s} /></group>; };

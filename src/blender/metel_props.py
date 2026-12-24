@@ -24,7 +24,7 @@ for k,c in enumerate(('#ffffff','#ffd98a','#ffb3c7','#a9dcff','#c9f0d8','#e0ccff
 # лоскутное одеяло на двоих: x — поперёк кровати, y — вдоль (к голове +), два холма
 p=P('quilt'); CL=[mat(c,.95) for c in ('#e2584a','#ffd98a','#4fb3a0','#5a8fe0','#ff9fb6','#fff0dc')]
 def qf(u,v):
-    x=(u-.5)*2.14; y=(v-.5)*1.36; e=min(1,(1.07-abs(x))/.10); e=max(0,e); f=min(1,v/.10); m=max(math.exp(-((x-.52)/.30)**4),math.exp(-((x+.52)/.30)**4)); h=.06+.40*m*(.74+.26*v)*(1-.0*v); z=h*min(1,e*1.4)*(.55+.45*f)
+    x=(u-.5)*2.14; y=(v-.5)*1.36; e=min(1,(1.07-abs(x))/.10); e=max(0,e); f=min(1,v/.10); m=max(math.exp(-((x-.54)/.43)**8),math.exp(-((x+.54)/.43)**8)); h=.06+.45*m*(.88+.12*v); z=h*min(1,e*1.9)*(.55+.45*f)
     if e<.5: z-=(.5-e)*.38
     return (x,y,z+.010*math.sin(x*15+y*7)+.008*math.sin(y*17-x*4)*(m>.2))
 grid(70,46,qf,CL,lambda i,j:((i//7)*2+(j//7)*3+(i//7)*(j//7))%5 if j<42 else 5,p,.035)

@@ -341,6 +341,8 @@ else:
         bpy.context.view_layer.objects.active=os_[0]
     for A,os_ in AT.items(): pick(os_); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=.0012); bpy.ops.object.mode_set(mode='OBJECT')
     c.samples=SP; img={}; ms={A:{s.material for o in os_ for s in o.material_slots} for A,os_ in AT.items()}
+    for k in ('drift','snowdoor'):
+        if k in J: J[k].visible_shadow=J[k].visible_diffuse=J[k].visible_glossy=False  # убираемый снег не затемняет то, что под ним
     for v in VAR:
         light(v)
         for A,os_ in AT.items():
