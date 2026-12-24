@@ -12,7 +12,7 @@ W, G_, RU, GR, SW = FS + 'winter_wind.mp3', FS + 'gusts.mp3', P + 'bush_rustle.m
 def wind(a, b, db, p=W, cut=8, lo=100, hi=2600, fi=.25, fo=.35): bed(p, X(a) - (.1 if M[a] else 0), X(b) + .15, db, cut=(cut, None), lo=lo, hi=hi, fi=fi, fo=fo)
 # ветер по местам
 wind('empty', 'world', -36, cut=20); wind('world', 'chase', -40, cut=3, lo=140); wind('chase', 'break', -34, G_, 13, 80, 6000); wind('break', 'call', -28, G_, 30, 80, 6000, .05); wind('call', 'deep', -34, G_, 14, 100, 5000)
-wind('deep', 'stand', -40, cut=26); wind('stand', 'closed', -37, cut=6); wind('pass', 'closed', -33, G_, 22, 80, 6000); wind('closed', 'three', -23, G_, 13, 60, 7000); wind('three', 'drill', -38, cut=15)
+wind('deep', 'stand', -40, cut=26); wind('stand', 'closed', -37, cut=6); wind('pass', 'closed', -33, G_, 22, 80, 6000); wind('closed', 'three', -28, G_, 13, 60, 7000); wind('three', 'drill', -38, cut=15)
 wind('drill', 'tear', -46, cut=40); wind('tear', 'jerk', -41, cut=22); wind('jerk', 'read', -43, cut=30); wind('read', 'TOTAL', -37, cut=8)
 # зимний костёр
 bed(P + 'fire_small.mp3', X('drill'), X('tear'), -33, cut=(4, None), fi=.2, fo=.25)
@@ -40,16 +40,16 @@ bed(FS + 'snow_steps.mp3', X('pass'), X('closed'), -34, cut=(1, None), lo=100, h
 hit(c(GR, 9, 10, 500, 7000), X('ash', 7), -34, .05, .5); hit(c(RU, 5, 5.5, 300, 5000), X('order', 3), -40, .05, .3); hit(c(GR, 11, 11.8, 900, 8000), X('touch', 10), -36, .08, .3)
 hit(c(B + 'breath.mp3', .5, 1.5, 200, 5000), X('realize', 11), -30, .05, .4); hit(c(GR, 5, 5.5, 200, 4000), X('alone', 18), -33, .05, .3)
 # обрыв
-hit(c(B + 'stone_break.mp3', 5.9, 6.6, 60, 7000), X('crack', 8), -28, .01, .4); hit(c(B + 'stone_break.mp3', .45, 2.6, 40, 7000), X('break', 1), -20, .005, 1.0); hit(c(MS + 'rumble.mp3', .5, 4, 30, 900), X('break', 2), -24, .1, 1.8)
+hit(c(B + 'stone_break.mp3', 5.9, 6.6, 60, 7000), X('crack', 8), -28, .01, .4); hit(c(B + 'stone_break.mp3', .45, 2.6, 40, 7000), X('break', 1), -25, .005, 1.0); hit(c(MS + 'rumble.mp3', .5, 4, 30, 900), X('break', 2), -30, .1, 1.8)
 hit(c(MS + 'exclaim.mp3', .4, 1.45, 120, 7000), X('break', 7), -24, .01, .3); hit(c(SW, 0, .7, 200, 8000), X('lunge', 5), -27, .03, .2); hit(c(GR, 14, 14.6, 90, 5000), X('lunge', 10), -25, .02, .3)
 hit(c(SW, 1, 1.6, 200, 8000), X('reach', 10), -30, .03, .2); hit(c(B + 'stone_hits.mp3', .6, 1.6, 80, 5000), X('air', 6), -26, .01, .9)
-hit(c(B + 'yells.mp3', 12.6, 15.0, 150, 6000), X('call', 6), -23, .02, .6, .2); hit(c(B + 'yells.mp3', 14.4, 16.1, 200, 3500), X('hoarse', 1), -29, .02, .5, .1)
+hit(c(B + 'yells.mp3', 12.6, 15.0, 150, 6000), X('call', 6), -26, .02, .6, .2); hit(c(B + 'yells.mp3', 14.4, 16.1, 200, 3500), X('hoarse', 1), -29, .02, .5, .1)
 hit(c(B + 'stone_hits.mp3', 4.42, 4.9, 400, 8000), X('deep', 10), -36, .002, .3); hit(c(B + 'stone_hits.mp3', 4.42, 4.8, 500, 8000), X('silent', 27), -40, .002, .3)
 hit(c(MS + 'pant.mp3', .4, 2.1, 150, 7000), X('stand', 2), -31, .1, .4); hit(c(RU, 1, 1.7, 300, 5000), X('hurt', 8), -34, .05, .3); hit(c(MS + 'pant.mp3', 5, 6.4, 150, 7000), X('hurt', 12), -31, .05, .4); hit(c(B + 'breath.mp3', 13.3, 14.2, 300, 6000), X('cold', 3), -30, .1, .4)
 # сборы
 hit(c(P + 'sticks.mp3', .3, .7, 500, 7000), X('take', 9), -34, .02, .2); hit(c(RU, 3, 3.8, 200, 5000), X('wrap', 2), -28, .05, .3); hit(c(P + 'sticks.mp3', 1.2, 1.6, 200, 5000), X('spearup', 14), -30, .01, .2); hit(c(RU, 7, 7.4, 300, 5000), X('missing', 6), -34, .03, .2); hit(c(RU, 8, 8.4, 300, 5000), X('missing', 20), -34, .03, .2)
 hit(c(B + 'drag.mp3', 1, 2.6, 1200, 9000), X('drill', 4), -36, .1, .3)
-hit(L(SP + 'melody.mp3').copy(), X('play', 12), -23, .01, .4, .15)
+hit(L(SP + 'melody.mp3').copy(), X('play', 12), -26, .01, .4, .15)
 # зола и уголёк
 for f_ in (6, 25, 44): hit(c(GR, 9 + f_ / 20, 9.5 + f_ / 20, 400, 7000), X('dig', f_), -31, .04, .2)
 for f_ in (3, 20, 37): hit(c(GR, 12 + f_ / 20, 12.5 + f_ / 20, 400, 7000), X('deeper', f_), -31, .04, .2)
