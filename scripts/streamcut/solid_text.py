@@ -17,7 +17,9 @@ PAL = {'orange': ((255, 146, 0), (255, 180, 40), (255, 224, 125), (255, 122, 0))
 def _font(px):
     f = ImageFont.truetype(FONT, px); f.set_variation_by_axes([700]); return f
 
-def phrase(text, color='orange', cap=104, seed=3, persp=0.05):
+def phrase(text, color='orange', cap=104, seed=3, persp=0.05, crisp=True):
+    # crisp (25.12): буквы переживают сжатие TikTok/YouTube — ровная светлая заливка, чёткий тёмный контур, слабое свечение, без перекоса
+    if crisp: persp = 0
     SS = 2; c = cap * SS; f = _font(1000); b = f.getbbox('Н'); f = _font(int(1000 * c / (b[3] - b[1])))
     tr = c * 0.045; pad = int(c * 0.9); x = pad; pos = []
     for ch in text.upper(): pos.append(x); x += f.getlength(ch) + (tr if ch != ' ' else 0)
@@ -36,16 +38,20 @@ def phrase(text, color='orange', cap=104, seed=3, persp=0.05):
     inner = cv2.erode(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * int(c * .022) + 1,) * 2))
     edge = np.clip(m - cv2.GaussianBlur(inner, (0, 0), c * .012), 0, 1)[..., None]
     body = body + (lt - body) * edge * 0.75
+    if crisp: body = (md + (lt - md) * .30) + (body - body.mean((0, 1))) * .22
     out = np.zeros((H, W, 3), np.float32); A = np.zeros((H, W, 1), np.float32)
     def over(rgb, a):
         nonlocal out, A
         a = a if a.ndim == 3 else a[..., None]; out = rgb * a + out * (1 - a); A = a + A * (1 - a)  # premultiplied
     sh = np.roll(cv2.GaussianBlur(m, (0, 0), c * .09), int(c * .05), 0); over(np.zeros(3, np.float32), np.clip(sh * 1.1, 0, .85))
-    over(gl, np.clip(cv2.GaussianBlur(m, (0, 0), c * .22) * .5, 0, 1)); over(gl, np.clip(cv2.GaussianBlur(m, (0, 0), c * .06) * .8, 0, 1))
+    if crisp:
+        over(gl, np.clip(cv2.GaussianBlur(m, (0, 0), c * .20) * .38, 0, 1)); k_ = 2 * int(c * .075) + 1
+        over(np.float32([.01, .015, .03]), np.clip(cv2.GaussianBlur(cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_, k_))), (0, 0), c * .012), 0, 1))
+    else: over(gl, np.clip(cv2.GaussianBlur(m, (0, 0), c * .22) * .5, 0, 1)); over(gl, np.clip(cv2.GaussianBlur(m, (0, 0), c * .06) * .8, 0, 1))
     over(body, m)
     im = np.dstack([out, A])
     gx, gy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))  # лёгкий изгиб строки
-    im = cv2.remap(im, gx, gy + c * .05 * np.cos((gx / W - .5) * 2 * np.pi) - c * .025, cv2.INTER_LINEAR)
+    im = cv2.remap(im, gx, gy + (0 if crisp else 1) * (c * .05 * np.cos((gx / W - .5) * 2 * np.pi) - c * .025), cv2.INTER_LINEAR)
     k = persp * c  # лёгкая перспектива: края чуть крупнее центра справа/слева
     M = cv2.getPerspectiveTransform(np.float32([[0, 0], [W, 0], [W, H], [0, H]]), np.float32([[0, k], [W, 0], [W, H], [0, H - k]]))
     im = cv2.warpPerspective(im, M, (W, H), flags=cv2.INTER_LINEAR); im = cv2.resize(im, (W // SS, H // SS), interpolation=cv2.INTER_AREA)

@@ -19,7 +19,7 @@ class Look:
         s.y = (np.arange(h, dtype=np.float32) / h)[:, None]
     def set_face(s, fx, fy):  # свет держится вокруг лица, края уходят в темноту (считаем мелко — быстро и плавно)
         w, h = s.w // 8, s.h // 8; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); yy /= h; xx /= w
-        d = ((xx - fx) / .54) ** 2 + ((yy - fy) / (.56 * s.w / s.h * 1.05)) ** 2; v = 1 - s.P['vig'] * sm((d - .10) / 1.15); v *= 1 - .8 * sm((yy - .70) / .32)
+        d = s.P.get('sides', 0) * ((xx - fx) / .54) ** 2 + ((yy - fy) / (.56 * s.w / s.h * 1.05)) ** 2; v = 1 - (s.P['vig'] if s.P.get('sides', 0) else .45) * sm((d - .10) / 1.15); v *= 1 - s.P.get('bottom', .55) * sm((yy - .70) / .32)  # 25.12: по бокам НЕ темним (sides 0) — пользователь
         return cv2.resize(v.astype(np.float32), (s.w, s.h), interpolation=cv2.INTER_CUBIC)[..., None]
     def prep(s, im, face):  # 23.12: чистая картинка — убираем цветные квадраты сжатия, резкость только по контурам, маска кожи
         P = s.P; w, h = s.w // 4, s.h // 4; yc = cv2.cvtColor(im, cv2.COLOR_BGR2YCrCb); Y = yc[..., 0]

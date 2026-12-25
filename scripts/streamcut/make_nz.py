@@ -107,7 +107,8 @@ for i, (tx, c, t) in enumerate(subs):
     if q.shape[1] > 1520: q = cv2.resize(q, None, fx=1520 / q.shape[1], fy=1520 / q.shape[1], interpolation=cv2.INTER_AREA)
     q[..., :3] *= q[..., 3:] / 255; SB.append((s, min(x for x in (nx, pe, s + 1.1) if x), q[..., [2, 1, 0, 3]], tx))
 def wave(q, tx, t, s, e):  # как у Meet1x (22.12): буквы загораются слева направо из смаза, потом быстрее гаснут слева направо
-    n = len(tx); d = e - s; ti = min(.030 * n, .38 * d); to = min(.018 * n, .24 * d); soft = min(.13, .16 * d); w = q.shape[1]; p = S.get('cap', 100) * .9
+    n = len(tx); d = e - s; ti = min(.010 * n, .16 * d); to = min(.007 * n, .10 * d); soft = min(.05, .08 * d)  # 25.12: быстро, чтобы слово почти всё время стояло чётким (при сжатии мылилось)
+    w = q.shape[1]; p = S.get('cap', 100) * .9
     u = np.clip((np.arange(w, dtype=np.float32) - p) / max(1, w - 2 * p), 0, 1)
     a = sm((t - s + .03 - ti * u) / soft) * (1 - sm((t - (e - to - soft) - to * u) / soft))
     if a.min() > .995: return q
@@ -116,7 +117,7 @@ def sub(im, t):
     for s, e, q, tx in SB:
         if s <= t < e - 1e-6:
             if S.get('sub_wave', 1): q = wave(q, tx, t, s, e)
-            z = (.94 + .12 * (t - s) / max(.5, e - s)) if S.get('sub_wave', 1) else (.93 + .15 * min(1, (t - s) / .55)); h, w = q.shape[:2]; X = OW / 2; Y = S['sub_y'] - PY; w2, h2 = int(w * z / 2) + 2, int(h * z / 2) + 2
+            z = 1. if S.get('sub_wave', 1) else (.93 + .15 * min(1, (t - s) / .55)); h, w = q.shape[:2]; X = OW // 2; Y = S['sub_y'] - PY; w2, h2 = int(w * z / 2) + 2, int(h * z / 2) + 2
             x0, x1, y0, y1 = max(0, int(X - w2)), min(OW, int(X + w2)), max(0, int(Y - h2)), min(PH, int(Y + h2))
             r = cv2.warpAffine(q, np.float32([[z, 0, X - x0 - w * z / 2], [0, z, Y - y0 - h * z / 2]]), (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR)
             R = im[y0:y1, x0:x1]; R[:] = np.clip(r[..., :3] + R * (1 - r[..., 3:] / 255), 0, 255).astype(np.uint8)
