@@ -76,6 +76,13 @@ export const Figur: React.FC<{ k: 0 | 1 | 2; x: number; y: number; s: number }> 
   : k === 1
     ? <g><Guy x={x} y={y} s={s} f={0} still id="c1" outfit="ancient" look="neo" plain {...HELD[0]} face={FROST} hat={<Eis />} mask={<Zapfen />} handR={[-64, 432]} handL={[70, 492]} over={<g fill="#fff" {...B}><path d="M -140 250 Q -96 206 -40 236 Q 20 214 64 238 Q 118 214 140 256 Q 124 330 70 312 Q 10 352 -44 316 Q -110 336 -140 250 Z" /></g>} /></g>
     : <Guy x={x} y={y} s={s} f={0} still id="c2" outfit="ancient" look="neo" plain wear={Pulli} sleeve={["#f3e3c3", "#e3cd9f"]} boots={["#5b4636", "#7a604b"]} face={{ ...EMO.happy, lid: 0.1 }} handR={[74, 470]} handL={[-66, 474]} over={<g transform="translate(4 468)">{Tasse}</g>} />;
+// для обложки «Unter dem Bett»: не спит, вцепился в шкуру и косится вниз
+const Decke = (() => { const n = 19, top = Array.from({ length: n }, (_, i) => { const x = -430 + i * 860 / (n - 1); return `L ${x} ${236 + Math.abs(x) * 0.12 + (i % 2) * 26}`; }).join(" ");
+  return <g {...B}><path d={`M -470 330 ${top} L 480 330 Q 560 520 540 660 Q 0 730 -540 660 Q -560 520 -470 330 Z`} fill="#8c5f38" /><path d={Array.from({ length: 70 }, (_, i) => { const x = -470 + (i * 137 % 940), y = 350 + (i * 71 % 270); return `M ${x} ${y} l ${(i % 5) * 4 - 8} ${34 + i % 3 * 10}`; }).join(" ")} stroke={"#573619"} strokeWidth={9} fill="none" /><path d={Array.from({ length: 40 }, (_, i) => { const x = -450 + (i * 211 % 900), y = 340 + (i * 97 % 260); return `M ${x} ${y} l ${(i % 5) * 3 - 6} 30`; }).join(" ")} stroke="#b98a58" strokeWidth={7} fill="none" /></g>; })();
+export const Wach: React.FC = () => <svg width={1400} height={1300} viewBox="0 0 1400 1300"><rect width={1400} height={1300} fill="#fff" /><g transform="translate(700 520)">
+  <Guy x={0} y={968} s={1} f={0} still id="wa" outfit="ancient" look="neo" plain headOnly shadow={false} face={{ ...EMO.scared, up: -1.5, w: 30, kt: -10, kb: 20, browA: 1.6 }} />
+  {Decke}{[-1, 1].map((q) => <g key={q} fill="#161616"><ellipse cx={q * 190} cy={262} rx={46} ry={34} transform={`rotate(${q * -12} ${q * 190} 262)`} /></g>)}
+</g></svg>;
 export const CoverFigur: React.FC<{ k: 0 | 1 | 2 }> = ({ k }) => <svg width={1400} height={1600} viewBox="0 0 1400 1600"><rect width={1400} height={1600} fill="#fff" /><Figur k={k} x={700} y={1490} s={1} /></svg>;
 const BG = [["#2b3f63", "#14203a"], ["#4a3527", "#231711"], ["#1f5a63", "#0d2a31"]];
 export const Blatt: React.FC = () => <svg width={2100} height={1500} viewBox="0 0 2100 1500">
