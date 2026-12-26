@@ -57,6 +57,26 @@ export const Held: React.FC<{ v: number; x: number; y: number; s: number; id: st
   const { under, ...p } = HELD[v];
   return <g>{under && <g transform={`translate(${x} ${y}) scale(${s}) translate(0 -968)`}>{under}</g>}<Guy x={x} y={y} s={s} f={f} id={id} still={!f} outfit="ancient" look="neo" plain {...p} /></g>;
 };
+// ── для обложки «Иглу»: замёрзший в куртке (снаружи) и он же в свитере с кружкой (внутри)
+const Pulli = <g {...B}>
+  <path d={TORSO} fill="#f3e3c3" /><path d="M 40 215 C 60 400 84 540 78 690 Q 116 686 142 676 Q 150 640 150 600 C 146 450 116 330 108 205 Z" fill="#c9a871" stroke="none" opacity={0.6} />
+  <g fill="none" stroke="#d9472f" strokeWidth={15}><path d="M -124 400 l 31 -28 l 31 28 l 31 -28 l 31 28 l 31 -28 l 31 28 l 31 -28 l 29 26" /></g><g fill="none" stroke="#f6b912" strokeWidth={13}><path d="M -132 456 Q 0 480 132 456 M -136 492 Q 0 516 136 492" /></g>
+  <path d={TORSO} fill="none" /><path d="M -148 632 Q 0 662 148 632 L 142 678 Q 0 706 -142 678 Z" fill="#e3cd9f" />
+</g>;
+const Tasse = <g {...B}><path d="M 62 -26 q 58 -4 50 36 q -8 34 -58 26" fill="none" strokeWidth={20} /><path d="M -62 -58 L 66 -58 L 58 58 Q 2 74 -54 58 Z" fill="#e24a3b" /><ellipse cx={2} cy={-58} rx={64} ry={15} fill="#5b3420" /></g>;
+const Eis: React.FC = () => <g {...B}>
+  <Stirnlampe on={false} />
+  <path d="M -330 -196 Q -322 -300 -226 -338 Q -130 -410 10 -404 Q 170 -404 252 -322 Q 330 -280 326 -196 Q 296 -160 262 -206 Q 222 -168 186 -236 Q 140 -276 96 -250 Q 40 -290 -20 -252 Q -80 -282 -122 -240 Q -176 -178 -218 -214 Q -262 -154 -330 -196 Z" fill="#fff" />
+  <path d="M -290 -210 Q -190 -330 -20 -336" fill="none" stroke="#cfe6f5" strokeWidth={16} />
+</g>;
+const Zapfen: React.FC = () => <g {...B}><circle cy={-30} r={294} fill="#4fb0f5" opacity={0.36} stroke="none" /><path d="M -14 82 L 14 82 L 4 140 Z" fill="#d6f1ff" strokeWidth={6} /></g>;
+const FROST: any = { ...EMO.scared, w: 40, kt: -8, kb: 12, wide: 0.7, browA: 1.5, yl: 4, yr: -4 };
+export const Figur: React.FC<{ k: 0 | 1 | 2; x: number; y: number; s: number }> = ({ k, x, y, s }) => k === 0
+  ? <Held v={0} x={x} y={y} s={s} id="c0" />
+  : k === 1
+    ? <g><Guy x={x} y={y} s={s} f={0} still id="c1" outfit="ancient" look="neo" plain {...HELD[0]} face={FROST} hat={<Eis />} mask={<Zapfen />} handR={[-64, 432]} handL={[70, 492]} over={<g fill="#fff" {...B}><path d="M -140 250 Q -96 206 -40 236 Q 20 214 64 238 Q 118 214 140 256 Q 124 330 70 312 Q 10 352 -44 316 Q -110 336 -140 250 Z" /></g>} /></g>
+    : <Guy x={x} y={y} s={s} f={0} still id="c2" outfit="ancient" look="neo" plain wear={Pulli} sleeve={["#f3e3c3", "#e3cd9f"]} boots={["#5b4636", "#7a604b"]} face={{ ...EMO.happy, lid: 0.1 }} handR={[74, 470]} handL={[-66, 474]} over={<g transform="translate(4 468)">{Tasse}</g>} />;
+export const CoverFigur: React.FC<{ k: 0 | 1 | 2 }> = ({ k }) => <svg width={1400} height={1600} viewBox="0 0 1400 1600"><rect width={1400} height={1600} fill="#fff" /><Figur k={k} x={700} y={1490} s={1} /></svg>;
 const BG = [["#2b3f63", "#14203a"], ["#4a3527", "#231711"], ["#1f5a63", "#0d2a31"]];
 export const Blatt: React.FC = () => <svg width={2100} height={1500} viewBox="0 0 2100 1500">
   <defs>{BG.map((c, i) => <radialGradient key={i} id={"b" + i} cx={0.5} cy={0.42} r={0.75}><stop offset="0" stopColor={c[0]} /><stop offset="1" stopColor={c[1]} /></radialGradient>)}</defs>
