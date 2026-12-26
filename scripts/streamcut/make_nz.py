@@ -200,6 +200,8 @@ vo = np.zeros((int(L * SR), 2), np.float32)
 for (a, b), s in zip(parts, starts):
     x = rd(src, a, b - a, 'highpass=f=70'); k = int(.012 * SR); e = np.linspace(0, 1, k)[:, None]; x[:k] *= e; x[-k:] *= e[::-1]; o = int(s / FPS * SR); m = min(len(x), len(vo) - o); vo[o:o + m] = x[:m]
 def rms(x, s=.4): k = int(s * SR); c = np.cumsum(np.pad((x ** 2).mean(1), (k // 2 + 1, k - k // 2 - 1), mode='edge')); return np.sqrt(np.maximum(c[k:] - c[:-k], 0) / k)[:len(x)]
+for a, b in zip(S.get('panels_at', []), S.get('panels_at', [])[1:] + [L]):  # топ-5: моменты из разных эфиров — голос выравниваем по каждому моменту
+    q = vo[int(a * SR):int(b * SR)]; z = rms(q); z = np.sqrt((z[z > np.percentile(z, 40)] ** 2).mean()); q *= .16 / max(z, .004)
 act = rms(vo); act = np.sqrt((act[act > np.percentile(act, 40)] ** 2).mean()); vo *= .16 / act; te = NB / FPS + .2; tv = np.arange(len(vo)) / SR
 if S.get('music'):
     m0 = S['music_from'] if 'music_from' in S else S['drop'] - te; mu = rd(f"{ROOT}/shorts/music/{S['music']}", max(0, m0), L); mu = np.pad(mu, ((int(max(0, -m0) * SR), len(vo)), (0, 0)))[:len(vo)]

@@ -34,6 +34,6 @@ for k, it in enumerate(L5):
 open(f"{T['tmp']}/l.txt", 'w').write(''.join(f"file '{x}'\n" for x in lst)); src = f"{T['tmp']}/src.mkv"
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f"{T['tmp']}/l.txt", '-c', 'copy', src], check=True)
 rel = os.path.relpath(D, ROOT); S = {'fps': 60, 'look': 'meet', 'meet': {'tone': 'blue'}, 'z0': 1.0, 'intro': 1.15, 'eye': .4, 'dust': 5, 'cap': 100, 'vig': .62, 'creep': .008, 'pic_h': 1300, 'pic_y': HP, 'sub_y': HP + 1300 - 190, 'xmin': 16,
-     'safe': 0, 'src': src, 'parts': parts, 'subs': subs, 'melody': {'file': 'mixkit_trap.mp3', 'from': max(0, 12.9 - at[1]), 'db': [-19, -7]}, 'panels': [f'{rel}/panel{k}.png' for k in range(5)], 'panels_at': at, 'out': f'{rel}/{os.path.basename(D)}.mp4', **T.get('spec', {})}
+     'safe': 0, 'src': src, 'parts': parts, 'subs': subs, 'melody': {'file': 'mixkit_trap.mp3', 'from': max(0, 12.9 - at[1]), 'db': [-21, -14]}, 'panels': [f'{rel}/panel{k}.png' for k in range(5)], 'panels_at': at, 'out': f'{rel}/{os.path.basename(D)}.mp4', **T.get('spec', {})}
 if path: S['path'] = path
 json.dump(S, open(f'{D}/spec.json', 'w'), ensure_ascii=False); print('длина', round(t, 2), 'моменты с', at)
