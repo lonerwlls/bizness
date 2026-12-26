@@ -10,7 +10,7 @@ from solid_text import phrase
 import meet_look
 ROOT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..')
 S = json.load(open(sys.argv[1])); STILL = [float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 and sys.argv[2] == '--still' else None
-src = S['src']; FPS = S.get('fps', 60); W, H = F.probe(src); OW, OHT = 1440, 2560; PH = S.get('pic_h', 1440); PY = (OHT - PH) // 2
+src = S['src']; FPS = S.get('fps', 60); W, H = F.probe(src); OW, OHT = 1440, 2560; PH = S.get('pic_h', 1440); PY = S.get('pic_y', (OHT - PH) // 2)
 if 'melody' not in S and not S.get('drama'): S['melody'] = {'file': 'mixkit_trap.mp3', 'from': 0, 'db': [-19, -7]}; S.pop('music', None)  # НАШ ЗВУК (пользователь 23.12): Trap во всех нарезках, бит вступает на 12,9 с трека
 import safe_cut
 if S.get('safe', 1): S['parts'] = safe_cut.fix(src, S['parts'])  # ПРАВИЛО 23.12: слова на склейках не обрывать ни в начале, ни в конце
@@ -181,9 +181,14 @@ def frame_gen(sel=None, lazy=False):  # lazy — отдаёт задания, ч
     g = cv2.cvtColor(last, cv2.COLOR_BGR2GRAY).astype(np.float32); g = np.clip((g / 255 - .5) * 1.18 + .53, 0, 1) * 255; bw = np.clip(cv2.merge([g * 1.0, g * .97, g * .99]), 0, 255).astype(np.uint8)
     for j in range(NE):
         if sel is None or NB + j in sel: yield NB + j, dust(ending(last, bw, j), NB + j)
-def full(im): o = np.zeros((OHT, OW, 3), np.uint8); o[PY:PY + PH] = im; return o
+PAN = [cv2.imread(f'{ROOT}/{p}') for p in S.get('panels', [])]  # ТОП-5: шапка со списком над картинкой, своя на каждую секунду выхода panels_at
+def pan(n): return max(i for i, t in enumerate(S['panels_at']) if n / FPS >= t - 1e-6)
+def full(im, n=0):
+    o = np.zeros((OHT, OW, 3), np.uint8); o[PY:PY + PH] = im
+    if PAN: p = PAN[pan(n)]; o[:len(p)] = p
+    return o
 if STILL:
-    sel = {int(t * FPS) for t in STILL}; I = [cv2.resize(full(im), (480, 853), interpolation=cv2.INTER_AREA) if len(STILL) > 1 else full(im) for n, im in frame_gen(sel) if n in sel]
+    sel = {int(t * FPS) for t in STILL}; I = [cv2.resize(full(im, n), (480, 853), interpolation=cv2.INTER_AREA) if len(STILL) > 1 else full(im, n) for n, im in frame_gen(sel) if n in sel]
     while len(I) % 6 and len(I) > 6: I.append(I[0] * 0)
     r = min(6, len(I)); cv2.imwrite(S['out'] + '_stills.jpg', np.vstack([np.hstack(I[k:k + r]) for k in range(0, len(I), r)]), [1, 93]); print('L', L, [x[3] for x in SB]); sys.exit()
 # --- звук: голос + бит под голосом, в финале дроп и удар баса
@@ -229,10 +234,13 @@ if '--audio' in sys.argv:  # пересобрать только звук гот
     o = S['out'] + '.new.mp4'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', S['out'], '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav, '-filter_complex',
         f'[1:a]acompressor=threshold=-18dB:ratio=2.5:attack=8:release=160,volume=6dB,alimiter=limit=0.8:level=0,loudnorm=I={S.get("lufs", -11)}:TP=-1:LRA=9,aresample=48000[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', o], check=True)
     os.replace(o, S['out']); os.remove(wav); os.remove(cache); print('OK звук', S['out']); sys.exit()
-P = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{OW}x{PH}', '-r', str(FPS), '-i', '-', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav,
-    '-filter_complex', f'[0:v]pad={OW}:{OHT}:0:{PY}:black,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];[1:a]acompressor=threshold=-18dB:ratio=2.5:attack=8:release=160,volume=6dB,alimiter=limit=0.8:level=0,loudnorm=I={S.get("lufs", -11)}:TP=-1:LRA=9,aresample=48000[a]',
+ov = f'[0:v]pad={OW}:{OHT}:0:{PY}:black[p0]'; pin = []
+for i, f in enumerate(S.get('panels', [])):
+    pin += ['-loop', '1', '-r', str(FPS), '-t', str(L + 1), '-i', f'{ROOT}/{f}']; e = S['panels_at'][i + 1] if i + 1 < len(S['panels']) else L + 1; ov += f";[p{i}][{i + 2}:v]overlay=0:0:eof_action=pass:enable='gte(t,{S['panels_at'][i] - .002})*lt(t,{e - .002})'[p{i + 1}]"
+P = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{OW}x{PH}', '-r', str(FPS), '-i', '-', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav, *pin,
+    '-filter_complex', ov + f';[p{len(S.get("panels", []))}]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];[1:a]acompressor=threshold=-18dB:ratio=2.5:attack=8:release=160,volume=6dB,alimiter=limit=0.8:level=0,loudnorm=I={S.get("lufs", -11)}:TP=-1:LRA=9,aresample=48000[a]',
     '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-profile:v', 'high', '-level', '5.2', '-crf', '16', '-maxrate', '22M', '-bufsize', '44M', '-preset', 'medium', '-g', str(2 * FPS), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
-    '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', S['out']], stdin=subprocess.PIPE)
+    '-c:a', 'aac', '-b:a', '256k', '-t', str(L), '-movflags', '+faststart', S['out']], stdin=subprocess.PIPE)
 from concurrent.futures import ThreadPoolExecutor
 from collections import deque
 def frames():
