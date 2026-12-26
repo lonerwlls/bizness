@@ -30,15 +30,33 @@ def rd(f, t0, n):
         if len(b) < w * h * 3: break
         yield np.frombuffer(b, np.uint8).reshape(h, w, 3)
     p.stdout.close(); p.wait()
-def clean(fr, box, white=225):  # надпись на неподвижном фоне: берём это место из ближайшего кадра без надписи
-    x, y, w, h = box; R = [f[y:y + h, x:x + w] for f in fr]; n = np.array([(np.abs(cv2.Laplacian(cv2.GaussianBlur(r, (0, 0), 1.5).max(2), cv2.CV_32F)) > 9).mean() * 100 for r in R]); th = np.percentile(n, 5) + T.get('clean_thr', 1.5); ok = np.flatnonzero(n < th); K = lambda q: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (q, q)); out = []
-    for i, f in enumerate(fr):
+def clean(fr, box, a=0, b=None):  # fr — весь исходник, отдаём кадры a…b
+     # надпись на неподвижном фоне: берём это место из ближайшего кадра без надписи
+    x, y, w, h = box; R = [f[y:y + h, x:x + w] for f in fr]; n = np.array([(np.abs(cv2.Laplacian(cv2.GaussianBlur(r, (0, 0), 1.5).max(2), cv2.CV_32F)) > 9).mean() * 100 for r in R]); th = np.percentile(n, 5) + T.get('clean_thr', 1.5); ok = np.flatnonzero(n < th); K = lambda q: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (q, q)); out = []; DIS = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); G = lambda z: cv2.cvtColor(cv2.resize(z, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+    for i in range(a, len(fr) if b is None else min(b, len(fr))):
+        f = fr[i]
         if n[i] >= th and len(ok): 
-            f = f.copy(); g = R[ok[np.abs(ok - i).argmin()]]; r = R[i]; q = ((r.min(2) > 222) | ((r[..., 0].astype(int) - r[..., 2]) > 90)).astype(np.uint8)  # буквы: белые или бирюзовые с чёрной обводкой, рядом с тёмным
+            f = f.copy(); r = R[i]; q = ((r.min(2) > 222) | ((r[..., 0].astype(int) - r[..., 2]) > 90)).astype(np.uint8)  # буквы: белые или бирюзовые с чёрной обводкой, рядом с тёмным
             dk = cv2.dilate((r.max(2) < 45).astype(np.uint8), K(9)); q = cv2.morphologyEx(q, cv2.MORPH_OPEN, K(5)); nn, lb = cv2.connectedComponents(q); hit = np.bincount(lb.ravel(), (dk * q).ravel(), nn) > 25; hit[0] = False; q = cv2.dilate(hit[lb].astype(np.uint8), K(35)).astype(np.float32); m = cv2.GaussianBlur(q, (0, 0), 3)[..., None]
+            q8 = (q > 0).astype(np.uint8); ri = G(r); ring = (cv2.dilate(q8, K(61)) - q8).astype(bool); d = np.abs(ok - i); w0 = (1 - q)[::6, ::6, None]
+            near = ok[np.argsort(d)[:120]]; e0 = [(np.abs(R[j][::6, ::6].astype(np.float32) - r[::6, ::6]) * w0).mean() for j in near]; cand = set(ok[np.argsort(d)[:4]]) | set(near[np.argsort(e0)[:4]]); best = None
+            for j in cand:  # подгоняем чистый кадр под движение людей
+                g0 = R[j]; gg = G(g0); qs = cv2.resize(q8, (gg.shape[1], gg.shape[0]), interpolation=cv2.INTER_NEAREST).astype(bool); rr = ri.copy(); rr[qs] = gg[qs]
+                for _ in range(2):
+                    fl = DIS.calc(rr, gg, None); ok_ = (~qs).astype(np.float32); W_ = cv2.GaussianBlur(ok_, (0, 0), 7) + 1e-3; fs = np.dstack([cv2.GaussianBlur(fl[..., c] * ok_, (0, 0), 7) / W_ for c in (0, 1)]); fl[qs] = fs[qs]
+                    yy, xx = np.mgrid[:gg.shape[0], :gg.shape[1]].astype(np.float32); wg = cv2.remap(gg, xx + fl[..., 0], yy + fl[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); rr[qs] = wg[qs]
+                F2 = cv2.resize(fl, (w, h)) * 2; yy, xx = np.mgrid[:h, :w].astype(np.float32); g1 = cv2.remap(g0, xx + F2[..., 0], yy + F2[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); er = np.abs(g1.astype(np.float32) - r).mean(2)[ring].mean() if ring.any() else 0
+                if best is None or er < best[0]: best = (er, g1)
+            g = best[1]
             f[y:y + h, x:x + w] = (R[i] * (1 - m) + g * m).astype(np.uint8)
         out.append(f)
     print('чистых кадров', len(ok), 'из', len(fr), np.percentile(n, [1, 5, 20, 50, 80, 99]).round(1)); return out
+POOL = {}
+def seg(c, n, hide):
+    if not hide: return list(rd(c[0], c[1], n))
+    a = round(c[1] * FPS)
+    if c[0] not in POOL: POOL.clear(); POOL[c[0]] = list(rd(c[0], 0, 900))
+    return clean(POOL[c[0]], hide, a, a + n)
 S = []; t = 0
 for k, it in enumerate(T['items']):
     for c in it['clips']: n = round((c[2] - c[1]) * FPS); S.append((k, c, t, n, it.get('hide'))); t += n
@@ -46,11 +64,11 @@ print('длина', round(t / FPS, 2), [round(next(s[2] for s in S if s[0] == k)
 if STILL:
     I = []
     for q in STILL:
-        k, c, a, n, hide = next(s for s in S if s[2] <= round(q * FPS) < s[2] + s[3]); fr = list(rd(c[0], c[1], n)); fr = clean(fr, hide) if hide else fr; I.append(frame(fr[min(round(q * FPS) - a, len(fr) - 1)], c[3], HD[k]))
+        k, c, a, n, hide = next(s for s in S if s[2] <= round(q * FPS) < s[2] + s[3]); fr = seg(c, n, hide); I.append(frame(fr[min(round(q * FPS) - a, len(fr) - 1)], c[3], HD[k]))
     [cv2.imwrite(f'{D}/still{i}.jpg', x, [1, 93]) for i, x in enumerate(I)]; sys.exit()
 out = f'{D}/{os.path.basename(D)}.mp4'; e = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', out + '.v.mp4'], stdin=subprocess.PIPE); A = []
 for k, c, a, n, hide in S:
-    fr = rd(c[0], c[1], n); fr = clean(list(fr), hide) if hide else fr; j = 0
+    fr = seg(c, n, hide); j = 0
     for f in fr: g = frame(f, c[3], HD[k]).tobytes(); e.stdin.write(g); j += 1
     for _ in range(n - j): e.stdin.write(g)
     x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(c[1]), '-t', str(n / FPS), '-i', c[0], '-ac', '2', '-ar', '48000', '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2).copy(); m = round(n / FPS * 48000); x = np.pad(x, ((0, max(0, m - len(x))), (0, 0)))[:m]; A.append((k, x))
