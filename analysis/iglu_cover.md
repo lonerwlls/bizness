@@ -17,3 +17,5 @@ Scene: a huge igloo at night, cut exactly in half like a cutaway model, filling 
 Very strong contrast between cold blue and warm gold. One simple composition, nothing else. Leave the dark sky at the top left empty for a title. No text, no letters, no numbers, no logos, no extra people or animals.
 
 Надпись сверху слева: MINUS 50? (белая, 50 жёлтым, жирный шрифт, чёрный контур).
+
+Обложка v1 от пользователя пришла 26.12.2026: `videos/schnitt/iglu/oblozhka_v1.jpg`. Она же образец вида иглу и цвета для ролика. Предложено: сделать героев крупнее, снаружи темнее, надпись MINUS 50?
