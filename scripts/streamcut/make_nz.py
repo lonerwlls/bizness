@@ -7,10 +7,12 @@ import sys, os, json, subprocess, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import face_track as F
 from solid_text import phrase
-import meet_look
+import meet_look, clean_look
 ROOT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..')
 S = json.load(open(sys.argv[1])); STILL = [float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 and sys.argv[2] == '--still' else None
-src = S['src']; FPS = S.get('fps', 60); W, H = F.probe(src); OW, OHT = 1440, 2560; PH = S.get('pic_h', 1440); PY = S.get('pic_y', (OHT - PH) // 2)
+src = S['src']; FPS = S.get('fps', 60); W, H = F.probe(src); S.setdefault('look', 'clean'); CL = S['look'] == 'clean'; SC = .75 if CL else 1; OW, OHT = (1080, 1920) if CL else (1440, 2560); PH = int(S.get('pic_h', 1440) * SC) // 2 * 2; PY = S.get('pic_y', (OHT - PH) // 2)
+CAP = int(S.get('cap', 100) * SC); S['sub_y'] = S['sub_y'] * SC  # размеры в spec — всегда для ширины 1440; clean (26.12) собирается в 1080×1920 без растягивания
+if CL: S['dust'] = 0
 if 'melody' not in S and not S.get('drama'): S['melody'] = {'file': 'mixkit_trap.mp3', 'from': 0, 'db': [-19, -7]}; S.pop('music', None)  # НАШ ЗВУК (пользователь 23.12): Trap во всех нарезках, бит вступает на 12,9 с трека
 import safe_cut
 if S.get('safe', 1): S['parts'] = safe_cut.fix(src, S['parts'])  # ПРАВИЛО 23.12: слова на склейках не обрывать ни в начале, ни в конце
@@ -25,8 +27,9 @@ cams = []; starts = []; n0 = 0
 cache = S['out'] + '.track.json'; TR = json.load(open(cache)) if os.path.exists(cache) else {}
 for i, (a, b) in enumerate(parts):
     k = f'{a}-{b}'
+    if S.get('cam_at'): TR[k] = [S['cam_at']] * int((b - a) * 30 + 2)  # cam_at [x, y]: стример сидит на месте — камера неподвижна, слежку не считаем (быстро)
     if k not in TR: TR[k] = np.asarray(F.track(src, a, b - a)[0], float).tolist(); json.dump(TR, open(cache, 'w'))
-    p = np.array(TR[k]); n = int(round((b - a) * FPS)); t = np.arange(n) / FPS; tp = np.arange(len(p)) / 30
+    p = np.array(TR[k], float); n = int(round((b - a) * FPS)); t = np.arange(n) / FPS; tp = np.arange(len(p)) / 30
     kp = [q for q in S.get('path', []) if a - .02 <= q[0] <= b + .02]  # path [[сек источника, x, y]]: камера вручную, когда слежка путает людей
     if kp: p = np.array([[np.interp(a + q_, [q[0] for q in kp], [q[j] for q in kp]) for j in (1, 2)] for q_ in tp])
     cx, cy = (gs(np.interp(t, tp, p[:, j]), S.get('smooth', .45) * FPS) for j in (0, 1))
@@ -47,7 +50,7 @@ def crop(im, cx, cy, z):
     if w > W: w = W; h = w * PH / OW
     x = np.clip(cx - w / 2, S.get('xmin', 0), S.get('xmax', W) - w); y = np.clip(cy - S.get('eye', .4) * h, 0, H - h); s = OW / w
     if S.get('ai'): return smooth_ai(im, x, y, w, h)
-    return cv2.warpAffine(im, np.float32([[s, 0, -x * s], [0, s, -y * s]]), (OW, PH), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    return cv2.warpAffine(im, np.float32([[s, 0, -x * s], [0, s, -y * s]]), (OW, PH), flags=cv2.INTER_CUBIC if s >= 1 else cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
 # --- гладкие лица (22.12): нейросеть убирает шум и мылит кожу, но глаза/брови/волосы остаются резкими
 def smooth_ai(im, x, y, w, h):
     import torch
@@ -66,7 +69,9 @@ def smooth_ai(im, x, y, w, h):
 xs = np.arange(256) / 255.; lut = np.interp(xs, *zip(*S.get('curve', [[0, 0], [.08, .025], [.25, .19], [.5, .52], [.75, .83], [1, 1]]))); LUT = (lut * 255).astype(np.uint8)
 yy, xx = np.mgrid[0:PH, 0:OW].astype(np.float32); VG = 1 - S.get('vig', .38) * np.clip(((xx / OW - .5) ** 2 + ((yy / PH - .47) * 1.05) ** 2) * 2.1, 0, 1) ** 1.2; VG = cv2.merge([VG] * 3)
 MEET = meet_look.Look(OW, PH, {'tone': 'blue', 'clean': 1, 'skin': .85, **(S.get('meet') or {})}) if S.get('look') == 'meet' else None  # look: meet — картинка как у Meet1x (22.12), склейки через размытие
+CLEAN = clean_look.make(S.get('clean')) if CL else None
 def grade(im, n=0, fx=.5):
+    if CLEAN: return CLEAN(im)
     if MEET: return blur(MEET(im, n / FPS, (fx, S.get('eye', .4) + .03)), n)
     im = cv2.LUT(im, LUT); f = im.astype(np.float32)
     sb = cv2.GaussianBlur(im, (0, 0), 1.6).astype(np.float32); f += (f - sb) * S.get('sharp', .9)
@@ -103,15 +108,15 @@ for i, (tx, c, t) in enumerate(subs):
     if s is None: continue
     pe = next(starts[j] / FPS + (parts[j][1] - parts[j][0]) for j in range(len(parts)) if parts[j][0] - .05 <= t < parts[j][1])
     nx = to_out(subs[i + 1][2]) if i + 1 < len(subs) else None
-    q = np.asarray(phrase(tx, S.get('colors', {'orange': 'cyan', 'blue': 'purple'}).get(c, c), S.get('cap', 100), seed=i + 3), np.float32)
-    if q.shape[1] > 1520: q = cv2.resize(q, None, fx=1520 / q.shape[1], fy=1520 / q.shape[1], interpolation=cv2.INTER_AREA)
+    q = np.asarray(phrase(tx, S.get('colors', {'orange': 'cyan', 'blue': 'purple'}).get(c, c), CAP, seed=i + 3), np.float32)
+    if q.shape[1] > 1520 * SC: q = cv2.resize(q, None, fx=1520 * SC / q.shape[1], fy=1520 * SC / q.shape[1], interpolation=cv2.INTER_AREA)
     q[..., :3] *= q[..., 3:] / 255; SB.append((s, min(x for x in (nx, pe, s + 1.1) if x), q[..., [2, 1, 0, 3]], tx))
 def wave(q, tx, t, s, e):  # как у Meet1x (22.12): буквы загораются слева направо из смаза, потом быстрее гаснут слева направо
-    n = len(tx); d = e - s; ti = min(.030 * n, .38 * d); to = min(.018 * n, .24 * d); soft = min(.13, .16 * d); w = q.shape[1]; p = S.get('cap', 100) * .9
+    n = len(tx); d = e - s; ti = min(.030 * n, .38 * d); to = min(.018 * n, .24 * d); soft = min(.13, .16 * d); w = q.shape[1]; p = CAP * .9
     u = np.clip((np.arange(w, dtype=np.float32) - p) / max(1, w - 2 * p), 0, 1)
     a = sm((t - s + .03 - ti * u) / soft) * (1 - sm((t - (e - to - soft) - to * u) / soft))
     if a.min() > .995: return q
-    a = a.astype(np.float32)[None, :, None]; b = cv2.blur(q, (int(S.get('cap', 100) * .55) | 1, 5)); return (q * a + b * (1 - a)) * a
+    a = a.astype(np.float32)[None, :, None]; b = cv2.blur(q, (int(CAP * .55) | 1, 5)); return (q * a + b * (1 - a)) * a
 def sub(im, t):
     for s, e, q, tx in SB:
         if s <= t < e - 1e-6:
@@ -126,7 +131,7 @@ def blur(im, n):
     d = min((n - c for c in CUTS), key=abs, default=999) / FPS; return meet_look.blur_cut(im, d)
 def flash(im, n):
     if S.get('fade_in') and n < S['fade_in'] * FPS: im = (im * float(sm((n + 1) / (S['fade_in'] * FPS)))).astype(np.uint8)  # проявление из чёрного
-    if MEET: return im
+    if MEET or CL: return im
     for c in [c for i, c in enumerate(starts) if i and i not in S.get('soft', [])]:
         d = (n - c) / FPS
         if 0 <= d < .4: k = 1. if d < .03 else (1 - (d - .03) / .37) ** 1.6; return cv2.addWeighted(im, 1 - k, np.full_like(im, 255), k, 0)
@@ -235,7 +240,7 @@ wav = S['out'] + '.f32'; vo.astype(np.float32).tofile(wav)
 if '--audio' in sys.argv:  # пересобрать только звук готового ролика, картинку не трогать
     o = S['out'] + '.new.mp4'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', S['out'], '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav, '-filter_complex',
         f'[1:a]acompressor=threshold=-18dB:ratio=2.5:attack=8:release=160,volume=6dB,alimiter=limit=0.8:level=0,loudnorm=I={S.get("lufs", -11)}:TP=-1:LRA=9,aresample=48000[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', o], check=True)
-    os.replace(o, S['out']); os.remove(wav); os.remove(cache); print('OK звук', S['out']); sys.exit()
+    os.replace(o, S['out']); os.remove(wav); os.path.exists(cache) and os.remove(cache); print('OK звук', S['out']); sys.exit()
 ov = f'[0:v]pad={OW}:{OHT}:0:{PY}:black[p0]'; pin = []
 for i, f in enumerate(S.get('panels', [])):
     pin += ['-loop', '1', '-r', str(FPS), '-t', str(L + 1), '-i', f'{ROOT}/{f}']; e = S['panels_at'][i + 1] if i + 1 < len(S['panels']) else L + 1; ov += f";[p{i}][{i + 2}:v]overlay=0:0:eof_action=pass:enable='gte(t,{S['panels_at'][i] - .002})*lt(t,{e - .002})'[p{i + 1}]"
@@ -256,4 +261,4 @@ def frames():
 for n, im in frames():
     P.stdin.write(im.tobytes())
     if n % 300 == 0: print(n, '/', N, flush=True)
-P.stdin.close(); assert P.wait() == 0; os.remove(wav); os.remove(cache); print('OK', S['out'], round(L, 1))
+P.stdin.close(); assert P.wait() == 0; os.remove(wav); os.path.exists(cache) and os.remove(cache); print('OK', S['out'], round(L, 1))
