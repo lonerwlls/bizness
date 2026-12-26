@@ -20,7 +20,7 @@ export const Mass: React.FC<{ locks: Lock[]; base?: string; fill: string; hi: st
     <path d={locks.filter((_, i) => rnd(i + seed + 0.5) > 0.5).map((l) => line(l, -0.7)).join(" ")} stroke={hi} strokeWidth={6} fill="none" opacity={0.8} />
   </g>;
 };
-export type LookId = "hero" | "brother" | "teen" | "elder" | "kidHero" | "kidBro" | "woman" | "hunter" | "runa" | "nayra" | "stille" | "alte";
+export type LookId = "hero" | "brother" | "teen" | "elder" | "kidHero" | "kidBro" | "woman" | "hunter" | "runa" | "nayra" | "stille" | "alte" | "neo";
 type Look = { fill: [string, string, string]; hi: string; lo: string; brow: string; browW: number; back: number; side: number; vol: number; bang: number; seed: number; body: number; fur: [string, string, string]; patch: boolean; beard?: { len: number; full: boolean }; scar?: boolean; mantle?: boolean; wrinkles?: boolean; lash?: boolean; plain?: boolean };
 export const LOOKS: Record<LookId, Look> = {
   hero: { fill: ["#6f472c", "#4f311e", "#352012"], hi: "#8d6041", lo: "#2f1b0e", brow: "#2c1a0e", browW: 16, back: 430, side: 215, vol: 58, bang: -84, seed: 3, body: 1, fur: ["#a8784a", "#8c5f38", "#573619"], patch: true },
@@ -36,6 +36,8 @@ export const LOOKS: Record<LookId, Look> = {
   // Найра из «Охотника в маске» и она же под капюшоном
   nayra: { fill: ["#33303a", "#1f1c25", "#100e14"], hi: "#5b5668", lo: "#08070a", brow: "#17141b", browW: 15, back: 640, side: 330, vol: 8, bang: -128, seed: 91, body: 0.94, fur: ["#b0916c", "#8f7250", "#5a4630"], patch: false, lash: true, plain: true },
   stille: { fill: ["#33303a", "#1f1c25", "#100e14"], hi: "#5b5668", lo: "#08070a", brow: "#17141b", browW: 15, back: 0, side: -40, vol: 0, bang: -150, seed: 91, body: 0.94, fur: ["#b0916c", "#8f7250", "#5a4630"], patch: false, plain: true },
+  // герой канала «Was steckt da drin?»: то же лицо, короткая стрижка
+  neo: { fill: ["#7b5033", "#583723", "#3b2415"], hi: "#9a6b49", lo: "#341f11", brow: "#2c1a0e", browW: 16, back: 0, side: -10, vol: 46, bang: -118, seed: 3, body: 1, fur: ["#a8784a", "#8c5f38", "#573619"], patch: false },
   // старейшая племени
   alte: { fill: ["#dcdad3", "#b9b6ae", "#85827b"], hi: "#f4f2ec", lo: "#77746d", brow: "#a5a29a", browW: 14, back: 610, side: 380, vol: 14, bang: -128, seed: 71, body: 0.92, fur: ["#8b8076", "#6b6159", "#40382f"], patch: false, mantle: true, wrinkles: true, lash: true, plain: true },
   hunter: { fill: ["#4a4038", "#332b26", "#1d1815"], hi: "#6d6056", lo: "#141010", brow: "#1c1613", browW: 20, back: 0, side: 90, vol: 26, bang: -140, seed: 55, body: 1.12, fur: ["#6f5a48", "#54432f", "#30251a"], patch: true, beard: { len: 52, full: true } },
