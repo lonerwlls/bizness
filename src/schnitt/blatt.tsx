@@ -1,0 +1,11 @@
+// Лист наших героев: Fin-blatt
+import React from "react";
+import { AbsoluteFill, Composition, registerRoot } from "remotion";
+import { Papier } from "./tusche";
+import { Held, HeldS, IgluT, Kopf, Mensch, Nerpa, Mine } from "./unser";
+const T: React.FC<{ x: number; y: number; s?: number; children: string }> = ({ x, y, s = 30, children }) => <text x={x} y={y} fontSize={s} fontFamily="Montserrat, DejaVu Sans, sans-serif" fontWeight={800} fill="#fff" textAnchor="middle">{children}</text>;
+const BG: React.FC<{ children: React.ReactNode }> = ({ children }) => <AbsoluteFill style={{ background: "#36438c" }}><svg width={1920} height={1080}><defs><Papier id="pp" k={0.8} /></defs>{children}</svg></AbsoluteFill>;
+const A: React.FC = () => <BG><g filter="url(#pp)"><g transform="translate(230 1015) scale(.57)"><Held /></g><g transform="translate(700 1015) scale(.57)"><Held m="schreck" pose={{ R: [[370, -1010], [400, -1270]], hr: "faust" }} /></g><g transform="translate(1110 1015) scale(.57)"><HeldS g={1.08} /></g>{(["ruhig", "froh", "schreck", "frost", "neugier", "zu"] as Mine[]).map((m, i) => <g key={m} transform={`translate(${1500 + (i % 2) * 270} ${330 + Math.floor(i / 2) * 338}) scale(.34)`}><Kopf m={m} kalt={m === "frost" ? 1 : 0} /></g>)}</g>
+  <T x={230} y={1062}>спереди</T><T x={700} y={1062}>испуг</T><T x={1130} y={1062}>идёт</T>{["спокоен", "рад", "испуг", "замёрз", "любопытство", "спит"].map((q, i) => <T key={q} x={1500 + (i % 2) * 270} y={366 + Math.floor(i / 2) * 338} s={24}>{q}</T>)}</BG>;
+const B: React.FC = () => <BG><g filter="url(#pp)"><g transform="translate(240 1015) scale(.57)"><Mensch wer="vater" /></g><g transform="translate(610 1015) scale(.57)"><Mensch wer="mutter" /></g><g transform="translate(910 1015) scale(.57)"><Mensch wer="kind" m="froh" /></g><g transform="translate(1480 420) scale(.54)"><IgluT /></g><g transform="translate(1490 800) scale(.7)"><Nerpa t={0.4} /></g></g><T x={240} y={1062}>папа</T><T x={610} y={1062}>мама</T><T x={910} y={1062}>сын</T><T x={1480} y={575}>иглу</T><T x={1480} y={1062}>нерпа</T></BG>;
+registerRoot(() => <><Composition id="Fin-blatt" component={A} durationInFrames={1} fps={30} width={1920} height={1080} /><Composition id="Fin-blatt2" component={B} durationInFrames={1} fps={30} width={1920} height={1080} /></>);
