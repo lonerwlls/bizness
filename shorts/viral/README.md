@@ -112,3 +112,20 @@
 | запас | Эвелон | eve_hleb | Зима крупным планом: «Хлеб тоже оранжевый!» (VOD 2962214271, ≈1:36:34–1:37:19) |
 | запас | Злой | zloy_statham | Угадать фильм: «Придурок, у него ключи!» (VOD 2962214271, ≈1:56:15–1:56:54) |
 | запас | Эвелон | eve_kostya | «На самом деле я подсматриваю» — признание после игры (VOD 2962214271, ≈2:24:55–2:25:22) |
+
+## План на Вс 27.12 (10 в день, главнее строк на 27.12 выше)
+
+| МСК | Нарезка |
+|---|---|
+| 12:00 | zloy_skip |
+| 13:00 | leva_praim |
+| 14:00 | eve_pivo |
+| 15:00 | leva_devushki |
+| 16:00 | zloy_statham |
+| 17:00 | mokri_plojki (TikTok) / eve_slabak (YouTube) |
+| 18:30 | leva_reklama |
+| 20:00 | eve_ruki |
+| 21:00 | leva_uchitel |
+| 22:00 | leva_narezki |
+
+Запас: eve_pila, eve_hleb, eve_kostya, leva_modery, leva_luzer, leva_nastroy
