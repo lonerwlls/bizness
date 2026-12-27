@@ -1,0 +1,4 @@
+// node scripts/stil_stills.mjs [имена] — образцы рисовки в out/stil
+import { bundle } from "@remotion/bundler"; import { renderStill, selectComposition } from "@remotion/renderer"; import path from "path";
+const names = (process.argv[2] ?? "aussen,ganz,innen,stufe").split(","), serveUrl = await bundle({ entryPoint: path.resolve("src/schnitt/stilindex.tsx"), publicDir: path.resolve("out/schnitt/pub") }), o = { chromiumOptions: { gl: "swangle" }, logLevel: "error" };
+await Promise.all(names.map(async (n) => { try { const composition = await selectComposition({ serveUrl, id: "Fin-stil-" + n, ...o }); await renderStill({ serveUrl, composition, frame: 7, output: `out/stil/${n}.png`, ...o }); console.log(n, "ok"); } catch (e) { console.log(n, String(e.message).slice(0, 500)); } })); process.exit(0);
