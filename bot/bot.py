@@ -206,47 +206,70 @@ def send_due(st, chat):
 
 
 # ---------- статистика
-def channel(url):
-    r = subprocess.run(['yt-dlp', '--flat-playlist', '--playlist-end', '150', '-J', '--no-warnings', url], capture_output=True, text=True, timeout=300)
+def tiktok(a):
+    r = subprocess.run(['yt-dlp', '--flat-playlist', '--playlist-end', '150', '-J', '--no-warnings', f"https://www.tiktok.com/@{a['nick']}"], capture_output=True, text=True, timeout=300)
     if r.returncode or not r.stdout.strip().startswith('{'): print('статистика не прочиталась:', r.stderr.strip()[-300:]); return None
-    v = [{'id': str(e['id']), 'title': e.get('title') or e.get('description') or '', 'views': e['view_count']} for e in json.loads(r.stdout).get('entries') or [] if e and e.get('view_count') is not None]
+    v = [{'id': str(e['id']), 'title': e.get('description') or e.get('title') or '', 'views': e['view_count'], 'time': int(e['id']) >> 32,   # дата зашита в номере ролика
+          'url': f"https://www.tiktok.com/@{a['nick']}/video/{e['id']}"} for e in json.loads(r.stdout).get('entries') or [] if e and e.get('view_count') is not None]
     return v or None   # пустой список — просмотры не отдали, а не ноль роликов
+
+
+def youtube(a):
+    """Открытая лента канала: просмотры последних 15 роликов. Все ролики — после подключения официального доступа."""
+    import xml.etree.ElementTree as ET
+    try: x = ET.fromstring(urllib.request.urlopen('https://www.youtube.com/feeds/videos.xml?channel_id=' + a['id'], timeout=60).read())
+    except (OSError, ET.ParseError) as e: print('лента YouTube не прочиталась:', e); return None
+    n = {'a': 'http://www.w3.org/2005/Atom', 'm': 'http://search.yahoo.com/mrss/', 'y': 'http://www.youtube.com/xml/schemas/2015'}
+    return [{'id': e.findtext('y:videoId', '', n), 'title': e.findtext('a:title', '', n), 'views': int(q.get('views')), 'time': dt.datetime.fromisoformat(e.findtext('a:published', '', n)).timestamp(),
+             'url': 'https://youtube.com/shorts/' + e.findtext('y:videoId', '', n)} for e in x.findall('a:entry', n) if (q := e.find('.//m:statistics', n)) is not None] or None
 
 
 def n(v): return f'{v:,}'.replace(',', ' ')
 def short(s): s = ' '.join(w for w in s.split() if not w.startswith('#')); return html.escape(s[:48] + '…' if len(s) > 48 else s) or 'без подписи'
 
 
+NAMES = (('злой', 'злой'), ('zloy', 'злой'), ('эвелон', 'эвелон'), ('evelon', 'эвелон'), ('лева', 'лёва'), ('leva2k', 'лёва'), ('мокрив', 'мокривский'), ('mokriv', 'мокривский'), ('mellstroy', 'меллстрой'), ('меллстрой', 'меллстрой'))
+
+
 def who(title):
     t = title.lower().replace('ё', 'е')
-    for k, v in (('злой', 'злой'), ('zloy', 'злой'), ('эвелон', 'эвелон'), ('evelon', 'эвелон'), ('лева', 'лёва'), ('leva', 'лёва'), ('мокрив', 'мокривский'), ('mokriv', 'мокривский')):
-        if '#' + k in t: return v
+    for k, v in NAMES:
+        if re.search(r'(#|twitch: ?)' + k, t): return v
+
+
+def label(v):
+    """Название ролика; если в подписи только метки — стример и дата."""
+    s = re.sub(r'twitch: ?\w+|#\S+', ' ', v['title'], flags=re.I).split('Твич-стример')[0]
+    s = ' '.join(s.split()); d = dt.datetime.fromtimestamp(v['time'], MSK).strftime('%d.%m %H:%M')
+    s = (s[:40] + '…' if len(s) > 40 else s) if len(s) > 3 else f"{(who(v['title']) or 'ролик').capitalize()}, {d}"
+    return f'<a href="{v["url"]}">{html.escape(s)}</a>'
 
 
 def report(st, save):
     c = load('config.json'); out = ['📊 <b>Статистика</b>']; new = {}; got = False
-    for site, key, url in (('TikTok', 'tiktok', 'https://www.tiktok.com/@{}'), ('YouTube', 'youtube', 'https://www.youtube.com/@{}/shorts')):
-        for nick in c[key]:
-            vids = channel(url.format(nick)); out.append(f'\n<b>{site} @{html.escape(nick)}</b>')
+    for site, key, read in (('TikTok', 'tiktok', tiktok), ('YouTube', 'youtube', youtube)):
+        for a in c[key]:
+            vids = read(a); out.append(f"\n<b>{site} @{html.escape(a['nick'])}</b> ({a['about']})")
             if vids is None: out.append('не удалось прочитать, попробую в следующий раз'); continue
-            got = True; pre = f'{key}:{nick}:'; old = st.d['views']; known = any(k.startswith(pre) for k in old); by = {}
+            got = True; pre = f"{key}:{a['nick']}:"; old = st.d['views']; known = any(k.startswith(pre) for k in old); by = {}
             for v in vids:
-                v['plus'] = v['views'] - old.get(pre + v['id'], 0) if known else None
+                v['plus'] = max(0, v['views'] - old.get(pre + v['id'], 0)) if known else None
                 new[pre + v['id']] = v['views']
                 if w := who(v['title']): by.setdefault(w, []).append(v['views'])
-            out.append(f"Роликов: {len(vids)}, просмотров всего: {n(sum(v['views'] for v in vids))}" + (f", с прошлого отчёта: +{n(max(0, sum(v['plus'] for v in vids)))}" if known else ''))
-            for i, v in enumerate(sorted(vids, key=lambda v: -(v['plus'] if known else v['views']))[:5], 1):
-                out.append(f"{i}. {short(v['title'])} — {n(v['views'])}" + (f" (+{n(v['plus'])})" if known else ''))
-            if by: out.append('В среднем на ролик: ' + ', '.join(f'{w} {n(sum(a) // len(a))}' for w, a in sorted(by.items(), key=lambda q: -sum(q[1]) / len(q[1]))))
-            for v in sorted(vids, key=lambda v: -v['views']):
+            out.append(f"{'Последние ролики' if key == 'youtube' else 'Роликов'}: {len(vids)}, просмотров: {n(sum(v['views'] for v in vids))}" + (f", с прошлого отчёта: +{n(sum(v['plus'] for v in vids))}" if known else ''))
+            for i, v in enumerate(sorted(vids, key=lambda v: (-(v['plus'] or 0), -v['views']))[:5], 1):
+                out.append(f"{i}. {label(v)} — {n(v['views'])}" + (f" (+{n(v['plus'])})" if known else ''))
+            if len(by) > 1: out.append('В среднем на ролик: ' + ', '.join(f'{w} {n(sum(q) // len(q))}' for w, q in sorted(by.items(), key=lambda q: -sum(q[1]) / len(q[1]))))
+            for v in sorted(vids, key=lambda v: -v['views'])[:10]:
                 p = c['payouts'].get(who(v['title']) or '') or []
                 if key == 'youtube' and who(v['title']) == 'мокривский': continue   # за YouTube он не платит
                 done = [q for q in p if v['views'] >= q[0]]; nxt = next((q for q in p if v['views'] < q[0]), None)
-                if done: out.append(f"💰 {short(v['title'])}: выплата {done[-1][1]}$" + (f", до {nxt[1]}$ ещё {n(nxt[0] - v['views'])}" if nxt else ''))
-                elif nxt and v['views'] >= nxt[0] * .5: out.append(f"⏳ {short(v['title'])}: до {nxt[1]}$ ещё {n(nxt[0] - v['views'])}")
+                if done: out.append(f"💰 {label(v)}: выплата {done[-1][1]}$" + (f", до {nxt[1]}$ ещё {n(nxt[0] - v['views'])}" if nxt else ''))
+                elif nxt and v['views'] >= nxt[0] * .5: out.append(f"⏳ {label(v)}: до {nxt[1]}$ ещё {n(nxt[0] - v['views'])}")
     if not c['tiktok'] and not c['youtube']: out.append('Аккаунты ещё не подключены.')
     if save and got: st.d['views'].update(new)
-    t = '\n'.join(out); return t if len(t) < 4000 else t[:3900].rsplit('\n', 1)[0] + '\n…'
+    while len(re.sub('<[^>]+>', '', '\n'.join(out))) > 3900: out.pop()   # лимит Telegram
+    return '\n'.join(out)
 
 
 def plan_text(st):

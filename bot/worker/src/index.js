@@ -6,7 +6,7 @@ import { DurableObject } from 'cloudflare:workers';
 const MIN = 60e3, MSK = 3 * 60 * MIN, EARLY = 10 * MIN, LATE = 180 * MIN, LIMIT = 49e6;
 export const SLOTS = ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:30', '20:00', '21:00', '22:00'];
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const short = s => { s = s.split(/\s+/).filter(w => !w.startsWith('#')).join(' '); return esc(s.length > 48 ? s.slice(0, 48) + '…' : s) || 'без подписи'; };
+const short = s => { s = s.split(/\s+/).filter(w => !w.startsWith('#') && !w.startsWith('twitch:')).join(' '); return esc(s.length > 48 ? s.slice(0, 48) + '…' : s) || 'без подписи'; };
 // '2026-12-31 18:00' по Москве ↔ миллисекунды
 export const ms = at => Date.parse(at.replace(' ', 'T') + ':00Z') - MSK;
 export const at = t => new Date(t + MSK).toISOString().slice(0, 16).replace('T', ' ');
@@ -35,14 +35,15 @@ export function parseOwn(cap, now, busy) {
 }
 
 // Постоянное описание: общее или для отдельного стримера
-const WHO = { злой: 'злой', злого: 'злой', лева: 'лёва', левы: 'лёва', эвелон: 'эвелон', эвелона: 'эвелон', мокривский: 'мокривский', мокривского: 'мокривский' };
+const WHO = { злой: 'злой', злого: 'злой', лева: 'лёва', левы: 'лёва', эвелон: 'эвелон', эвелона: 'эвелон', мокривский: 'мокривский', мокривского: 'мокривский',
+  zloy: 'злой', zloyn: 'злой', leva2k: 'лёва', evelone: 'эвелон', evelone2004: 'эвелон', mokrivskyi: 'мокривский', mellstroy: 'меллстрой', меллстрой: 'меллстрой' };
 const norm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[:,]$/, '');
 export function streamer(text) { for (const w of text.split(/\s+/)) if (w[0] === '#' && WHO[norm(w.slice(1))]) return WHO[norm(w.slice(1))]; }
 export function describe(text, tails, own) {
   const who = streamer(text), tail = (who && tails[who]) || tails.all;
   if (!tail) return text;
   // в наших подписях обычные хештеги заменяет текст владельца; хештег стримера остаётся — по нему считается статистика
-  const head = own ? text : text.split(/\s+/).filter(w => w[0] !== '#' || (WHO[norm(w.slice(1))] && !tail.toLowerCase().split(/\s+/).includes(w.toLowerCase()))).join(' ');
+  const head = own ? text : text.split(/\s+/).filter(w => (w[0] !== '#' || WHO[norm(w.slice(1))]) && !((w[0] === '#' || w.startsWith('twitch:')) && tail.toLowerCase().split(/\s+/).includes(w.toLowerCase()))).join(' ');
   return head ? `${head}\n${tail}` : tail;
 }
 
