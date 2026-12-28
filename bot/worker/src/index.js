@@ -38,22 +38,28 @@ export function parseOwn(cap, now, busy) {
 const WHO = { злой: 'злой', злого: 'злой', лева: 'лёва', левы: 'лёва', эвелон: 'эвелон', эвелона: 'эвелон', мокривский: 'мокривский', мокривского: 'мокривский',
   zloy: 'злой', zloyn: 'злой', leva2k: 'лёва', evelone: 'эвелон', evelone2004: 'эвелон', mokrivskyi: 'мокривский', mellstroy: 'меллстрой', меллстрой: 'меллстрой' };
 const norm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[:,]$/, '');
-export function streamer(text) { for (const w of text.split(/\s+/)) if (w[0] === '#' && WHO[norm(w.slice(1))]) return WHO[norm(w.slice(1))]; }
-export function describe(text, tails, own) {
-  const who = streamer(text), tail = (who && tails[who]) || tails.all;
-  if (!tail) return text;
-  // в наших подписях обычные хештеги заменяет текст владельца; хештег стримера остаётся — по нему считается статистика
-  const head = own ? text : text.split(/\s+/).filter(w => (w[0] !== '#' || WHO[norm(w.slice(1))]) && !((w[0] === '#' || w.startsWith('twitch:')) && tail.toLowerCase().split(/\s+/).includes(w.toLowerCase()))).join(' ');
-  return head ? `${head}\n${tail}` : tail;
+export function streamer(text) {
+  for (const [, a] of text.matchAll(/(?:#|twitch: ?)([\p{L}\p{N}_]+)/giu)) if (WHO[norm(a)]) return WHO[norm(a)];
+}
+// Подписи: base — bot/captions.json (метки стримеров и длинный текст для TikTok), tails — что владелец поменял командой /text
+export function describe(text, base, tails, own) {
+  const who = streamer(text), tags = base.tags?.[who] || '', mine = (who && tails[who]) || tails.all;
+  const clean = s => s.replace(/twitch: ?[\p{L}\p{N}_]+/giu, ' ').split(/\s+/).filter(w => w);
+  // из наших подписей метки берём только от владельца; в его видео его собственные хештеги сохраняем
+  const have = (mine || tags).toLowerCase().split(/\s+/), title = (!mine && !tags ? [text] : clean(text).filter(w => w[0] !== '#' || (own && !have.includes(w.toLowerCase())))).join(' ');
+  const tiktok = [title, mine || tags, !mine && who ? base.tiktok : ''].filter(s => s).join('\n');
+  let youtube = title;   // заголовок YouTube — до 100 знаков
+  for (const w of (mine || tags).replace(/: /g, ':\u00a0').split(/\s+(?<!\u00a0)/)) if (w && [...`${youtube} ${w}`].length <= 100) youtube += ` ${w}`; else break;
+  return { tiktok, youtube: [...youtube.replace(/\u00a0/g, ' ').trim()].slice(0, 100).join('') };
 }
 
 const HELLO = `Привет! Ролики присылаю сюда по графику, а вечером — статистику.
 
 /plan — что дальше по графику
 /stat — просмотры
-/text — описание, которое добавляется к каждому ролику
+/text — описание к роликам
 
-Своё видео пришли сюда с подписью вроде <code>18:00 Заголовок #хештеги</code>. Время можно не писать, тогда поставлю на ближайшее свободное.`;
+Своё видео пришли сюда с подписью вроде <code>18:00 Заголовок #хештеги</code>. Если это нарезка стримера, добавь #злой, #лёва, #эвелон или #мокривский — описание вставлю сам. Время можно не писать, тогда поставлю на ближайшее свободное.`;
 const BADTIME = 'Не понял время. Пришли видео ещё раз с подписью, например: <code>31.12 18:00 Мой заголовок #хештеги</code>';
 
 export class Bot extends DurableObject {
@@ -71,6 +77,11 @@ export class Bot extends DurableObject {
     const r = await fetch(`${this.env.RAW}/${this.env.REF}/bot/plan.json`);
     if (r.ok) { const p = await r.json(); await this.ctx.storage.put('plan', p); return p; }
     return this.get('plan', []);   // GitHub не ответил — берём прошлую копию
+  }
+  async base() {
+    const r = await fetch(`${this.env.RAW}/${this.env.REF}/bot/captions.json`);
+    if (r.ok) { const p = await r.json(); await this.ctx.storage.put('base', p); return p; }
+    return this.get('base', { tags: {}, tiktok: '' });
   }
   async stats() {
     const r = await fetch(`${this.env.RAW}/bot-state/stats.json?${Math.floor(Date.now() / MIN)}`);
@@ -101,16 +112,16 @@ export class Bot extends DurableObject {
       return this.say(xs.length ? '🗓 <b>Ближайшие ролики</b>\n' + xs.map(x => `${nice(x.at)} — ${x.file ? '🎬 твоё: ' : ''}${short(x.text)}`).join('\n') : 'В плане пусто: новых роликов пока нет.');
     }
     if (cmd === '/text') {
-      const tails = await this.get('tails', {}); let body = (m.text || '').replace(/^\s*\/text(@\S+)?/i, '').trim(), who = 'all';
+      const tails = await this.get('tails', {}), base = await this.base(); let body = (m.text || '').replace(/^\s*\/text(@\S+)?/i, '').trim(), who = 'all';
       const one = body.split(/\s+/)[0] || ''; if (WHO[norm(one)]) { who = WHO[norm(one)]; body = body.slice(one.length).trim(); }
       const name = who === 'all' ? 'для всех роликов' : `для роликов: ${who}`;
       if (!body) {
         const all = Object.entries(tails).map(([k, v]) => `<b>${k === 'all' ? 'Для всех' : k}:</b>\n${esc(v)}`).join('\n\n');
-        return this.say((all ? all + '\n\n' : 'Описание пока не задано.\n\n') + 'Задать: <code>/text твой текст #хештеги</code>\nТолько для одного стримера: <code>/text злой твой текст</code>\nУбрать: <code>/text -</code>');
+        return this.say((all ? all + '\n\n' : `<b>Сейчас стоят твои метки:</b>\n${Object.entries(base.tags).map(([k, v]) => `${k}: ${esc(v)}`).join('\n')}\n\nВ TikTok ко всем добавляется длинный текст про твич-стримера, в YouTube — нет.\n\n`) + 'Заменить: <code>/text твой текст #хештеги</code>\nТолько для одного стримера: <code>/text злой твой текст</code>\nВернуть как было: <code>/text -</code>');
       }
       if (body === '-') delete tails[who]; else tails[who] = body.slice(0, 1500);
       await this.ctx.storage.put('tails', tails);
-      return this.say(body === '-' ? `Убрал описание ${name}.` : `✅ Запомнил описание ${name}. Подпись будет выглядеть так:\n\n<code>${esc(describe(`Название ролика #${who === 'all' ? 'злой' : who}`, tails))}</code>`);
+      return this.say(body === '-' ? `Вернул обычное описание ${name}.` : `✅ Запомнил описание ${name}. Подпись будет выглядеть так:\n\n<code>${esc(describe(`Название ролика #${who === 'all' ? 'злой' : who}`, base, tails).tiktok)}</code>`);
     }
     if (cmd === '/stat') { const s = await this.stats(); return this.say(s ? `${s.text}\n\n<i>Данные на ${nice(s.at)}</i>` : 'Статистика ещё не собрана, попробуй через час.'); }
     return this.say('Я понимаю команды /plan, /stat и /text. Ещё можешь прислать своё видео с подписью вроде <code>18:00 Заголовок</code>.');
@@ -134,7 +145,11 @@ export class Bot extends DurableObject {
     const [res] = await Promise.all([this.tg('sendVideo', { stream: readable, type: `multipart/form-data; boundary=${b}` }), pump]);
     return res;
   }
-  async caption(text, own) { text = describe(text, await this.get('tails', {}), own); return this.say(`Подпись (нажми, чтобы скопировать):\n<code>${esc(text)}</code>`); }
+  async caption(text, where, own) {
+    const d = describe(text, await this.base(), await this.get('tails', {}), own);
+    if (where !== 'YouTube' && d.tiktok) await this.say(`Подпись для <b>TikTok</b> (нажми, чтобы скопировать):\n<code>${esc(d.tiktok)}</code>`);
+    if (where !== 'TikTok' && d.youtube) await this.say(`Заголовок для <b>YouTube</b>:\n<code>${esc(d.youtube)}</code>`);
+  }
 
   async tick() {
     if (this.busy) return; this.busy = true;
@@ -159,14 +174,14 @@ export class Bot extends DurableObject {
           continue;
         }
         sent.push(key); await this.ctx.storage.put('sent', sent.slice(-300)); await this.ctx.storage.delete('try ' + key);
-        await this.caption(text);
+        await this.caption(text, where);
       }
     }
     for (const x of (await this.get('own', [])).filter(x => ms(x.at) - EARLY <= now)) {
       try { await this.tg(x.kind === 'video' ? 'sendVideo' : 'sendDocument', { chat_id: this.env.OWNER_ID, [x.kind]: x.file, caption: `🕐 ${x.at.slice(11)} — твоё видео` }); }
       catch (e) { console.log('своё видео', String(e.message)); if (now < ms(x.at) + LATE) continue; await this.say(`⚠️ Не получилось прислать твоё видео на ${nice(x.at)}.`); }
       await this.ctx.storage.put('own', (await this.get('own', [])).filter(y => y.file !== x.file || y.at !== x.at));
-      if (x.text || Object.keys(await this.get('tails', {})).length) await this.caption(x.text, true);
+      await this.caption(x.text, 'всё', true);
     }
     const hm = at(now).slice(11);
     if ((hm >= '22:50' || hm < '04:00') && await this.get('report') !== day) {
