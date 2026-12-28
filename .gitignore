@@ -25,3 +25,6 @@ shorts/viral/*/_subs/
 shorts/viral/*/*.f32
 shorts/viral/*/*.track.json
 shorts/viral/*/*_stills.jpg
+shorts/viral/*/*.tmp.mp4
+shorts/viral/*/spec.json.b
+shorts/viral/*/.fail

@@ -108,6 +108,14 @@ def spec(plan, ids):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf): parts = safe_cut.fix(src, parts)
         warn = [l for l in buf.getvalue().splitlines() if '!!!' in l]
+        for n, l in enumerate(warn):  # подсказка: где рядом тишина (секунды) и насколько тихо
+            t = float(re.search(r'(?:начало|конец) ([\d.]+)', l)[1]); t0 = max(0, t - 2.5); e = safe_cut.level(src, t0, t + 2.5); m = float(__import__('numpy').percentile(e, 80)); gp = []; r = 0
+            for i, x in enumerate(list(e) + [0]):
+                if x < m - 20: r += 1
+                else:
+                    if r >= 8: gp.append(f'{t0 + (i - r) / 100:.2f}-{t0 + i / 100:.2f}')
+                    r = 0
+            warn[n] = l.split(' — ')[0] + ' | паузы: ' + ' '.join(gp)
         S = [[' '.join(hide(x) for x in re.sub(r'[.,…]+$', '', g['t']).split()), g['c'], round(g['s'], 2)] for g in subs]
         mus = p.pop('music', 'trap'); s = {'fps': 60, 'look': 'clean', 'clean': {'gain': 1.0}, 'z0': 1.0125, 'intro': 1.12, 'eye': .4, 'cap': 100, 'sub_y': 1770, 'creep': .003, 'fade_in': .3, 'safe': 0, 'colors': COL[who], 'melody': {'file': f'mixkit_{mus}.mp3', 'from': p.pop('from', 0), 'db': [-19, -7]}, **cam, 'src': src, 'parts': parts, 'soft': [], 'subs': S, 'out': f'shorts/viral/{k}/{k}.mp4', **p}
         os.makedirs(f'{R}/shorts/viral/{k}', exist_ok=True); json.dump(s, open(f'{R}/shorts/viral/{k}/spec.json', 'w'), ensure_ascii=False)
