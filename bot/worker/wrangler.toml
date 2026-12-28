@@ -1,0 +1,20 @@
+name = "narezki-bot"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+preview_urls = false
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+RAW = "https://raw.githubusercontent.com/lonerwlls/bizness"
+REF = "ccr-432d3b57-12hzsq"
+
+[[durable_objects.bindings]]
+name = "BOT"
+class_name = "Bot"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Bot"]

@@ -254,8 +254,27 @@ def plan_text(st):
     return '🗓 <b>Ближайшие ролики</b>\n' + '\n'.join(f"{x['at'][8:10]}.{x['at'][5:7]} {x['at'][11:]} — {'🎬 твоё: ' if 'file' in x else ''}{short(x['text'])}" for x in xs) if xs else 'В плане пусто: новых роликов пока нет.'
 
 
+def collect():
+    """Быстрый бот на Cloudflare просмотры собрать не может — собираем здесь и кладём в stats.json ветки bot-state."""
+    st = State(); t = now(); c = load('config.json'); day = str((t - dt.timedelta(hours=4)).date()); hm = t.strftime('%H:%M')
+    if not (c['tiktok'] or c['youtube']): text, daily = 'Аккаунты ещё не подключены.', None
+    else:
+        ready = (hm >= c['report_from'] or hm < '04:00') and st.d['report'] != day
+        text = report(st, ready); daily = {'day': day, 'text': text} if ready else st.d.get('daily')
+        if ready: st.d['report'] = day; st.d['daily'] = daily; st.save()
+    old = {}
+    try: old = st.gh('GET', f'contents/stats.json?ref={STATE_REF}')
+    except urllib.error.HTTPError as e:
+        if e.code != 404: raise
+    d = json.dumps({'at': t.strftime('%Y-%m-%d %H:%M'), 'text': text, 'daily': daily}, ensure_ascii=False)
+    b = {'message': 'статистика', 'branch': STATE_REF, 'content': base64.b64encode(d.encode()).decode()}
+    if old: b['sha'] = old['sha']
+    st.gh('PUT', 'contents/stats.json', b); print('статистика собрана'); return 0
+
+
 def main():
     if not TOKEN: print('Ключ бота ещё не добавлен (секрет TELEGRAM_BOT_TOKEN) — выхожу.'); return 0
+    if tg('getWebhookInfo').get('url'): return collect()   # сообщения и график уже ведёт быстрый бот (bot/worker)
     st = State(); chat = unseal(st.d['owner']) if st.d.get('owner') else None; bad = 0; asked = []; replies = []
     for u in tg('getUpdates', {'offset': str(st.d['offset']), 'timeout': '0', 'allowed_updates': ['message']}):
         st.d['offset'] = u['update_id'] + 1; m = u.get('message') or {}
