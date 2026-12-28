@@ -13,7 +13,7 @@ GH = os.environ.get('GITHUB_API_URL', 'https://api.github.com')
 REPO = os.environ.get('GITHUB_REPOSITORY', 'lonerwlls/bizness')
 VIDEO_REF = os.environ.get('VIDEO_REF', 'main')
 STATE_REF = 'bot-state'
-MSK = dt.timezone(dt.timedelta(hours=3))
+ZONE = dt.timezone(dt.timedelta(hours=5))   # Казахстан
 EARLY = dt.timedelta(minutes=20)   # присылаем чуть заранее: GitHub запускает с задержкой
 LATE = dt.timedelta(hours=3)       # старее этого не досылаем
 LIMIT = 49_000_000                 # Telegram не берёт у ботов файлы больше 50 МБ
@@ -21,7 +21,7 @@ LIMIT = 49_000_000                 # Telegram не берёт у ботов фа
 
 def now():
     v = os.environ.get('BOT_NOW')
-    return dt.datetime.strptime(v, '%Y-%m-%d %H:%M').replace(tzinfo=MSK) if v else dt.datetime.now(MSK)
+    return dt.datetime.strptime(v, '%Y-%m-%d %H:%M').replace(tzinfo=ZONE) if v else dt.datetime.now(ZONE)
 
 
 def load(name):
@@ -30,7 +30,7 @@ def load(name):
 
 
 def when(x):
-    return dt.datetime.strptime(x['at'], '%Y-%m-%d %H:%M').replace(tzinfo=MSK)
+    return dt.datetime.strptime(x['at'], '%Y-%m-%d %H:%M').replace(tzinfo=ZONE)
 
 
 # ---------- Telegram
@@ -145,7 +145,7 @@ def parts(x):
     return [(a, 'TikTok', x['text'])] * bool(a) + [(b, 'YouTube', x.get('text_youtube') or x['text'])] * bool(b)
 
 
-SLOTS = ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00']
+SLOTS = ['14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00']
 
 
 def add_own(st, m):
@@ -163,7 +163,7 @@ def add_own(st, m):
             cap = cap[q.end():]
         else:
             busy = {x['at'] for x in load('plan.json') + st.d['own']}
-            at = next(a for d in range(60) for s in SLOTS for a in [dt.datetime.strptime(f'{(t + dt.timedelta(days=d)).date()} {s}', '%Y-%m-%d %H:%M').replace(tzinfo=MSK)]
+            at = next(a for d in range(60) for s in SLOTS for a in [dt.datetime.strptime(f'{(t + dt.timedelta(days=d)).date()} {s}', '%Y-%m-%d %H:%M').replace(tzinfo=ZONE)]
                       if a > t and a.strftime('%Y-%m-%d %H:%M') not in busy)
     except ValueError: return 'Не понял время. Пришли видео ещё раз с подписью, например: <code>31.12 18:00 Мой заголовок #хештеги</code>'
     st.d['own'].append({'at': at.strftime('%Y-%m-%d %H:%M'), 'kind': kind, 'file': m[kind]['file_id'], 'text': cap[:900]})
@@ -241,7 +241,7 @@ def who(title):
 def label(v):
     """Название ролика; если в подписи только метки — стример и дата."""
     s = re.sub(r'twitch: ?\w+|#\S+', ' ', v['title'], flags=re.I).split('Твич-стример')[0]
-    s = ' '.join(s.split()); d = dt.datetime.fromtimestamp(v['time'], MSK).strftime('%d.%m %H:%M')
+    s = ' '.join(s.split()); d = dt.datetime.fromtimestamp(v['time'], ZONE).strftime('%d.%m %H:%M')
     s = (s[:40] + '…' if len(s) > 40 else s) if len(s) > 3 else f"{(who(v['title']) or 'ролик').capitalize()}, {d}"
     return f'<a href="{v["url"]}">{html.escape(s)}</a>'
 
@@ -321,7 +321,7 @@ def main():
     if (hm >= c['report_from'] or hm < '04:00') and st.d['report'] != day and (c['tiktok'] or c['youtube']):
         text = report(st, True); say(chat, text); st.d['report'] = day; st.save()
     left = [x for x in load('plan.json') if when(x) > t]
-    if len(left) < 5 and st.d.get('low') != day and t.hour >= 12:
+    if len(left) < 5 and st.d.get('low') != day and t.hour >= 14:
         say(chat, f'⚠️ В запасе осталось роликов: {len(left)}. Пора готовить новые.'); st.d['low'] = day; st.save()
     return 1 if bad else 0
 

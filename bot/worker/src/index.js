@@ -5,13 +5,13 @@ import { DurableObject } from 'cloudflare:workers';
 import * as buf from './buffer.js';
 import { access, channel, exchange, loginUrl, upload, YtError } from './youtube.js';
 
-const MIN = 60e3, MSK = 3 * 60 * MIN, EARLY = 10 * MIN, LATE = 180 * MIN, LIMIT = 49e6;
-export const SLOTS = ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00'];
+const MIN = 60e3, ZONE = 5 * 60 * MIN, EARLY = 10 * MIN, LATE = 180 * MIN, LIMIT = 49e6;
+export const SLOTS = ['14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'];
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const short = s => { s = s.split(/\s+/).filter(w => !w.startsWith('#') && !w.startsWith('twitch:')).join(' '); return esc(s.length > 48 ? s.slice(0, 48) + '…' : s) || 'без подписи'; };
-// '2026-12-31 18:00' по Москве ↔ миллисекунды
-export const ms = at => Date.parse(at.replace(' ', 'T') + ':00Z') - MSK;
-export const at = t => new Date(t + MSK).toISOString().slice(0, 16).replace('T', ' ');
+// '2026-12-31 18:00' по Казахстану (UTC+5) ↔ миллисекунды
+export const ms = at => Date.parse(at.replace(' ', 'T') + ':00Z') - ZONE;
+export const at = t => new Date(t + ZONE).toISOString().slice(0, 16).replace('T', ' ');
 export const nice = a => `${a.slice(8, 10)}.${a.slice(5, 7)} ${a.slice(11)}`;
 const p2 = n => String(n).padStart(2, '0');
 
@@ -73,7 +73,7 @@ const HELLO = `Привет! Ролики присылаю сюда по гра�
 /text — описание к роликам
 /accounts — выкладка без тебя
 
-Своё видео пришли сюда с подписью вроде <code>18:00 Заголовок #хештеги</code>. Если это нарезка стримера, добавь #злой, #лёва, #эвелон или #мокривский — описание вставлю сам. Время можно не писать, тогда поставлю на ближайшее свободное.`;
+Своё видео пришли сюда с подписью вроде <code>18:00 Заголовок #хештеги</code>. Если это нарезка стримера, добавь #злой, #лёва, #эвелон или #мокривский — описание вставлю сам. Время пиши своё, по Казахстану. Можно не писать, тогда поставлю на ближайшее свободное.`;
 const BADTIME = 'Не понял время. Пришли видео ещё раз с подписью, например: <code>31.12 18:00 Мой заголовок #хештеги</code>';
 
 export class Bot extends DurableObject {
@@ -306,6 +306,10 @@ export class Bot extends DurableObject {
       const r = await fetch(`${this.env.RAW}/bot-state/state.json?${Date.now()}`); if (!r.ok) throw new Error('state ' + r.status);
       const d = await r.json(); await this.ctx.storage.put({ init: true, sent: d.sent || [], own: [...await this.get('own', []), ...(d.own || [])], report: d.report || '' });
     }
+    if (!await this.get('zone')) {   // раньше время хранилось по Москве: сдвигаем то, что уже стояло в очереди
+      const kz = l => l.map(x => ({ ...x, at: at(ms(x.at) + 120 * MIN) }));
+      await this.ctx.storage.put({ zone: 5, own: kz(await this.get('own', [])), ytq: kz(await this.get('ytq', [])) });
+    }
     const now = Date.now(), plan = await this.plan(), sent = await this.get('sent', []), day = at(now - 240 * MIN).slice(0, 10);
     for (const [k] of await this.ctx.storage.list({ prefix: 'asset ' })) if (!(await this.get('ytq', [])).some(j => k === 'asset ' + (j.src.clip || j.src.file))) await this.ctx.storage.delete(k);
     for (const x of plan.filter(x => ms(x.at) - EARLY <= now && now <= ms(x.at) + LATE)) {
@@ -337,12 +341,12 @@ export class Bot extends DurableObject {
     }
     await this.publish();
     const hm = at(now).slice(11);
-    if ((hm >= '21:00' || hm < '04:00') && await this.get('report') !== day) {   // 21:00 МСК = 23:00 у владельца в Казахстане
-      const s = await this.stats(), fresh = s?.daily?.day === day, late = hm >= '21:40' || hm < '04:00';
-      if (fresh || (late && s?.text)) { await this.say(fresh ? s.daily.text : `${s.text}\n\n⚠️ Свежие просмотры сегодня не собрались, это данные на ${nice(s.at)} МСК.`); await this.ctx.storage.put('report', day); }
+    if ((hm >= '23:00' || hm < '04:00') && await this.get('report') !== day) {
+      const s = await this.stats(), fresh = s?.daily?.day === day, late = hm >= '23:40' || hm < '04:00';
+      if (fresh || (late && s?.text)) { await this.say(fresh ? s.daily.text : `${s.text}\n\n⚠️ Свежие просмотры сегодня не собрались, это данные на ${nice(s.at)}.`); await this.ctx.storage.put('report', day); }
     }
     const left = plan.filter(x => x.tiktok && ms(x.at) > now).length;
-    if (left < 5 && hm >= '12:00' && await this.get('low') !== day) { await this.ctx.storage.put('low', day); await this.say(`⚠️ В запасе осталось роликов: ${left}. Пора готовить новые.`); }
+    if (left < 5 && hm >= '14:00' && await this.get('low') !== day) { await this.ctx.storage.put('low', day); await this.say(`⚠️ В запасе осталось роликов: ${left}. Пора готовить новые.`); }
   }
 }
 
