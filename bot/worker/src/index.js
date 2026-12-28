@@ -46,7 +46,7 @@ export function streamer(text) {
 export function describe(text, base, tails, own) {
   const who = streamer(text), mine = (who && tails[who]) || tails.all, tt = mine || base.tiktok?.[who] || '', yt = mine || base.youtube?.[who] || '';
   if (!tt) return { tiktok: text, youtube: [...text].slice(0, 100).join('') };
-  const words = own ? text.replace(/twitch: ?[\p{L}\p{N}_]+/giu, ' ').split(/\s+/).filter(w => w && !(w[0] === '#' && (WHO[norm(w.slice(1))] || tt.toLowerCase().split(/\s+/).includes(w.toLowerCase())))) : [];
+  const words = own ? text.replace(/twitch: ?[\p{L}\p{N}_]+/giu, ' ').split(/\s+/).filter(w => w && !(w[0] === '#' && ((WHO[norm(w.slice(1))] && who !== 'меллстрой') || tt.toLowerCase().split(/\s+/).includes(w.toLowerCase())))) : [];
   let youtube = '';   // заголовок YouTube — до 100 знаков
   for (const w of [...words, ...yt.split(/\s+/)]) if ([...`${youtube} ${w}`].length <= 101) youtube += ` ${w}`; else break;
   return { tiktok: [words.join(' '), tt, !mine && who ? base.text : ''].filter(s => s).join('\n'), youtube: youtube.trim() };
