@@ -6,7 +6,7 @@ import * as buf from './buffer.js';
 import { access, channel, exchange, loginUrl, upload, YtError } from './youtube.js';
 
 const MIN = 60e3, MSK = 3 * 60 * MIN, EARLY = 10 * MIN, LATE = 180 * MIN, LIMIT = 49e6;
-export const SLOTS = ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:30', '20:00', '21:00', '22:00'];
+export const SLOTS = ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00'];
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const short = s => { s = s.split(/\s+/).filter(w => !w.startsWith('#') && !w.startsWith('twitch:')).join(' '); return esc(s.length > 48 ? s.slice(0, 48) + '…' : s) || 'без подписи'; };
 // '2026-12-31 18:00' по Москве ↔ миллисекунды
@@ -61,6 +61,10 @@ export function fewTags(s) {
   while (n > 5) { s = s.replace(/^([\s\S]*)#[\p{L}\p{N}_]+ ?/u, '$1'); n--; }
   return s.replace(/ +$/gm, '').slice(0, 2200);
 }
+
+// Площадка указана в плане: tiktok, youtube или обе сразу (в YouTube роликов меньше)
+export const parts = x => x.tiktok && x.tiktok === x.youtube ? [[x.tiktok, 'TikTok и YouTube', x.text]]
+  : [x.tiktok && [x.tiktok, 'TikTok', x.text], x.youtube && [x.youtube, 'YouTube', x.text_youtube || x.text]].filter(Boolean);
 
 const HELLO = `Привет! Ролики присылаю сюда по графику, а вечером — статистику.
 
@@ -119,7 +123,7 @@ export class Bot extends DurableObject {
     }
     if (cmd === '/plan') {
       const xs = [...await this.plan(), ...own].filter(x => ms(x.at) > now).sort((a, b) => ms(a.at) - ms(b.at)).slice(0, 10);
-      return this.say(xs.length ? '🗓 <b>Ближайшие ролики</b>\n' + xs.map(x => `${nice(x.at)} — ${x.file ? '🎬 твоё: ' : ''}${short(x.text)}`).join('\n') : 'В плане пусто: новых роликов пока нет.');
+      return this.say(xs.length ? '🗓 <b>Ближайшие ролики</b>\n' + xs.map(x => x.file ? `${nice(x.at)} — 🎬 твоё: ${short(x.text)}` : parts(x).map(([, where, t]) => `${nice(x.at)} — ${short(t)} (${where})`).join('\n')).join('\n') : 'В плане пусто: новых роликов пока нет.');
     }
     if (cmd === '/text') {
       const tails = await this.get('tails', {}), base = await this.base(); let body = (m.text || '').replace(/^\s*\/text(@\S+)?/i, '').trim(), who = 'all';
@@ -305,8 +309,7 @@ export class Bot extends DurableObject {
     const now = Date.now(), plan = await this.plan(), sent = await this.get('sent', []), day = at(now - 240 * MIN).slice(0, 10);
     for (const [k] of await this.ctx.storage.list({ prefix: 'asset ' })) if (!(await this.get('ytq', [])).some(j => k === 'asset ' + (j.src.clip || j.src.file))) await this.ctx.storage.delete(k);
     for (const x of plan.filter(x => ms(x.at) - EARLY <= now && now <= ms(x.at) + LATE)) {
-      const two = x.youtube && x.youtube !== x.tiktok;
-      for (const [name, where, text] of two ? [[x.tiktok, 'TikTok', x.text], [x.youtube, 'YouTube', x.text_youtube]] : [[x.tiktok, 'TikTok и YouTube', x.text]]) {
+      for (const [name, where, text] of parts(x)) {
         const key = `${x.at} ${name}`; if (sent.includes(key)) continue;
         const tries = await this.get('try ' + key, 0); if (tries >= 5) continue;
         const took = tries ? await this.get('auto ' + key, []) : await this.enqueue(x.at, text, { clip: name }, where);
@@ -338,7 +341,7 @@ export class Bot extends DurableObject {
       const s = await this.stats();
       if (s?.daily?.day === day) { await this.say(s.daily.text); await this.ctx.storage.put('report', day); }
     }
-    const left = plan.filter(x => ms(x.at) > now).length;
+    const left = plan.filter(x => x.tiktok && ms(x.at) > now).length;
     if (left < 5 && hm >= '12:00' && await this.get('low') !== day) { await this.ctx.storage.put('low', day); await this.say(`⚠️ В запасе осталось роликов: ${left}. Пора готовить новые.`); }
   }
 }

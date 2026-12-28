@@ -139,12 +139,13 @@ def fit(p, d):
 
 
 def parts(x):
-    """Обычно ролик один на обе площадки; если разные — два файла."""
-    a, b = x['tiktok'], x.get('youtube', x['tiktok'])
-    return [(a, 'TikTok и YouTube', x['text'])] if a == b else [(a, 'TikTok', x['text']), (b, 'YouTube', x['text_youtube'])]
+    """Площадка указана в плане: tiktok, youtube или обе сразу."""
+    a, b = x.get('tiktok'), x.get('youtube')
+    if a and a == b: return [(a, 'TikTok и YouTube', x['text'])]
+    return [(a, 'TikTok', x['text'])] * bool(a) + [(b, 'YouTube', x.get('text_youtube') or x['text'])] * bool(b)
 
 
-SLOTS = ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:30', '20:00', '21:00', '22:00']
+SLOTS = ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00']
 
 
 def add_own(st, m):
