@@ -337,9 +337,9 @@ export class Bot extends DurableObject {
     }
     await this.publish();
     const hm = at(now).slice(11);
-    if ((hm >= '22:50' || hm < '04:00') && await this.get('report') !== day) {
-      const s = await this.stats();
-      if (s?.daily?.day === day) { await this.say(s.daily.text); await this.ctx.storage.put('report', day); }
+    if ((hm >= '21:00' || hm < '04:00') && await this.get('report') !== day) {   // 21:00 МСК = 23:00 у владельца в Казахстане
+      const s = await this.stats(), fresh = s?.daily?.day === day, late = hm >= '21:40' || hm < '04:00';
+      if (fresh || (late && s?.text)) { await this.say(fresh ? s.daily.text : `${s.text}\n\n⚠️ Свежие просмотры сегодня не собрались, это данные на ${nice(s.at)} МСК.`); await this.ctx.storage.put('report', day); }
     }
     const left = plan.filter(x => x.tiktok && ms(x.at) > now).length;
     if (left < 5 && hm >= '12:00' && await this.get('low') !== day) { await this.ctx.storage.put('low', day); await this.say(`⚠️ В запасе осталось роликов: ${left}. Пора готовить новые.`); }
