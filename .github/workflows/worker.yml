@@ -31,3 +31,6 @@ jobs:
       - name: Установка
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: python3 bot/worker/deploy.py
+      - name: Проверка Buffer
+        if: env.BUFFER_API_KEY != ''
+        run: python3 bot/worker/check_buffer.py
