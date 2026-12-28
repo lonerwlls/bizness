@@ -38,6 +38,6 @@ for i in range(20):   # новый адрес начинает отвечать 
 else: sys.exit('Адрес бота не отвечает — Telegram не переключаю')
 first = not bot.tg('getWebhookInfo').get('url')
 bot.tg('setWebhook', {'url': url, 'secret_token': hook, 'allowed_updates': ['message'], 'max_connections': '5'})
-bot.tg('setMyCommands', {'commands': [{'command': 'plan', 'description': 'Что дальше по графику'}, {'command': 'stat', 'description': 'Просмотры'}]})
+bot.tg('setMyCommands', {'commands': [{'command': 'plan', 'description': 'Что дальше по графику'}, {'command': 'stat', 'description': 'Просмотры'}, {'command': 'text', 'description': 'Описание к каждому ролику'}]})
 if first: bot.say(owner, '⚡ Теперь отвечаю сразу. Попробуй /plan')
 print('Готово')

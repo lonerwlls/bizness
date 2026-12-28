@@ -34,10 +34,23 @@ export function parseOwn(cap, now, busy) {
   return { at: a, text: cap.slice(all.length) };
 }
 
+// Постоянное описание: общее или для отдельного стримера
+const WHO = { злой: 'злой', злого: 'злой', лева: 'лёва', левы: 'лёва', эвелон: 'эвелон', эвелона: 'эвелон', мокривский: 'мокривский', мокривского: 'мокривский' };
+const norm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[:,]$/, '');
+export function streamer(text) { for (const w of text.split(/\s+/)) if (w[0] === '#' && WHO[norm(w.slice(1))]) return WHO[norm(w.slice(1))]; }
+export function describe(text, tails, own) {
+  const who = streamer(text), tail = (who && tails[who]) || tails.all;
+  if (!tail) return text;
+  // в наших подписях обычные хештеги заменяет текст владельца; хештег стримера остаётся — по нему считается статистика
+  const head = own ? text : text.split(/\s+/).filter(w => w[0] !== '#' || (WHO[norm(w.slice(1))] && !tail.toLowerCase().split(/\s+/).includes(w.toLowerCase()))).join(' ');
+  return head ? `${head}\n${tail}` : tail;
+}
+
 const HELLO = `Привет! Ролики присылаю сюда по графику, а вечером — статистику.
 
 /plan — что дальше по графику
 /stat — просмотры
+/text — описание, которое добавляется к каждому ролику
 
 Своё видео пришли сюда с подписью вроде <code>18:00 Заголовок #хештеги</code>. Время можно не писать, тогда поставлю на ближайшее свободное.`;
 const BADTIME = 'Не понял время. Пришли видео ещё раз с подписью, например: <code>31.12 18:00 Мой заголовок #хештеги</code>';
@@ -86,8 +99,20 @@ export class Bot extends DurableObject {
       const xs = [...await this.plan(), ...own].filter(x => ms(x.at) > now).sort((a, b) => ms(a.at) - ms(b.at)).slice(0, 10);
       return this.say(xs.length ? '🗓 <b>Ближайшие ролики</b>\n' + xs.map(x => `${nice(x.at)} — ${x.file ? '🎬 твоё: ' : ''}${short(x.text)}`).join('\n') : 'В плане пусто: новых роликов пока нет.');
     }
+    if (cmd === '/text') {
+      const tails = await this.get('tails', {}); let body = (m.text || '').replace(/^\s*\/text(@\S+)?/i, '').trim(), who = 'all';
+      const one = body.split(/\s+/)[0] || ''; if (WHO[norm(one)]) { who = WHO[norm(one)]; body = body.slice(one.length).trim(); }
+      const name = who === 'all' ? 'для всех роликов' : `для роликов: ${who}`;
+      if (!body) {
+        const all = Object.entries(tails).map(([k, v]) => `<b>${k === 'all' ? 'Для всех' : k}:</b>\n${esc(v)}`).join('\n\n');
+        return this.say((all ? all + '\n\n' : 'Описание пока не задано.\n\n') + 'Задать: <code>/text твой текст #хештеги</code>\nТолько для одного стримера: <code>/text злой твой текст</code>\nУбрать: <code>/text -</code>');
+      }
+      if (body === '-') delete tails[who]; else tails[who] = body.slice(0, 1500);
+      await this.ctx.storage.put('tails', tails);
+      return this.say(body === '-' ? `Убрал описание ${name}.` : `✅ Запомнил описание ${name}. Подпись будет выглядеть так:\n\n<code>${esc(describe(`Название ролика #${who === 'all' ? 'злой' : who}`, tails))}</code>`);
+    }
     if (cmd === '/stat') { const s = await this.stats(); return this.say(s ? `${s.text}\n\n<i>Данные на ${nice(s.at)}</i>` : 'Статистика ещё не собрана, попробуй через час.'); }
-    return this.say('Я понимаю команды /plan и /stat. Ещё можешь прислать своё видео с подписью вроде <code>18:00 Заголовок</code>.');
+    return this.say('Я понимаю команды /plan, /stat и /text. Ещё можешь прислать своё видео с подписью вроде <code>18:00 Заголовок</code>.');
   }
 
   // Ролик идёт с GitHub в Telegram потоком, целиком в память не берём
@@ -108,7 +133,7 @@ export class Bot extends DurableObject {
     const [res] = await Promise.all([this.tg('sendVideo', { stream: readable, type: `multipart/form-data; boundary=${b}` }), pump]);
     return res;
   }
-  caption(text) { return this.say(`Подпись (нажми, чтобы скопировать):\n<code>${esc(text)}</code>`); }
+  async caption(text, own) { text = describe(text, await this.get('tails', {}), own); return this.say(`Подпись (нажми, чтобы скопировать):\n<code>${esc(text)}</code>`); }
 
   async tick() {
     if (this.busy) return; this.busy = true;
@@ -140,7 +165,7 @@ export class Bot extends DurableObject {
       try { await this.tg(x.kind === 'video' ? 'sendVideo' : 'sendDocument', { chat_id: this.env.OWNER_ID, [x.kind]: x.file, caption: `🕐 ${x.at.slice(11)} — твоё видео` }); }
       catch (e) { console.log('своё видео', String(e.message)); if (now < ms(x.at) + LATE) continue; await this.say(`⚠️ Не получилось прислать твоё видео на ${nice(x.at)}.`); }
       await this.ctx.storage.put('own', (await this.get('own', [])).filter(y => y.file !== x.file || y.at !== x.at));
-      if (x.text) await this.caption(x.text);
+      if (x.text || Object.keys(await this.get('tails', {})).length) await this.caption(x.text, true);
     }
     const hm = at(now).slice(11);
     if ((hm >= '22:50' || hm < '04:00') && await this.get('report') !== day) {
