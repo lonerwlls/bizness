@@ -41,16 +41,15 @@ const norm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[:,]$/, '');
 export function streamer(text) {
   for (const [, a] of text.matchAll(/(?:#|twitch: ?)([\p{L}\p{N}_]+)/giu)) if (WHO[norm(a)]) return WHO[norm(a)];
 }
-// Подписи: base — bot/captions.json (метки стримеров и длинный текст для TikTok), tails — что владелец поменял командой /text
+// Подписи: base — bot/captions.json (метки для TikTok и YouTube, длинный текст для TikTok), tails — что владелец поменял командой /text.
+// В нарезках названия нет (решение владельца); в его собственных видео его текст и хештеги сохраняем.
 export function describe(text, base, tails, own) {
-  const who = streamer(text), tags = base.tags?.[who] || '', mine = (who && tails[who]) || tails.all;
-  const clean = s => s.replace(/twitch: ?[\p{L}\p{N}_]+/giu, ' ').split(/\s+/).filter(w => w);
-  // из наших подписей метки берём только от владельца; в его видео его собственные хештеги сохраняем
-  const have = (mine || tags).toLowerCase().split(/\s+/), title = (!mine && !tags ? [text] : clean(text).filter(w => w[0] !== '#' || (own && !have.includes(w.toLowerCase())))).join(' ');
-  const tiktok = [title, mine || tags, !mine && who ? base.tiktok : ''].filter(s => s).join('\n');
-  let youtube = title;   // заголовок YouTube — до 100 знаков
-  for (const w of (mine || tags).replace(/: /g, ':\u00a0').split(/\s+(?<!\u00a0)/)) if (w && [...`${youtube} ${w}`].length <= 100) youtube += ` ${w}`; else break;
-  return { tiktok, youtube: [...youtube.replace(/\u00a0/g, ' ').trim()].slice(0, 100).join('') };
+  const who = streamer(text), mine = (who && tails[who]) || tails.all, tt = mine || base.tiktok?.[who] || '', yt = mine || base.youtube?.[who] || '';
+  if (!tt) return { tiktok: text, youtube: [...text].slice(0, 100).join('') };
+  const words = own ? text.replace(/twitch: ?[\p{L}\p{N}_]+/giu, ' ').split(/\s+/).filter(w => w && !(w[0] === '#' && (WHO[norm(w.slice(1))] || tt.toLowerCase().split(/\s+/).includes(w.toLowerCase())))) : [];
+  let youtube = '';   // заголовок YouTube — до 100 знаков
+  for (const w of [...words, ...yt.split(/\s+/)]) if ([...`${youtube} ${w}`].length <= 101) youtube += ` ${w}`; else break;
+  return { tiktok: [words.join(' '), tt, !mine && who ? base.text : ''].filter(s => s).join('\n'), youtube: youtube.trim() };
 }
 
 const HELLO = `Привет! Ролики присылаю сюда по графику, а вечером — статистику.
@@ -81,7 +80,7 @@ export class Bot extends DurableObject {
   async base() {
     const r = await fetch(`${this.env.RAW}/${this.env.REF}/bot/captions.json`);
     if (r.ok) { const p = await r.json(); await this.ctx.storage.put('base', p); return p; }
-    return this.get('base', { tags: {}, tiktok: '' });
+    return this.get('base', { tiktok: {}, youtube: {}, text: '' });
   }
   async stats() {
     const r = await fetch(`${this.env.RAW}/bot-state/stats.json?${Math.floor(Date.now() / MIN)}`);
@@ -117,11 +116,11 @@ export class Bot extends DurableObject {
       const name = who === 'all' ? 'для всех роликов' : `для роликов: ${who}`;
       if (!body) {
         const all = Object.entries(tails).map(([k, v]) => `<b>${k === 'all' ? 'Для всех' : k}:</b>\n${esc(v)}`).join('\n\n');
-        return this.say((all ? all + '\n\n' : `<b>Сейчас стоят твои метки:</b>\n${Object.entries(base.tags).map(([k, v]) => `${k}: ${esc(v)}`).join('\n')}\n\nВ TikTok ко всем добавляется длинный текст про твич-стримера, в YouTube — нет.\n\n`) + 'Заменить: <code>/text твой текст #хештеги</code>\nТолько для одного стримера: <code>/text злой твой текст</code>\nВернуть как было: <code>/text -</code>');
+        return this.say((all ? all + '\n\n' : `<b>Сейчас стоят твои метки:</b>\n\n<b>TikTok</b> (и ещё длинный текст про твич-стримера)\n${Object.entries(base.tiktok).map(([k, v]) => `${k}: ${esc(v)}`).join('\n')}\n\n<b>YouTube</b>\n${Object.entries(base.youtube).map(([k, v]) => `${k}: ${esc(v)}`).join('\n')}\n\n`) + 'Заменить: <code>/text твой текст #хештеги</code>\nТолько для одного стримера: <code>/text злой твой текст</code>\nВернуть как было: <code>/text -</code>');
       }
       if (body === '-') delete tails[who]; else tails[who] = body.slice(0, 1500);
       await this.ctx.storage.put('tails', tails);
-      return this.say(body === '-' ? `Вернул обычное описание ${name}.` : `✅ Запомнил описание ${name}. Подпись будет выглядеть так:\n\n<code>${esc(describe(`Название ролика #${who === 'all' ? 'злой' : who}`, base, tails).tiktok)}</code>`);
+      return this.say(body === '-' ? `Вернул обычное описание ${name}.` : `✅ Запомнил описание ${name}. Подпись будет такая:\n\n<code>${esc(describe(`#${who === 'all' ? 'злой' : who}`, base, tails).tiktok)}</code>`);
     }
     if (cmd === '/stat') { const s = await this.stats(); return this.say(s ? `${s.text}\n\n<i>Данные на ${nice(s.at)}</i>` : 'Статистика ещё не собрана, попробуй через час.'); }
     return this.say('Я понимаю команды /plan, /stat и /text. Ещё можешь прислать своё видео с подписью вроде <code>18:00 Заголовок</code>.');
