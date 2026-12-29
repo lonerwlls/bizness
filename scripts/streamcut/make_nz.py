@@ -130,7 +130,8 @@ def wave(q, tx, t, s, e, CAP=CAP):  # как у Meet1x (22.12): буквы за�
     a = a.astype(np.float32)[None, :, None]; b = cv2.blur(q, (int(CAP * .55) | 1, 5)); return (q * a + b * (1 - a)) * a
 if BH:
     def mk(tx, c, cap): q = np.asarray(phrase(tx, c, cap, seed=len(tx) + 3), np.float32).copy(); q[..., :3] *= q[..., 3:] / 255; return q[..., [2, 1, 0, 3]]
-    BH.plan(SBT, starts, mk)
+    if S.get('phrases'): BH.plan_phr(S['phrases'], starts, S.get('font', ['Unbounded.ttf', {'wght': 800}]), S.get('cap_phr', 32))
+    else: BH.plan(SBT, starts, mk)
 def sub(im, t):
     if BH: return im
     for s, e, q, tx in SB:

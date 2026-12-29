@@ -49,10 +49,31 @@ class Behind:
             if len(w_) > 1 and len(tx) > 7: k = min(range(1, len(w_)), key=lambda k: max(len(' '.join(w_[:k])), len(' '.join(w_[k:])))); L = [' '.join(w_[:k]), ' '.join(w_[k:])]
             cap = 100; wd = max(mk(l, c, 100).shape[1] - 180 for l in L); cap = int(np.clip(100 * free / wd, 56, s.C.get('cap', 170) if len(L) == 1 else s.C.get('cap', 170) * .85)); I = [mk(l, c, cap) for l in L]; g = cap * 1.36
             for m, q in enumerate(I): s.T.append((b, e, q, L[m], cap, 26 - .9 * cap, yc + (m - (len(I) - 1) / 2) * g, (X, Y, S)))
+    def plan_phr(s, PH_, starts, spec, cap):  # фразы мелкими буквами на стене: место одно и то же, конец строки может заходить за голову
+        import fraza; s.fr = fraza; s.P = []; out = lambda ts: next((starts[j] / s.fps + max(0, ts - a) for j, (a, b) in enumerate(s.parts) if ts < b), None) if ts < s.parts[-1][1] else (starts[-1] + len(s.M[-1])) / s.fps
+        Q = [(out(p[0]), out(p[1]), *p[2:]) for p in PH_]; end = (starts[-1] + len(s.M[-1])) / s.fps
+        for n, (b, e, tx, c) in enumerate(Q):
+            nx = Q[n + 1][0] if n + 1 < len(Q) else 99; ti = b - .16; di = float(np.clip((e - b) * .55, .35, 1.1)); do = .5; to = min(nx - .42, max(e + .45, ti + di + .75)); to = max(to, ti + di + .2)
+            f = int(np.clip((ti + to + do) / 2, 0, end - .05) * s.fps); j = max(i for i, v in enumerate(starts) if v <= f); i = min(f - starts[j], len(s.M[j]) - 1); X, Y, S = (q[i] for q in s.box[j]); yc = s.C.get('y', .3) * s.PH
+            r0, r1 = (int((Y + (yc + d) / S) / s.k) for d in (-70, 70)); m = s.M[j][max(0, i - 30):i + 30:6, max(0, r0):r1] > 128; hl = np.percentile((m.argmax(2)[m.any(2)] * s.k - X) * S, 20) if m.any() else s.OW * .5
+            left = s.C.get('left', 40); free = np.clip(hl + s.C.get('tuck', 22) - left, 300, 620); k = cap
+            while 1:
+                q, o, pad, wd = fraza.render(tx, c, k, spec, free)
+                if (q.shape[0] - 2 * pad <= cap * 5.2 and wd <= free + 45) or k <= cap * .8: break
+                k -= 1
+            s.P.append((ti, di, to, do, q, o, k, left - pad, yc - q.shape[0] / 2, (X, Y, S)))
+    def text_phr(s, f, x, y, S, t):
+        for ti, di, to, do, q, o, cap, px, py, (X, Y, S0) in s.P:
+            if not ti - .05 < t < to + do + .4: continue
+            r = s.fr.wave(q, o, cap, t, ti, di, to, do)
+            if r is None: continue
+            k = S / S0; r = cv2.warpAffine(r, np.float32([[k, 0, (X + px / S0 - x) * S], [0, k, (Y + py / S0 - y) * S]]), (s.OW, s.PH), flags=cv2.INTER_LINEAR); f = r[..., :3] + f * (1 - r[..., 3:] / 255)
+        return f
     def put(s, im, j, i, t, wave):
-        A = [q for q in s.T if q[0] <= t < q[1] - 1e-6]
-        if not A: return im
+        PR = hasattr(s, 'P'); A = [] if PR else [q for q in s.T if q[0] <= t < q[1] - 1e-6]
+        if not A and not PR: return im
         x, y, S = (q[i] for q in s.box[j]); f = im.astype(np.float32)
+        if PR: f = s.text_phr(f, x, y, S, t)
         for b, e, q, tx, cap, px, yc, (X, Y, S0) in A:
             q = wave(q, tx, t, b, e, cap); k = S / S0; h, w = q.shape[:2]  # текст «приклеен» к стене: едет вместе с комнатой
             r = cv2.warpAffine(q, np.float32([[k, 0, (X + px / S0 - x) * S], [0, k, (Y + (yc - h / 2) / S0 - y) * S]]), (s.OW, s.PH), flags=cv2.INTER_LINEAR); f = r[..., :3] + f * (1 - r[..., 3:] / 255)
