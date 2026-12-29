@@ -25,9 +25,11 @@ sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
 def gs(v, s):
     r = int(3 * s); k = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum(); return np.convolve(np.pad(v, r, mode='edge'), k, 'valid')
 # --- камера: плавно за лицом + наезды
-cams = []; starts = []; n0 = 0
+cams = []; starts = []; n0 = 0; BH = None
+if S.get('behind'): import behind; BH = behind.Behind(S['behind'], src, parts, FPS, W, H, OW, PH); BC = BH.cams(S.get('z0', 1.0))  # 30.12: субтитры за спиной + плавная камера
 cache = S['out'] + '.track.json'; TR = json.load(open(cache)) if os.path.exists(cache) else {}
 for i, (a, b) in enumerate(parts):
+    if BH: cams.append(BC[i]); starts.append(n0); n0 += len(BC[i][0]); continue
     k = f'{a}-{b}'
     if S.get('cam_at'): TR[k] = [S['cam_at']] * int((b - a) * 30 + 2)  # cam_at [x, y]: стример сидит на месте — камера неподвижна, слежку не считаем (быстро)
     if k not in TR: TR[k] = np.asarray(F.track(src, a, b - a)[0], float).tolist(); json.dump(TR, open(cache, 'w'))
@@ -110,7 +112,7 @@ if not subs:
             g[-1][0] += ' ' + w; g[-1][3] += 1; g[-1][4] = t
         else: g.append([w, c, t, 1, t])
     subs = [[a.rstrip(',.…'), c, t] for a, c, t, _, _ in g]
-SB = []
+SB = []; SBT = []
 for i, (tx, c, t) in enumerate(subs):
     s = to_out(t)
     if s is None: continue
@@ -118,14 +120,19 @@ for i, (tx, c, t) in enumerate(subs):
     nx = to_out(subs[i + 1][2]) if i + 1 < len(subs) else None
     q = np.asarray(phrase(tx, S.get('colors', {'orange': 'pink', 'blue': 'cyan'}).get(c, c), CAP, seed=i + 3), np.float32)
     if q.shape[1] > 1520 * SC: q = cv2.resize(q, None, fx=1520 * SC / q.shape[1], fy=1520 * SC / q.shape[1], interpolation=cv2.INTER_AREA)
+    SBT.append((s, min(x for x in (nx, pe, s + 1.1) if x), tx, S.get('colors', {'orange': 'pink', 'blue': 'cyan'}).get(c, c)))
     q[..., :3] *= q[..., 3:] / 255; SB.append((s, min(x for x in (nx, pe, s + 1.1) if x), q[..., [2, 1, 0, 3]], tx))
-def wave(q, tx, t, s, e):  # как у Meet1x (22.12): буквы загораются слева направо из смаза, потом быстрее гаснут слева направо
+def wave(q, tx, t, s, e, CAP=CAP):  # как у Meet1x (22.12): буквы загораются слева направо из смаза, потом быстрее гаснут слева направо
     n = len(tx); d = e - s; ti = min(.030 * n, .38 * d); to = min(.018 * n, .24 * d); soft = min(.13, .16 * d); w = q.shape[1]; p = CAP * .9
     u = np.clip((np.arange(w, dtype=np.float32) - p) / max(1, w - 2 * p), 0, 1)
     a = sm((t - s + .03 - ti * u) / soft) * (1 - sm((t - (e - to - soft) - to * u) / soft))
     if a.min() > .995: return q
     a = a.astype(np.float32)[None, :, None]; b = cv2.blur(q, (int(CAP * .55) | 1, 5)); return (q * a + b * (1 - a)) * a
+if BH:
+    def mk(tx, c, cap): q = np.asarray(phrase(tx, c, cap, seed=len(tx) + 3), np.float32).copy(); q[..., :3] *= q[..., 3:] / 255; return q[..., [2, 1, 0, 3]]
+    BH.plan(SBT, starts, mk)
 def sub(im, t):
+    if BH: return im
     for s, e, q, tx in SB:
         if s <= t < e - 1e-6:
             if S.get('sub_wave', 1): q = wave(q, tx, t, s, e)
@@ -139,10 +146,10 @@ def blur(im, n):
     d = min((n - c for c in CUTS), key=abs, default=999) / FPS; return meet_look.blur_cut(im, d)
 def flash(im, n):
     if S.get('fade_in') and n < S['fade_in'] * FPS: im = (im * float(sm((n + 1) / (S['fade_in'] * FPS)))).astype(np.uint8)  # проявление из чёрного
-    if MEET or CL: return im
+    if MEET or CL and not S.get('flash'): return im
     for c in [c for i, c in enumerate(starts) if i and i not in S.get('soft', [])]:
         d = (n - c) / FPS
-        if 0 <= d < .4: k = 1. if d < .03 else (1 - (d - .03) / .37) ** 1.6; return cv2.addWeighted(im, 1 - k, np.full_like(im, 255), k, 0)
+        if 0 <= d < .4: k = 1. if d < .03 else (1 - (d - .03) / .37) ** 1.6; k *= S.get('flash') or 1; return cv2.addWeighted(im, 1 - k, np.full_like(im, 255), k, 0)
     return im
 # --- финал: вертикальное размытие → ч/б стоп-кадр с «разрывом» + смайлик (большой тает, маленький остаётся)
 em = cv2.imread(f"{ROOT}/shorts/{S['emoji']}.png", -1).astype(np.float32) if S.get('emoji') else None
@@ -179,14 +186,14 @@ def ending(last, bw, j):
     return np.clip(f, 0, 255).astype(np.uint8)
 def frame_gen(sel=None, lazy=False):  # lazy — отдаёт задания, чтобы считать кадры в несколько потоков
     n = 0; last = None
-    for (a, b), (cx, cy, z) in zip(parts, cams):
+    for j_, ((a, b), (cx, cy, z)) in enumerate(zip(parts, cams)):
         c = -1; f = None; it = F._read(src, a, b - a, W, H, FPS)
         for i in range(len(cx)):
             g = next(it, None)
             if g is not None: f = np.asarray(g)
             if sel is None or n in sel or n == NB - 1:
                 w_ = min(W, H / z[i] * OW / PH); x_ = np.clip(cx[i] - w_ / 2, S.get('xmin', 0), S.get('xmax', W) - w_)
-                def job(f=f, i=i, n=n, fx=(cx[i] - x_) / w_, cx=cx, cy=cy, z=z): im = grade(crop(f, cx[i], cy[i], z[i]), n, fx); return n, flash(dust(sub(im.copy(), n / FPS), n), n), im
+                def job(f=f, i=i, n=n, j_=j_, fx=(cx[i] - x_) / w_, cx=cx, cy=cy, z=z): im = grade(crop(f, cx[i], cy[i], z[i]), n, fx); im = BH.put(im, j_, i, n / FPS, wave) if BH else im; return n, flash(dust(sub(im.copy(), n / FPS), n), n), im
                 if lazy: yield job
                 else: q = job(); last = q[2]; yield q[:2]
             n += 1

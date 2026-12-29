@@ -1,0 +1,60 @@
+"""30.12: субтитры ЗА СПИНОЙ стримера + ПЛАВНАЯ камера (как у Meet1x: медленный ход с мягким разгоном, без скачков крупности).
+Поле spec: "behind": {"hx": .66 — где голова по ширине, "y": .3 — высота текста, "keys": [[сек источника, крупность], ...], "drift": 30}
+Маски человека считает matte.py (4 куска сразу), лежат рядом с роликом во временной папке."""
+import os, sys, subprocess, tempfile, hashlib, numpy as np, cv2
+HERE = os.path.dirname(os.path.abspath(__file__))
+def gs(v, s):
+    r = int(3 * s); k = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum(); return np.convolve(np.pad(v, r, mode='edge'), k, 'valid')
+def mattes(src, parts, fps):
+    d = os.environ.get('MATTE_DIR') or os.path.join(tempfile.gettempdir(), 'matte'); os.makedirs(d, exist_ok=True); job = []; res = []
+    for a, b in parts:
+        c = max(1, int(np.ceil((b - a) / 4))); n = int(round((b - a) * fps)); e = [round(n * i / c) / fps for i in range(c + 1)]; fs = []
+        for u, v in zip(e, e[1:]):
+            f = f"{d}/{hashlib.md5(f'{src}{a + u:.3f}{v - u:.3f}{fps}'.encode()).hexdigest()[:12]}.npy"; fs.append(f)
+            if not os.path.exists(f): job.append([sys.executable, HERE + '/matte.py', src, f'{a + u:.4f}', f'{a + v:.4f}', str(fps), f, '1'])
+        res.append((fs, n))
+    run = []
+    while job or run:
+        while job and len(run) < 4: run.append(subprocess.Popen(job.pop(0)))
+        run[0].wait(); assert run[0].returncode == 0; run.pop(0)
+    out = []
+    for fs, n in res:
+        m = np.concatenate([np.load(f) for f in fs])[:n]; out.append(np.concatenate([m, np.repeat(m[-1:], n - len(m), 0)]) if len(m) < n else m)
+    return out
+class Behind:
+    def __init__(s, C, src, parts, fps, W, H, OW, PH):
+        s.C, s.W, s.H, s.OW, s.PH, s.fps, s.parts = C, W, H, OW, PH, fps, parts; s.M = mattes(src, parts, fps); s.k = W / s.M[0].shape[2]
+    def cams(s, z0=1.):
+        X = []; T = []; ts = []
+        for (a, b), M in zip(s.parts, s.M):
+            for i, m in enumerate(M):
+                q = m > 128; r = np.flatnonzero(q.sum(1) > 25); top = r[0] if len(r) else 20; col = np.flatnonzero(q[top + 20:top + 150].sum(0) > 40); X.append((col[0] + col[-1]) / 2 if len(col) else (X[-1] if X else 480)); T.append(top)
+            ts += list(a + np.arange(len(M)) / s.fps)
+        n = len(X); t = np.arange(n) / s.fps; hx = gs(np.array(X, float) * s.k, .95 * s.fps); top = gs(np.array(T, float) * s.k, 1.2 * s.fps)  # путь общий для всех кусков: на склейке камера не прыгает
+        K = s.C.get('keys') or [[ts[0], z0], [ts[-1], z0 * 1.1]]; z = gs(np.interp(ts, [k[0] for k in K], [k[1] for k in K]), .45 * s.fps); z = np.maximum(z, 1)
+        w = s.H / z * s.OW / s.PH; cx = hx - (s.C.get('hx', .66) - .5) * w + s.C.get('drift', 30) * np.sin(t * 2 * np.pi / 7.3); h = s.H / z
+        cx = gs(np.clip(cx, w / 2, s.W - w / 2), .35 * s.fps); y = gs(np.clip(top - .07 * h, 0, s.H - h), .3 * s.fps); out = []; o = 0; s.box = []
+        for M in s.M:
+            q = slice(o, o + len(M)); out.append((cx[q], y[q] + .4 * h[q], z[q])); s.box.append((np.clip(cx[q] - w[q] / 2, 0, s.W - w[q]), y[q], s.OW / w[q])); o += len(M)
+        return out
+    def plan(s, SB, starts, mk):  # mk(текст, цвет, cap) → картинка с прозрачностью; место и размер — по свободной стене слева от головы
+        s.T = []
+        for b, e, tx, c in SB:
+            n0, n1 = int(b * s.fps), int(e * s.fps); j = max(i for i, v in enumerate(starts) if v <= n0 + 1); i0 = max(0, n0 - starts[j]); i1 = min(len(s.M[j]) - 1, max(i0 + 1, n1 - starts[j])); X, Y, S = (q[(i0 + i1) // 2] for q in s.box[j])
+            yc = s.C.get('y', .3) * s.PH; r0, r1 = (int((Y + (yc + d) / S) / s.k) for d in (-150, 150)); ed = []
+            for i in range(i0, i1 + 1, 4):
+                q = s.M[j][i, max(0, r0):r1] > 128; f = q.argmax(1)[q.any(1)]; ed += list((f * s.k - s.box[j][0][i]) * s.box[j][2][i])
+            hl = np.percentile(ed, 30) if ed else s.OW * .5; free = np.clip(hl + s.C.get('tuck', 75) - 26, s.C.get("min_w", 470), s.OW - 60)
+            w_ = tx.split(); L = [tx]
+            if len(w_) > 1 and len(tx) > 7: k = min(range(1, len(w_)), key=lambda k: max(len(' '.join(w_[:k])), len(' '.join(w_[k:])))); L = [' '.join(w_[:k]), ' '.join(w_[k:])]
+            cap = 100; wd = max(mk(l, c, 100).shape[1] - 180 for l in L); cap = int(np.clip(100 * free / wd, 56, s.C.get('cap', 170) if len(L) == 1 else s.C.get('cap', 170) * .85)); I = [mk(l, c, cap) for l in L]; g = cap * 1.36
+            for m, q in enumerate(I): s.T.append((b, e, q, L[m], cap, 26 - .9 * cap, yc + (m - (len(I) - 1) / 2) * g, (X, Y, S)))
+    def put(s, im, j, i, t, wave):
+        A = [q for q in s.T if q[0] <= t < q[1] - 1e-6]
+        if not A: return im
+        x, y, S = (q[i] for q in s.box[j]); f = im.astype(np.float32)
+        for b, e, q, tx, cap, px, yc, (X, Y, S0) in A:
+            q = wave(q, tx, t, b, e, cap); k = S / S0; h, w = q.shape[:2]  # текст «приклеен» к стене: едет вместе с комнатой
+            r = cv2.warpAffine(q, np.float32([[k, 0, (X + px / S0 - x) * S], [0, k, (Y + (yc - h / 2) / S0 - y) * S]]), (s.OW, s.PH), flags=cv2.INTER_LINEAR); f = r[..., :3] + f * (1 - r[..., 3:] / 255)
+        m = cv2.warpAffine(s.M[j][i], np.float32([[S * s.k, 0, -x * S], [0, S * s.k, -y * S]]), (s.OW, s.PH), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)[..., None] / 255
+        m = np.clip((m - .12) / .76, 0, 1); return np.clip(im * m + f * (1 - m), 0, 255).astype(np.uint8)
