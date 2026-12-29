@@ -48,7 +48,7 @@ def to_out(ts):
 def crop(im, cx, cy, z):
     h = H / z; w = h * OW / PH
     if w > W: w = W; h = w * PH / OW
-    x = np.clip(cx - w / 2, S.get('xmin', 0), S.get('xmax', W) - w); y = np.clip(cy - S.get('eye', .4) * h, 0, H - h); s = OW / w
+    x = np.clip(cx - w / 2, S.get('xmin', 0), S.get('xmax', W) - w); y = np.clip(cy - S.get('eye', .4) * h, 0, S.get('ymax', H) - h); s = OW / w
     if S.get('ai'): return smooth_ai(im, x, y, w, h)
     return cv2.warpAffine(im, np.float32([[s, 0, -x * s], [0, s, -y * s]]), (OW, PH), flags=cv2.INTER_CUBIC if s >= 1 else cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
 # --- гладкие лица (22.12): нейросеть убирает шум и мылит кожу, но глаза/брови/волосы остаются резкими
