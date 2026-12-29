@@ -1,0 +1,13 @@
+// Листы бабушки: Fin-oman (спереди и кисти), Fin-oman2 (поворот), Fin-omangeh (проба походки)
+import React from "react";
+import { AbsoluteFill, Composition, registerRoot, useCurrentFrame } from "remotion";
+import { OmaKopf, Schirm } from "./oma";
+import { HandN, OmaN } from "./oma_neu";
+import { OmaNH, OmaNS, gangN } from "./oma_neu_seite";
+const Blatt: React.FC = () => <AbsoluteFill style={{ background: "radial-gradient(circle at 42% 42%, #b0626c, #7c3f50 62%, #4b2436)" }}><svg width={1920} height={1080}>{[300, 860].map((x) => <ellipse key={x} cx={x} cy={1040} rx={190} ry={16} fill="#2c1220" opacity={0.5} />)}<g transform="translate(300 1040) scale(.545)"><OmaN m="lieb" /></g>
+  <g transform="translate(860 1040) scale(.5)"><OmaN m="schreck" L={[[-470, -1090], [-520, -1360]]} R={[[470, -1080], [484, -1360]]} faust halt={<g transform="translate(486 -1450) rotate(-2) scale(.6)"><Schirm /></g>} /></g>
+  <g transform="translate(1530 600) scale(.82)"><OmaKopf m="lieb" kante /></g><g transform="translate(1320 740) rotate(90) scale(1.2)"><HandN /></g><g transform="translate(1570 1000) rotate(-90) scale(1.25)"><HandN art="offen" /></g><g transform="translate(1790 990) rotate(-90) scale(1.25)"><HandN art="griff" /></g></svg></AbsoluteFill>;
+const Grund: React.FC<{ children: React.ReactNode }> = ({ children }) => <AbsoluteFill style={{ background: "radial-gradient(circle at 42% 42%, #b0626c, #7c3f50 62%, #4b2436)" }}><svg width={1920} height={1080}>{children}</svg></AbsoluteFill>;
+const Blatt2: React.FC = () => <Grund>{[230, 690, 1190, 1670].map((x) => <ellipse key={x} cx={x} cy={1040} rx={190} ry={16} fill="#2c1220" opacity={0.5} />)}{[<OmaN m="lieb" dreh={0.85} bx={8} />, <OmaNS />, <OmaNS m="neugier" {...gangN(0.04)} />, <OmaNH />].map((e, i) => <g key={i} transform={`translate(${[230, 690, 1190, 1670][i]} 1040) scale(.545)`}>{e}</g>)}</Grund>;
+const Geh: React.FC = () => { const f = useCurrentFrame(), g = gangN(f / 34), x = 180 + g.dx * 0.5; return <Grund><path d="M 0 920 H 1920 V 1080 H 0 Z" fill="#3a1c2a" />{Array.from({ length: 14 }, (_, i) => <path key={i} d={`M ${i * 150} 960 l 60 0`} stroke="#6b3a4a" strokeWidth={5} />)}<ellipse cx={x + 10} cy={930} rx={150} ry={13} fill="#1c0c14" opacity={0.55} /><g transform={`translate(${x} 930) scale(.5)`}><OmaNS {...g} m={f > 60 ? "neugier" : "lieb"} blink={f > 40 && f < 45 ? 1 : 0} /></g></Grund>; };
+if (typeof window !== "undefined") registerRoot(() => <><Composition id="Fin-oman" component={Blatt} durationInFrames={1} fps={30} width={1920} height={1080} /><Composition id="Fin-oman2" component={Blatt2} durationInFrames={1} fps={30} width={1920} height={1080} /><Composition id="Fin-omangeh" component={Geh} durationInFrames={136} fps={30} width={1920} height={1080} /></>);
