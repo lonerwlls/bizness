@@ -7,7 +7,7 @@ import sys, os, re, json, subprocess, contextlib, io
 R = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..'); M = '/home/user/stream_watch/m/src'; os.makedirs(M, exist_ok=True); sys.path.insert(0, R + '/scripts/streamcut')
 COL = {'zloy': {'orange': 'pink', 'blue': 'cyan'}, 'leva': {'orange': 'sky', 'blue': 'yellow'}, 'eve': {'orange': 'violet', 'blue': 'cyan'}, 'mokri': {'orange': 'red', 'blue': 'cyan'}}
 def hide(w):
-    for r, k in ((r'^(на|по|о|ни|до|за|а|рас|от|при|вы|пере)?(ху)(?=[йеёяию])(?!дож|же)', 1), (r'(пизд)', 1), (r'^бля', 1), (r'^(за|на|про|вы|у|до|отъ|подъ|долбо|съ|разъ|объ|подза|при|пере|взъ|ни|не|по)?([её]б)(?!р)', 0), (r'муд(?=[аио])', 1), (r'залуп', 1), (r'г[ао]ндон', 1), (r'пид(?=[оа]р)', 1), (r'шлюх', 2), (r'дроч', 2), (r'хер', 1)):
+    for r, k in ((r'^(на|про|по|о|ни|до|за|а|рас|от|при|вы|пере)?(ху)(?=[йеёяию])(?!дож|же)', 1), (r'(пизд)', 1), (r'^бля', 1), (r'^(за|на|про|вы|у|до|отъ|подъ|долбо|съ|въ|разъ|объ|подза|при|пере|взъ|ни|не|по)?([её]б)(?!р)', 0), (r'муд(?=[аио])', 1), (r'залуп', 1), (r'г[ао]ндон', 1), (r'пид(?=[оа]р)', 1), (r'шлюх', 2), (r'дроч', 2), (r'хер', 1)):
         m = re.search(r, w, re.I)
         if m:
             i = (m.start(2) if m.lastindex == 2 else m.start()) + k; return w[:i] + '#' + w[i + 1:]
