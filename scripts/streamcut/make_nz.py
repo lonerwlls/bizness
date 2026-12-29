@@ -42,6 +42,12 @@ for i, (a, b) in enumerate(parts):
         if a - .02 <= ts < b: z = np.where(a + t >= ts - 1e-6, zs, z)
     e0 = np.array([max([a] + [q[0] for q in S.get('shots', []) if a - .02 <= q[0] <= a + q_ + 1e-6]) for q_ in t]); z = z * (1 + S.get('creep', .003) * (a + t - e0))
      # лёгкий постоянный наезд
+    if S.get('live'):  # 30.12 ЖИВАЯ КАМЕРА (просьба: «нет динамики, движения камеры больше»): каждый план плывёт вбок к лицу и чуть ближе/дальше + дыхание руки
+        ed = sorted({a} | {q[0] for q in S.get('shots', []) if a - .02 <= q[0] < b}); nx = np.append(ed[1:], b); LV = S['live']
+        for j, (u, v_) in enumerate(zip(ed, nx)):
+            m = (a + t >= u - 1e-6) & (a + t < v_ - 1e-6); w = (a + t[m] - u) / max(.5, v_ - u); d = 1 if (i + j) % 2 else -1; kk = 1 - (1 - w) ** 1.8
+            cx[m] += d * LV.get('slide', 110) * (1 - kk) - d * LV.get('slide', 110) * .25 * kk; z[m] = np.maximum(1.0, z[m] * (1 + LV.get('push', .06) * (w if (i + j) % 3 != 1 else 1 - w)))
+        g_ = (n0 / FPS + t) * 2 * np.pi; cx += LV.get('hand', 5) * (np.sin(g_ / 3.1) + .6 * np.sin(g_ / 1.7 + 1)); cy += LV.get('hand', 5) * (np.sin(g_ / 2.6 + 2) + .5 * np.sin(g_ / 1.4))
     cams.append((cx, cy, z)); starts.append(n0); n0 += n
 NB = n0; NE = int(END * FPS); N = NB + NE; L = N / FPS
 def to_out(ts):
