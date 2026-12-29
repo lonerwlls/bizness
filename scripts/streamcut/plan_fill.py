@@ -7,7 +7,7 @@ R = os.path.dirname(os.path.abspath(__file__)) + '/../..'; os.chdir(R)
 TAG = {'zloy': 'twitch:Zloyn #zloy #злой', 'leva': 'twitch:leva2k #leva2k #лёва', 'eve': 'twitch:evelone2004 #evelone2004 #эвелон', 'mokri': 'twitch:mokrivskyi #mokrivskyi #мокривский'}
 P = json.load(open('bot/plan.json')); SOON = str(D.date.today() + D.timedelta(2)); P = [x for x in P if not (x.get('auto') and x['at'][:10] >= SOON and x['at'] != SOON + ' 00:00')]; used = {x.get(k) for x in P for k in ('tiktok', 'youtube')}
 Q = [[y.strip() for y in l.split('|', 1)] for l in open('research/month_ready.txt') if '|' in l]
-Q = [(i, t, i.split('_')[0], json.load(open(f'shorts/viral/{i}/spec.json'))['melody']['file']) for i, t in Q if i not in used and os.path.exists(f'shorts/viral/{i}/{i}.mp4')]
+Q = [(i, t, i.split('_')[0], json.load(open(f'shorts/viral/{i}/spec.json')).get('melody', {}).get('file', '')) for i, t in Q if i not in used and os.path.exists(f'shorts/viral/{i}/{i}.mp4')]
 ROT = [['zloy', 'leva', 'eve', 'mokri', 'leva'], ['leva', 'zloy', 'eve', 'mokri', 'zloy']]; H = (14, 17, 19, 21, 23); new = []
 day = max(D.date(2027, 1, 1), D.date.today() + D.timedelta(2)); busy = {x['at'][:10] for x in P if not x['at'].endswith('00:00')}
 while day <= D.date(2027, 1, 30):
