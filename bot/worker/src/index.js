@@ -167,7 +167,9 @@ export class Bot extends DurableObject {
       if ((a.about === 'Меллстрой') !== mell) continue;
       const nick = a.nick.toLowerCase(), b = list.find(x => x.service === service && (x.serviceId === a.id || [x.name, x.displayName].some(n => (n || '').toLowerCase().replace(/^@/, '') === nick) || new RegExp(`@${nick}(?![\\w.])`, 'i').test(x.externalLink || '')));
       const ok = b && !b.isDisconnected && !b.isLocked && !b.isQueuePaused;
-      out.push({ service, nick: a.nick, about: a.about, id: a.id, bad: b && !ok, via: ok ? 'buffer' : service === 'youtube' && await this.get('yt ' + a.id) ? 'google' : null, ch: ok ? b.id : a.id, org: b?.org });
+      // YouTube — только напрямую через Google: Buffer бесплатно туда больше не выкладывает (29.12)
+      const yt = service === 'youtube', via = yt ? (await this.get('yt ' + a.id) ? 'google' : null) : ok ? 'buffer' : null;
+      out.push({ service, nick: a.nick, about: a.about, id: a.id, bad: !yt && b && !ok, via, ch: via === 'buffer' ? b.id : a.id, org: b?.org });
     }
     return out;
   }
