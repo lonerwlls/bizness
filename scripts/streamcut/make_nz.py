@@ -18,7 +18,7 @@ import safe_cut
 if S.get('safe', 1): S['parts'] = safe_cut.fix(src, S['parts'])  # ПРАВИЛО 23.12: слова на склейках не обрывать ни в начале, ни в конце
 parts = S['parts']; END = S.get('end', 0)  # 22.12: концовку (стоп-кадр, полосы, смайлик) пользователь отменил
 JG = S.get('jingle')  # 30.12: фирменный звук в начале {file, from, len, db, lead}: ролик начинается на lead с раньше фразы, звук совпадает с наездом, голос до фразы заглушён
-if JG: JG = {'from': .15, 'len': .95, 'db': 0, 'lead': .6, **JG}; JG['lead'] = min(JG['lead'], parts[0][0]); parts[0] = [parts[0][0] - JG['lead'], parts[0][1]]
+if JG: JG = {'from': .15, 'len': .8, 'db': -13, 'lead': .85, **JG}; JG['lead'] = min(JG['lead'], parts[0][0]); parts[0] = [parts[0][0] - JG['lead'], parts[0][1]]
 IZ = S.get('intro', 1.15)  # ПРАВИЛО 22.12: в начале каждой нарезки — плавное приближение к лицу (с 0,1 с за 0,35 с), 0 = выключить
 if IZ: S['zoom'] = [[parts[0][0] + .1, IZ]] + [q for q in S.get('zoom', []) if q[0] > parts[0][0] + .6]
 sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
