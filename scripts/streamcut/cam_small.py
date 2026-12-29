@@ -3,6 +3,7 @@
 # Вид Мокривского: сверху вебка поменьше на своём размытии, снизу то, на что он реагирует; слова (.json рядом) сдвигаются. ИИ — Real-ESRGAN на 100%, на лицо и всю комнату (решение пользователя 29.12)
 import sys, os, json, subprocess
 f, o, a, d, c, s = sys.argv[1:7]; a, d = float(a), float(d); W = int(sys.argv[7]) if len(sys.argv) > 7 else 720; ai = sys.argv[8] if len(sys.argv) > 8 else ''
+DK = os.environ.get('DK', '1')  # яркость нижнего экрана: пёстрый или белый — 0.4–0.6, чтобы читались субтитры
 x, y, w, h = map(int, c.split(',')); w -= w % 2; h -= h % 2; solo = s == '-'; W = 1080 if solo else W; sx, sy, sw, sh = (0, 0, 2, 2) if solo else map(int, s.split(',')); H = min(1080, round(W * h / w / 2) * 2); B = 1080 - H
 cam = ['-ss', str(a), '-t', str(d), '-i', f]; src = f'[0:v]crop={w}:{h}:{x}:{y}'; tmp = o + '.cam.mkv'
 if ai:
@@ -32,7 +33,7 @@ if ai:
     Q.stdin.close(); Q.wait()
 top = '[1:v]null[t]' if ai else f'[a]scale={W}:{H}:flags=lanczos,cas=0.35[t]'
 fc = (f'[0:v]fps=60,split={2 if ai else 3}' + ('' if ai else '[a0]') + '[g][b];' + ('' if ai else f'[a0]crop={w}:{h}:{x}:{y}[a];') + top + f';[g]crop={w}:{h}:{x}:{y},scale=108:-2,scale=1080:{H}:force_original_aspect_ratio=increase,crop=1080:{H},gblur=25,eq=brightness=-0.12[k];'
-      f'[k][t]overlay=(W-w)/2:0[p];[b]crop={sw}:{sh}:{sx}:{sy},scale=1080:{B}:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:{B}[u];[p][u]vstack,setsar=1,format=yuv420p[v]')
+      f'[k][t]overlay=(W-w)/2:0[p];[b]crop={sw}:{sh}:{sx}:{sy},scale=1080:{B}:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:{B},colorchannelmixer=rr={DK}:gg={DK}:bb={DK}[u];[p][u]vstack,setsar=1,format=yuv420p[v]')
 if solo: fc = f'[1:v]split[t][g];[g]scale=108:-2,scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,gblur=25,eq=brightness=-0.12[k];[k][t]overlay=0:(H-h)/2,setsar=1,format=yuv420p[v]'  # только с ai
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *cam, *(['-i', tmp] if ai else []), '-filter_complex', fc, '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '11', '-c:a', 'aac', '-b:a', '256k', '-shortest', o + '.mp4'], check=True)
 if ai: os.remove(tmp)
