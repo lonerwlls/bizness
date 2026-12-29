@@ -21,7 +21,14 @@ def probe(src):
     o = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', src], text=True)
     return tuple(map(int, o.strip().split(',')[:2]))
 
-def detect(img):
+_YN = None
+def detect(img):  # нейросеть YuNet (29.12): видит лицо боком, в шапке, закрытое рукой; старый поиск — запасной
+    global _YN; m = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'yunet.onnx')
+    if not os.path.exists(m): return detect_old(img)
+    if _YN is None: _YN = cv2.FaceDetectorYN.create(m, '', (img.shape[1], img.shape[0]), .55)
+    _YN.setInputSize((img.shape[1], img.shape[0])); r = _YN.detect(img)[1]
+    return None if r is None else max((tuple(x[:4]) + (x[14],) for x in r), key=lambda x: x[2] * x[3] * x[4])[:4]
+def detect_old(img):
     g = cv2.equalizeHist(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)); best = None
     for k, c in enumerate(CASC):
         for flip in ((False, True) if k == 1 else (False,)):
