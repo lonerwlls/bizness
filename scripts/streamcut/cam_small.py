@@ -34,7 +34,7 @@ if ai:
 top = '[1:v]null[t]' if ai else f'[a]scale={W}:{H}:flags=lanczos,cas=0.35[t]'
 fc = (f'[0:v]fps=60,split={2 if ai else 3}' + ('' if ai else '[a0]') + '[g][b];' + ('' if ai else f'[a0]crop={w}:{h}:{x}:{y}[a];') + top + f';[g]crop={w}:{h}:{x}:{y},scale=108:-2,scale=1080:{H}:force_original_aspect_ratio=increase,crop=1080:{H},gblur=25,eq=brightness=-0.12[k];'
       f'[k][t]overlay=(W-w)/2:0[p];[b]crop={sw}:{sh}:{sx}:{sy},scale=1080:{B}:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:{B},colorchannelmixer=rr={DK}:gg={DK}:bb={DK}[u];[p][u]vstack,setsar=1,format=yuv420p[v]')
-if solo: fc = f'[1:v]split[t][g];[g]scale=108:-2,scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,gblur=25,eq=brightness=-0.12[k];[k][t]overlay=0:(H-h)/2,setsar=1,format=yuv420p[v]'  # только с ai
+if solo: fc = f'[1:v]split[t][g];[g]scale=108:-2,scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,gblur=25,colorchannelmixer=rr=.45:gg=.45:bb=.45[k];[k][t]overlay=0:(H-h)/2,setsar=1,format=yuv420p[v]'  # только с ai
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *cam, *(['-i', tmp] if ai else []), '-filter_complex', fc, '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '11', '-c:a', 'aac', '-b:a', '256k', '-shortest', o + '.mp4'], check=True)
 if ai: os.remove(tmp)
 json.dump([[t, p - a, q - a] for t, p, q in json.load(open(f[:-4] + '.json')) if p >= a and q <= a + d], open(o + '.json', 'w'), ensure_ascii=False)
