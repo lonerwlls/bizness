@@ -21,8 +21,10 @@ PAL = {'orange': ((255, 146, 0), (255, 180, 40), (255, 224, 125), (255, 122, 0))
 def _font(px):
     f = ImageFont.truetype(FONT, px); f.set_variation_by_axes([700]); return f
 
-def phrase(text, color='orange', cap=104, seed=3, persp=0.05):
-    SS = 2; c = cap * SS; f = _font(1000); b = f.getbbox('Н'); f = _font(int(1000 * c / (b[3] - b[1])))
+def phrase(text, color='orange', cap=104, seed=3, persp=0.05, mkfont=None, SS=2):  # color — один цвет или список по буквам; mkfont(высота) — другой шрифт
+    c = cap * SS
+    if mkfont: f = mkfont(c)
+    else: f = _font(1000); b = f.getbbox('Н'); f = _font(int(1000 * c / (b[3] - b[1])))
     tr = c * 0.045; pad = int(c * 0.9); x = pad; pos = []
     for ch in text.upper(): pos.append(x); x += f.getlength(ch) + (tr if ch != ' ' else 0)
     W, H = int(x + pad), int(c + 2 * pad)
@@ -30,7 +32,8 @@ def phrase(text, color='orange', cap=104, seed=3, persp=0.05):
     for ch, px in zip(text.upper(), pos): d.text((px, pad + c), ch, font=f, fill=255, anchor='ls')
     m = np.asarray(m, np.float32) / 255
     m = np.clip((cv2.GaussianBlur(m, (0, 0), c * 0.014) - 0.5) * 4 + 0.5, 0, 1)  # чуть скруглить углы
-    dk, md, lt, gl = (np.array(v, np.float32) / 255 for v in PAL[color])
+    if isinstance(color, str): dk, md, lt, gl = (np.array(v, np.float32) / 255 for v in PAL[color])
+    else: ix = np.clip(np.searchsorted(np.array(pos), np.arange(W) + c * .2, 'right') - 1, 0, len(pos) - 1); dk, md, lt, gl = (np.array([PAL[k][j] for k in color], np.float32)[ix][None] / 255 for j in range(4))
     # косые полосы света разной ширины
     rng = np.random.default_rng(seed); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     u = xx + 0.45 * yy; n = rng.random(int((W + H) / (c * 0.28)) + 4).astype(np.float32)

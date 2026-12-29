@@ -1,8 +1,8 @@
 """30.12: субтитры ФРАЗАМИ, как у Meet1x: мелкие, 1–3 строки, буквы загораются слева направо мягкой волной, висят и так же гаснут, следующая фраза идёт следом.
 spec: "phrases": [[сек начала, сек конца речи, "строка 1|строка 2", цвет или [цвет строки 1, ...]], ...], "font": [файл из shorts/fonts, {оси}], "cap": высота букв при ширине 1080"""
 import os, numpy as np, cv2
-from PIL import Image, ImageDraw, ImageFont
-from solid_text import PAL
+from PIL import ImageFont
+from solid_text import phrase
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../shorts/fonts/')
 sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
 def font(spec, cap):
@@ -26,19 +26,16 @@ def wrap(W, f, sp, free):
     while m > free * .4 and len(go(m * .97)) == n and m * .97 >= max(f.getlength(w[0].upper()) for w in W): m *= .97
     return go(m)
 def render(text, color, cap, spec, free):
-    """→ картинка BGR+A (0..255, умноженная на прозрачность), карта порядка букв 0..1, поле вокруг текста, ширина"""
-    SS = 3; f = font(spec, cap * SS); sp = cap * SS * .42; L = wrap(words(text, color), f, sp, free * SS); pad = int(cap * 1.6); lh = int(cap * 1.75)
-    ws = [(sum(f.getlength(w.upper()) for w, _ in q) + sp * (len(q) - 1)) / SS for q in L]; W = int(max(ws)) + 2 * pad; H = lh * (len(L) - 1) + cap + 2 * pad
-    m = Image.new('L', (W * SS, H * SS)); d = ImageDraw.Draw(m); col = np.zeros((H, W, 3), np.float32); gl = col.copy(); o = np.zeros((H, W), np.float32); tot = sum(ws); a = 0
-    for i, q in enumerate(L):
-        y0 = 0 if i == 0 else int(pad + i * lh - (lh - cap) / 2); y1 = H if i == len(L) - 1 else int(pad + (i + 1) * lh - (lh - cap) / 2); x = pad * SS
-        for w, c in q:
-            w = w.upper(); d.text((x, (pad + cap + i * lh) * SS), w, font=f, fill=255, anchor='ls'); p = PAL[c]; x0 = 0 if x == pad * SS else int((x - sp / 2) / SS); col[y0:y1, x0:] = np.float32(p[2]) * .35 + np.float32(p[1]) * .65; gl[y0:y1, x0:] = p[3]; x += f.getlength(w) + sp
-        o[y0:y1] = (a + np.clip(np.arange(W) - pad, 0, ws[i])) / tot; a += ws[i]
-    m = cv2.resize(np.asarray(m, np.float32) / 255, (W, H), interpolation=cv2.INTER_AREA); B = lambda s: cv2.GaussianBlur(m, (0, 0), s)
-    out = np.zeros((H, W, 3), np.float32); A = np.zeros((H, W, 1), np.float32)
-    for c, k in ((np.zeros(3, np.float32), np.clip(B(cap * .34) * 1.5, 0, .72)), (gl, np.clip(B(cap * .3) * .6, 0, .75)), (np.zeros(3, np.float32), np.clip(B(cap * .055) * 1.3, 0, .55)), (col, m)): k = k[..., None]; out = c * k + out * (1 - k); A = k + A * (1 - k)
-    return np.dstack([out[..., ::-1], A * 255]), o, pad, max(ws)
+    """вид букв — прежний (solid_text.phrase: блики, светлая кромка, свечение, тень), только мелко и в несколько строк
+    → картинка BGR+A (0..255, умноженная на прозрачность), карта порядка букв 0..1, поле вокруг текста, ширина"""
+    f = font(spec, cap * 4); sp = f.getlength(' ') + cap * .1; L = wrap(words(text, color), f, sp, free * 4 * .96); lh = int(cap * spec[2]) if len(spec) > 2 else int(cap * 1.5); I = []
+    for q in L:
+        t = ' '.join(w for w, _ in q); c = [k for w, k in q for _ in range(len(w) + 1)][:len(t)]; r = np.asarray(phrase(t, c, cap, seed=len(t) + 3, mkfont=lambda h: font(spec, h), SS=4), np.float32).copy(); r[..., :3] *= r[..., 3:] / 255; I.append(r[..., [2, 1, 0, 3]])
+    pad = int(cap * .9); W = max(r.shape[1] for r in I); H = lh * (len(I) - 1) + I[0].shape[0]; out = np.zeros((H, W, 4), np.float32); o = np.zeros((H, W), np.float32); ws = [r.shape[1] - 2 * pad for r in I]; a = 0
+    for i, r in enumerate(I):
+        h, w = r.shape[:2]; R = out[i * lh:i * lh + h, :w]; R[:] = r + R * (1 - r[..., 3:] / 255)
+        y0 = 0 if i == 0 else int(pad + i * lh - (lh - cap) / 2); y1 = H if i == len(I) - 1 else int(pad + (i + 1) * lh - (lh - cap) / 2); o[y0:y1] = (a + np.clip(np.arange(W) - pad, 0, ws[i])) / sum(ws); a += ws[i]
+    return out, o, pad, max(ws)
 def wave(q, o, cap, t, ti, di, to, do, soft=.34):
     """буква с порядком o загорается в ti + di*o и гаснет в to + do*o, каждая плавно за soft секунд из лёгкого смаза"""
     a = sm((t - ti - di * o) / soft) * (1 - sm((t - to - do * o) / soft))
