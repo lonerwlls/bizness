@@ -17,6 +17,8 @@ if 'melody' not in S and not S.get('drama'): S['melody'] = {'file': 'mixkit_trap
 import safe_cut
 if S.get('safe', 1): S['parts'] = safe_cut.fix(src, S['parts'])  # ПРАВИЛО 23.12: слова на склейках не обрывать ни в начале, ни в конце
 parts = S['parts']; END = S.get('end', 0)  # 22.12: концовку (стоп-кадр, полосы, смайлик) пользователь отменил
+JG = S.get('jingle')  # 30.12: фирменный звук в начале {file, from, len, db, lead}: ролик начинается на lead с раньше фразы, звук совпадает с наездом, голос до фразы заглушён
+if JG: JG = {'from': .15, 'len': .95, 'db': 0, 'lead': .6, **JG}; JG['lead'] = min(JG['lead'], parts[0][0]); parts[0] = [parts[0][0] - JG['lead'], parts[0][1]]
 IZ = S.get('intro', 1.15)  # ПРАВИЛО 22.12: в начале каждой нарезки — плавное приближение к лицу (с 0,1 с за 0,35 с), 0 = выключить
 if IZ: S['zoom'] = [[parts[0][0] + .1, IZ]] + [q for q in S.get('zoom', []) if q[0] > parts[0][0] + .6]
 sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
@@ -205,9 +207,12 @@ vo = np.zeros((int(L * SR), 2), np.float32)
 for (a, b), s in zip(parts, starts):
     x = rd(src, a, b - a, 'highpass=f=70'); k = int(.012 * SR); e = np.linspace(0, 1, k)[:, None]; x[:k] *= e; x[-k:] *= e[::-1]; o = int(s / FPS * SR); m = min(len(x), len(vo) - o); vo[o:o + m] = x[:m]
 def rms(x, s=.4): k = int(s * SR); c = np.cumsum(np.pad((x ** 2).mean(1), (k // 2 + 1, k - k // 2 - 1), mode='edge')); return np.sqrt(np.maximum(c[k:] - c[:-k], 0) / k)[:len(x)]
+if JG: vo[:int(JG['lead'] * SR)] *= np.clip(1 - (JG['lead'] - np.arange(int(JG['lead'] * SR)) / SR) / .02, 0, 1)[:, None].astype(np.float32)
 for a, b in zip(S.get('panels_at', []), S.get('panels_at', [])[1:] + [L]):  # топ-5: моменты из разных эфиров — голос выравниваем по каждому моменту
     q = vo[int(a * SR):int(b * SR)]; z = rms(q); z = np.sqrt((z[z > np.percentile(z, 40)] ** 2).mean()); q *= .16 / max(z, .004)
 act = rms(vo); act = np.sqrt((act[act > np.percentile(act, 40)] ** 2).mean()); vo *= .16 / act; te = NB / FPS + .2; tv = np.arange(len(vo)) / SR
+if S.get('led'):  # 30.12, ФИШКА КАНАЛА: неоновая подсветка вокруг видео, яркость идёт за голосом (LEDyboi)
+    import led; LED = led.Led(S['led'], (OW, OHT), PY, PH, led.level(vo, SR, FPS, N, act_db=.16, hit=JG and .05))
 if S.get('music'):
     m0 = S['music_from'] if 'music_from' in S else S['drop'] - te; mu = rd(f"{ROOT}/shorts/music/{S['music']}", max(0, m0), L); mu = np.pad(mu, ((int(max(0, -m0) * SR), len(vo)), (0, 0)))[:len(vo)]
     r = np.maximum(rms(mu, 3.), .01); gain = 10 ** (S.get('music_db', -21) / 20) * .16 / r; gf = .16 * 10 ** (S.get('end_db', 1) / 20) / np.maximum(rms(mu, .6), .02)
@@ -216,6 +221,8 @@ if S.get('melody'):  # 23.12: ОДНА мелодия, спокойно нара
     D = S['melody']; x = rd(f"{ROOT}/shorts/music/{D['file']}", D.get('from', 0), L + .1)[:len(vo)]; x = np.pad(x, ((0, len(vo) - len(x)), (0, 0))); d0, d1 = D.get('db', [-20, -9])
     g = .16 * 10 ** (np.interp(tv, [0, L], [d0, d1]) / 20) / np.maximum(rms(x, D.get('win', 4.)), .004); duck = np.clip(rms(vo, .25) / .16, 0, 1)
     vo += (x * (g * (1 - .25 * duck) * np.clip(tv / .5, 0, 1) * np.clip((L - tv) / .3, 0, 1))[:, None]).astype(np.float32)
+if JG:
+    x = rd(f"{ROOT}/shorts/music/{JG['file']}", JG['from'], JG['len']); tx = np.arange(len(x)) / SR; x *= (np.clip((JG['len'] - tx) / (JG['len'] * .55), 0, 1) ** 1.5 * .16 * 10 ** (JG['db'] / 20) / max(1e-4, rms(x, .2).max()) * 1.6)[:, None].astype(np.float32); vo[:len(x)] += x
 if S.get('drama'):  # звук как у Meet1x (23.12): тихо → удар на склейке → «сердце» и нарастание → тишина → дроп. Времена — секунды источника
     D = S['drama']; o = to_out; rng = np.random.default_rng(2); G = lambda d: .16 * 10 ** (d / 20); mix = np.zeros_like(vo); qs, qd = o(D['silence']), o(D['drop'])
     def trk(name, a0, ln): x = rd(f"{ROOT}/shorts/music/{name}", a0, ln + .2); return x / np.sqrt((x ** 2).mean())
@@ -241,10 +248,10 @@ if '--audio' in sys.argv:  # пересобрать только звук гот
     o = S['out'] + '.new.mp4'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', S['out'], '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav, '-filter_complex',
         f'[1:a]acompressor=threshold=-18dB:ratio=2.5:attack=8:release=160,volume=6dB,alimiter=limit=0.8:level=0,loudnorm=I={S.get("lufs", -11)}:TP=-1:LRA=9,aresample=48000[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', o], check=True)
     os.replace(o, S['out']); os.remove(wav); os.path.exists(cache) and os.remove(cache); print('OK звук', S['out']); sys.exit()
-ov = f'[0:v]pad={OW}:{OHT}:0:{PY}:black[p0]'; pin = []
+ov = '[0:v]null[p0]' if S.get('led') else f'[0:v]pad={OW}:{OHT}:0:{PY}:black[p0]'; pin = []
 for i, f in enumerate(S.get('panels', [])):
     pin += ['-loop', '1', '-r', str(FPS), '-t', str(L + 1), '-i', f'{ROOT}/{f}']; e = S['panels_at'][i + 1] if i + 1 < len(S['panels']) else L + 1; ov += f";[p{i}][{i + 2}:v]overlay=0:0:eof_action=pass:enable='gte(t,{S['panels_at'][i] - .002})*lt(t,{e - .002})'[p{i + 1}]"
-P = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{OW}x{PH}', '-r', str(FPS), '-i', '-', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav, *pin,
+P = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{OW}x{OHT if S.get("led") else PH}', '-r', str(FPS), '-i', '-', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav, *pin,
     '-filter_complex', ov + f';[p{len(S.get("panels", []))}]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];[1:a]acompressor=threshold=-18dB:ratio=2.5:attack=8:release=160,volume=6dB,alimiter=limit=0.8:level=0,loudnorm=I={S.get("lufs", -11)}:TP=-1:LRA=9,aresample=48000[a]',
     '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-profile:v', 'high', '-level', '5.2', '-crf', '16', '-maxrate', '22M', '-bufsize', '44M', '-preset', 'medium', '-g', str(2 * FPS), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
     '-c:a', 'aac', '-b:a', '256k', '-t', str(L), '-movflags', '+faststart', S['out']], stdin=subprocess.PIPE)
@@ -259,6 +266,6 @@ def frames():
             if len(q) >= 8: yield q.popleft().result()[:2]
         while q: yield q.popleft().result()[:2]
 for n, im in frames():
-    P.stdin.write(im.tobytes())
+    P.stdin.write((LED(im, n) if S.get('led') else im).tobytes())
     if n % 300 == 0: print(n, '/', N, flush=True)
 P.stdin.close(); assert P.wait() == 0; os.remove(wav); os.path.exists(cache) and os.remove(cache); print('OK', S['out'], round(L, 1))
