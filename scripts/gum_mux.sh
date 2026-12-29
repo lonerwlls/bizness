@@ -1,0 +1,4 @@
+#!/bin/bash
+# bash scripts/gum_mux.sh [итог.mp4] — куски + голос (главный) + звуки
+O=${1:-videos/schnitt/kaugummi/part1.mp4}; ls out/gu/v/Fin-gum1_*.mp4 | sed "s|.*|file '$PWD/&'|" > out/gu/list.txt
+ffmpeg -nostdin -v error -y -f concat -safe 0 -i out/gu/list.txt -i out/gu/sfx.wav -t 94.4 -i public/schnitt/kaugummi/voice_full.mp3 -filter_complex "[2:a]afade=t=out:st=94.28:d=0.1,loudnorm=I=-16:TP=-2,aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=94.4,asplit[v][k];[1:a]volume=6dB[s];[s][k]sidechaincompress=threshold=0.04:ratio=2.5:attack=25:release=300[d];[v][d]amix=2:normalize=0:duration=first,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[a]" -map 0:v -map "[a]" -t 94.4 -c:v libx264 -preset medium -crf 26 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart "$O" && ls -la "$O"
