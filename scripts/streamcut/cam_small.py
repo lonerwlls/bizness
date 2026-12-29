@@ -1,8 +1,9 @@
 # cam_small.py вход выход_без_расширения начало длит x,y,w,h(камера) x,y,w,h(экран) [ширина=720] [ai: "1.5-14,38-43" — секунды выхода, где вебку целиком улучшает нейросеть; all — везде]
+# экран «-» — на экране ничего нет: вебка одна во всю ширину квадрата, сверху и снизу её размытие
 # Вид Мокривского: сверху вебка поменьше на своём размытии, снизу то, на что он реагирует; слова (.json рядом) сдвигаются. ИИ — Real-ESRGAN на 100%, на лицо и всю комнату (решение пользователя 29.12)
 import sys, os, json, subprocess
 f, o, a, d, c, s = sys.argv[1:7]; a, d = float(a), float(d); W = int(sys.argv[7]) if len(sys.argv) > 7 else 720; ai = sys.argv[8] if len(sys.argv) > 8 else ''
-x, y, w, h = map(int, c.split(',')); w -= w % 2; h -= h % 2; sx, sy, sw, sh = map(int, s.split(',')); H = round(W * h / w / 2) * 2; B = 1080 - H
+x, y, w, h = map(int, c.split(',')); w -= w % 2; h -= h % 2; solo = s == '-'; W = 1080 if solo else W; sx, sy, sw, sh = (0, 0, 2, 2) if solo else map(int, s.split(',')); H = min(1080, round(W * h / w / 2) * 2); B = 1080 - H
 cam = ['-ss', str(a), '-t', str(d), '-i', f]; src = f'[0:v]crop={w}:{h}:{x}:{y}'; tmp = o + '.cam.mkv'
 if ai:
     import numpy as np, cv2, torch, openvino as ov, openvino.opset13 as op  # pip install openvino: в 7 раз быстрее torch
@@ -32,6 +33,7 @@ if ai:
 top = '[1:v]null[t]' if ai else f'[a]scale={W}:{H}:flags=lanczos,cas=0.35[t]'
 fc = (f'[0:v]fps=60,split={2 if ai else 3}' + ('' if ai else '[a0]') + '[g][b];' + ('' if ai else f'[a0]crop={w}:{h}:{x}:{y}[a];') + top + f';[g]crop={w}:{h}:{x}:{y},scale=108:-2,scale=1080:{H}:force_original_aspect_ratio=increase,crop=1080:{H},gblur=25,eq=brightness=-0.12[k];'
       f'[k][t]overlay=(W-w)/2:0[p];[b]crop={sw}:{sh}:{sx}:{sy},scale=1080:{B}:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:{B}[u];[p][u]vstack,setsar=1,format=yuv420p[v]')
+if solo: fc = f'[1:v]split[t][g];[g]scale=108:-2,scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,gblur=25,eq=brightness=-0.12[k];[k][t]overlay=0:(H-h)/2,setsar=1,format=yuv420p[v]'  # только с ai
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *cam, *(['-i', tmp] if ai else []), '-filter_complex', fc, '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '11', '-c:a', 'aac', '-b:a', '256k', '-shortest', o + '.mp4'], check=True)
 if ai: os.remove(tmp)
 json.dump([[t, p - a, q - a] for t, p, q in json.load(open(f[:-4] + '.json')) if p >= a and q <= a + d], open(o + '.json', 'w'), ensure_ascii=False)
