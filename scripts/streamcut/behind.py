@@ -138,5 +138,6 @@ class Behind:
         for b, e, q, tx, cap, px, yc, (X, Y, S0) in A:
             q = wave(q, tx, t, b, e, cap); k = S / S0; h, w = q.shape[:2]  # текст «приклеен» к стене: едет вместе с комнатой
             r = cv2.warpAffine(q, np.float32([[k, 0, (X + px / S0 - x) * S], [0, k, (Y + (yc - h / 2) / S0 - y) * S]]), (s.OW, s.PH), flags=cv2.INTER_LINEAR); f = r[..., :3] + f * (1 - r[..., 3:] / 255)
+        if s.C.get('front'): return np.clip(f, 0, 255).astype(np.uint8)  # текст поверх всего: сзади прохожие, маска цепляет и их
         m = cv2.warpAffine(s.M[j][i], np.float32([[S * s.k, 0, -x * S], [0, S * s.k, -y * S]]), (s.OW, s.PH), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)[..., None] / 255
         m = np.clip((m - .12) / .76, 0, 1); return np.clip(im * m + f * (1 - m), 0, 255).astype(np.uint8)
