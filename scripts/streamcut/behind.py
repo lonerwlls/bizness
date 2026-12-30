@@ -91,7 +91,8 @@ class Behind:
         lh = cap * (spec[2] if len(spec) > 2 else 1.5); yc = s.C.get('y', .3) * s.PH; left = s.anchor() if s.C.get('side') == 'right' else s.C.get('left', 40); end = (starts[-1] + len(s.M[-1])) / s.fps
         for n, (b, e, tx, C, who) in enumerate(L):
             q, o, pad, wd = fraza.render(tx.replace(' ', '|') if len(set(C)) > 1 else tx, C if len(set(C)) > 1 else C[0], cap, spec, 9999); z = 1.
-            if s.C.get('side') == 'right' and wd > s.OW - 12 - left: z = (s.OW - 12 - left) / wd; q = cv2.resize(q, None, fx=z, fy=z, interpolation=cv2.INTER_AREA); o = cv2.resize(o, q.shape[1::-1]); pad *= z  # слово длиннее места — чуть мельче
+            if s.C.get('lefts'): left = [v for u, v in s.C['lefts'] if u <= max(b, 0)][-1]  # lefts [[сек ролика, отступ], ...] — место текста меняется по ходу
+            if (s.C.get('side') == 'right' or s.C.get('front')) and wd > s.OW - 12 - left: z = (s.OW - 12 - left) / wd; q = cv2.resize(q, None, fx=z, fy=z, interpolation=cv2.INTER_AREA); o = cv2.resize(o, q.shape[1::-1]); pad *= z  # слово длиннее места — чуть мельче
             ti = b - .14; di = float(np.clip((e - b) * .8, .3, .9))
             nx = next((L[k][0] - .14 for k in range(n + 1, len(L)) if G[k] == G[n]), 99); ch = next((L[k][0] - .14 for k in range(n + 1, len(L)) if L[k][4] != who), 99)
             nx = min(nx, ch); do = .25; to = max(min(nx - .36, max(e, L[n + 1][1] if n + 1 < len(L) and L[n + 1][0] - e < .6 else e) + .7), ti + di + .12)
