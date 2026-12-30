@@ -26,6 +26,18 @@ export async function channel(env, token) {
   const c = (await r.json()).items?.[0]; return c && { id: c.id, title: c.snippet.title };
 }
 
+// Просмотры последних 150 роликов любого открытого канала
+export async function views(env, token, id) {
+  const out = []; let page = '';
+  const ask = async (path, q) => { const r = await fetch(`${hosts(env).api}/youtube/v3/${path}?${enc(q)}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30e3) }); if (!r.ok) throw await fail(r, 'просмотры'); return r.json(); };
+  for (let i = 0; i < 3; i++) {
+    const l = await ask('playlistItems', { part: 'contentDetails', playlistId: 'UU' + id.slice(2), maxResults: 50, ...(page ? { pageToken: page } : {}) }), ids = (l.items || []).map(x => x.contentDetails.videoId);
+    if (ids.length) for (const v of (await ask('videos', { part: 'snippet,statistics', id: ids.join(','), maxResults: 50 })).items || []) out.push({ id: v.id, title: v.snippet.title, time: Date.parse(v.snippet.publishedAt), views: +(v.statistics?.viewCount || 0) });
+    page = l.nextPageToken; if (!page) break;
+  }
+  return out;
+}
+
 // job: { title, session?, size? }; source(from) → ответ fetch с телом файла начиная с байта from; save(поля) запоминает ход загрузки.
 // Адрес загрузки сохраняется до отправки: если связь оборвалась, сначала спрашиваем, дошёл ли ролик, — второй копии на канале не будет.
 export async function upload(env, token, job, source, save) {

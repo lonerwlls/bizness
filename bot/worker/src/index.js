@@ -3,7 +3,7 @@
 // Секреты: TELEGRAM_BOT_TOKEN, OWNER_ID, HOOK_SECRET — ставит .github/workflows/worker.yml.
 import { DurableObject } from 'cloudflare:workers';
 import * as buf from './buffer.js';
-import { access, channel, exchange, loginUrl, upload, YtError } from './youtube.js';
+import { access, channel, exchange, loginUrl, upload, views, YtError } from './youtube.js';
 
 const MIN = 60e3, ZONE = 5 * 60 * MIN, EARLY = 10 * MIN, LATE = 180 * MIN, LIMIT = 49e6;
 export const SLOTS = ['14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'];
@@ -54,6 +54,30 @@ export function describe(text, base, tails, own) {
   return { tiktok: [words.join(' '), tt, !mine && who ? base.text : ''].filter(s => s).join('\n'), youtube: youtube.trim() };
 }
 
+// Раздел YouTube в статистике: vids — ролики канала, old — просмотры из прошлого отчёта, pay — выплаты по стримерам
+const num = v => String(v).replace(/\B(?=(\d{3})+$)/g, ' ');
+export function ytBlock(a, vids, old, pay) {
+  const known = vids.some(v => v.id in old), out = [`<b>YouTube @${esc(a.nick)}</b> (${a.about})`], by = {}, sum = l => l.reduce((s, v) => s + v, 0);
+  const lab = v => { let t = v.title.replace(/twitch: ?[\p{L}\p{N}_]+|#\S+/giu, ' ').replace(/\s+/g, ' ').trim(); const w = streamer(v.title) || 'ролик'; t = t.length > 3 ? (t.length > 40 ? t.slice(0, 40) + '…' : t) : `${w[0].toUpperCase()}${w.slice(1)}, ${nice(at(v.time))}`; return `<a href="https://youtube.com/shorts/${v.id}">${esc(t)}</a>`; };
+  vids = vids.map(v => ({ ...v, plus: known ? Math.max(0, v.views - (old[v.id] || 0)) : 0 }));
+  for (const v of vids) { const w = streamer(v.title); if (w) (by[w] ||= []).push(v.views); }
+  out.push(`Роликов: ${vids.length}, просмотров: ${num(sum(vids.map(v => v.views)))}${known ? `, с прошлого отчёта: +${num(sum(vids.map(v => v.plus)))}` : ''}`);
+  [...vids].sort((x, y) => y.plus - x.plus || y.views - x.views).slice(0, 5).forEach((v, i) => out.push(`${i + 1}. ${lab(v)} — ${num(v.views)}${known ? ` (+${num(v.plus)})` : ''}`));
+  const avg = Object.entries(by).map(([w, l]) => [w, Math.floor(sum(l) / l.length)]).sort((x, y) => y[1] - x[1]);
+  if (avg.length > 1) out.push('В среднем на ролик: ' + avg.map(([w, v]) => `${w} ${num(v)}`).join(', '));
+  for (const v of [...vids].sort((x, y) => y.views - x.views).slice(0, 10)) {
+    const w = streamer(v.title), p = w === 'мокривский' ? [] : pay?.[w] || [], done = p.filter(q => v.views >= q[0]).pop(), next = p.find(q => v.views < q[0]);   // за YouTube Мокривский не платит
+    if (done) out.push(`💰 ${lab(v)}: выплата ${done[1]}$${next ? `, до ${next[1]}$ ещё ${num(next[0] - v.views)}` : ''}`);
+    else if (next && v.views >= next[0] / 2) out.push(`⏳ ${lab(v)}: до ${next[1]}$ ещё ${num(next[0] - v.views)}`);
+  }
+  return out.join('\n');
+}
+// Меняет в готовом тексте раздел этого канала на свежий
+export function putBlock(text, a, block) {
+  const l = text.split('\n\n'), i = l.findIndex(x => x.startsWith(`<b>YouTube @${esc(a.nick)}</b>`)); if (i < 0) l.push(block); else l[i] = block;
+  const t = l.join('\n\n'); return t.replace(/<[^>]+>/g, '').length > 3900 ? text : t;
+}
+
 const name = t => `${t.service === 'tiktok' ? 'TikTok' : 'YouTube'} @${esc(t.nick)}`;
 // TikTok принимает через Buffer не больше 5 хештегов: лишние убираем с конца
 export function fewTags(s) {
@@ -102,6 +126,18 @@ export class Bot extends DurableObject {
     return r.ok ? r.json() : null;
   }
 
+  // Просмотры YouTube — через официальный доступ (открытая лента канала иногда отвечает 503). Не вышло — остаётся то, что собрал GitHub
+  async withYt(text, save) {
+    const c = await this.config(), keys = await this.ctx.storage.list({ prefix: 'yt ' }), k = [...keys.values()].find(x => x?.refresh); if (!k || !this.env.GOOGLE_CLIENT_ID) return text;
+    let token; try { token = await access(this.env, k.refresh); } catch (e) { console.log('просмотры', String(e.message)); return text; }
+    for (const a of c.youtube || []) try {
+      const v = await views(this.env, token, a.id); if (!v.length) continue;
+      text = putBlock(text, a, ytBlock(a, v, await this.get('ytviews ' + a.id, {}), c.payouts));
+      if (save) await this.ctx.storage.put('ytviews ' + a.id, Object.fromEntries(v.map(x => [x.id, x.views])));
+    } catch (e) { console.log('просмотры', a.nick, String(e.message)); }
+    return text;
+  }
+
   async message(u) {
     if (u.update_id <= await this.get('last', 0)) return;   // Telegram повторил то же сообщение
     await this.ctx.storage.put('last', u.update_id);
@@ -143,7 +179,7 @@ export class Bot extends DurableObject {
       for (const j of wait) { try { if (j.post) await buf.deletePost(this.env, j.post); await this.patch(j.id); gone.push(j); } catch (e) { console.log('отмена', String(e.message)); } }
       return this.say(gone.length === wait.length ? `Отменил ${nice(wait[0].at)}: ${gone.map(name).join(', ')}.` : '⚠️ Не всё получилось отменить. Попробуй /skip ещё раз.');
     }
-    if (cmd === '/stat') { const s = await this.stats(); return this.say(s ? `${s.text}\n\n<i>Данные на ${nice(s.at)}</i>` : 'Статистика ещё не собрана, попробуй через час.'); }
+    if (cmd === '/stat') { const s = await this.stats(); return this.say(s ? `${await this.withYt(s.text)}\n\n<i>Данные на ${nice(s.at)}</i>` : 'Статистика ещё не собрана, попробуй через час.'); }
     return this.say('Я понимаю команды /plan, /stat, /text и /accounts. Ещё можешь прислать своё видео с подписью вроде <code>18:00 Заголовок</code>.');
   }
 
@@ -345,7 +381,7 @@ export class Bot extends DurableObject {
     const hm = at(now).slice(11);
     if ((hm >= '23:00' || hm < '04:00') && await this.get('report') !== day) {
       const s = await this.stats(), fresh = s?.daily?.day === day, late = hm >= '23:40' || hm < '04:00';
-      if (fresh || (late && s?.text)) { await this.say(fresh ? s.daily.text : `${s.text}\n\n⚠️ Свежие просмотры сегодня не собрались, это данные на ${nice(s.at)}.`); await this.ctx.storage.put('report', day); }
+      if (fresh || (late && s?.text)) { const t = await this.withYt(fresh ? s.daily.text : s.text, true); await this.say(fresh ? t : `${t}\n\n⚠️ Свежие просмотры сегодня не собрались, это данные на ${nice(s.at)}.`); await this.ctx.storage.put('report', day); }
     }
     const left = plan.filter(x => x.tiktok && ms(x.at) > now).length;
     if (left < 5 && hm >= '14:00' && await this.get('low') !== day) { await this.ctx.storage.put('low', day); await this.say(`⚠️ В запасе осталось роликов: ${left}. Пора готовить новые.`); }
