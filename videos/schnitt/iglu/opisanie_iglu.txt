@@ -1,6 +1,8 @@
 НАЗВАНИЕ (вставить в поле «Название»):
 
-Sie schlafen auf dem Meer. Bei minus 50. In einem Haus aus Schnee.
+Wie überleben Menschen bei minus 50 Grad in einem Haus aus Schnee?
+
+Перевод: Как люди выживают при минус 50 в доме из снега?
 
 
 ОПИСАНИЕ (вставить в поле «Описание», от этой строки до черты):
