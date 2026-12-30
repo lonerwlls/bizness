@@ -140,7 +140,7 @@ def dyra():
     for i in range(10): leg("click_001.ogg", at("über") + i * 0.16, 0.06)
     t = im + 0.2
     while t < un - 0.2: leg("metal_hit_02.ogg", t, 0.06, 0.3, rate=0.6); t += 0.42
-    bett("wind_cold.mp3", un - 0.1, ge, 0.08); leg("gust.ogg", un + 0.1, 0.08, 1.6); leg("clink.wav", at("Teller") - 0.02, 0.2); leg("cloth_soft.wav", at("so", 1), 0.1, 0.5)
+    bett("wind_cold.mp3", un - 0.1, ge, 0.08); leg("gust.ogg", un + 0.1, 0.08, 1.6); leg("clink.wav", at("Teller") - 0.02, 0.2); leg("woosh1.ogg", at("Loch", 2), 0.1, 0.9, rate=1.5); leg("click_001.ogg", at("Loch", 2) + 0.9, 0.14); leg("whoosh.wav", 20.85, 0.12, 0.35, rate=1.4); leg("lightclunk1.wav", 21.14, 0.14); leg("cloth_soft.wav", at("so", 1), 0.1, 0.5)
     leg("squish.ogg", at("drauflegen") + 0.08, 0.3); leg("ding1.ogg", at("weg") - 0.03, 0.16)
     bett("fire_small.mp3", ge - 0.1, da, 0.12); leg("wood_squeak_01.ogg", ge + 0.3, 0.1, 0.8, rate=0.7); bett("sizzle.ogg", at("Unten"), at("hundertachtzig") + 0.8, 0.07); leg("ding1.ogg", at("hundertachtzig") + 0.35, 0.12); leg("pop2.ogg", at("erwartet") - 0.1, 0.1)
     leg("squish.ogg", at("nach", 2), 0.16, rate=0.6); leg("squish.ogg", at("Käse"), 0.2, rate=0.7); leg("squish.ogg", at("dauernd"), 0.24, rate=0.45); leg("squish.ogg", at("zugehen") - 0.1, 0.24, rate=0.5)
