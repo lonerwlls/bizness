@@ -62,12 +62,45 @@ class Behind:
                 if (q.shape[0] - 2 * pad <= cap * 5.2 and wd <= free + 45) or k <= cap * .8: break
                 k -= 1
             s.P.append((ti, di, to, do, q, o, k, left - pad, yc - q.shape[0] / 2, (X, Y, S)))
+    def plan_two(s, PH_, starts, spec, cap, words):
+        """30.12 (пользователь): МАКСИМУМ ДВЕ СТРОКИ, как у Meet1x: первая, потом вторая; пока вторая ещё идёт, первая уже сменяется следующей.
+        Место на экране постоянное, конец строки может заходить за голову. words — [[слово, начало, конец], ...] источника"""
+        import fraza; s.fr = fraza; s.P = []; s.fixed = True; F = fraza.font(spec, cap * 4); sp = F.getlength(' ') + cap * .1; free = s.C.get('line_w', 960) * 4; L = []
+        out = lambda ts: next((starts[j] / s.fps + max(0, ts - a) for j, (a, b) in enumerate(s.parts) if ts < b), (starts[-1] + len(s.M[-1])) / s.fps)
+        J = []
+        for w in words: J.append(list(w)) if not w[0].startswith('-') or not J else J.__setitem__(-1, [J[-1][0] + w[0], J[-1][1], w[2]])
+        words = J
+        for b, e, tx, c in PH_:
+            W = fraza.words(tx, c); T = [w for w in words if b - .12 <= w[1] < e]; n = len(W); nm = lambda w: ''.join(z for z in w.lower().replace('ё', 'е') if z.isalnum() or z == '#'); tm = []; q = 0
+            for w, _ in W:  # часть слов в субтитрах можно пропустить: ищем каждое по порядку
+                r = next((r for r in range(q, len(T)) if nm(T[r][0])[:1] == nm(w)[:1] and abs(len(nm(T[r][0])) - len(nm(w))) < 2 and nm(T[r][0])[-1:] == nm(w)[-1:]), None)
+                if r is None: break
+                tm.append((T[r][1], T[r][2])); q = r + 1
+            if len(tm) == n: pass
+            else:  # слов в расшифровке другое число — делим время по длине слов
+                l = np.cumsum([0] + [len(w) + 1 for w, _ in W]) / sum(len(w) + 1 for w, _ in W); tm = [(b + (e - b) * l[i], b + (e - b) * l[i + 1]) for i in range(n)]; print('время по длине:', tx, n, len(T))
+            i = 0; col = lambda w, k: 'green' if isinstance(c, str) and any(z.isdigit() for z in w) else k  # числа — зелёные
+            for P in tx.split('|'):  # «|» — где кончается строка; слишком длинная переносится сама
+                m = i + len(P.split())
+                for q in fraza.wrap(W[i:m], F, sp, free): L.append([out(tm[i][0]), out(max(tm[i + len(q) - 1][1], tm[i][0] + .1)), ' '.join(w for w, _ in q), [col(w, k) for w, k in q], 'cyan' in [k for _, k in q]]); i += len(q)
+        slot = 0; G = []
+        for n, l in enumerate(L):
+            if n and l[4] != L[n - 1][4]: slot = 0  # заговорил другой — снова с верхней строки
+            G.append(slot); slot ^= 1
+        lh = cap * (spec[2] if len(spec) > 2 else 1.5); yc = s.C.get('y', .3) * s.PH; left = s.C.get('left', 40); end = (starts[-1] + len(s.M[-1])) / s.fps
+        for n, (b, e, tx, C, who) in enumerate(L):
+            q, o, pad, wd = fraza.render(tx.replace(' ', '|') if len(set(C)) > 1 else tx, C if len(set(C)) > 1 else C[0], cap, spec, 9999); ti = b - .14; di = float(np.clip((e - b) * .8, .3, .9))
+            nx = next((L[k][0] - .14 for k in range(n + 1, len(L)) if G[k] == G[n]), 99); ch = next((L[k][0] - .14 for k in range(n + 1, len(L)) if L[k][4] != who), 99)
+            nx = min(nx, ch); do = .25; to = max(min(nx - .36, max(e, L[n + 1][1] if n + 1 < len(L) and L[n + 1][0] - e < .6 else e) + .7), ti + di + .12)
+            s.P.append((ti, di, to, do, q, o, cap, left - pad, yc + (G[n] - .5) * lh - q.shape[0] / 2, None)); print(f'{ti:6.2f}-{to + do:6.2f} строка {G[n] + 1}: {tx}')
     def text_phr(s, f, x, y, S, t):
-        for ti, di, to, do, q, o, cap, px, py, (X, Y, S0) in s.P:
+        for ti, di, to, do, q, o, cap, px, py, A in s.P:
             if not ti - .05 < t < to + do + .4: continue
             r = s.fr.wave(q, o, cap, t, ti, di, to, do)
             if r is None: continue
-            k = S / S0; r = cv2.warpAffine(r, np.float32([[k, 0, (X + px / S0 - x) * S], [0, k, (Y + py / S0 - y) * S]]), (s.OW, s.PH), flags=cv2.INTER_LINEAR); f = r[..., :3] + f * (1 - r[..., 3:] / 255)
+            if A is None: k, dx, dy = 1, px, py
+            else: X, Y, S0 = A; k = S / S0; dx, dy = (X + px / S0 - x) * S, (Y + py / S0 - y) * S
+            r = cv2.warpAffine(r, np.float32([[k, 0, dx], [0, k, dy]]), (s.OW, s.PH), flags=cv2.INTER_LINEAR); f = r[..., :3] + f * (1 - r[..., 3:] / 255)
         return f
     def put(s, im, j, i, t, wave):
         PR = hasattr(s, 'P'); A = [] if PR else [q for q in s.T if q[0] <= t < q[1] - 1e-6]
