@@ -82,7 +82,7 @@ class Behind:
             i = 0; col = lambda w, k: 'green' if isinstance(c, str) and any(z.isdigit() for z in w) else k  # числа — зелёные
             for P in tx.split('|'):  # «|» — где кончается строка; слишком длинная переносится сама
                 m = i + len(P.split())
-                fr = min(free, s.room(out(tm[i][0]), out(tm[m - 1][1]) + .3, cap) * 4 - cap * .4) if s.C.get('fit', 1) else free  # место до головы + пара букв
+                fr = min(free, s.room(out(tm[i][0]), out(tm[m - 1][1]) + .3, cap) * 4 - cap * .4) / s.C.get('squeeze', 1) if s.C.get('fit', 1) else free  # место до головы + пара букв; squeeze .8 — строка может стать мельче до 0,8, лишь бы фраза не рвалась
                 for q in fraza.wrap(W[i:m], F, sp, fr): L.append([out(tm[i][0]), out(max(tm[i + len(q) - 1][1], tm[i][0] + .1)), ' '.join(w for w, _ in q), [col(w, k) for w, k in q], 'cyan' in [k for _, k in q]]); i += len(q)
         slot = 0; G = []
         for n, l in enumerate(L):
