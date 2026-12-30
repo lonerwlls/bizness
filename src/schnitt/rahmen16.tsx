@@ -1,0 +1,40 @@
+// Рамка длинных фильмов 16:9: сцена за сценой, разные переходы, строка места, субтитры по слову, свет и зерно
+import React from "react";
+import { AbsoluteFill, staticFile, useCurrentFrame } from "remotion";
+import { K } from "./oma";
+import { Defs } from "./neu";
+import { D2 } from "./tuerfilm";
+import { DS, Kam, Steh, pr } from "./tuer";
+import { Zimmer } from "./rahmen";
+import { S } from "./welt";
+import { lerp } from "./tusche";
+export const W = 1920, H = 1080;
+export type Wort = { t: number; e: number; w: string };
+export type P = { t: number; T: number };
+export type Ue = "zoom" | "links" | "rechts" | "hoch" | "tief" | "blende" | "kreis" | "dreh";
+export type Sz16 = { a: number; C: React.FC<P>; ort: string; ue?: Ue; f?: [number, number]; uhr?: number; tempo?: number };
+/** камера по плоской сцене: точка (x,y) в центр кадра, масштаб s */
+export const Fahrt: React.FC<{ t: number; w: [number, number, number, number, number?][]; children: React.ReactNode }> = ({ t, w, children }) => { let i = 0; while (i < w.length - 2 && t > w[i + 1][0]) i++; const a = w[i], b = w[Math.min(i + 1, w.length - 1)], u = b[0] > a[0] ? S(t, a[0], b[0]) : 1, m = b[0] > a[0] ? lerp(u, Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))), 0.5) : 1, q = (j: number) => lerp((a[j] as number) ?? 0, (b[j] as number) ?? 0, m); return <g transform={`translate(${W / 2} ${H / 2}) rotate(${q(4)}) scale(${q(3)}) translate(${-q(1)} ${-q(2)})`}>{children}</g>; };
+export const welle = (y: number, t: number, a = 8, x0 = -60, x1 = 1980, ph = 0) => `M${x0} ${H + 900} V${y} ` + Array.from({ length: Math.ceil((x1 - x0) / 40) + 1 }, (_, i) => `L${x0 + i * 40} ${(y + a * Math.sin(i * 0.7 + t * 2 + ph) + a * 0.5 * Math.sin(i * 0.31 - t * 1.3)).toFixed(1)}`).join("") + ` V${H + 900}Z`;
+export const kamm = (y: number, t: number, a = 8, x0 = -60, x1 = 1980, ph = 0) => welle(y, t, a, x0, x1, ph).replace(/^M\S+ \S+ V\S+ L/, "M").replace(/ V\S+$/, "");
+/** комната в перспективе на широкий кадр */
+export const Raum: React.FC<{ children: React.ReactNode }> = ({ children }) => <g transform="translate(420 0)">{children}</g>;
+export const Tx: React.FC<{ x: number; y: number; s: number; f?: string; a?: "start" | "middle" | "end"; st?: number; children: React.ReactNode }> = ({ x, y, s, f = "#fff6ea", a = "middle", st, children }) => <text x={x} y={y} textAnchor={a} fontFamily="Mo, Arial" fontWeight={900} fontSize={s} fill={f} stroke={st ? K : undefined} strokeWidth={st} paintOrder="stroke" strokeLinejoin="round">{children}</text>;
+/** тьма с дырой света */
+export const Dunkel: React.FC<{ id: string; x: number; y: number; r: number; o: number; c?: string }> = ({ id, x, y, r, o, c = "#02050e" }) => <g><defs><radialGradient id={id} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r}><stop offset="0" stopColor={c} stopOpacity="0" /><stop offset="0.4" stopColor={c} stopOpacity="0.3" /><stop offset="1" stopColor={c} stopOpacity="1" /></radialGradient></defs><rect x={-800} y={-600} width={W + 1600} height={H + 1200} fill={`url(#${id})`} opacity={o} /></g>;
+export { Steh, Zimmer, pr }; export type { Kam };
+const UE = 0.46;
+export const film16 = (WO: Wort[], SZ: Sz16[], KEYS: string[], uhr0: number): { C: React.FC; dauer: number } => {
+  const KEY = new Set(KEYS), ENDE = WO[WO.length - 1].e, GR: Wort[][] = [];
+  SZ.forEach((s, i) => { if (i && s.a <= SZ[i - 1].a) throw new Error("порядок сцен " + s.a); });
+  WO.forEach((w) => { const g = GR[GR.length - 1], l = g?.[g.length - 1] as any; if (!g || g.length >= 4 || w.t - l.e > 0.25 || l.end || l.pause || KEY.has(l.w)) GR.push([w]); else g.push(w); });
+  const Schrift: React.FC<{ t: number }> = ({ t }) => { const i = GR.reduce((a, g, j) => (t >= g[0].t - 0.03 ? j : a), -1); if (i < 0) return null; const g = GR[i], e = g[g.length - 1].e + 0.45; if (t > e) return null; return <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 54 }}><div style={{ width: 1500, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 20px" }}>{g.map((w, j) => { const u = (t - w.t + 0.03) * 30; if (u < 0) return null; const q = u < 3 ? 0.75 + (u / 3) * 0.31 : 1 + 0.06 * Math.max(0, 1 - (u - 3) / 3); return <span key={j} style={{ transform: `scale(${q})`, fontFamily: "Mo, Arial", fontWeight: 900, fontSize: w.w.length > 16 ? 50 : 58, lineHeight: 1.1, textTransform: "uppercase", color: KEY.has(w.w) ? "#7CF5D0" : "#fff6ea", WebkitTextStroke: "12px #120c14", paintOrder: "stroke fill", textShadow: "0 6px 18px rgba(0,0,0,.6)" } as any}>{w.w.replace(/[.,!?:]/g, "")}</span>; })}</div></AbsoluteFill>; };
+  const C: React.FC = () => { const f = useCurrentFrame(), T = f / 30, i = SZ.reduce((a, s, j) => (T >= s.a - UE / 2 ? j : a), 0), s = SZ[i], e = i ? S(T, s.a - UE / 2, s.a + UE / 2) : 1, vor = i && e < 1 ? SZ[i - 1] : null, ue = s.ue ?? "zoom", z = (s.uhr ?? uhr0) + Math.floor((T - (s.uhr !== undefined ? s.a : 0)) * (s.tempo ?? 7)), zz = (q: number) => String(q).padStart(2, "0"), fp = (x: Sz16) => `${(x.f ?? [50, 45])[0]}% ${(x.f ?? [50, 45])[1]}%`;
+    const lage = (x: Sz16, st: React.CSSProperties) => <AbsoluteFill style={{ transformOrigin: fp(x), ...st }}><svg width={W} height={H} style={{ position: "absolute" }}><DS /><Defs /><D2 /><x.C t={T - x.a} T={T} /></svg></AbsoluteFill>, bl = (v: number) => (v > 0.4 ? `blur(${v.toFixed(1)}px)` : undefined);
+    const alt: React.CSSProperties = ue === "zoom" ? { transform: `scale(${1 + 0.5 * e * e})`, filter: bl(10 * e) } : ue === "links" ? { transform: `translateX(${-100 * e}%)`, filter: bl(14 * Math.sin(Math.PI * e)) } : ue === "rechts" ? { transform: `translateX(${100 * e}%)`, filter: bl(14 * Math.sin(Math.PI * e)) } : ue === "hoch" ? { transform: `translateY(${100 * e}%)`, filter: bl(12 * Math.sin(Math.PI * e)) } : ue === "tief" ? { transform: `translateY(${-100 * e}%)`, filter: bl(12 * Math.sin(Math.PI * e)) } : ue === "dreh" ? { transform: `rotate(${50 * e * e}deg) scale(${1 + 0.6 * e})`, filter: bl(12 * e) } : {};
+    const neu: React.CSSProperties = !vor ? {} : ue === "zoom" ? { transform: `scale(${1.14 - 0.14 * e})`, filter: bl(9 * (1 - e)), opacity: S(e, 0.25, 0.85) } : ue === "links" ? { transform: `translateX(${100 * (1 - e)}%)`, filter: bl(14 * Math.sin(Math.PI * e)) } : ue === "rechts" ? { transform: `translateX(${-100 * (1 - e)}%)`, filter: bl(14 * Math.sin(Math.PI * e)) } : ue === "hoch" ? { transform: `translateY(${-100 * (1 - e)}%)`, filter: bl(12 * Math.sin(Math.PI * e)) } : ue === "tief" ? { transform: `translateY(${100 * (1 - e)}%)`, filter: bl(12 * Math.sin(Math.PI * e)) } : ue === "dreh" ? { transform: `rotate(${-50 * (1 - e) * (1 - e)}deg) scale(${1.5 - 0.5 * e})`, opacity: S(e, 0.2, 0.8) } : ue === "kreis" ? { clipPath: `circle(${115 * e}% at ${fp(s)})` } : { opacity: e };
+    return <AbsoluteFill style={{ background: "#050a18", overflow: "hidden" }}>{vor && lage(vor, alt)}{lage(s, neu)}
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(60,70,120,.18), rgba(30,40,80,.05) 50%, rgba(130,76,34,.16))", mixBlendMode: "soft-light" }} /><AbsoluteFill style={{ background: "radial-gradient(ellipse 74% 80% at 50% 48%, rgba(0,0,0,0) 48%, rgba(4,5,14,.68) 100%)" }} /><AbsoluteFill style={{ backgroundImage: `url(${staticFile("schnitt/iglu/korn.png")})`, backgroundPosition: `${(f * 137) % 512}px ${(f * 211) % 512}px`, opacity: 0.12, mixBlendMode: "overlay" }} />
+      <svg width={W} height={H} style={{ position: "absolute", filter: "drop-shadow(0 0 5px rgba(0,0,0,.85)) drop-shadow(0 2px 2px rgba(0,0,0,.7))" }}><circle cx={58} cy={56} r={7} fill="#7CF5D0" /><text x={78} y={65} fontFamily="Menlo, DejaVu Sans Mono, monospace" fontSize={25} fill="#d6ece6" letterSpacing={3}>{s.ort}</text><text x={1864} y={66} textAnchor="end" fontFamily="Menlo, DejaVu Sans Mono, monospace" fontSize={30} fill="#f4ece0" letterSpacing={3}>{`${zz(Math.floor(z / 3600) % 24)}:${zz(Math.floor(z / 60) % 60)}:${zz(z % 60)}`}</text></svg><Schrift t={T} /><AbsoluteFill style={{ background: "#03040a", opacity: S(T, ENDE + 0.12, ENDE + 0.55) }} /></AbsoluteFill>; };
+  return { C, dauer: ENDE + 0.6 };
+};
