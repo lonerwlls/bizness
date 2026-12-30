@@ -3,4 +3,11 @@ https://creativecommons.org/licenses/by/4.0/
 1_glavnaya.mp3    - "Monkeys Spinning Monkeys"
 2_kradetsya.mp3   - "Sneaky Snitch"
 3_neuklyuzhaya.mp3 - "Fluffing a Duck"
+4_pogonya.mp3 - "Scheming Weasel faster"
+5_haos.mp3 - "Run Amok"
+6_rassledovanie.mp3 - "Investigations"
+7_nelovkoe_ozhidanie.mp3 - "Local Forecast - Elevator"
+8_begotnya.mp3 - "Pixel Peeker Polka - faster"
+9_trogatelnaya.mp3 - "Heartwarming"
+10_hitryi_plan.mp3 - "Hidden Agenda"
 Changes: trimmed to about 30 s, fade out, loudness adjusted.
