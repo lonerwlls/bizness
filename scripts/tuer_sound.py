@@ -2,7 +2,7 @@
 import json, re, subprocess, sys
 import numpy as np
 SR = 48000; D = "public/schnitt/s2_eingang/snd/"
-V = json.loads(re.search(r"= (\{.*\})", open("src/schnitt/tuer_voice.ts").read(), re.S).group(1)); W = V["words"]; N = int((V["dur"] + 0.9) * SR)
+V = json.loads(re.search(r"= (\{.*\})", open("src/schnitt/tuer_voice.ts").read(), re.S).group(1)); W = V["words"]; N = int((W[-1]["e"] + 0.6) * SR)
 def at(w, n=1):
     c = 0
     for x in W:
