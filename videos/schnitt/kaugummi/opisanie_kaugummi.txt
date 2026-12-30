@@ -1,8 +1,8 @@
 НАЗВАНИЕ (вставить в поле «Название»):
 
-Dieser Kaugummi lässt sich nicht verdauen. Und er steckt in dir.
+Kaugummi verschluckt! Was jetzt in deinem Bauch passiert
 
-Перевод: Эту жвачку нельзя переварить. И она сидит в тебе.
+Перевод: Проглотил жвачку! Что теперь происходит у тебя в животе
 
 
 ОПИСАНИЕ (вставить в поле «Описание», от этой строки до черты):
