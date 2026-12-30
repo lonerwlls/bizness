@@ -83,7 +83,7 @@ const S7: React.FC<{ t: number }> = ({ t }) => { const T0 = at("Und", 3), un = a
   return <SaunaR t={t} k={k} g={{ m: t > sa ? "ruhig" : "zu", mund: t > sa ? r : 0, hub: ho, nod: lerp(0, -4, ho), blink: zwinker(t, 5), bx: 0 }} l={{ blink: zwinker(t, 41), nod: lerp(2, 8, S(t, un, un + 1)) }} re={{ blink: zwinker(t, 47), nod: lerp(0, -8, S(t, ob - 0.6, ob)), by: lerp(4, -15, S(t, ob - 0.8, ob - 0.4)) }} />; };
 
 // ==== 8. внутри иглу: Гюнтер на лежанке
-const S8: React.FC<{ t: number }> = ({ t }) => { const T0 = at("Im"), gu = at("Günther", 2) - T0, wa = at("Warmen") - T0, u = S(t, 0, gu + 0.4), v = S(t, gu + 0.8, wa + 1.2), k = kam([lerp(-0.45, 0.12, u) - 0.05 * v, lerp(1.35, 1.12, u), lerp(1.62, 1.5, u) - 0.4 * v], [lerp(-0.1, 0.05, u), lerp(0.55, 0.86, u) + 0.1 * v, -0.45]);
+const S8: React.FC<{ t: number }> = ({ t }) => { const T0 = at("Im"), gu = at("Günther", 2) - T0, wa = at("Warmen") - T0, u = S(t, 0, gu + 0.4), v = S(t, gu + 0.8, wa + 1.2), k = kam([lerp(-0.32, 0.12, u) - 0.05 * v, lerp(1.16, 1.1, u), lerp(1.36, 1.46, u) - 0.4 * v], [lerp(-0.1, 0.05, u), lerp(0.55, 0.86, u) + 0.1 * v, -0.45]);
   return <Innen k={k} t={t} gast={<Fig k={k} p={[0.3, 0.52, -0.3]} u={0.00098} f="url(#figI)"><Sauna typ={GUENTHER} m={t > wa - 0.2 ? "lach" : "lieb"} dick={70} hut schn tuch="#c99a3e" blink={zwinker(t, 6)} nod={lerp(3, -4, S(t, wa - 0.3, wa + 0.2))} dreh={lerp(-0.3, 0.1, S(t, gu - 0.3, gu + 0.2))} /></Fig>} />; };
 
 // ==== 9. кухня со счетами
