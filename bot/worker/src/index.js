@@ -54,12 +54,12 @@ export function describe(text, base, tails, own) {
   return { tiktok: [words.join(' '), tt, !mine && who ? base.text : ''].filter(s => s).join('\n'), youtube: youtube.trim() };
 }
 
-// Раздел YouTube в статистике: vids — ролики канала, old — просмотры из прошлого отчёта, pay — выплаты по стримерам
+// Раздел YouTube в статистике: vids — ролики канала, old — { t: когда был прошлый отчёт, v: просмотры тогда }, pay — выплаты по стримерам
 const num = v => String(v).replace(/\B(?=(\d{3})+$)/g, ' ');
 export function ytBlock(a, vids, old, pay) {
-  const known = vids.some(v => v.id in old), out = [`<b>YouTube @${esc(a.nick)}</b> (${a.about})`], by = {}, sum = l => l.reduce((s, v) => s + v, 0);
+  const was = old.v || {}, known = vids.some(v => v.id in was), out = [`<b>YouTube @${esc(a.nick)}</b> (${a.about})`], by = {}, sum = l => l.reduce((s, v) => s + v, 0);
   const lab = v => { let t = v.title.replace(/twitch: ?[\p{L}\p{N}_]+|#\S+/giu, ' ').replace(/\s+/g, ' ').trim(); const w = streamer(v.title) || 'ролик'; t = t.length > 3 ? (t.length > 40 ? t.slice(0, 40) + '…' : t) : `${w[0].toUpperCase()}${w.slice(1)}, ${nice(at(v.time))}`; return `<a href="https://youtube.com/shorts/${v.id}">${esc(t)}</a>`; };
-  vids = vids.map(v => ({ ...v, plus: known ? Math.max(0, v.views - (old[v.id] || 0)) : 0 }));
+  vids = vids.map(v => ({ ...v, plus: !known || (!(v.id in was) && v.time < old.t) ? 0 : Math.max(0, v.views - (was[v.id] || 0)) }));
   for (const v of vids) { const w = streamer(v.title); if (w) (by[w] ||= []).push(v.views); }
   out.push(`Роликов: ${vids.length}, просмотров: ${num(sum(vids.map(v => v.views)))}${known ? `, с прошлого отчёта: +${num(sum(vids.map(v => v.plus)))}` : ''}`);
   [...vids].sort((x, y) => y.plus - x.plus || y.views - x.views).slice(0, 5).forEach((v, i) => out.push(`${i + 1}. ${lab(v)} — ${num(v.views)}${known ? ` (+${num(v.plus)})` : ''}`));
@@ -71,6 +71,11 @@ export function ytBlock(a, vids, old, pay) {
     else if (next && v.views >= next[0] / 2) out.push(`⏳ ${lab(v)}: до ${next[1]}$ ещё ${num(next[0] - v.views)}`);
   }
   return out.join('\n');
+}
+// Строка сверху: прирост по всем аккаунтам вместе
+export function total(text) {
+  const l = [...text.matchAll(/с прошлого отчёта: \+([\d ]+)/g)].map(m => +m[1].replace(/ /g, ''));
+  return l.length ? text.replace('<b>Статистика</b>', `<b>Статистика</b>\nВсего с прошлого отчёта: <b>+${num(l.reduce((s, v) => s + v, 0))}</b> просмотров`) : text;
 }
 // Меняет в готовом тексте раздел этого канала на свежий
 export function putBlock(text, a, block) {
@@ -132,10 +137,16 @@ export class Bot extends DurableObject {
     let token; try { token = await access(this.env, k.refresh); } catch (e) { console.log('просмотры', String(e.message)); return text; }
     for (const a of c.youtube || []) try {
       const v = await views(this.env, token, a.id); if (!v.length) continue;
-      text = putBlock(text, a, ytBlock(a, v, await this.get('ytviews ' + a.id, {}), c.payouts));
-      if (save) await this.ctx.storage.put('ytviews ' + a.id, Object.fromEntries(v.map(x => [x.id, x.views])));
+      text = putBlock(text, a, ytBlock(a, v, await this.get('ytviews ' + a.id) || await this.seed(a), c.payouts));
+      if (save) await this.ctx.storage.put('ytviews ' + a.id, { t: Date.now(), v: Object.fromEntries(v.map(x => [x.id, x.views])) });
     } catch (e) { console.log('просмотры', a.nick, String(e.message)); }
-    return text;
+    return total(text);
+  }
+  // Первый раз сравниваем с отчётом, который собирал GitHub
+  async seed(a) {
+    const r = await fetch(`${this.env.RAW}/bot-state/state.json`); if (!r.ok) return {};
+    const d = await r.json(), pre = `youtube:${a.nick}:`, v = Object.fromEntries(Object.entries(d.views || {}).filter(([k]) => k.startsWith(pre)).map(([k, x]) => [k.slice(pre.length), x]));
+    return { t: d.daily?.day ? ms(`${d.daily.day} 23:00`) : Date.now(), v };
   }
 
   async message(u) {
