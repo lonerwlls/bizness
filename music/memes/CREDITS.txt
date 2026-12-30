@@ -1,0 +1,6 @@
+Music by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+1_glavnaya.mp3    - "Monkeys Spinning Monkeys"
+2_kradetsya.mp3   - "Sneaky Snitch"
+3_neuklyuzhaya.mp3 - "Fluffing a Duck"
+Changes: trimmed to about 30 s, fade out, loudness adjusted.
