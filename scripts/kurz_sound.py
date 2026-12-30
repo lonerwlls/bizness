@@ -1,5 +1,5 @@
 # звук Shorts: голос + тихие настоящие звуки по словам. python3 scripts/kurz_sound.py loch out.wav
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 import numpy as np
 SR = 48000; D = "public/schnitt/snd/"; ID = sys.argv[1]; ORT = {"loch": "s1_loch", "stunde": "s3_stunde", "sieben": "s4_sieben", "kammer": "s6_kammer", "tuer": "s2_eingang", "luft": "s5_luft"}[ID]
 V = json.loads(re.search(r"= (\{.*\})", open(f"src/schnitt/{ID}_voice.ts").read(), re.S).group(1)); W = V["words"]; END = W[-1]["e"] + 0.6; N = int(END * SR)
@@ -35,17 +35,20 @@ def loch():
     for i in range(12): leg("click_001.ogg", dei + 0.75 + i * 0.12, 0.07)
     for i in range(9): leg("click_001.ogg", at("Sag") + 0.36 + i * 0.075, 0.09)
     bett("wind_cold.mp3", und - 0.1, END, 0.14); leg("gust.ogg", at("warm") - 0.5, 0.1, 2.4)
+def tropf(a, b, pk, sd=1):  # плеск и капли
+    r = np.random.default_rng(sd); t = a + 0.1
+    while t < b - 0.3: leg("drop_002.ogg", t, pk * r.uniform(0.5, 1), rate=r.uniform(0.5, 1.1)); t += r.uniform(0.15, 0.6)
 def stunde():
     er, tu, ank, dan, nac, sta, rau, bue, den = at("Erste"), at("Das"), at("Ankunft"), at("Dann"), at("Nach"), at("Status"), at("Rauskommen"), at("Du", 2), at("Den")
     bett("wind_cold.mp3", 0, er, 0.08, 0.1); leg("swallow-02.ogg", at("verschluckt"), 0.34); leg("woosh1.ogg", at("hier") - 0.5, 0.1); leg("ding1.ogg", at("hier") - 0.05, 0.14)
     leg("whoosh.wav", er - 0.1, 0.12)
     for i in range(7): leg("squish.ogg", at("geschoben") - 0.4 + i * 1.21, 0.13, 0.5)
-    leg("cloth_soft.wav", tu + 0.3, 0.16, 0.7); leg("snowsteps_soft.wav", at("Handstand"), 0.16, 0.25); leg("swallow-02.ogg", at("Handstand") + 0.7, 0.14); leg("cloth_soft.wav", at("Frag"), 0.12, 0.6)
-    bett("bath.mp3", ank - 0.1, dan, 0.12)
+    leg("cloth_soft.wav", tu + 0.3, 0.16, 0.7); leg("wood_squeak_01.ogg", at("Handstand"), 0.12, 0.4); leg("swallow-02.ogg", at("Handstand") + 0.7, 0.14); leg("cloth_soft.wav", at("Frag"), 0.12, 0.6)
+    tropf(ank, dan, 0.13)
     for i in range(3): leg("pop2.ogg", at("Zucker") + 0.1 + i * 0.75, 0.1)
     leg("clink.wav", at("Ich") - 0.2, 0.09)
     t = dan + 0.2
-    while t < nac - 0.3: leg("thump_soft.ogg", t, 0.13, 0.25); t += 0.449
+    while t < nac - 0.3: leg("door_close_01.ogg", t, 0.12, 0.22, rate=0.6); t += 0.449
     for i in range(3): leg("squish.ogg", at("Drei") + i * 0.22, 0.09, 0.3)
     leg("squish.ogg", at("Brei") - 0.4, 0.22)
     leg("woosh1.ogg", nac - 0.1, 0.07)
@@ -56,11 +59,55 @@ def stunde():
     leg("ding1.ogg", at("verzögert") - 0.1, 0.14); leg("cloth_soft.wav", at("War"), 0.12, 0.7)
     leg("lightclunk1.wav", at("leer") - 0.25, 0.22)
     for i in range(7): leg("cloth_soft.wav", at("kommt") + i * 0.33, 0.11 + 0.012 * i, 0.32, rate=1.35)
-    bett("bath.mp3", at("kommt"), bue, 0.07); leg("squish.ogg", at("Putzkolonne") + 0.4, 0.14)
+    tropf(at("kommt"), bue, 0.09, 2); leg("squish.ogg", at("Putzkolonne") + 0.4, 0.14)
     for i in range(16): leg("click_001.ogg", bue + 0.1 + i * 0.16 + 0.04 * (i % 3), 0.04)
-    leg("vacuum_open.ogg", at("still") + 0.12, 0.3, 1.5, rate=0.45); leg("squish.ogg", at("still") + 0.2, 0.2, 0.9, rate=0.5)
+    leg("squish.ogg", at("still") + 0.12, 0.3, 1.2, rate=0.35); leg("swallow-02.ogg", at("still") + 0.5, 0.24, 1.2, rate=0.45)
     for i in range(12): leg("pop2.ogg", den + 0.15 + i * 0.156, 0.05, 0.12)
-    leg("doorcreak.wav", at("Das", 2) + 0.35, 0.1, 0.8); leg("heavy_thud_01.ogg", at("Das", 2) + 1.05, 0.16, 0.6); leg("paper_01.ogg", at("Das", 2) + 1.25, 0.2, 0.4)
+    leg("wood_squeak_01.ogg", at("Das", 2) + 0.35, 0.1, 0.8); leg("door_close_01.ogg", at("Das", 2) + 1.05, 0.16, 0.6); leg("paper_01.ogg", at("Das", 2) + 1.25, 0.2, 0.4)
+def sieben():
+    kn, wo, ab, nac, je, un = at("Kurz"), at("Woher"), at("Aber"), at("Nach"), at("Jetzt"), at("Und", 2)
+    for i in range(8): leg("click_001.ogg", 0.15 + i * 0.2 + 0.04 * (i % 3), 0.06)
+    leg("woosh1.ogg", at("geschickt") - 0.1, 0.1); leg("ding1.ogg", at("Häufig") - 0.15, 0.16)
+    for w in ("Kaugummi", "sieben", "betende", "Sonnenblume"): leg("pop2.ogg", at(w), 0.08)
+    kl, zd, du = at("Klassenfahrt"), at("Und", 1), at("Du", 1)
+    bett("engine_start_01.mp3", kn, zd, 0.09); leg("kid_laugh.mp3", kn + 0.4, 0.07, 2.0); leg("pop1.ogg", kl + 0.36, 0.34)
+    bett("fire_small.mp3", zd, du, 0.05); leg("clink.wav", zd + 0.3, 0.07); leg("swallow-02.ogg", at("Date") - 0.05, 0.3)
+    for i in range(3): leg("0%d-footstep.ogg" % (1 + i % 2), du + 0.1 + i * 0.33, 0.14)
+    leg("clink.wav", at("Automat"), 0.12); leg("drop_002.ogg", at("Automat") + 0.6, 0.2)
+    bett("crowd.ogg", wo, ab, 0.12) if os.path.exists(D + "crowd.ogg") else None
+    for i in range(5): leg("squish.ogg", at("kann") + i * 0.42, 0.1, 0.35)
+    leg("ding1.ogg", at("Eins") + 0.15, 0.2); leg("pop1.ogg", at("null"), 0.12)
+    ind, al = at("In"), at("Also")
+    leg("wood_squeak_01.ogg", at("Schulbank") - 0.3, 0.14, 0.7); 
+    for i in range(6): leg("click_001.ogg", at("zwanzig") + i * 0.16, 0.06)
+    leg("crunch.1.ogg", at("trocken"), 0.08, 0.3); leg("whoosh.wav", ind - 0.15, 0.12); tropf(ind, al, 0.16, 4); leg("squish.ogg", at("glatt"), 0.18); leg("cloth_soft.wav", at("ständig") - 0.2, 0.2, 0.9); leg("woosh1.ogg", al - 0.05, 0.1)
+    leg("cloth_soft.wav", nac + 0.5, 0.12, 0.8); leg("paper_01.ogg", nac + 0.9, 0.1, 0.6); leg("cloth_soft.wav", at("Umtausch") - 0.1, 0.12, 0.4); leg("door_close_01.ogg", at("ausgeschlossen"), 0.22, 0.4)
+    leg("lightclunk1.wav", je + 0.2, 0.1)
+    for i in range(9): leg("pop2.ogg", at("Es", 1) + 0.2 + i * 0.28, 0.05)
+    leg("squish.ogg", at("klebten"), 0.18, 0.9); leg("clink.wav", at("Ärzte") + 0.5, 0.1); leg("squish.ogg", at("rausholen") - 0.3, 0.12)
+    leg("ding1.ogg", at("Einer") - 0.05, 0.08)
+    for i in range(10): leg("pop1.ogg", at("Als") + i * 0.09, 0.06)
+    leg("door_close_01.ogg", at("keine"), 0.1, 0.3); leg("click_001.ogg", at("schick") - 0.05, 0.12); leg("woosh1.ogg", at("schick"), 0.12)
+    for i in range(12): leg("click_001.ogg", at("Oma", 4) + 0.1 + i * 0.13 + 0.03 * (i % 3), 0.07)
+def unterwasser(a, b, pk=0.13):
+    bett("engine_start_01.mp3", a, b, 0) if False else None
+    x = np.random.default_rng(3).normal(size=int((min(b, END) - a) * SR)); k = np.exp(-np.arange(900) / 160.0); k /= k.sum(); x = np.convolve(x, k, "same"); x = np.convolve(x, k, "same"); x *= pk / (np.abs(x).max() + 1e-9); f = min(len(x) // 3, SR // 3); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f); i = int(a * SR); e = min(N, i + len(x)); mix[i:e] += x[: e - i]
+    r = np.random.default_rng(int(a * 10)); t = a + 0.2
+    while t < b - 0.4: leg("drop_002.ogg", t, 0.1 * r.uniform(0.4, 1), rate=r.uniform(0.35, 0.8)); t += r.uniform(0.12, 0.5)
+def kammer():
+    au, he, ve, un, ha, bl, d1, nur, al, wie, ab2, wi2 = at("auf", 1), at("Herzlichen"), at("verstanden"), at("Und", 1), at("Harrison"), at("Bloß"), at("Deckel", 1), at("Nur"), at("Also"), at("Wie", 1), at("Aber", 2), at("Wie", 2)
+    bett("engine_start_01.mp3", 0, ve, 0.07)
+    for i in range(7): leg("squish.ogg", at("schüttle") - 0.05 + i * 0.12, 0.14, 0.2, rate=1.3)
+    leg("clink.wav", at("mach") + 0.2, 0.07); leg("pop1.ogg", au + 0.02, 0.4); bett("sizzle.ogg", au + 0.08, he + 1.6, 0.34, 0.03, 1.0); tropf(au + 0.3, ve, 0.12, 5)
+    unterwasser(ve, un); leg("door_close_01.ogg", at("Hausarrest") - 0.05, 0.32); leg("paper_01.ogg", at("Hausarrest") + 0.1, 0.12, 0.4)
+    unterwasser(ha, d1); leg("woosh1.ogg", at("Schnell"), 0.12); leg("metal_hit_02.ogg", bl + 0.05, 0.16, 0.8)
+    leg("clink.wav", d1 + 0.2, 0.07); bett("sizzle.ogg", d1 + 0.25, at("Deckel", 2) - 0.2, 0.08); leg("pop1.ogg", at("auf", 3) + 0.05, 0.42); bett("sizzle.ogg", at("auf", 3) + 0.1, nur, 0.4, 0.03); tropf(at("sprudelt"), nur, 0.14, 6)
+    unterwasser(nur, al, 0.1)
+    for i in range(5): leg("door_close_01.ogg", nur + 0.2 + i * 0.72, 0.13, 0.25, rate=0.45)
+    leg("metal_open_01.ogg", al + 0.6, 0.16, 1.2); bett("wind_cold.mp3", al, at("drinnen"), 0.07); bett("birds.mp3", at("Die"), at("drinnen"), 0.04); leg("old_elevator_door.mp3", at("drinnen") - 0.3, 0.08, 1.2); bett("sizzle.ogg", at("lässt"), wie, 0.07, 0.4)
+    for i in range(12): leg("click_001.ogg", wie + 0.4 + i * 0.22, 0.09)
+    bett("engine_start_01.mp3", at("Das") - 0.1, ab2, 0.09); leg("old_elevator_door.mp3", at("Garage") - 0.25, 0.14, 0.7); leg("metal_hit_02.ogg", at("Garage") + 0.25, 0.2, 0.8)
+    leg("lightclunk1.wav", at("Licht") - 0.05, 0.26); leg("clink.wav", at("Essen") + 0.1, 0.12); unterwasser(wi2, END, 0.15)
 globals()[ID]()
 v = lade(f"public/schnitt/{ORT}/voice.mp3", "loudnorm=I=-15:TP=-2:LRA=9"); m = mix.copy(); m[: min(N, len(v))] += v[:N]
 m = np.tanh(m * 1.02) * 0.97; st = np.stack([m, m], 1).astype(np.float32)
