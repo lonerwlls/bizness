@@ -1,0 +1,74 @@
+ВЫХОД: 24 января, воскресенье, 17:00 (время Германии)
+ВИДЕО: videos/schnitt/fluss/film.mp4
+
+НАЗВАНИЕ (вставить в поле «Название»):
+
+Er wurde durch den Boden eines Flusses geschossen. Wie hat er das überlebt?
+
+Перевод: Его выстрелило сквозь дно реки. Как он это пережил?
+
+
+ОПИСАНИЕ (вставить в поле «Описание», от этой строки до черты):
+
+New York, 19. Februar 1916: Mitten auf dem East River schießt eine Fontäne hoch, und oben drauf ist ein Mann in Gummistiefeln. Marshall Mabey wurde aus einem Tunnel mitten durch den Boden des Flusses geschleudert. Und er hat überlebt.
+
+Wir schneiden den Fluss auf: Warum lief das Wasser nicht in den Tunnel? Wieso begann die Brooklyn Bridge als Holzkiste? Und was ist an diesem Tag schiefgegangen?
+
+0:00 Ein Mann auf der Fontäne
+0:29 Wir schneiden den Fluss auf
+0:51 Warum das Wasser draußen bleibt
+1:22 Die Brücke auf der Holzkiste
+2:12 Der gefährliche Feierabend
+2:48 Der Fehler im Tunnel
+3:19 Das Loch
+3:51 Mitten in der Erde
+4:14 Durch den Fluss
+4:52 Er war nicht der Einzige
+5:10 Der Tag danach
+5:53 Den Tunnel gibt es noch
+
+Wärst du nach so einem Tag wieder zur Arbeit gegangen? Schreib es in die Kommentare.
+
+Frank Driver und Michael McCarthy sind bei dem Unglück gestorben.
+
+Quellen: The New York Times, 21. Februar 1916 (Interview mit Marshall Mabey); STRUCTURE Magazine zum Bau der Brooklyn Bridge. Die Bilder sind gezeichnet und zeigen manche Szenen vereinfacht.
+
+#Geschichte #NewYork #Wissen
+
+————————————————————
+
+ТЕГИ (поле «Теги»):
+
+marshall mabey, east river, new york, tunnel, brooklyn bridge, senkkasten, druckluft, taucherkrankheit, wahre geschichte, überleben, geschichte, wissen, doku
+
+
+ПЕРЕВОД ОПИСАНИЯ:
+
+Нью-Йорк, 19 февраля 1916 года: посреди реки Ист-Ривер бьёт фонтан, а наверху человек в резиновых сапогах. Маршалла Мейби выбросило из туннеля сквозь дно реки. И он выжил.
+Мы разрезаем реку: почему вода не затекала в туннель? Почему Бруклинский мост начинался как деревянный ящик? И что в тот день пошло не так?
+
+0:00 Человек на фонтане / 0:29 Разрезаем реку / 0:51 Почему вода остаётся снаружи / 1:22 Мост на деревянном ящике / 2:12 Опасный конец смены / 2:48 Ошибка в туннеле / 3:19 Дыра / 3:51 Внутри земли / 4:14 Сквозь реку / 4:52 Он был не единственным / 5:10 День после / 5:53 Туннель есть до сих пор
+
+Ты бы после такого дня вернулся на работу? Напиши в комментариях.
+Фрэнк Драйвер и Майкл Маккарти погибли при этом несчастье (эту строчку не убирать).
+Источники: газета и журнал. Картинки нарисованы, некоторые сцены упрощены.
+
+
+====================
+ОБЛОЖКА
+====================
+
+Что на ней: Река в разрезе. Из пробитого туннеля струя воздуха выстреливает рабочего вверх сквозь ил и воду.
+Надпись: DURCH DEN FLUSS (Сквозь реку)
+
+ШАГ 1. Приложи в ИИ картинку: 24.01_kartinka_pod_rekoi.jpg
+ШАГ 2. Вставь этот текст целиком:
+
+Create a YouTube thumbnail, 16:9, 1280x720. Flat hand-drawn cartoon style with clean black ink outlines, exactly like the attached image.
+The attached image is a character sheet: the same person is shown several times only to explain how they look. Show this person only ONCE on the thumbnail. Keep the face, clothes and colors exactly the same. Do not copy the plain background of the sheet.
+A cross-section of a river. In the lower third: a tunnel under the river, glowing warm orange inside, cut open with a thick cream-colored rim. Above it a layer of dark brown mud, above that deep dark blue water.
+A jagged hole is torn through the tunnel ceiling and the mud. A violent jet of air and bubbles shoots straight up through it. In the middle of this jet, very large and close to the viewer: the man from the attached image (yellow rain hat, brown moustache, grey shirt with suspenders, tall black rubber boots), shooting upward through the water, cheeks puffed, mouth tightly shut, eyes wide open, arms pressed to his body, clumps of mud flying around him. The orange light from the tunnel lights him from below.
+Big bold white text with a thick black outline at the top left: "DURCH DEN FLUSS". Spell it exactly like this. Keep the text away from the bottom right corner.
+No other text, no arrows, no logos, no extra people. High contrast, readable on a small phone screen.
+
+ШАГ 3. Проверь надпись по буквам: DURCH DEN FLUSS
