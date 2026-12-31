@@ -1,8 +1,8 @@
-# звук длинных фильмов: голос + тихие настоящие звуки. python3 scripts/film16_sound.py luft|haus out.wav
+# звук длинных фильмов: голос + тихие настоящие звуки. python3 scripts/film16_sound.py luft|haus|fluss out.wav
 import json, re, subprocess, sys
 import numpy as np
 SR = 48000; D = "public/schnitt/snd/"; ID = sys.argv[1]
-VD, VT = {"luft": ("luftblase", "luftblase_voice"), "haus": ("haus", "haus_voice")}[ID]
+VD, VT = {"luft": ("luftblase", "luftblase_voice"), "haus": ("haus", "haus_voice"), "fluss": ("fluss", "fluss_voice")}[ID]
 W = json.loads(re.search(r"= (\{.*\})", open(f"src/schnitt/{VT}.ts").read(), re.S).group(1))["words"]; END = W[-1]["e"] + 1.0; N = int(END * SR); mix = np.zeros(N); C = {}
 def lade(f, af="anull"):
     if (f, af) not in C: C[f, af] = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-af", af, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], stdout=subprocess.PIPE, check=True).stdout, np.float32)
@@ -54,6 +54,7 @@ def luft():
     [leg("click_001.ogg", 300.2 + i * 0.6, 0.04) for i in range(5)]; leg("wood_squeak_01.ogg", 303.2, 0.2, 0.9); leg("crunch.1.ogg", 303.9, 0.18); leg("wood_squeak_01.ogg", 304.0, 0.16, 0.8, rate=0.7); leg("door_close_01.ogg", 304.45, 0.34, rate=0.6); [leg("crunch.1.ogg", 304.5 + i * 0.15, 0.13, 0.3) for i in range(5)]; leg("whoosh.wav", 304.6, 0.14); leg("door_close_01.ogg", 306.3, 0.3, rate=0.5); [leg("drop_002.ogg", 306.6 + i * 0.2, 0.06, rate=1.1) for i in range(5)]
 if __name__ == "__main__":
     if ID == "haus": sys.path.insert(0, "scripts"); from haus_sound import haus; haus(globals())
+    elif ID == "fluss": sys.path.insert(0, "scripts"); from fluss_sound import fluss; fluss(globals())
     else: luft()
     v = lade(f"public/schnitt/{VD}/voice.mp3", "loudnorm=I=-15:TP=-2:LRA=9"); m = mix.copy(); m[: min(N, len(v))] += v[:N]
     m = np.tanh(m * 1.02) * 0.97; st = np.stack([m, m], 1).astype(np.float32)

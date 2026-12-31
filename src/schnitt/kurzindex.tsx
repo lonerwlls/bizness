@@ -7,5 +7,7 @@ import { KAMMER } from "./kammerfilm";
 import { LUFT6 } from "./luft6film";
 import { DYRA } from "./dyrafilm";
 import { ARBUZ } from "./arbuzfilm";
-const ALLE: [string, { C: React.FC; dauer: number }][] = [["Fin-loch", LOCH], ["Fin-stunde", STUNDE], ["Fin-sieben", SIEBEN], ["Fin-kammer", KAMMER], ["Fin-luft6", LUFT6], ["Fin-dyra", DYRA], ["Fin-arbuz", ARBUZ]];
+import { KISTE } from "./kistefilm";
+import { PFEIFEN } from "./pfeifenfilm";
+const ALLE: [string, { C: React.FC; dauer: number }][] = [["Fin-loch", LOCH], ["Fin-stunde", STUNDE], ["Fin-sieben", SIEBEN], ["Fin-kammer", KAMMER], ["Fin-luft6", LUFT6], ["Fin-dyra", DYRA], ["Fin-arbuz", ARBUZ], ["Fin-kiste", KISTE], ["Fin-pfeifen", PFEIFEN]];
 registerRoot(() => <>{ALLE.map(([id, f]) => <Composition key={id} id={id} component={f.C} durationInFrames={Math.round(f.dauer * 30)} fps={30} width={1080} height={1920} />)}</>);
